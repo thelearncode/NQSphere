@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koolanga – Noticeboard (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--badfill:#E24B4A;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.side .brand{padding:20px 22px 14px}
+.navs{flex:1;overflow-y:auto;padding:0 14px 14px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px;flex:none}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);white-space:nowrap;cursor:pointer}
+.nv:hover{background:#F1F0EC}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--warnbg);color:var(--warn)}
+.nv .n.r{background:var(--badbg);color:var(--bad)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px;display:flex;align-items:center}
+.sec i{margin-left:auto;font-size:14px}
+.comm{border-top:1px solid var(--line);padding:10px 14px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.cm{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border-radius:8px;color:var(--t2);cursor:pointer;font-size:11px}
+.cm:hover{background:#F1F0EC}
+.cm.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.cm i{font-size:20px}
+.cm b{position:absolute;top:2px;right:12px;background:var(--badfill);color:#fff;font-size:10px;font-weight:500;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.main{padding:28px 32px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:20px}
+h1{font-size:24px;font-weight:500;margin:0;display:flex;align-items:center;gap:12px}
+.sub{color:var(--t2);margin:4px 0 0}
+.icons{display:flex;gap:18px;align-items:center;color:var(--t2);font-size:22px}
+.me{width:34px;height:34px;border-radius:50%;background:#EDECE7;font-size:13px;display:flex;align-items:center;justify-content:center;color:var(--t1)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.muted{color:var(--t3);font-size:13px}
+.link{color:var(--acc);font-size:13px;cursor:pointer;text-decoration:none}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.danger{color:var(--bad)}
+.btn.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.pl i{font-size:14px}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+.av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:500;flex:none}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;padding:2px;background:#fff;font-size:13px;font-weight:400}
+.seg a{padding:4px 12px;border-radius:7px;color:var(--t2);text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+.seg a.on{background:var(--t1);color:#fff}
+.seg .c{font-size:11px;background:var(--badbg);color:var(--bad);border-radius:9px;padding:0 6px}
+.seg a.on .c{background:#fff}
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);border-radius:8px;padding:5px 11px;font-size:13px;cursor:pointer;background:#fff;user-select:none;display:inline-flex;gap:6px;align-items:center}
+.chip.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.chip .c{font-size:11px;background:var(--accbg);color:var(--acc);border-radius:9px;padding:0 6px}
+.chip.on .c{background:#fff}
+.search{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px 7px 32px;width:240px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A8984' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 10px center no-repeat}
+.help{background:#FAFAF8;border-radius:8px;padding:9px 12px;font-size:12.5px;color:var(--t2);margin-top:14px;display:flex;gap:8px}
+.help i{font-size:16px;color:var(--t3)}
+.note{border:1px dashed #E9C46A;background:var(--hl);border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--t2);margin-bottom:16px;display:flex;gap:8px}
+.note i{font-size:16px;color:var(--warn)}
+/* feed */
+/* Full width, like Home (Irene, 05/12/2026): the right column is 30 % of the width, never under 340 px; the board takes the rest. */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,30%);gap:0 28px;align-items:start}
+.feed{display:flex;flex-direction:column;gap:14px}
+.post{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;position:relative}
+.post.unread{border-color:#B5D4F4}
+.post.unread:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc)}
+.ph{display:flex;gap:10px;align-items:center;padding:14px 18px 0}
+.ph .who{flex:1;min-width:0}
+.ph .nm{font-weight:500}
+.ph .meta{font-size:12px;color:var(--t3);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.to{font-size:12px;color:var(--t2);background:#F1F0EC;border-radius:6px;padding:1px 7px;display:inline-flex;gap:4px;align-items:center}
+.to i{font-size:13px}
+.pb{padding:10px 18px 14px}
+.pt{font-size:16px;font-weight:500;margin:0 0 6px}
+.pb p{margin:0 0 8px;line-height:1.5;color:#2E2E2B}
+.more{color:var(--acc);font-size:13px;cursor:pointer}
+.att{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:8px;max-width:380px;font-size:13px}
+.att i{font-size:22px;color:var(--bad)}
+.photos{display:grid;grid-template-columns:2fr 1fr;grid-template-rows:160px 160px;gap:4px;margin-top:8px;border-radius:10px;overflow:hidden}
+.photos div{background:linear-gradient(135deg,#CFE0C3,#A9C49A)}
+.photos div:first-child{grid-row:1/3;background:linear-gradient(135deg,#E8D3B0,#C9A877)}
+.photos div:last-child{background:linear-gradient(135deg,#BFD3E6,#8FB0CF);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:500;font-size:18px}
+.ack{display:flex;gap:10px;align-items:center;background:var(--warnbg);color:var(--warn);padding:10px 18px;font-size:13px}
+.ack i{font-size:18px}
+.ack .btn{margin-left:auto}
+.ack.done{background:var(--okbg);color:var(--ok)}
+.pf{display:flex;gap:16px;align-items:center;border-top:1px solid var(--line);padding:9px 18px;font-size:13px;color:var(--t2)}
+.pf span{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+.pf i{font-size:17px}
+.pf .r{margin-left:auto}
+.sc{display:flex;justify-content:space-between;padding:8px 18px 0;font-size:12.5px;color:var(--t3);border-top:1px solid var(--line)}
+.lkn{display:inline-flex;gap:4px;align-items:center}
+.lkn i{color:#fff;background:var(--acc);border-radius:50%;font-size:11px;padding:2px}
+.pf.act{border-top:0;padding:4px 10px 6px;gap:4px}
+.pf.act span{flex:1;justify-content:center;padding:6px 0;border-radius:8px;font-weight:500}
+.pf.act span:hover{background:#F1F0EC}
+.pf.act span.on{color:var(--acc)}
+.ca{display:flex;gap:12px;font-size:11.5px;color:var(--t3);padding:3px 10px 0;font-weight:500}
+.ca span{cursor:pointer}.ca span.on{color:var(--acc)}
+.ca .lkn{font-weight:400}
+.cmts{border-top:1px solid var(--line);padding:10px 18px 12px;background:#FCFCFA}
+.cmt{display:flex;gap:8px;margin-bottom:8px;font-size:13px}
+.cmt .bub{background:#F1F0EC;border-radius:10px;padding:6px 10px}
+.cmt b{font-weight:500}
+.cin{display:flex;gap:8px;align-items:center}
+.cin input{flex:1;font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:18px;padding:6px 12px}
+.pin{color:var(--warn);font-size:12px;display:inline-flex;gap:3px;align-items:center}
+.pin i{font-size:14px}
+.newb{font-size:11px;font-weight:500;color:var(--acc);background:var(--accbg);border-radius:6px;padding:1px 6px}
+.dots{color:var(--t3);font-size:18px;cursor:pointer}
+.rc .row{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.rc .row:first-of-type{border-top:0}
+.rc .ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.lb{font-size:13px;color:var(--t2);margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.sep{font-size:12px;color:var(--t3);margin:6px 2px -4px;display:flex;align-items:center;gap:10px}
+.sep:after{content:"";flex:1;border-top:1px solid var(--line)}
+/* list (look of components/list/data-list.tsx) */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:9px 12px;border-bottom:1px solid var(--line2);background:#FAFAF8;white-space:nowrap}
+th .hd{display:inline-flex;align-items:center;gap:4px;cursor:pointer}
+th .hd i{font-size:14px;color:var(--t3)}
+th .fi{font-size:14px;color:var(--t3);margin-left:6px;cursor:pointer;vertical-align:-2px}
+th .fi.on{color:var(--acc)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.cl{cursor:pointer}tr.cl:hover td{background:#FAFAF8}
+.tablecard{padding:0;overflow:hidden}
+.fchip{font-size:12px;border:1px solid #B5D4F4;background:var(--accbg);color:var(--acc);border-radius:8px;padding:3px 8px;display:inline-flex;gap:5px;align-items:center}
+.meter{display:inline-flex;align-items:center;gap:8px}
+.meter .m{width:70px;height:6px;border-radius:3px;background:#ECEBE6;overflow:hidden}
+.meter .m b{display:block;height:100%;background:var(--acc)}
+.meter .m b.ok{background:#639922}
+/* windows */
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:none;align-items:flex-start;justify-content:center;padding:30px 20px;overflow:auto;z-index:5}
+.ov.show{display:flex}
+.win{background:#fff;border-radius:16px;width:640px;box-shadow:0 20px 60px rgba(0,0,0,.18);overflow:hidden}
+.win.wide{width:1000px}
+.winbar{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:#FAFAF8}
+.winbody{padding:20px 24px}
+.winfoot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);background:#FAFAF8;align-items:center}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) 330px}
+.cmp .l{padding:20px 24px}
+.cmp .r{padding:18px 20px;border-left:1px solid var(--line);background:#FCFCFA}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:100%;background:#fff}
+.in.title{font-size:16px;font-weight:500;padding:9px 12px}
+.ed{border:1px solid var(--line2);border-radius:10px;margin-top:12px;overflow:hidden}
+.tb{display:flex;gap:2px;padding:6px 8px;border-bottom:1px solid var(--line);background:#FAFAF8;color:var(--t2)}
+.tb i{font-size:17px;padding:4px 6px;border-radius:6px;cursor:pointer}
+.tb i:hover{background:#ECEBE6}
+.tb .s{border-left:1px solid var(--line);margin:2px 4px}
+.edb{padding:12px 14px;min-height:190px;line-height:1.55;font-size:14px}
+.edb p{margin:0 0 8px}
+.drop{border:1.5px dashed var(--line2);border-radius:10px;padding:12px;text-align:center;color:var(--t2);font-size:13px;margin-top:12px}
+.fl{font-size:12px;color:var(--t2);margin:14px 0 6px;font-weight:500;display:flex;align-items:center;gap:6px}
+.fl:first-child{margin-top:0}
+.opt{display:flex;gap:9px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.opt .d{flex:1}
+.opt .d .muted{font-size:12px}
+.tg{width:30px;height:18px;border-radius:9px;background:#D6D4CC;position:relative;flex:none;margin-top:1px}
+.tg:after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff}
+.tg.on{background:var(--ok)}
+.tg.on:after{left:14px}
+.radio{display:flex;gap:8px;align-items:center;padding:6px 9px;border:1px solid var(--line);border-radius:9px;margin-bottom:5px;font-size:13px;background:#fff}
+.radio.on{border-color:var(--acc);background:#F5F9FE}
+.dot{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--line2);flex:none}
+.radio.on .dot{border:5px solid var(--acc)}
+.reach{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--t2);margin-right:auto}
+.reach i{font-size:17px}
+.mini{display:inline-flex;gap:4px;align-items:center;font-size:12px;border:1px solid var(--line2);border-radius:14px;padding:2px 4px 2px 2px;background:#fff}
+/* home To do */
+.todo .row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.todo .row:first-of-type{border-top:0}
+.todo .ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.todo .t{flex:1;min-width:0}
+.todo p{margin:0}
+.src{font-size:11px;color:var(--t3);display:inline-flex;align-items:center;gap:3px;margin-top:2px}
+.src i{font-size:13px}
+/* mockup view switcher */
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.08);display:flex;gap:4px;flex-wrap:wrap;max-width:640px;z-index:9;align-items:center}
+.views b{font-weight:500;color:var(--t3);margin-right:4px}
+.views a{color:var(--t2);text-decoration:none;padding:3px 8px;border-radius:6px}
+.views a.on{background:var(--accbg);color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="ov" id="ov"></div>
+<div class="views" id="views"></div>
+
+<script>
+// Proposal of 05/12/2026 (docs/base-updates.md, "NQSphere"). "Today" is Thursday 03/12/2026. Everything here is an Option until Irene decides.
+// One screen and one window for every role; what changes by role is only the data and which choices appear.
+
+var P={
+ helen:{n:'Helen Clark',i:'HC',c:'#6F8F8A',role:'Service Admin'},
+ anna:{n:'Anna Lee',i:'AL',c:'#7E9BB8',role:'Coordinator'},
+ sarah:{n:'Sarah Jones',i:'SJ',c:'#C98B6B',role:'Educator'},
+ priya:{n:'Priya Patel',i:'PP',c:'#8DA67E',role:'Educator'},
+ kate:{n:'Kate Wilson',i:'KW',c:'#A889B5',role:'Educator'},
+ tom:{n:'Tom Baker',i:'TB',c:'#9A8F7A',role:'Educator'},
+ lucy:{n:'Lucy Nguyen',i:'LN',c:'#D0A35C',role:'Assistant'},
+ ben:{n:'Ben Ortiz',i:'BO',c:'#B79A6A',role:'Coordinator'},
+ emily:{n:'Emily Brown',i:'EB',c:'#8FA9C2',role:'Parent'},
+ james:{n:'James Reid',i:'JR',c:'#9DB08A',role:'Parent'},
+ koolanga:{n:'Koolanga',i:'K',c:'#185FA5',role:''}
+};
+function av(k,s){var p=P[k];s=s||36;if(k==='koolanga')return '<span class="logo" style="width:'+s+'px;height:'+s+'px">K</span>';return '<span class="av" style="width:'+s+'px;height:'+s+'px;font-size:'+Math.round(s*.36)+'px;background:'+p.c+'">'+p.i+'</span>'}
+function pill(t,x,ic){return '<span class="pl p-'+t+'">'+(ic?'<i class="ti ti-'+ic+'"></i>':'')+x+'</span>'}
+function to(x,ic){return '<span class="to"><i class="ti ti-'+(ic||'users')+'"></i>'+x+'</span>'}
+
+// ---------- sidebars (simplified: only what matters here) ----------
+function nav(i,l,on,n,red){return '<div class="nv'+(on?' on':'')+'"><i class="ti ti-'+i+'"></i>'+l+(n?'<span class="n'+(red?' r':'')+'">'+n+'</span>':'')+'</div>'}
+function comm(on,news){return '<div class="comm"><div class="cm'+(on?' on':'')+'" title="Noticeboard"><i class="ti ti-news"></i>News'+(news?'<b>'+news+'</b>':'')+'</div><div class="cm" title="Chats"><i class="ti ti-messages"></i>Chats<b>3</b></div><div class="cm" title="Helpdesk"><i class="ti ti-headset"></i>Help</div><div class="cm" title="Got a Good Idea?"><i class="ti ti-bulb"></i>Ideas</div></div>'}
+function sideFor(who,homeOn,news){
+  var n='<div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>';
+  var h='';
+  if(who==='parent'){h=nav('home','Home',homeOn)+nav('calendar','Calendar')+'<div class="sec">My family</div>'+nav('mood-kid','Leo')+nav('file-text','Forms to sign')+nav('receipt','Fees')}
+  else{
+    h=nav('home','Home',homeOn,who==='admin'?3:2,true)+nav('calendar','Calendar')+(who!=='educator'?nav('checkbox','Approvals',false,who==='coord'?2:1,true):'');
+    h+='<div class="sec">My Workspace<i class="ti ti-chevron-down"></i></div>'+(who==='educator'?nav('clipboard-check','Daily Routine')+nav('shield-check','Risk Assessment')+nav('pill','Medication'):nav('users-group','The Team')+nav('file-certificate','Documents'));
+    ['Child Learning','Care','Safety','Knowledge Base','Master Data','Governance','People'].forEach(function(b){h+='<div class="sec">'+b+'<i class="ti ti-chevron-right"></i></div>'});
+  }
+  return '<div class="brand" style="padding:20px 22px 14px">'+n.replace('<div class="brand">','').replace(/<\/div>$/,'')+'</div><div class="navs">'+h+'</div>'+comm(!homeOn,news);
+}
+function topRight(me){return '<div class="icons"><i class="ti ti-bell"></i><div class="me">'+me+'</div></div>'}
+
+// ---------- the updates ----------
+// A card of the board. o: {k(author), as(author name override), by(real author shown to who may see it), to, toIc, when, title, body[], pinned, unread, att, photos,
+//   ack:'ask'|'done'|null, ackBy, comments:[], comOff, own(stats for the author)}
+function card(o){
+  var h='<div class="post'+(o.unread?' unread':'')+'">';
+  h+='<div class="ph">'+av(o.k)+'<div class="who"><div class="nm">'+P[o.k].n+(o.by?' <span class="muted" style="font-weight:400">· written by '+o.by+'</span>':'')+'</div><div class="meta">'+to(o.to,o.toIc)+'<span>'+o.when+'</span>'+(o.edited?'<span>· Edited</span>':'')+'</div></div>'
+    +(o.pinned?'<span class="pin"><i class="ti ti-pin-filled"></i>Pinned</span>':'')+(o.unread?'<span class="newb">New</span>':'')+(o.own?'<i class="ti ti-pencil dots" title="Edit"></i>':'')+'</div>';
+  h+='<div class="pb"><p class="pt">'+o.title+'</p>'+o.body.map(function(x){return '<p>'+x+'</p>'}).join('')+(o.long?'<span class="more">Read more</span>':'');
+  if(o.att)h+='<div class="att"><i class="ti ti-file-type-pdf"></i><div style="flex:1"><div>'+o.att+'</div><div class="muted" style="font-size:12px">PDF · 240 KB</div></div><i class="ti ti-download" style="font-size:18px;color:var(--t3)"></i></div>';
+  if(o.photos)h+='<div class="photos"><div></div><div></div><div>+9</div></div>';
+  h+='</div>';
+  // Confirm: the author chooses "seen" or "read and understood" (Irene, 05/12/2026: some updates must be confirmed expressly).
+  var und=o.ackType==='understood';
+  if(o.ack==='ask')h+='<div class="ack"><i class="ti ti-alert-circle"></i><span>Please confirm you have '+(und?'read and understood':'seen')+' this <b style="font-weight:500">by '+o.ackBy+'</b>.</span><a class="btn sm ok" href="#feed-done"><i class="ti ti-check"></i> '+(und?'I have read and understood it':'I have seen it')+'</a></div>';
+  if(o.ack==='done')h+='<div class="ack done"><i class="ti ti-circle-check"></i><span>You confirmed you '+(und?'read and understood':'saw')+' this on '+o.ackOn+'.</span></div>';
+  // What the author (or who sends as Koolanga) sees: who has seen it and who confirmed.
+  if(o.own)h+='<div class="pf" style="padding-bottom:0;border-top:0"><a class="link" href="#readers" style="display:inline-flex;gap:5px;align-items:center"><i class="ti ti-eye"></i>Seen by '+o.own[0]+'</a>'+(o.own[1]?'<a class="link" href="#readers" style="display:inline-flex;gap:5px;align-items:center"><i class="ti ti-checks"></i>Confirmed by '+o.own[1]+'</a>':'')+'</div>';
+  // Likes and comments, like Facebook (Irene, 05/12/2026). The author can turn them off for one update (comOff).
+  var nc=o.comments?o.comments.length:0, nl=o.likes||0;
+  if(!o.comOff){
+    h+='<div class="sc">'+(nl?'<span class="lkn"><i class="ti ti-thumb-up-filled"></i>'+(o.liked?'You'+(nl>1?' and '+(nl-1)+' others':''):nl)+'</span>':'<span></span>')+(nc?'<span>'+nc+' comment'+(nc>1?'s':'')+'</span>':'')+'</div>';
+    h+='<div class="pf act"><span class="'+(o.liked?'on':'')+'"><i class="ti ti-thumb-up'+(o.liked?'-filled':'')+'"></i>Like</span><span><i class="ti ti-message"></i>Comment</span></div>';
+  }
+  if(!o.comOff&&(o.showComments||nc===0&&o.showBox)){h+='<div class="cmts">'+(o.comments||[]).map(function(c){return '<div class="cmt">'+av(c[0],26)+'<div><div class="bub"><b>'+P[c[0]].n+'</b><div>'+c[1]+'</div></div><div class="ca"><span class="'+(c[3]&&c[3].on?'on':'')+'">Like</span><span>Reply</span><span>'+c[2]+'</span>'+(c[3]&&c[3].n?'<span class="lkn"><i class="ti ti-thumb-up-filled"></i>'+c[3].n+'</span>':'')+'</div></div></div>'}).join('')+'<div class="cin">'+av(o.viewer||'sarah',26)+'<input placeholder="Write a comment…"></div></div>'}
+  return h+'</div>';
+}
+
+var SIGNIN={k:'koolanga',to:'All staff',when:'Today, 8:10',title:'New sign-in procedure from Monday 7 December',body:['From Monday, every child is signed in on the tablet at the door, not on paper. The paper book stays in the office as a backup for one month.','Please read the procedure attached (two pages) and ask your coordinator if anything is unclear.'],att:'Sign-in procedure v3.pdf',pinned:true,unread:true,ack:'ask',ackType:'understood',ackBy:'Friday 11 December',likes:4};
+var MEETING={k:'anna',to:'My educators',toIc:'users-group',when:'Today, 7:45',title:'Team meeting moved to Wednesday 9 December',body:['Our monthly meeting moves from Tuesday to <b style="font-weight:500">Wednesday 9 December, 6:30 pm</b>, same room. Bring your Growth Plan if you want to talk about it.'],unread:true,comments:[['priya','I will be 10 minutes late, sorry!','1 h'],['anna','No problem, Priya.','45 min',{n:1}]],showComments:true,viewer:'sarah',likes:3,liked:true};
+var XMAS={k:'koolanga',to:'Everyone',toIc:'world',when:'Tuesday 1 December',title:'Christmas closure: 24 December to 4 January',body:['Koolanga is closed from Thursday 24 December and opens again on Monday 4 January. Educators who open during those days tell their families directly.'],ack:null,likes:12,comments:[['kate','Merry Christmas everyone!','2 d',{n:5}]]};
+var FIRSTAID={k:'koolanga',to:'All staff',when:'27 November',title:'First aid refresher: book your place',body:['Two dates in January for the HLTAID012 refresher. Book in Courses before 18 December.'],ack:'done',ackType:'seen',ackOn:'28 November',likes:6};
+var ZOO={k:'sarah',to:'My families',toIc:'heart',when:'Wednesday 2 December',title:'Perth Zoo excursion: photos',body:['What a day! The children loved the kangaroos and the picnic. Here are some photos (only children with photo consent).'],photos:true,likes:15,comments:[['james','Noah has not stopped talking about the kangaroos!','1 d',{n:3}],['sarah','So glad he enjoyed it! Thank you for the hat, it was perfect.','1 d',{n:1}]]};
+
+// ---------- views ----------
+function boardHead(me,role,seg,sub){
+  var s=seg?'<span class="seg"><a href="#'+(seg==='admin'?'admin':'coord')+'" class="on">Board</a><a href="#sent">Sent</a></span>':'';
+  return '<div class="top"><div><h1>Noticeboard '+s+'</h1><p class="sub">'+sub+'</p></div>'+topRight(me)+'</div>';
+}
+function filters(unread,confirm,mine){
+  return '<div class="bar"><input class="search" placeholder="Search updates"><div class="chips"><span class="chip on">All</span><span class="chip">Unread'+(unread?' <span class="c">'+unread+'</span>':'')+'</span><span class="chip">To confirm'+(confirm?' <span class="c">'+confirm+'</span>':'')+'</span>'+(mine?'<span class="chip">From me</span>':'')+'</div><span style="margin-left:auto"></span>'+(mine!==false?'<a class="btn pri" href="#'+(mine==='edu'?'new-educator':'new')+'"><i class="ti ti-plus"></i> New update</a>':'')+'</div>';
+}
+function rightCol(items,extra){
+  var h='<div><p class="lb"><span>Waiting for you</span></p><div class="card rc">';
+  h+=items.map(function(x){return '<div class="row"><div class="ic" style="background:'+x[2]+';color:'+x[3]+'"><i class="ti ti-'+x[1]+'"></i></div><div style="flex:1">'+x[0]+'</div></div>'}).join('')||'<div class="muted">Nothing to confirm. You are up to date.</div>';
+  h+='</div>'+(extra||'')+'</div>';
+  return h;
+}
+
+function viewFeed(done){
+  side.innerHTML=sideFor('educator',false,done?1:2);
+  var s=Object.assign({},SIGNIN);if(done){s.ack='done';s.ackOn='today';s.unread=false}
+  var h=boardHead('SJ','educator',null,'What Koolanga, your coordinator and your colleagues share with you.');
+  h+='<div class="grid"><div>'+filters(done?1:2,done?0:1,'edu')+'<div class="feed">'+card(s)+card(MEETING)+'<div class="sep">Earlier</div>'+card(XMAS)+card(FIRSTAID)+card(Object.assign({own:['17 of 22 families',null]},ZOO))+'</div></div>';
+  h+=rightCol(done?[]:[['<div style="font-weight:500">New sign-in procedure</div><div class="muted">Confirm by Fri 11 Dec</div>','alert-circle','#FAEEDA','#854F0B']],
+    '<div class="help"><i class="ti ti-info-circle"></i><span>Updates that ask you to confirm also show in your <b style="font-weight:500">To do</b> until you confirm. An update counts as seen when it shows on your screen.</span></div>')+'</div>';
+  main.innerHTML=h;
+}
+
+function viewAdmin(){
+  side.innerHTML=sideFor('admin',false,0);
+  var s=Object.assign({},SIGNIN,{unread:false,ack:null,own:['15 of 24','9 of 24'],by:null});
+  var h=boardHead('HC','admin','admin','What Koolanga shares with the team and the families.');
+  h+='<div class="grid"><div>'+filters(0,0,true)+'<div class="feed">'+card(s)+card(Object.assign({},MEETING,{unread:false,showComments:false}))+'<div class="sep">Earlier</div>'+card(Object.assign({},XMAS,{own:['41 of 58',null]}))+'</div></div>';
+  h+=rightCol([['<a class="link" href="#approve" style="font-weight:500;color:var(--t1)">1 update waiting for approval</a><div class="muted">Kate Wilson · to her families · in Approvals</div>','checkbox','#E6F1FB','#185FA5']],
+   '<div class="help"><i class="ti ti-info-circle"></i><span>As Service Admin you read every update of the service, also those for one family. The counters (Seen, Confirmed) show only on updates you sent, or sent as Koolanga.</span></div>')+'</div>';
+  main.innerHTML=h;
+}
+
+function viewParent(){
+  side.innerHTML=sideFor('parent',false,1);
+  var h='<div class="top"><div><h1>Noticeboard</h1><p class="sub">News from Koolanga and from Sarah, Leo’s educator.</p></div>'+topRight('EB')+'</div>';
+  var FEES={k:'koolanga',to:'All families',toIc:'heart',when:'Today, 9:00',title:'Fees for 2027',body:['From 4 January the daily fee changes. The new table and what the Child Care Subsidy covers are in the attached letter.'],att:'Fees 2027 letter.pdf',unread:true,ack:'ask',ackType:'seen',ackBy:'Friday 18 December',pinned:true,likes:2};
+  h+='<div class="grid"><div>'+filters(1,1,false)+'<div class="feed">'+card(FEES)+card(Object.assign({},ZOO,{to:'Sarah’s families',when:'Wednesday 2 December',liked:true,showComments:true,viewer:'emily'}))+card(Object.assign({},XMAS,{to:'All families'}))+'</div></div>';
+  h+=rightCol([['<div style="font-weight:500">Fees for 2027</div><div class="muted">Confirm by Fri 18 Dec</div>','alert-circle','#FAEEDA','#854F0B']],
+   '<div class="help"><i class="ti ti-info-circle"></i><span>Families read, like, comment and confirm. They do not write updates: to talk to Sarah or the office, use Chats. Their comments are seen by everyone the update reaches, with their name.</span></div>')+'</div>';
+  main.innerHTML=h;
+}
+
+// ---------- the window to write (one for every role) ----------
+function composer(edu,approval){
+  var toChips=edu
+    ?'<span class="chip on"><i class="ti ti-heart"></i>My families</span><span class="chip"><i class="ti ti-users"></i>All staff</span><span class="chip"><i class="ti ti-user-plus"></i>Choose people</span>'
+    :'<span class="chip"><i class="ti ti-world"></i>Everyone</span><span class="chip on"><i class="ti ti-users"></i>All staff</span><span class="chip"><i class="ti ti-heart"></i>All families</span><span class="chip"><i class="ti ti-user-plus"></i>Choose groups or people</span>';
+  var title=edu?'Closed on Friday 11 December':'New sign-in procedure from Monday 7 December';
+  var body=edu?'<p>Hello families, I am closed on <b>Friday 11 December</b> (first aid course). Koolanga has a relief educator for you: Maria Rossi, at her home in Bayswater.</p><p>Please tell me by Tuesday if your child is coming.</p>'
+    :'<p>From Monday, every child is signed in on the tablet at the door, not on paper. The paper book stays in the office as a backup for one month.</p><p>Please read the procedure attached (two pages) and ask your coordinator if anything is unclear.</p>';
+  var h='<div class="win wide"><div class="winbar"><span style="font-weight:500">New update</span><span style="display:flex;gap:8px"><i class="ti ti-info-circle" style="font-size:20px;color:var(--t3)"></i><a class="btn sm" href="#'+(edu?'feed':'admin')+'"><i class="ti ti-x"></i></a></span></div>';
+  h+='<div class="cmp"><div class="l"><input class="in title" value="'+title+'" placeholder="Title">';
+  h+='<div class="ed"><div class="tb"><i class="ti ti-bold"></i><i class="ti ti-italic"></i><i class="ti ti-underline"></i><span class="s"></span><i class="ti ti-list"></i><i class="ti ti-list-numbers"></i><span class="s"></span><i class="ti ti-link"></i><i class="ti ti-photo"></i></div><div class="edb">'+body+'</div></div>';
+  h+='<div class="drop"><i class="ti ti-paperclip"></i> Drop files here or <span class="link">choose files</span> <span class="muted">· PDF or photos, up to 10 files</span></div>';
+  if(!edu)h+='<div class="att" style="max-width:none"><i class="ti ti-file-type-pdf"></i><div style="flex:1">Sign-in procedure v3.pdf <span class="muted">· 240 KB</span></div><i class="ti ti-x" style="font-size:16px;color:var(--t3)"></i></div>';
+  h+='</div><div class="r">';
+  h+='<div class="fl">To</div><div class="chips">'+toChips+'</div>';
+  h+='<div class="muted" style="margin-top:6px;font-size:12px">'+(edu?'Your families: the parents of the children you care for.':'Groups update themselves: whoever joins later reads it too.')+'</div>';
+  if(!edu)h+='<div class="fl">From</div><div class="radio"><span class="dot"></span>'+av('helen',22)+' Helen Clark</div><div class="radio on"><span class="dot"></span>'+av('koolanga',22)+' Koolanga</div>';
+  h+='<div class="fl" style="margin-bottom:0">Options</div>';
+  h+='<div class="opt"><span class="tg'+(edu?'':' on')+'"></span><div class="d">Ask them to confirm'+(edu?'':'<div style="margin-top:6px"><div class="radio"><span class="dot"></span>They have seen it</div><div class="radio on"><span class="dot"></span>They have read and understood it</div></div><div style="display:flex;gap:6px;align-items:center;margin-top:2px"><span class="muted">by</span><input class="in" value="Fri 11/12/2026" style="width:130px;padding:4px 8px"></div>')+'<div class="muted">It shows in their To do until they confirm.</div></div></div>';
+  h+='<div class="opt"><span class="tg'+(edu?'':' on')+'"></span><div class="d">Pin to the top'+(edu?'':'<div style="display:flex;gap:6px;align-items:center;margin-top:6px"><span class="muted">until</span><input class="in" value="Fri 11/12/2026" style="width:130px;padding:4px 8px"></div>')+'</div></div>';
+  h+='<div class="opt"><span class="tg on"></span><div class="d">Likes and comments<div class="muted">On for every update. Turn them off only for this one.</div></div></div>';
+  h+='<div class="opt"><span class="tg'+(edu?' on':'')+'"></span><div class="d">Also send it by email</div></div>';
+  if(!edu)h+='<div class="fl">When</div><div class="radio on"><span class="dot"></span>Publish now</div><div class="radio"><span class="dot"></span>Schedule <span class="muted" style="margin-left:auto">date and time</span></div>';
+  h+='</div></div>';
+  h+='<div class="winfoot"><span class="reach"><i class="ti ti-users"></i>'+(edu?'Reaches 9 families (14 people)':'Reaches 24 people today')+'</span>'
+    +(approval?'<span class="muted" style="max-width:300px;text-align:right">Anna Lee (your coordinator) approves it before it is published.</span>':'')
+    +'<a class="btn" href="#'+(edu?'feed':'admin')+'">Save draft</a><a class="btn pri" href="#'+(edu?'feed':'admin')+'">'+(approval?'<i class="ti ti-send"></i> Send for approval':'<i class="ti ti-send"></i> Publish')+'</a></div></div>';
+  return h;
+}
+
+// ---------- Sent: what I (or Koolanga) sent, as a list (components/list/data-list.tsx) ----------
+var SENT=[
+ ['New sign-in procedure from Monday 7 December','All staff','Koolanga','Published','03/12/2026',[15,24],[9,24]],
+ ['Fees for 2027','All families','Koolanga','Scheduled','04/12/2026',null,null],
+ ['Christmas closure: 24 December to 4 January','Everyone','Koolanga','Published','01/12/2026',[41,58],null],
+ ['Office closed for stocktake on 18 December','All staff','Koolanga (written by Anna Lee)','Scheduled','10/12/2026',null,null],
+ ['First aid refresher: book your place','All staff','Koolanga','Published','27/11/2026',[23,24],[22,24]],
+ ['Parking at the office','All staff','Helen Clark','Ended','12/11/2026',[24,24],null],
+ ['Coordinator visits in December','Educators','Helen Clark','Draft','—',null,null]
+];
+function hd(t,f){return '<th><span class="hd">'+t+'<i class="ti ti-arrows-sort"></i></span><i class="ti ti-filter fi'+(f?' on':'')+'"></i></th>'}
+function meter(v,ok){if(!v)return '<span class="muted">—</span>';var pc=Math.round(v[0]/v[1]*100);return '<span class="meter"><span class="m"><b class="'+(ok?'ok':'')+'" style="width:'+pc+'%"></b></span>'+v[0]+' of '+v[1]+'</span>'}
+function statusPill(s){return s==='Published'?pill('ok',s):s==='Scheduled'?pill('acc',s,'clock'):s==='Waiting for approval'?pill('warn',s):s==='Draft'?pill('mute',s,'pencil'):pill('mute',s)}
+function viewSent(){
+  side.innerHTML=sideFor('admin',false,0);
+  var h='<div class="top"><div><h1>Noticeboard <span class="seg"><a href="#admin">Board</a><a href="#sent" class="on">Sent</a></span></h1><p class="sub">Updates you wrote or that go out as Koolanga: drafts, scheduled, waiting, published and ended.</p></div>'+topRight('HC')+'</div>';
+  h+='<div class="bar"><input class="search" placeholder="Search in every column"><span class="muted"><i class="ti ti-filter"></i> Click a column name to sort it, or the funnel to filter it.</span><span style="margin-left:auto"></span><a class="btn pri" href="#new"><i class="ti ti-plus"></i> New update</a></div>';
+  h+='<div class="card tablecard"><table><tr>'+hd('Title')+hd('To')+hd('From')+hd('Status')+hd('Published')+hd('Seen')+hd('Confirmed')+'</tr>';
+  SENT.forEach(function(r,i){h+='<tr class="cl" onclick="location.hash=\''+'#readers'+'\'"><td style="font-weight:500">'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+statusPill(r[3])+'</td><td>'+r[4]+'</td><td>'+meter(r[5])+'</td><td>'+meter(r[6],true)+'</td></tr>'});
+  h+='</table></div><div class="muted" style="margin-top:8px">7 updates</div>';
+  h+='<div class="help"><i class="ti ti-info-circle"></i><span>Each person sees here what they wrote. Who can publish as Koolanga also sees everything that goes out as Koolanga, whoever wrote it, so a colleague can fix or move a scheduled update. Your own updates waiting for approval show here as "Waiting for approval"; what others send for approval goes to Approvals, not here. An update ends on its "Show until" date or when you end it: it leaves the board but stays searchable.</span></div>';
+  main.innerHTML=h;
+}
+
+// ---------- one update: who has seen it, who confirmed ----------
+var READERS=[
+ ['sarah','Educator','03/12/2026 8:31','03/12/2026 8:33'],['priya','Educator','03/12/2026 8:40','03/12/2026 8:41'],['anna','Coordinator','03/12/2026 8:15','03/12/2026 8:15'],
+ ['ben','Coordinator','03/12/2026 9:02',''],['kate','Educator','',''],['tom','Educator','03/12/2026 10:20',''],['lucy','Assistant','','']
+];
+function viewReaders(){
+  side.innerHTML=sideFor('admin',false,0);
+  var h='<div class="top"><div><a class="link" href="#sent"><i class="ti ti-arrow-left"></i> Sent</a><h1 style="margin-top:6px">New sign-in procedure from Monday 7 December</h1><p class="sub">To All staff · From Koolanga (written by Helen Clark) · Published today, 8:10 · Pinned until Fri 11 Dec · Confirm "read and understood" by Fri 11 Dec</p></div>'+topRight('HC')+'</div>';
+  h+='<div class="bar"><span class="pl p-acc"><i class="ti ti-eye"></i>Seen 15 of 24</span><span class="pl p-ok"><i class="ti ti-checks"></i>Confirmed 9 of 24</span><span style="margin-left:auto"></span><button class="btn"><i class="ti ti-pencil"></i> Edit</button><button class="btn"><i class="ti ti-pin"></i> Unpin</button><button class="btn"><i class="ti ti-player-stop"></i> End now</button><button class="btn danger"><i class="ti ti-trash"></i></button></div>';
+  h+='<div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(420px,35%)"><div>';
+  h+='<div class="bar"><input class="search" placeholder="Search in every column"><span class="fchip">Confirmed: No <i class="ti ti-x"></i></span><span class="link">Clear all</span><span style="margin-left:auto"></span><button class="btn pri"><i class="ti ti-bell-ringing"></i> Remind the 15 who have not confirmed</button></div>';
+  h+='<div class="card tablecard"><table><tr>'+hd('Person')+hd('Role')+hd('Seen')+hd('Confirmed',true)+'</tr>';
+  READERS.filter(function(r){return !r[3]}).forEach(function(r){var p=P[r[0]];h+='<tr><td><span style="display:inline-flex;gap:8px;align-items:center">'+av(r[0],28)+p.n+'</span></td><td>'+r[1]+'</td><td>'+(r[2]||'<span class="muted">Not yet</span>')+'</td><td>'+(r[3]||pill('warn','No'))+'</td></tr>'});
+  h+='</table></div><div class="muted" style="margin-top:8px">15 of 24 people (filtered) · the mockup shows 4 of them</div>';
+  h+='<div class="help"><i class="ti ti-info-circle"></i><span>"Remind" sends one notification (and an email, if the update was sent by email) only to the people in the filtered list. After the "confirm by" date, who has not confirmed shows in red in their To do, and the author gets one To do line: "15 have not confirmed".</span></div>';
+  h+='</div><div>'+card(Object.assign({},SIGNIN,{unread:false,ack:null}))+'</div></div>';
+  main.innerHTML=h;
+}
+
+// ---------- approval: the common Approvals window (base-todo-aprobaciones.md), with the update inside ----------
+function approveWin(){
+  var h='<div class="win" style="width:720px"><div class="winbar"><span style="font-weight:500">Review: Noticeboard update</span><a class="btn sm" href="#admin"><i class="ti ti-x"></i></a></div><div class="winbody">';
+  h+='<div class="muted" style="margin-bottom:12px">Sent by Kate Wilson today, 11:20 · <b style="font-weight:500;color:var(--t2)">To</b> Kate Wilson’s families (8 families) · Ask to confirm: no · Email: yes</div>';
+  h+=card({comOff:true,k:'kate',to:'My families',toIc:'heart',when:'Not published yet',title:'Closed on Friday 11 December',body:['Hello families, I am closed on Friday 11 December (first aid course). Koolanga has a relief educator for you: Maria Rossi, at her home in Bayswater.','Please tell me by Tuesday if your child is coming.']});
+  h+='<div style="margin-top:14px"><div class="fl">Comment <span class="muted" style="font-weight:400">(needed to request changes or reject)</span></div><textarea class="in" style="min-height:60px" placeholder="What needs to change?"></textarea></div>';
+  h+='</div><div class="winfoot"><button class="btn danger" style="margin-right:auto">Reject</button><button class="btn">Request changes</button><a class="btn pri" href="#admin"><i class="ti ti-check"></i> Approve and publish</a></div></div>';
+  return h;
+}
+
+// ---------- To do on Home ----------
+function viewTodo(){
+  side.innerHTML=sideFor('educator',true,2);
+  var h='<div class="top"><div><h1>Good morning, Sarah</h1><p class="sub">Thursday 3 December</p></div>'+topRight('SJ')+'</div>';
+  h+='<div class="grid" style="grid-template-columns:minmax(0,1fr) 380px"><div><div class="card muted" style="min-height:220px;display:flex;align-items:center;justify-content:center">Today (unchanged)</div></div><div><p class="lb"><span>To do</span><span class="muted">3</span></p><div class="card todo">';
+  h+='<div class="row"><div class="ic" style="background:#FAEEDA;color:#854F0B"><i class="ti ti-news"></i></div><div class="t"><p style="font-weight:500">Confirm you have read and understood: New sign-in procedure</p><span class="src"><i class="ti ti-news"></i>Noticeboard · by Fri 11 Dec</span></div><a class="btn sm" href="#feed">Open</a></div>';
+  h+='<div class="row"><div class="ic" style="background:#FAEEDA;color:#854F0B"><i class="ti ti-pill"></i></div><div class="t"><p style="font-weight:500">Medication authority expires: Noah Reid</p><span class="src"><i class="ti ti-pill"></i>Medication</span></div><button class="btn sm">Renew</button></div>';
+  h+='<div class="row"><div class="ic" style="background:#FAEEDA;color:#854F0B"><i class="ti ti-certificate"></i></div><div class="t"><p style="font-weight:500">Upload your CPR certificate</p><span class="src"><i class="ti ti-file-certificate"></i>My Documents</span></div><button class="btn sm">Open</button></div>';
+  h+='</div><div class="help"><i class="ti ti-info-circle"></i><span>Only updates that ask to confirm reach To do. New updates without that only light the number on <b style="font-weight:500">News</b>, at the bottom of the menu.</span></div></div></div>';
+  main.innerHTML=h;
+}
+
+// ---------- routing ----------
+var VIEWS=[
+ ['feed','Educator: board'],['feed-done','… after "I have read it"'],['parent','Family: board'],['admin','Service Admin: board'],['new','New update (Service Admin)'],['new-educator','New update (educator, with approval)'],
+ ['sent','Sent (list)'],['readers','Who has read it'],['approve','Approve (Approvals)'],['todo','To do on Home']
+];
+var side=document.getElementById('side'),main=document.getElementById('main'),ov=document.getElementById('ov');
+function render(){
+  var v=(location.hash||'#feed').slice(1);ov.classList.remove('show');ov.innerHTML='';
+  if(v==='feed')viewFeed(false);
+  else if(v==='feed-done')viewFeed(true);
+  else if(v==='parent')viewParent();
+  else if(v==='admin')viewAdmin();
+  else if(v==='new'){viewAdmin();ov.innerHTML=composer(false,false);ov.classList.add('show')}
+  else if(v==='new-educator'){viewFeed(false);ov.innerHTML=composer(true,true);ov.classList.add('show')}
+  else if(v==='sent')viewSent();
+  else if(v==='readers')viewReaders();
+  else if(v==='approve'){viewAdmin();ov.innerHTML=approveWin();ov.classList.add('show')}
+  else if(v==='todo')viewTodo();
+  else viewFeed(false);
+  document.getElementById('views').innerHTML='<b>Views</b>'+VIEWS.map(function(x){return '<a href="#'+x[0]+'"'+(x[0]===v?' class="on"':'')+'>'+x[1]+'</a>'}).join('');
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',render);render();
+</script>
+</body>
+</html>

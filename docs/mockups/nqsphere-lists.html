@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NQSphere – Lists: sort and filter from the header (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;font-weight:500}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);cursor:pointer}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 32px;min-width:0}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 22px}
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+.search{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px 7px 32px;width:280px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A8984' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 10px center no-repeat}
+.btn{border:1px solid var(--line2);border-radius:8px;padding:7px 12px;font-size:13px;background:#fff;display:inline-flex;gap:6px;align-items:center}
+.btn.dark{background:var(--t1);color:#fff;border-color:var(--t1)}
+.right{margin-left:auto;display:flex;gap:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-height:30px;margin-bottom:10px}
+.fchip{display:inline-flex;align-items:center;gap:6px;background:var(--accbg);color:var(--acc);border-radius:7px;padding:4px 6px 4px 10px;font-size:12.5px}
+.fchip b{font-weight:500}
+.fchip i{cursor:pointer;font-size:14px;opacity:.75}
+.fchip i:hover{opacity:1}
+.clear{font-size:12.5px;color:var(--t3);cursor:pointer;margin-left:4px}
+.clear:hover{color:var(--t1);text-decoration:underline}
+.hint{font-size:12.5px;color:var(--t3)}
+.wrap{background:#fff;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:100%}
+th,td{border-bottom:1px solid var(--line);text-align:left}
+tbody tr:last-child td{border-bottom:0}
+thead th{position:relative;font-weight:400;color:var(--t3);font-size:12px;padding:0 12px;height:40px;white-space:nowrap;user-select:none}
+thead th:first-child{padding-left:20px}
+.hd{display:inline-flex;align-items:center;gap:4px}
+.lbl{cursor:pointer;display:inline-flex;align-items:center;gap:3px;border-radius:6px;padding:4px 6px;margin-left:-6px}
+.lbl:hover{background:var(--bg);color:var(--t1)}
+.lbl .ar{font-size:13px;opacity:0}
+.lbl:hover .ar{opacity:.5}
+.lbl.on{color:var(--t1);font-weight:500}
+.lbl.on .ar{opacity:1;color:var(--acc)}
+.fb{border:0;background:none;cursor:pointer;color:var(--t3);border-radius:6px;padding:3px 4px;display:inline-flex;align-items:center;gap:2px;font:inherit;font-size:11px;opacity:.55}
+th:hover .fb{opacity:1}
+.fb:hover{background:var(--bg);color:var(--t1)}
+.fb.on{opacity:1;color:#fff;background:var(--acc)}
+td{padding:11px 12px;vertical-align:middle}
+td:first-child{padding-left:20px}
+tbody tr:hover td{background:#FAFAF8}
+.who{display:flex;align-items:center;gap:12px}
+.av{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;background:var(--accbg);color:var(--acc);flex:none;font-weight:500}
+.who small{display:block;color:var(--t3);font-size:12px}
+.pill{display:inline-block;border:1px solid var(--line);background:#F6F6F3;border-radius:6px;padding:2px 7px;font-size:12px;color:var(--t2);margin:1px 2px 1px 0}
+.pill.ok{background:var(--okbg);color:var(--ok);border-color:transparent}
+.pill.warn{background:var(--warnbg);color:var(--warn);border-color:transparent}
+.pill.off{background:#EFEFEC;color:var(--t3);border-color:transparent}
+.link{color:var(--acc);font-size:12.5px;text-align:right}
+.muted{color:var(--t2)}
+.red{color:#A32D2D}
+.empty{text-align:center;color:var(--t3);padding:30px}
+.foot{margin-top:9px;font-size:12px;color:var(--t3)}
+.pop{position:absolute;top:38px;left:4px;z-index:20;background:#fff;border:1px solid var(--line2);border-radius:11px;box-shadow:0 10px 30px rgba(0,0,0,.12);width:250px;padding:8px;font-size:13px;color:var(--t1);font-weight:400;white-space:normal;cursor:default}
+.pop .ps{display:flex;gap:4px;padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.pop .ps span{flex:1;text-align:center;border:1px solid var(--line2);border-radius:7px;padding:5px 0;font-size:12px;cursor:pointer;color:var(--t2)}
+.pop .ps span.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.pop label{display:flex;align-items:center;gap:8px;padding:6px 6px;border-radius:7px;cursor:pointer}
+.pop label:hover{background:var(--bg)}
+.pop label input{accent-color:var(--acc);width:15px;height:15px;margin:0}
+.pop label .n{margin-left:auto;color:var(--t3);font-size:12px}
+.pop .pf{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:6px;padding:8px 6px 2px;font-size:12px}
+.pop .pf a{cursor:pointer;color:var(--acc)}
+.pop .pf a.g{color:var(--t3)}
+.pop .box{position:relative;margin-bottom:6px}
+.pop .box input{width:100%;font:inherit;font-size:12.5px;border:1px solid var(--line2);border-radius:7px;padding:6px 8px 6px 28px}
+.pop .box i{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:14px}
+.pop .vals{max-height:230px;overflow:auto}
+.pop .all{font-size:12px;color:var(--acc);cursor:pointer;padding:2px 6px 6px;display:block}
+.pop .none{color:var(--t3);font-size:12px;padding:8px 6px}
+.note{background:var(--hl);border:1px solid #F0DC9A;border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--t2);margin-bottom:18px;max-width:980px;line-height:1.5}
+.note b{color:var(--t1);font-weight:500}
+.parts{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.parts a{font-size:12px;color:var(--t2);border:1px dashed var(--line2);border-radius:7px;padding:3px 9px;text-decoration:none}
+.parts a:hover{color:var(--t1);border-color:var(--t2)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo"><i class="ti ti-sphere"></i></span>Koolanga</div>
+    <div class="nv"><i class="ti ti-home"></i>Home</div>
+    <div class="nv"><i class="ti ti-checklist"></i>To do</div>
+    <div class="nv" data-go="approvals"><i class="ti ti-circle-check"></i>Approvals</div>
+    <div class="sec">Master Data</div>
+    <div class="nv" data-go="team"><i class="ti ti-users"></i>The Team</div>
+    <div class="nv"><i class="ti ti-mood-kid"></i>Children</div>
+    <div class="nv"><i class="ti ti-users-group"></i>Parents</div>
+  </aside>
+
+  <main class="main">
+    <div class="note"><b>Mockup (Option), version 2: every column sorts and filters the same way.</b>
+      Click a column name to sort it (A → Z, then Z → A, then back to the list's usual order). The <i class="ti ti-filter"></i> of any column opens the same window: sort, a box to type part of a value, and the values that are in the list with how many rows have each one. Typing narrows the values and filters the list at once ("contains"); ticking picks exact values. Dates show as months. The search box at the top looks in every column. What is filtered shows above the table as chips. If you open a person and come back, the list is as you left it.
+    </div>
+    <div class="parts">
+      <a href="#list">#list</a><a href="#filter">#filter (Name, 44 names, typing "an")</a><a href="#active">#active (several filters on)</a><a href="#dates">#dates (Approvals, a date column)</a>
+    </div>
+
+    <h1 id="title"></h1>
+    <p class="sub" id="sub"></p>
+
+    <div class="bar">
+      <input id="q" class="search">
+      <div class="right" id="buttons"></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="wrap"><table id="t"></table></div>
+    <div class="foot" id="foot"></div>
+  </main>
+</div>
+
+<script>
+const TODAY = new Date("2026-12-05");
+const d = (s) => new Date(s);
+const fmt = (x) => x.toLocaleDateString("en-AU", { day: "2-digit", month: "2-digit", year: "numeric" });
+const month = (x) => x.toLocaleDateString("en-AU", { month: "long", year: "numeric" });
+const daysAgo = (x) => Math.round((TODAY - x) / 864e5);
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+
+const base = [
+  ["Adriana Wood",["Educator"],"Active","2026-11-20"],
+  ["Helen Clark",["Coordinator"],"Invited","2026-11-28"],
+  ["Koolanga Admin",["Service Admin"],"Active","2026-10-02"],
+  ["Louella Ray",["Coordinator"],"Invited","2026-11-28"],
+  ["Chloe Smith",["Educator","Relief Educator"],"Active","2026-11-22"],
+  ["Dana Khan",["Assistant"],"Active","2026-11-23"],
+  ["Grace Jones",["Assistant"],"Invited","2026-12-02"],
+  ["Hana Kelly",["Relief Educator"],"Active","2026-11-25"],
+  ["Isla Murray",["Educator"],"Archived","2026-10-15"],
+  ["Jade Lee",["Coordinator","Educator"],"Active","2026-10-20"],
+  ["Mia Torres",["Service Admin","Coordinator"],"Active","2026-10-03"],
+];
+const first = ["Anna","Bella","Diana","Ella","Fatima","Hannah","Joanne","Kira","Lena","Maya","Nora","Olivia","Priya","Quinn","Rosa","Sara","Tara","Ursula","Vanessa","Wendy","Yasmin","Zara","Leanne","Brianna","Shannon","Danielle","Megan","Tanya","Ruby","Gina","Holly","Ivy","Jana"];
+const last = ["Nguyen","Brown","Patel","Jones","Kelly","Morgan","Hart","Byrne","Silva","Reid","Ford"];
+first.forEach((f, i) => base.push([`${f} ${last[i % last.length]}`, ["Educator"], i % 6 === 0 ? "Invited" : "Active", `2026-${i % 3 === 0 ? "10" : "11"}-${String(2 + (i % 27)).padStart(2, "0")}`]));
+const team = base.map(([name, roles, status, added]) => ({ name, email: name.split(" ")[0].toLowerCase() + "@koolanga.org", roles, status, added: d(added) }));
+
+const approvals = [
+  ["Medical Condition plan · Noah","Medical Conditions","Adriana Wood","2026-12-04"],
+  ["Risk Assessment · Pool at home","Risk Assessments","Bella Brown","2026-12-03"],
+  ["Incident report · Scraped knee","Incident","Chloe Smith","2026-11-29"],
+  ["Medication · Ventolin","Medication","Adriana Wood","2026-11-27"],
+  ["Support Plan · Ava","Support Plans","Fatima Jones","2026-11-12"],
+  ["Risk Assessment · New dog","Risk Assessments","Hana Kelly","2026-11-30"],
+  ["Court Order · Liam","Court Order","Jade Lee","2026-10-30"],
+  ["Medical Condition plan · Zoe","Medical Conditions","Bella Brown","2026-12-05"],
+].map(([what, kind, from, sent]) => ({ what, kind, from, sent: d(sent) }));
+
+const TONE = { Active: "ok", Invited: "warn", Archived: "off" };
+// Each column only says how to read its values (to filter and search), how to sort and how to show itself.
+const LISTS = {
+  team: {
+    title: "The Team", sub: "Everyone who works in the service.", noun: ["person", "people"],
+    buttons: '<span class="btn"><i class="ti ti-link"></i>Who works with whom</span><span class="btn dark"><i class="ti ti-user-plus"></i>Add person</span>',
+    rows: team, usual: { k: "name", dir: 1 },
+    cols: [
+      { k: "name", label: "Name", values: (r) => [r.name], extra: (r) => r.email, sort: (r) => r.name, cell: (r) => `<div class="who"><span class="av">${r.name.split(" ").map((x) => x[0]).join("").slice(0, 2)}</span><div>${r.name}<small>${r.email}</small></div></div>` },
+      { k: "roles", label: "Roles", values: (r) => r.roles, sort: (r) => r.roles.join(), cell: (r) => r.roles.map((x) => `<span class="pill">${x}</span>`).join("") },
+      { k: "status", label: "Status", values: (r) => [r.status], sort: (r) => r.status, cell: (r) => `<span class="pill ${TONE[r.status]}">${r.status}</span>` },
+      { k: "added", label: "Added", date: (r) => r.added, values: (r) => [month(r.added)], extra: (r) => fmt(r.added), sort: (r) => +r.added, cell: (r) => `<span class="muted">${fmt(r.added)}</span>` },
+      { k: "act", label: "", cell: (r) => (r.status === "Invited" ? '<div class="link">Resend invitation</div>' : "") },
+    ],
+  },
+  approvals: {
+    title: "Approvals", sub: "Requests waiting for you.", noun: ["request", "requests"],
+    buttons: "", rows: approvals, usual: { k: "sent", dir: 1 },
+    cols: [
+      { k: "what", label: "What", values: (r) => [r.what], sort: (r) => r.what, cell: (r) => r.what },
+      { k: "kind", label: "Type", values: (r) => [r.kind], sort: (r) => r.kind, cell: (r) => `<span class="pill">${r.kind}</span>` },
+      { k: "from", label: "From", values: (r) => [r.from], sort: (r) => r.from, cell: (r) => `<span class="muted">${r.from}</span>` },
+      { k: "sent", label: "Sent", date: (r) => r.sent, values: (r) => [month(r.sent)], extra: (r) => fmt(r.sent), sort: (r) => +r.sent, cell: (r) => { const n = daysAgo(r.sent); return `<span class="${n >= 3 ? "red" : "muted"}">${fmt(r.sent)}</span> <span class="hint">· ${n === 0 ? "today" : n + " days ago"}</span>`; } },
+      { k: "act", label: "", cell: () => '<div class="link">Open</div>' },
+    ],
+  },
+};
+
+let cur = "team";
+const st = {}; // per list: { sort, filters: { col: { text, picked:Set } }, open }
+const S = () => (st[cur] ??= { sort: null, filters: {}, open: null });
+const L = () => LISTS[cur];
+const cols = () => L().cols.filter((c) => c.values);
+
+function colPasses(c, r, f) {
+  if (!f) return true;
+  const vals = c.values(r);
+  if (f.text && !vals.some((v) => v.toLowerCase().includes(f.text.toLowerCase()))) return false;
+  if (f.picked.size && !vals.some((v) => f.picked.has(v))) return false;
+  return true;
+}
+// The search at the top looks in EVERY column (and what a column shows under its value, like the email).
+function searchPasses(r) {
+  const q = document.getElementById("q").value.trim().toLowerCase();
+  if (!q) return true;
+  return cols().some((c) => [...c.values(r), c.extra ? c.extra(r) : ""].join(" ").toLowerCase().includes(q));
+}
+function passes(r, skip) {
+  return searchPasses(r) && cols().every((c) => c.k === skip || colPasses(c, r, S().filters[c.k]));
+}
+function shown() {
+  const s = S().sort ?? L().usual, col = L().cols.find((c) => c.k === s.k);
+  return L().rows.filter((r) => passes(r)).sort((a, b) => {
+    const x = col.sort(a), y = col.sort(b);
+    return (typeof x === "number" ? x - y : String(x).localeCompare(String(y))) * s.dir;
+  });
+}
+const F = (k) => (S().filters[k] ??= { text: "", picked: new Set() });
+const active = (k) => { const f = S().filters[k]; return !!f && (f.text || f.picked.size); };
+
+function valueList(c) {
+  const f = S().filters[c.k], text = (f?.text ?? "").toLowerCase();
+  const counts = new Map(), when = new Map();
+  L().rows.forEach((r) => c.values(r).forEach((v) => { counts.has(v) || counts.set(v, 0); if (c.date) when.set(v, +c.date(r)); }));
+  L().rows.filter((r) => passes(r, c.k)).forEach((r) => c.values(r).forEach((v) => counts.set(v, counts.get(v) + 1)));
+  let vals = [...counts].filter(([v]) => !text || v.toLowerCase().includes(text));
+  vals.sort(c.date ? (a, b) => when.get(b[0]) - when.get(a[0]) : (a, b) => a[0].localeCompare(b[0]));
+  if (!vals.length) return '<div class="none">No value contains that.</div>';
+  return vals.map(([v, n]) => `<label><input type="checkbox" ${f?.picked.has(v) ? "checked" : ""} onchange="toggle('${c.k}','${esc(v).replace(/'/g, "\\'")}')">${esc(v)}<span class="n">${n}</span></label>`).join("");
+}
+function popover(c) {
+  const s = S(), f = s.filters[c.k];
+  const sorted = s.sort && s.sort.k === c.k ? s.sort.dir : 0;
+  const [up, down] = c.date ? ["Oldest first", "Newest first"] : ["A → Z", "Z → A"];
+  return `<div class="pop" onclick="event.stopPropagation()">
+    <div class="ps"><span class="${sorted === 1 ? "on" : ""}" onclick="setSort('${c.k}',1)">${up}</span><span class="${sorted === -1 ? "on" : ""}" onclick="setSort('${c.k}',-1)">${down}</span></div>
+    <div class="box"><i class="ti ti-search"></i><input id="pq" placeholder="Type part of a ${c.label.toLowerCase()}" value="${esc(f?.text ?? "")}" oninput="typeIn('${c.k}',this.value)"></div>
+    <div class="vals" id="vals">${valueList(c)}</div>
+    <div class="pf"><a class="g" onclick="clearCol('${c.k}')">Clear</a><a onclick="closePop()">Done</a></div></div>`;
+}
+function chipText(f) {
+  return [f.text && `contains "${esc(f.text)}"`, f.picked.size && [...f.picked].map(esc).join(", ")].filter(Boolean).join(" and ");
+}
+function renderBody() {
+  const l = L(), rows = shown();
+  let h = "";
+  rows.forEach((r) => { h += "<tr>" + l.cols.map((c) => `<td>${c.cell(r)}</td>`).join("") + "</tr>"; });
+  if (!rows.length) h += `<tr><td class="empty" colspan="${l.cols.length}">Nothing matches. <span class="clear" onclick="clearAll()">Clear filters and search</span></td></tr>`;
+  document.getElementById("tb").innerHTML = h;
+
+  let chips = "";
+  cols().forEach((c) => { if (active(c.k)) chips += `<span class="fchip">${c.label}: <b>${chipText(S().filters[c.k])}</b><i class="ti ti-x" onclick="clearCol('${c.k}')"></i></span>`; });
+  const q = document.getElementById("q").value.trim();
+  if (q) chips += `<span class="fchip">Search: <b>${esc(q)}</b><i class="ti ti-x" onclick="document.getElementById('q').value='';render()"></i></span>`;
+  document.getElementById("chips").innerHTML = chips ? chips + '<span class="clear" onclick="clearAll()">Clear all</span>' : '<span class="hint">Click a column name to sort it, or <i class="ti ti-filter"></i> to filter it.</span>';
+  const total = l.rows.length, s = S();
+  document.getElementById("foot").textContent = `${rows.length} of ${total} ${total === 1 ? l.noun[0] : l.noun[1]}` + (s.sort ? ` · sorted by ${l.cols.find((c) => c.k === s.sort.k).label}` : "");
+  document.querySelectorAll("thead .fb").forEach((b) => {
+    const k = b.dataset.k, f = s.filters[k];
+    b.classList.toggle("on", !!active(k));
+    b.innerHTML = '<i class="ti ti-filter"></i>' + (f && f.picked.size ? f.picked.size : "");
+  });
+}
+function render() {
+  const l = L(), s = S();
+  document.getElementById("title").textContent = l.title;
+  document.getElementById("sub").textContent = l.sub;
+  document.getElementById("q").placeholder = "Search in every column";
+  document.getElementById("buttons").innerHTML = l.buttons;
+  document.querySelectorAll(".nv[data-go]").forEach((n) => n.classList.toggle("on", n.dataset.go === cur));
+  let h = "<thead><tr>";
+  l.cols.forEach((c) => {
+    if (!c.values) { h += "<th></th>"; return; }
+    const on = s.sort && s.sort.k === c.k;
+    const ar = on ? (s.sort.dir === 1 ? "ti-arrow-up" : "ti-arrow-down") : "ti-arrows-sort";
+    h += `<th><span class="hd"><span class="lbl ${on ? "on" : ""}" onclick="cycle('${c.k}')" title="Sort">${c.label}<i class="ti ${ar} ar"></i></span><button class="fb" data-k="${c.k}" onclick="event.stopPropagation();openPop('${c.k}')" title="Filter"></button></span>${s.open === c.k ? popover(c) : ""}</th>`;
+  });
+  document.getElementById("t").innerHTML = h + '</tr></thead><tbody id="tb"></tbody>';
+  renderBody();
+}
+function cycle(k) { const s = S(); s.sort = !s.sort || s.sort.k !== k ? { k, dir: 1 } : s.sort.dir === 1 ? { k, dir: -1 } : null; render(); }
+function setSort(k, dir) { S().sort = { k, dir }; render(); }
+function openPop(k) { S().open = S().open === k ? null : k; render(); const i = document.getElementById("pq"); if (i) i.focus(); }
+function closePop() { S().open = null; render(); }
+// Typing filters the list at once and narrows the values; the box keeps the focus.
+function typeIn(k, v) { F(k).text = v; document.getElementById("vals").innerHTML = valueList(L().cols.find((c) => c.k === k)); renderBody(); }
+function toggle(k, v) { const p = F(k).picked; p.has(v) ? p.delete(v) : p.add(v); document.getElementById("vals").innerHTML = valueList(L().cols.find((c) => c.k === k)); renderBody(); }
+function clearCol(k) { delete S().filters[k]; render(); }
+function clearAll() { S().filters = {}; document.getElementById("q").value = ""; S().open = null; render(); }
+document.addEventListener("click", () => { if (S().open) closePop(); });
+document.getElementById("q").addEventListener("input", renderBody);
+document.querySelectorAll(".nv[data-go]").forEach((n) => n.addEventListener("click", () => { cur = n.dataset.go; render(); }));
+
+function fromHash() {
+  const h = location.hash.slice(1);
+  for (const k in st) delete st[k];
+  document.getElementById("q").value = "";
+  cur = h === "dates" ? "approvals" : "team";
+  if (h === "filter") { F("name").text = "an"; S().open = "name"; }
+  if (h === "active") { F("roles").picked = new Set(["Coordinator", "Educator"]); F("status").picked = new Set(["Invited"]); F("name").text = "a"; S().sort = { k: "added", dir: -1 }; }
+  if (h === "dates") { F("sent").picked = new Set(["December 2026"]); S().open = "sent"; }
+  render();
+  if (S().open) { const i = document.getElementById("pq"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+}
+window.addEventListener("hashchange", fromHash);
+fromHash();
+</script>
+</body>
+</html>

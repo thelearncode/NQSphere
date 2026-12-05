@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koolanga – Children and Parents (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);white-space:nowrap;cursor:pointer;text-decoration:none}
+.nv:hover{background:#F1F0EC}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--warnbg);color:var(--warn)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 32px;max-width:1280px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:20px}
+h1{font-size:24px;font-weight:500;margin:0;display:flex;align-items:center;gap:10px}
+.sub{color:var(--t2);margin:4px 0 0}
+.icons{display:flex;gap:18px;align-items:center;color:var(--t2);font-size:22px}
+.me{width:34px;height:34px;border-radius:50%;background:#EDECE7;font-size:13px;display:flex;align-items:center;justify-content:center;color:var(--t1)}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--t2);font-size:13px;margin-bottom:10px;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.muted{color:var(--t3);font-size:13px}
+.link{color:var(--acc);font-size:13px;cursor:pointer;text-decoration:none}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.pl i{font-size:14px}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+.av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:500;flex:none}
+.help{background:#FAFAF8;border-radius:8px;padding:9px 12px;font-size:12.5px;color:var(--t2);margin-top:14px;display:flex;gap:8px;line-height:1.5}
+.help i{font-size:16px;color:var(--t3)}
+.help b{font-weight:500;color:var(--t1)}
+.pp{display:flex;gap:10px;align-items:center}
+/* list (components/list/data-list.tsx look) */
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.search{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px 7px 32px;width:260px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A8984' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 10px center no-repeat}
+.tog{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px;background:#fff}
+.tog span{padding:6px 12px;cursor:pointer;color:var(--t2)}
+.tog span.on{background:var(--t1);color:#fff}
+.wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:100%}
+th,td{border-bottom:1px solid var(--line);text-align:left}
+tbody tr:last-child td{border-bottom:0}
+thead th{font-weight:400;color:var(--t3);font-size:12px;padding:0 12px;height:40px;white-space:nowrap;background:#fff}
+thead th:first-child,td:first-child{padding-left:20px}
+.hd{display:inline-flex;align-items:center;gap:4px}
+.lbl{display:inline-flex;align-items:center;gap:3px;border-radius:6px;padding:4px 6px;margin-left:-6px;cursor:pointer}
+.lbl .ar{font-size:13px;opacity:0}
+.lbl.on{color:var(--t1);font-weight:500}.lbl.on .ar{opacity:1;color:var(--acc)}
+.fb{border:0;background:none;color:var(--t3);border-radius:6px;padding:3px 4px;display:inline-flex;font-size:11px;opacity:.55}
+td{padding:11px 12px;vertical-align:middle}
+tbody tr.cl{cursor:pointer}
+tbody tr.cl:hover td{background:#FAFAF8}
+.foot{margin-top:9px;font-size:12px;color:var(--t3)}
+.dots{color:var(--t3);font-size:18px}
+/* child file */
+.cf{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:22px;align-items:start}
+.slabel{font-size:13px;color:var(--t2);margin:26px 0 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.slabel:first-child{margin-top:0}
+.slabel .r{display:flex;gap:8px;align-items:center}
+.know{border-radius:14px;border:1px solid #F1C9C9;background:#FFF8F8;padding:4px 0;margin-bottom:4px}
+.know .k{display:flex;gap:12px;align-items:flex-start;padding:11px 18px;border-top:1px solid #F6DADA;font-size:13px}
+.know .k:first-child{border-top:0}
+.know .k i{font-size:20px;flex:none;margin-top:1px}
+.know .k b{font-weight:500}
+.know .k .t{flex:1;line-height:1.5}
+.know .k.w{background:#FFFBF2}
+.rec{display:flex;align-items:center;gap:12px;padding:12px 20px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.rec:first-child{border-top:0}
+.rec.go{cursor:pointer}.rec.go:hover{background:#FAFAF8}
+.rec>i:first-child{font-size:20px;color:var(--t3);width:22px;text-align:center}
+.rec .t{flex:1;min-width:0}
+.rec .t b{font-weight:500;display:block}
+.rec .t span{font-size:12.5px;color:var(--t2)}
+.rec.off{opacity:.55}
+.rec .chev{color:var(--t3);font-size:18px}
+.grp{font-size:11.5px;color:var(--t3);padding:10px 20px 2px;text-transform:uppercase;letter-spacing:.04em;border-top:1px solid var(--line)}
+.grp:first-child{border-top:0}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.kv:first-child{border-top:0}
+.kv>span:first-child{color:var(--t3)}
+.ppl td{padding:10px 8px}
+.ppl th{padding:0 8px;text-align:center}
+.ppl th:first-child,.ppl th:nth-child(2){text-align:left}
+.ppl td.c{text-align:center}
+.yes{color:var(--ok);font-size:17px}
+.no{color:#CFCDC5;font-size:15px}
+.never{color:var(--bad);font-size:17px}
+tr.restr td{background:#FFF8F8}
+.day{display:inline-flex;width:24px;height:22px;border-radius:6px;align-items:center;justify-content:center;font-size:11px;background:#F1F0EC;color:var(--t3);margin-right:2px}
+.day.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.strip{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 22px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.sb{display:inline-flex;align-items:center;gap:7px;font-size:13px;padding:7px 12px;border-radius:9px;border:1px solid var(--line2);background:#fff;color:var(--t1);text-decoration:none;cursor:pointer;white-space:nowrap}
+.sb:hover{background:#F1F0EC}
+.sb i{font-size:17px;color:var(--t2)}
+.sb.on{background:var(--t1);border-color:var(--t1);color:#fff}.sb.on i{color:#fff}
+.sb.off{color:var(--t3);background:#FAFAF8;border-style:dashed;cursor:default}.sb.off i{color:#C9C7BF}
+.bd{font-size:11px;font-weight:500;border-radius:9px;padding:1px 7px;margin-left:1px}
+.bd-bad{background:var(--badbg);color:var(--bad)}.bd-warn{background:var(--warnbg);color:var(--warn)}.bd-mute{background:#F1F0EC;color:var(--t2)}
+.sb.on .bd{background:rgba(255,255,255,.2);color:#fff}
+.photo{width:64px;height:64px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:500}
+/* windows and the sheet */
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:none;align-items:flex-start;justify-content:center;padding:36px 20px;overflow:auto;z-index:5}
+.ov.show{display:flex}
+.win{background:#fff;border-radius:16px;width:760px;box-shadow:0 20px 60px rgba(0,0,0,.18);overflow:hidden}
+.win.wide{width:960px}
+.winbar{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:#FAFAF8;gap:10px}
+.winfoot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);background:#FAFAF8;align-items:center}
+.wbody{padding:20px 24px}
+.sr{display:grid;grid-template-columns:200px 1fr;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sr>span:first-child{color:var(--t2)}
+.req:after{content:" *";color:var(--bad)}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:100%;background:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);border-radius:8px;padding:5px 11px;font-size:13px;background:#fff}
+.chip.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.box{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--line2);flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.box.on{background:var(--t1);border-color:var(--t1);color:#fff}
+.tickl{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.tickl:first-child{border-top:0}
+.tickl small{display:block;color:var(--t3);font-size:12px;margin-top:2px}
+.found{border:1px solid var(--acc);background:var(--accbg);border-radius:10px;padding:10px 14px;display:flex;gap:12px;align-items:center;font-size:13px;margin:10px 0}
+/* to do */
+.todo .row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.todo .row:first-of-type{border-top:0}
+.todo .ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.todo .t{flex:1;min-width:0}
+.todo p{margin:0}
+/* mockup only */
+.note{background:var(--hl);border:1px solid #F0DC9A;border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--t2);margin-bottom:18px;line-height:1.5}
+.note b{color:var(--t1);font-weight:500}
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.08);display:flex;gap:4px;flex-wrap:wrap;max-width:660px;z-index:9;align-items:center}
+.views b{font-weight:500;color:var(--t3);margin-right:4px}
+.views a{color:var(--t2);text-decoration:none;padding:3px 8px;border-radius:6px}
+.views a.on{background:var(--accbg);color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="ov" id="ov"></div>
+<div class="views" id="views"></div>
+
+<script>
+// Proposal of 05/12/2026 (docs/base-ninos-padres.md). Everything here is an Option until Irene decides.
+// "Today" is Thursday 03/12/2026. Educators: Sarah Jones and Priya Patel. Coordinator: Anna Lee. Service Admin: Helen Clark.
+
+// ---------- menus (simplified) ----------
+function nav(i,l,k,on,n,href){return '<a class="nv'+(on&&on===k?' on':'')+'"'+(href?' href="'+href+'"':'')+'><i class="ti ti-'+i+'"></i>'+l+(n?'<span class="n">'+n+'</span>':'')+'</a>'}
+function brand(){return '<div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>'}
+function adminSide(on){return brand()+nav('home','Home','home',on,4,'#todo')+nav('calendar','Calendar')+nav('checkbox','Approvals')
+  +'<div class="sec">Master Data</div>'+nav('users-group','The Team')+nav('file-certificate','Documents')+nav('mood-kid','Children','ch',on,null,'#list')+nav('users','Parents','pa',on,null,'#parents')+nav('forms','Forms')}
+function educatorSide(on){return brand()+nav('home','Home')+nav('calendar','Calendar')
+  +'<div class="sec">Care</div>'+nav('heart-rate-monitor','Medical Conditions')+nav('pill','Medication')+nav('clock','Daily Routine')
+  +'<div class="sec">Master Data</div>'+nav('mood-kid','Children','ch',on,null,'#educator')+nav('users','Parents','pa',on)+nav('home-2','My Home')+nav('file-text','My Documents')}
+function assistantSide(on){return brand()+nav('home','Home')+nav('calendar','Calendar')
+  +'<div class="sec">Master Data</div>'+nav('mood-kid','Children','ch',on,null,'#assistant')+nav('file-text','My Documents')}
+function topRight(me){return '<div class="icons"><i class="ti ti-bell"></i><div class="me">'+me+'</div></div>'}
+function pill(t,x,ic){return '<span class="pl p-'+t+'">'+(ic?'<i class="ti ti-'+ic+'"></i>':'')+x+'</span>'}
+function av(i,c,s){s=s||32;return '<span class="av" style="width:'+s+'px;height:'+s+'px;font-size:'+Math.round(s*.36)+'px;background:'+c+'">'+i+'</span>'}
+function th(l,on,cls){return '<th'+(cls?' class="'+cls+'"':'')+'><span class="hd"><span class="lbl'+(on?' on':'')+'">'+l+'<i class="ti ti-arrow-up ar"></i></span><span class="fb"><i class="ti ti-filter"></i></span></span></th>'}
+function days(d){return ['M','T','W','T','F'].map(function(x,i){return '<span class="day'+(d.indexOf(i)>=0?' on':'')+'">'+x+'</span>'}).join('')}
+
+// ---------- the children ----------
+// alerts: [tone, text, icon] from the Care modules (Medical Conditions, Court Order...) and the dietary question
+var C=[
+ {k:'leo',n:'Leo Brown',i:'LB',c:'#C27A8E',age:'3 y 4 m',ed:'Sarah Jones',d:[0,1,3],st:['ok','Active'],al:[['bad','Anaphylaxis','alert-triangle'],['warn','No nuts','salad']],par:'Kate Brown, Mark Brown',app:['ok','2 of 2']},
+ {k:'ruby',n:'Ruby Brown',i:'RB',c:'#D0A35C',age:'1 y 9 m',ed:'Sarah Jones',d:[0,1,3],st:['ok','Active'],al:[],par:'Kate Brown, Mark Brown',app:['ok','2 of 2']},
+ {k:'mia',n:'Mia Chen',i:'MC',c:'#7E9BB8',age:'4 y 1 m',ed:'Sarah Jones',d:[1,2,4],st:['ok','Active'],al:[['bad','Diabetes type 1','alert-triangle']],par:'Lin Chen',app:['ok','1 of 1']},
+ {k:'noah',n:'Noah Reid',i:'NR',c:'#8DA67E',age:'2 y 7 m',ed:'Sarah Jones',d:[2,3,4],st:['ok','Active'],al:[['warn','Asthma','lungs']],par:'Jess Reid, Tom Reid',app:['warn','1 of 2']},
+ {k:'ava',n:'Ava Smith',i:'AS',c:'#9A8F7A',age:'3 y 0 m',ed:'Priya Patel',d:[0,1,2,3,4],st:['ok','Active'],al:[['bad','Court order','gavel']],par:'Rachel Smith',app:['ok','1 of 1']},
+ {k:'jack',n:'Jack Taylor',i:'JT',c:'#6F8FA6',age:'4 y 6 m',ed:'Priya Patel',d:[0,2,4],st:['warn','Leaving 19/12'],al:[['bad','Epilepsy','alert-triangle']],par:'Sam Taylor',app:['mute','0 of 1']},
+ {k:'emma',n:'Emma White',i:'EW',c:'#B58AC2',age:'2 y 2 m',ed:'Sarah Jones',d:[0,4],st:['acc','Starts 12/01/2027'],al:[],par:'—',app:['mute','—']}
+];
+
+// ---------- the people of Leo (Reg 160: one row per adult, with what each one may do) ----------
+// p: parent or guardian, e: emergency contact, c: can collect, m: consent to medical treatment, med: authorise medication, o: authorise outings
+var P=[
+ {n:'Kate Brown',i:'KB',col:'#C9876C',rel:'Mother',ph:'0412 345 678',lives:true,p:1,e:1,c:1,m:1,med:1,o:1,app:['ok','In the app']},
+ {n:'Mark Brown',i:'MB',col:'#7E9BB8',rel:'Father',ph:'0423 456 789',lives:false,p:1,e:1,c:1,m:1,med:1,o:1,app:['ok','In the app']},
+ {n:'Joan Miller',i:'JM',col:'#8DA67E',rel:'Grandmother',ph:'0434 567 890',lives:false,p:0,e:1,c:1,m:0,med:0,o:0,app:['mute','—']}
+];
+var PA=P.concat([{n:'Sophie Lane',i:'SL',col:'#B58AC2',rel:'Family friend',ph:'0445 678 901',lives:false,p:0,e:0,c:1,m:0,med:0,o:0,app:['mute','—']}]);
+
+// The Care, Safety and Learning menus of a child. built: false = shown greyed with "Not built yet" (ready for when it is).
+var REC=[
+ ['Care',[
+  ['heart-rate-monitor','Medical Conditions','Anaphylaxis (peanuts) · plan signed 14/10/2026 · renew 14/10/2027','ok',false],
+  ['puzzle','Individual Support','No plan','',false],
+  ['clipboard-list','Parent Requirements','1 signed · "Sleep on his side"','',false],
+  ['gavel','Court Order','No court order','',false],
+  ['pill','Medication','EpiPen Jr · expires 02/2027 · authorised by Kate','',false],
+  ['clock','Daily Routine','Today: arrived 8:10, morning tea, nap 12:30–14:00','',false]]],
+ ['Safety',[
+  ['shield-check','Risk Assessments','Pool and water · Farm excursion 10/12: waiting for Kate to sign','warn',false],
+  ['flame','Emergency','2 drills this year · last 12/11/2026','',false],
+  ['first-aid-kit','Incidents','1 this year · bumped head 02/09/2026, signed by Kate','',false]]],
+ ['Child Learning',[
+  ['refresh','Planning Cycle','3 observations this month','',false],
+  ['message-circle','The Voice of the Child','"I like the red truck"','',false],
+  ['chart','Reporting','Term 4 report · draft','',false]]],
+ ['Documents',[
+  ['file-certificate','Immunisation history statement','Up to date · checked 01/07/2026','',false],
+  ['file-text','Birth certificate','Checked 15/02/2025','',false]]]
+];
+
+// ---------- views ----------
+function noteBox(h){return '<div class="note">'+h+'</div>'}
+
+function childrenList(mode){
+  var rows=mode==='educator'?C.filter(function(c){return c.ed==='Sarah Jones'}):mode==='assistant'?C.filter(function(c){return c.ed==='Sarah Jones'}):C;
+  var h='<div class="bar"><input class="search" placeholder="Search in every column"><span class="tog"><span class="on">Current</span><span>Starting (1)</span><span>Left (4)</span></span>'
+   +(mode==='admin'?'<span style="margin-left:auto"></span><button class="btn"><i class="ti ti-printer"></i> Print the list</button><a class="btn pri" href="#add"><i class="ti ti-plus"></i> Add a child</a>':'')+'</div>';
+  h+='<div class="wrap"><table><thead><tr>'+th('Name',true)+th('Age')+(mode==='admin'?th('Educator'):'')+th('Days')+th('Needs to know')+th('Parents')+(mode!=='assistant'?th('In the app'):'')+th('Status')+'</tr></thead><tbody>';
+  rows.forEach(function(c){
+    var go=mode==='assistant'?'#assistant-child':(c.k==='leo'?(mode==='educator'?'#educator-child':'#child'):'');
+    h+='<tr class="cl"'+(go?' onclick="location.hash=\''+go+'\'"':'')+'><td><div class="pp">'+av(c.i,c.c)+'<span style="font-weight:500">'+c.n+'</span></div></td><td>'+c.age+'</td>'
+     +(mode==='admin'?'<td>'+c.ed+'</td>':'')+'<td style="white-space:nowrap">'+days(c.d)+'</td><td><div class="chips">'+(c.al.length?c.al.map(function(a){return pill(a[0],a[1],a[2])}).join(''):'<span class="muted">—</span>')+'</div></td>'
+     +'<td style="color:var(--t2)">'+c.par+'</td>'+(mode!=='assistant'?'<td>'+pill(c.app[0],c.app[1])+'</td>':'')+'<td>'+pill(c.st[0],c.st[1])+'</td></tr>';
+  });
+  h+='</tbody></table></div><div class="foot">'+rows.length+' children · click a column to sort it, the funnel to filter it</div>';
+  return h;
+}
+
+function viewList(){
+  document.getElementById('side').innerHTML=adminSide('ch');
+  main.innerHTML='<div class="top"><div><h1>Children</h1><p class="sub">Every child of Koolanga, with their educator and their days.</p></div>'+topRight('HC')+'</div>'
+   +noteBox('<b>Service Admin (Helen).</b> The same list for everybody (<code>data-list</code>): the coordinator sees the children of her educators, the educator hers, with the same columns. <b>Needs to know</b> comes from the Care menus (Medical Conditions, Court Order) and the dietary question; each menu adds its own when it is built. Click <b>Leo Brown</b>.')
+   +childrenList('admin');
+}
+
+function knowBox(full){
+  return '<div class="know">'
+   +'<div class="k"><i class="ti ti-alert-triangle" style="color:var(--bad)"></i><div class="t"><b>Anaphylaxis to peanuts.</b> EpiPen Jr in the red bag, kitchen top shelf. If his lips swell or he struggles to breathe: EpiPen, call 000, then Kate.'+(full?' <a class="link" href="#child-medical">Medical plan</a>':'')+'</div></div>'
+   +'<div class="k w"><i class="ti ti-salad" style="color:var(--warn)"></i><div class="t"><b>No nuts</b> in any food, also at the park.</div></div>'
+   +'</div>';
+}
+
+function peopleTable(edit,view){
+  var cols=[['p','Parent or guardian'],['e','Emergency contact'],['c','Can collect'],['m','Medical treatment'],['med','Medication'],['o','Outings']];
+  var h='<div class="wrap"><table class="ppl"><thead><tr><th>Name</th><th>Phone</th>'+cols.map(function(x){return '<th title="'+x[1]+'">'+x[1].replace(' or guardian','').replace(' contact','')+'</th>'}).join('')+(view?'':'<th>App</th>')+(edit?'<th></th>':'')+'</tr></thead><tbody>';
+  P.forEach(function(p){
+    h+='<tr><td><div class="pp">'+av(p.i,p.col,28)+'<div><span style="font-weight:500">'+p.n+'</span><div class="muted" style="font-size:12px">'+p.rel+(p.lives?' · lives with Leo':'')+'</div></div></div></td><td style="white-space:nowrap">'+p.ph+'</td>'
+     +cols.map(function(x){return '<td class="c">'+(p[x[0]]?'<i class="ti ti-check yes"></i>':'<i class="ti ti-minus no"></i>')+'</td>'}).join('')
+     +(view?'':'<td>'+pill(p.app[0],p.app[1])+'</td>')+(edit?'<td><i class="ti ti-dots-vertical dots"></i></td>':'')+'</tr>';
+  });
+  if(!view||true)h+='<tr class="restr"><td><div class="pp">'+av('DB','#9A8F7A',28)+'<div><span style="font-weight:500">Dylan Brown</span><div class="muted" style="font-size:12px">Uncle</div></div></div></td><td>—</td><td colspan="6" style="color:var(--bad)"><i class="ti ti-ban"></i> <b style="font-weight:500">Must not collect Leo.</b> Kate asked on 03/03/2026.</td>'+(view?'':'<td></td>')+(edit?'<td><i class="ti ti-dots-vertical dots"></i></td>':'')+'</tr>';
+  h+='</tbody></table></div>';
+  return h;
+}
+
+var TODAY=false;
+// The buttons of the child (riskcare, Irene 30/11/2026: order = order of the menu). On every page of the child, on top.
+// [key, label, icon, badge: [tone, text] or null, view to open]
+var BTN=[
+ ['file','Leo\'s file','id-badge-2',null,'#child'],
+ ['about','All About Me','mood-smile',null,''],
+ ['medical','Medical Conditions','heart-rate-monitor',['bad','1'],'#child-medical'],
+ ['support','Individual Support','puzzle',null,''],
+ ['req','Parent Requirements','clipboard-list',['mute','1'],''],
+ ['court','Court Order','gavel',null,''],
+ ['meds','Medication','pill',['mute','1'],''],
+ ['routine','Daily Routine','clock',null,''],
+ ['ra','Risk Assessments','shield-check',['warn','1 waiting'],''],
+ ['emergency','Emergency','flame',null,''],
+ ['incidents','Incidents','first-aid-kit',null,'']
+];
+function strip(sel,mode){
+  var show=mode==='assistant'?['file','medical','meds']:null;
+  return '<div class="strip">'+BTN.filter(function(b){return !show||show.indexOf(b[0])>=0}).map(function(b){
+    var off=TODAY&&b[0]!=='file';
+    return '<a class="sb'+(b[0]===sel?' on':'')+(off?' off':'')+'"'+(b[4]&&!off?' href="'+(mode==='educator'&&b[0]==='file'?'#educator-child':mode==='assistant'&&b[0]==='file'?'#assistant-child':b[4])+'"':'')+(off?' title="Not built yet"':'')+'><i class="ti ti-'+b[2]+'"></i>'+b[1]
+      +(b[3]&&!off?'<span class="bd bd-'+b[3][0]+'">'+b[3][1]+'</span>':'')+'</a>';
+  }).join('')+'</div>';
+}
+function records(mode){
+  var h='<div class="card" style="padding:0">';
+  REC.forEach(function(g){
+    if(mode==='assistant'&&g[0]!=='Care')return;
+    h+='<div class="grp">'+g[0]+'</div>';
+    g[1].forEach(function(r){
+      if(mode==='assistant'&&['Medical Conditions','Medication'].indexOf(r[1])<0)return;
+      var off=r[4]||TODAY;
+      h+='<div class="rec '+(off?'off':'go')+'"><i class="ti ti-'+r[0]+'"></i><div class="t"><b>'+r[1]+'</b><span>'+(off?'Not built yet':r[2])+'</span></div>'+(r[3]==='warn'&&!off?pill('warn','Needs Kate'):'')+(off?'':'<i class="ti ti-chevron-right chev"></i>')+'</div>';
+    });
+  });
+  return h+'</div>';
+}
+
+function childHead(mode){
+  var edit=mode==='admin';
+  return '<a class="back" href="'+(mode==='admin'?'#list':mode==='educator'?'#educator':'#assistant')+'"><i class="ti ti-chevron-left"></i> Children</a>'
+   +'<div class="top"><div class="pp" style="gap:16px"><div class="photo" style="background:#C27A8E">LB</div><div><h1>Leo Brown '+pill('ok','Active')+'</h1>'
+   +'<p class="sub">3 years 4 months · born 08/08/2023 · with Sarah Jones on Mon, Tue and Thu</p></div></div>'
+   +'<div class="pp">'+(mode==='assistant'?'':'<button class="btn"><i class="ti ti-printer"></i> Print</button>')
+   +(mode==='educator'?'<button class="btn"><i class="ti ti-door-exit"></i> Leo is leaving</button>':'')
+   +(edit?'<button class="btn"><i class="ti ti-dots-vertical"></i></button>':'')+topRight(mode==='admin'?'HC':mode==='educator'?'SJ':'EM')+'</div></div>';
+}
+
+function rightCol(mode){
+  var edit=mode==='admin';
+  var h='<div class="slabel">Cared for by'+(edit?'<a class="link"><i class="ti ti-plus"></i> Add</a>':'')+'</div><div class="card">'
+   +'<div class="kv"><span>Educator</span><span><a class="link" style="font-size:14px">Sarah Jones</a></span></div>'
+   +'<div class="kv"><span>Days</span><span>'+days([0,1,3])+'</span></div>'
+   +'<div class="kv"><span>Hours</span><span>7:30–17:30</span></div>'
+   +'<div class="kv"><span>From</span><span>03/02/2025 · no end</span></div>'
+   +(edit?'<div class="help"><i class="ti ti-info-circle"></i><div>A child can be with <b>more than one educator</b> (Fridays with Priya). The educator, her coordinators, her assistant and her relief see the child <b>from these rows</b>.</div></div>':'')
+   +'</div>';
+  if(mode!=='assistant')h+='<div class="slabel">Brothers and sisters</div><div class="card" style="padding:10px 20px"><div class="pp">'+av('RB','#D0A35C',28)+'<a class="link" style="font-size:14px">Ruby Brown</a><span class="muted">1 y 9 m · same parents</span></div></div>';
+  if(mode==='admin')h+='<div class="slabel">Started and left</div><div class="card"><div class="kv"><span>Enrolled</span><span>03/02/2025</span></div><div class="kv"><span>Last day</span><span>—</span></div><div class="kv"><span>Created</span><span>Helen Clark · 20/01/2025</span></div></div>';
+  return h;
+}
+
+function viewChild(){
+  document.getElementById('side').innerHTML=adminSide('ch');
+  main.innerHTML=childHead('admin')+strip('file','admin')
+   +noteBox('<b>The child\'s file, a hub.</b> On top, <b>what you need to know</b> in an emergency, written by the Care menus themselves (here, Medical Conditions and the dietary question). Then the <b>Child Registration Form</b> (Forms: each service its own questions), the <b>people</b> (Reg 160). Under his name, <b>his buttons</b>, as in riskcare and in the same order (the order of the menu): each one opens that menu filtered by Leo, with the buttons still on top (try <a class="link" href="#child-medical">Medical Conditions</a>). A menu not built yet is already there, dashed (see <a class="link" href="#child-today">Leo today</a>): when it is built, its button works. Same file for admin, coordinator and educator; what changes is the buttons.')
+   +'<div class="cf"><div>'+knowBox(true)
+   +'<div class="slabel">Child Registration Form<span class="r"><span class="muted">Changed 14/10/2026 by Kate Brown</span><a class="btn sm" href="#sheet"><i class="ti ti-pencil"></i> Edit</a></span></div>'
+   +'<div class="card"><div class="kv"><span>Born</span><span>08/08/2023 · Male</span></div><div class="kv"><span>Lives at</span><span>12 Banksia St, Fremantle WA 6160</span></div><div class="kv"><span>Doctor</span><span>Dr Patel · South Fremantle Medical · 08 9335 1111</span></div><div class="kv"><span>Medicare</span><span>2123 45678 1 · ref 2</span></div><div class="kv"><span>Dietary</span><span>No nuts</span></div><div class="kv"><span>Culture</span><span>—</span></div><a class="link" href="#sheet" style="display:inline-block;margin-top:8px">See all 24 answers</a></div>'
+   +'<div class="slabel">People<span class="r"><span class="muted">Who to call, who can collect Leo, who can say yes</span><a class="btn sm" href="#person"><i class="ti ti-plus"></i> Add a person</a></span></div>'
+   +peopleTable(true)
+   +'<div class="help"><i class="ti ti-info-circle"></i><div>One row per adult, with what each one may do, as the law asks (Reg 160). <b>Kate and Mark are parents of Ruby too</b>: they are entered once and linked to both. A grandmother or a friend who only collects does not need the app.</div></div>'
+   +'</div><div>'+rightCol('admin')+'</div></div>';
+}
+
+// Medical Conditions opened from Leo's buttons: the screen of the menu, filtered by Leo, with his buttons on top.
+function viewChildMedical(){
+  document.getElementById('side').innerHTML=adminSide('ch');
+  main.innerHTML=childHead('admin')+strip('medical','admin')
+   +noteBox('<b>A button opens that menu, filtered by Leo, with the same buttons on top</b> (as in riskcare): you go from Medical Conditions to Medication or to Incidents without going back. The badge says what is there or what waits: red = he has a plan, orange = something waits for someone.')
+   +'<div class="top" style="margin-bottom:12px"><div><h1 style="font-size:19px">Medical Conditions</h1><p class="sub">Leo\'s plans</p></div><a class="btn pri"><i class="ti ti-plus"></i> New plan for Leo</a></div>'
+   +'<div class="wrap"><table><thead><tr>'+th('Condition',true)+th('Plan')+th('Signed by')+th('Renew')+th('Status')+'</tr></thead><tbody>'
+   +'<tr class="cl"><td><span style="font-weight:500">Anaphylaxis</span> · peanuts</td><td>Medical Condition Plan</td><td>Kate Brown, Sarah Jones, Koolanga</td><td>14/10/2027</td><td>'+pill('ok','Signed')+'</td></tr>'
+   +'</tbody></table></div><div class="foot">1 plan · the list of the menu (Care → Medical Conditions) with the filter "Leo Brown" on</div>';
+}
+
+function viewEducator(){
+  document.getElementById('side').innerHTML=educatorSide('ch');
+  main.innerHTML='<div class="top"><div><h1>Children</h1><p class="sub">The children you care for.</p></div>'+topRight('SJ')+'</div>'
+   +noteBox('<b>Educator (Sarah).</b> The same list, with her children only. She doesn\'t add children: the coordinator or the Service Admin does. Click <b>Leo Brown</b>.')
+   +childrenList('educator');
+}
+function viewEducatorChild(){
+  document.getElementById('side').innerHTML=educatorSide('ch');
+  main.innerHTML=childHead('educator')+strip('file','educator')
+   +noteBox('<b>Educator.</b> The same file. She sees everything but changes nothing of the child (Irene, 05/12/2026): not the Registration Form, the people nor the days. If something is wrong, she tells the coordinator. <b>Leo is leaving</b> sends the last day to the coordinator (Approvals or To do).')
+   +'<div class="cf"><div>'+knowBox(true)
+   +'<div class="slabel">People<span class="r"><span class="muted">Changes: ask Anna Lee</span></span></div>'+peopleTable(false)
+   +'<div class="slabel">Child Registration Form<span class="r"><span class="muted">Changes: ask Anna Lee</span></span></div><div class="card"><div class="kv"><span>Born</span><span>08/08/2023 · Male</span></div><div class="kv"><span>Doctor</span><span>Dr Patel · 08 9335 1111</span></div><div class="kv"><span>Dietary</span><span>No nuts</span></div><a class="link" style="display:inline-block;margin-top:8px">See all 24 answers</a></div>'
+   +'</div><div>'+rightCol('educator')+'</div></div>';
+}
+
+function viewAssistant(){
+  document.getElementById('side').innerHTML=assistantSide('ch');
+  main.innerHTML='<div class="top"><div><h1>Children</h1><p class="sub">The children of the educators you work with.</p></div>'+topRight('EM')+'</div>'
+   +noteBox('<b>Assistant (Emily, works with Sarah) or a relief covering Sarah.</b> Irene, 05/12/2026: "como mucho verá padres e hijos". <b>Opción</b>: they see the children and only what they need to look after them: what to know, who to call and who can collect, and the medical plans. Nothing of the educator\'s own records. Click <b>Leo Brown</b>.')
+   +childrenList('assistant');
+}
+function viewAssistantChild(){
+  document.getElementById('side').innerHTML=assistantSide('ch');
+  main.innerHTML=childHead('assistant')+strip('file','assistant')
+   +noteBox('<b>Assistant or relief: only reading.</b> No Registration Form, no Court Order details, no incidents or learning. The restricted person shows, because she may be the one at the door.')
+   +'<div class="cf"><div>'+knowBox(true)
+   +'<div class="slabel">Who to call and who can collect Leo</div>'+peopleTable(false,true)
+   +'</div><div>'+rightCol('assistant')+'</div></div>';
+}
+
+function viewParents(){
+  document.getElementById('side').innerHTML=adminSide('pa');
+  var rows=[
+   ['Kate Brown','KB','#C9876C','Mother of Leo and Ruby','0412 345 678','kate.brown@example.com',['ok','In the app'],'#parent'],
+   ['Mark Brown','MB','#7E9BB8','Father of Leo and Ruby','0423 456 789','mark.b@example.com',['ok','In the app'],''],
+   ['Lin Chen','LC','#7E9BB8','Mother of Mia','0411 222 333','lin.chen@example.com',['ok','In the app'],''],
+   ['Jess Reid','JR','#8DA67E','Mother of Noah','0400 111 222','jess.reid@example.com',['ok','In the app'],''],
+   ['Tom Reid','TR','#6F8FA6','Father of Noah','0400 333 444','tom.reid@example.com',['warn','Invited 2 days ago'],''],
+   ['Sam Taylor','ST','#9A8F7A','Father of Jack','0455 666 777','—',['bad','No email'],''],
+   ['Joan Miller','JM','#8DA67E','Grandmother of Leo and Ruby · emergency, collects','0434 567 890','—',['mute','Not a parent'],'']];
+  var h='<div class="bar"><input class="search" placeholder="Search in every column"><span class="tog"><span class="on">Parents and guardians</span><span>Other contacts (4)</span><span>Everybody</span></span><span style="margin-left:auto"></span><button class="btn"><i class="ti ti-send"></i> Invite the 2 not in the app</button></div>';
+  h+='<div class="wrap"><table><thead><tr>'+th('Name',true)+th('Of')+th('Phone')+th('Email')+th('App')+'</tr></thead><tbody>';
+  rows.forEach(function(r){h+='<tr class="cl"'+(r[7]?' onclick="location.hash=\''+r[7]+'\'"':'')+'><td><div class="pp">'+av(r[1],r[2])+'<span style="font-weight:500">'+r[0]+'</span></div></td><td style="color:var(--t2)">'+r[3]+'</td><td>'+r[4]+'</td><td>'+r[5]+'</td><td>'+pill(r[6][0],r[6][1])+'</td></tr>'});
+  h+='</tbody></table></div><div class="foot">7 people</div>';
+  main.innerHTML='<div class="top"><div><h1>Parents</h1><p class="sub">The adults of the children: parents, guardians and the other contacts.</p></div>'+topRight('HC')+'</div>'
+   +noteBox('<b>Parents</b> is the other door to the same people. Nobody is added here: a person is added <b>from the child</b> (that is where you say what they may do). Here you look someone up, see their children, and <b>invite</b> them to the app. Click <b>Kate Brown</b>.')
+   +h;
+}
+
+function viewParent(){
+  document.getElementById('side').innerHTML=adminSide('pa');
+  main.innerHTML='<a class="back" href="#parents"><i class="ti ti-chevron-left"></i> Parents</a>'
+   +'<div class="top"><div class="pp" style="gap:16px">'+av('KB','#C9876C',64)+'<div><h1>Kate Brown '+pill('ok','In the app')+'</h1><p class="sub">kate.brown@example.com · 0412 345 678 · last login 02/12/2026</p></div></div><div class="pp"><button class="btn"><i class="ti ti-dots-vertical"></i></button>'+topRight('HC')+'</div></div>'
+   +noteBox('<b>The parent\'s file.</b> Her details (Parent Registration Form, from Forms) and her children, each with what she may do for that child. A parent of two children is one person.')
+   +'<div class="cf"><div>'
+   +'<div class="slabel">Her children</div><div class="wrap"><table class="ppl"><thead><tr><th>Child</th><th>Relationship</th><th>Parent</th><th>Emergency</th><th>Collect</th><th>Medical</th><th>Medication</th><th>Outings</th></tr></thead><tbody>'
+   +[['Leo Brown','LB','#C27A8E'],['Ruby Brown','RB','#D0A35C']].map(function(c){return '<tr><td><div class="pp">'+av(c[1],c[2],28)+'<a class="link" style="font-size:13px" href="#child">'+c[0]+'</a></div></td><td>Mother · lives with</td>'+[1,1,1,1,1,1].map(function(){return '<td class="c"><i class="ti ti-check yes"></i></td>'}).join('')+'</tr>'}).join('')
+   +'</tbody></table></div>'
+   +'<div class="slabel">Parent Registration Form<span class="r"><a class="btn sm"><i class="ti ti-pencil"></i> Edit</a></span></div>'
+   +'<div class="card"><div class="kv"><span>Address</span><span>12 Banksia St, Fremantle WA 6160</span></div><div class="kv"><span>Work</span><span>Nurse · Fiona Stanley Hospital · 08 6152 2222</span></div><div class="kv"><span>Language</span><span>English</span></div><div class="kv"><span>CRN</span><span>123 456 789A</span></div></div>'
+   +'</div><div>'
+   +'<div class="slabel">The app</div><div class="card"><div class="kv"><span>Login</span><span>kate.brown@example.com</span></div><div class="kv"><span>Since</span><span>21/01/2025</span></div><div class="kv"><span>Gets</span><span>Updates, chats, signatures</span></div></div>'
+   +'</div></div>';
+}
+
+function viewTodo(){
+  document.getElementById('side').innerHTML=adminSide('home');
+  function row(c,bg,ic,t,d,a){return '<div class="row"><div class="ic" style="background:'+bg+';color:'+c+'"><i class="ti ti-'+ic+'"></i></div><div class="t"><p>'+t+'</p><p class="muted">'+d+'</p></div><button class="btn sm">'+a+'</button></div>'}
+  main.innerHTML='<div class="top"><div><h1>Home</h1></div>'+topRight('HC')+'</div>'
+   +noteBox('<b>To do</b> (Opción): what the law asks of each child, as the same rows as everything else.')
+   +'<div class="card todo" style="max-width:640px"><p class="muted" style="margin-bottom:6px">To do</p>'
+   +row('var(--bad)','var(--badbg)','user-exclamation','Child without an emergency contact','Emma White · starts 12/01/2027','Add')
+   +row('var(--warn)','var(--warnbg)','calendar-off','Child without days with an educator','Emma White','Add')
+   +row('var(--warn)','var(--warnbg)','send','2 parents are not in the app','Tom Reid (invited 2 days ago) · Sam Taylor (no email)','Open')
+   +row('var(--warn)','var(--warnbg)','door-exit','Jack Taylor is leaving','Last day 19/12/2026 · Priya Patel','Open')
+   +'</div>';
+}
+
+// ---------- windows ----------
+function win(title,body,foot,wide){return '<div class="win'+(wide?' wide':'')+'"><div class="winbar"><b style="font-weight:500">'+title+'</b><a class="link" href="'+(BACK||'#list')+'"><i class="ti ti-x" style="font-size:18px;color:var(--t2)"></i></a></div><div class="wbody">'+body+'</div><div class="winfoot">'+foot+'</div></div>'}
+var BACK='#list';
+function addWin(){
+  BACK='#list';
+  return win('Add a child',
+   '<div class="sr"><span class="req">First name</span><input class="in" value="Emma"></div>'
+   +'<div class="sr"><span class="req">Last name</span><input class="in" value="White"></div>'
+   +'<div class="sr"><span class="req">Date of birth</span><input class="in" value="04/10/2024" style="width:160px"></div>'
+   +'<div class="sr"><span class="req">Educator</span><select class="in" style="width:240px"><option>Sarah Jones</option></select></div>'
+   +'<div class="sr"><span class="req">Days</span><div class="chips"><span class="chip on">Mon</span><span class="chip">Tue</span><span class="chip">Wed</span><span class="chip">Thu</span><span class="chip on">Fri</span></div></div>'
+   +'<div class="sr" style="border-bottom:0"><span class="req">First day</span><input class="in" value="12/01/2027" style="width:160px"></div>'
+   +'<div class="help"><i class="ti ti-info-circle"></i><div>Only what is needed to start. Then the child\'s file opens, to add the <b>people</b> and fill the <b>Child Registration Form</b> (or send it to the parents to fill in, later).</div></div>',
+   '<a class="btn" href="#list">Cancel</a><a class="btn pri" href="#child">Add and open</a>');
+}
+function personWin(){
+  BACK='#child';
+  var t=[['Parent or guardian','Has parental responsibility. Can sign for Leo.'],['Emergency contact','Called if Kate and Mark can\'t be reached.'],['Can collect Leo','Authorised nominee.'],['Can consent to medical treatment','A doctor, a hospital, an ambulance.'],['Can authorise medication','Signs the medication forms.'],['Can authorise outings','Excursions and regular outings.']];
+  return win('Add a person to Leo',
+   '<div class="sr"><span class="req">Who</span><input class="in" value="Joan"></div>'
+   +'<div class="found">'+av('JM','#8DA67E',30)+'<div style="flex:1"><b style="font-weight:500">Joan Miller</b> · 0434 567 890<div class="muted" style="font-size:12px">Already in Koolanga: grandmother of Ruby Brown</div></div><span class="btn sm pri">Use her</span></div>'
+   +'<div class="muted" style="margin:0 0 6px">Not her? <a class="link">Add a new person</a> (name, phone, email)</div>'
+   +'<div class="sr"><span class="req">Relationship to Leo</span><div class="chips"><span class="chip">Mother</span><span class="chip">Father</span><span class="chip">Guardian</span><span class="chip on">Grandparent</span><span class="chip">Other</span></div></div>'
+   +'<div class="sr"><span>Lives with Leo</span><div class="chips"><span class="chip">Yes</span><span class="chip on">No</span></div></div>'
+   +'<p style="margin:16px 0 4px;color:var(--t2)">What she may do for Leo</p>'
+   +t.map(function(x,i){var on=i===1||i===2;return '<div class="tickl"><span class="box'+(on?' on':'')+'">'+(on?'<i class="ti ti-check"></i>':'')+'</span><div>'+x[0]+'<small>'+x[1]+'</small></div></div>'}).join('')
+   +'<div class="tickl"><span class="box" style="border-color:var(--bad)"></span><div style="color:var(--bad)">Must not collect Leo<small>A parent\'s request or a court order (then the Court Order menu has the details).</small></div></div>',
+   '<span class="muted" style="margin-right:auto">Also for Ruby? <a class="link">Yes, the same for Ruby</a></span><a class="btn" href="#child">Cancel</a><a class="btn pri" href="#child">Add</a>');
+}
+function sheetWin(){
+  BACK=location.hash==='#sheet'&&LAST==='educator-child'?'#educator-child':'#child';
+  function band(n,t){return '<div style="display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:20px 0 6px"><span style="width:24px;height:24px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center">'+n+'</span>'+t+'</div>'}
+  return win('Child Registration Form · Leo Brown',
+   '<div class="muted">The questions come from <b style="font-weight:500;color:var(--t1)">Forms</b>: Koolanga can add, remove and reorder them. The ones with a lock are of the system (other menus read them).</div>'
+   +band(1,'The child')
+   +'<div class="sr"><span class="req">Date of birth <i class="ti ti-lock" style="color:var(--t3)"></i></span><input class="in" value="08/08/2023" style="width:160px"></div>'
+   +'<div class="sr"><span>Gender</span><div class="chips"><span class="chip on">Male</span><span class="chip">Female</span><span class="chip">Another term</span></div></div>'
+   +'<div class="sr"><span>Address <i class="ti ti-lock" style="color:var(--t3)"></i></span><input class="in" value="12 Banksia St, Fremantle WA 6160"></div>'
+   +'<div class="sr"><span>Aboriginal or Torres Strait Islander</span><div class="chips"><span class="chip">Yes</span><span class="chip on">No</span><span class="chip">Prefer not to say</span></div></div>'
+   +band(2,'Health')
+   +'<div class="sr"><span>Doctor</span><input class="in" value="Dr Patel · South Fremantle Medical · 08 9335 1111"></div>'
+   +'<div class="sr"><span>Medicare number</span><input class="in" value="2123 45678 1 · 2"></div>'
+   +'<div class="sr"><span>Dietary requirements <i class="ti ti-lock" style="color:var(--t3)"></i></span><input class="in" value="No nuts"></div>'
+   +'<div class="sr"><span>Medical condition</span><div class="chips"><span class="chip on">Yes</span><span class="chip">No</span></div></div>'
+   +band(3,'All about me')
+   +'<div class="sr"><span>What he likes</span><input class="in" value="Trucks, the sandpit, books about animals"></div>'
+   +'<div class="sr" style="border-bottom:0"><span>How he settles</span><input class="in" value="His blue blanket and a song"></div>',
+   '<a class="btn" href="'+BACK+'">Cancel</a><a class="btn pri" href="'+BACK+'">Save</a>',true);
+}
+
+var VIEWS={
+ list:['Children (admin)',viewList],child:['Leo (admin)',viewChild],'child-medical':['Leo · Medical Conditions',viewChildMedical],'child-today':['Leo today (nothing built)',function(){TODAY=true;viewChild();TODAY=false}],add:['Add a child',viewList],person:['Add a person',viewChild],sheet:['Registration Form',viewChild],
+ educator:['Educator',viewEducator],'educator-child':['Leo (educator)',viewEducatorChild],
+ assistant:['Assistant or relief',viewAssistant],'assistant-child':['Leo (assistant)',viewAssistantChild],
+ parents:['Parents',viewParents],parent:['Kate (parent file)',viewParent],todo:['To do',viewTodo]
+};
+var WINS={add:addWin,person:personWin,sheet:sheetWin};
+var main=document.getElementById('main'),ov=document.getElementById('ov'),LAST='';
+function draw(){
+  var k=(location.hash||'#list').slice(1);
+  if(!VIEWS[k])k='list';
+  if(k==='sheet'&&LAST==='educator-child'){viewEducatorChild()}else VIEWS[k][1]();
+  if(WINS[k]){ov.innerHTML=WINS[k]();ov.classList.add('show')}else{ov.classList.remove('show');ov.innerHTML='';LAST=k}
+  document.getElementById('views').innerHTML='<b>Mockup views</b>'+Object.keys(VIEWS).map(function(v){return '<a href="#'+v+'"'+(v===k?' class="on"':'')+'>'+VIEWS[v][0]+'</a>'}).join('');
+  window.scrollTo(0,0);
+}
+draw();window.onhashchange=draw;
+</script>
+</body>
+</html>

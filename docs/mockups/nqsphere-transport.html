@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NQSphere – Transport (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:19px;height:19px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;background:var(--warnbg);color:var(--warn);font-weight:500}
+.nv .n.r{background:var(--badbg);color:var(--bad)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 32px;max-width:1240px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:20px}
+h1{font-size:24px;font-weight:500;margin:0}
+h2.lh{font-size:16px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 0}
+.back{color:var(--t2);font-size:13px;text-decoration:none;display:inline-flex;gap:4px;align-items:center;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.lb{font-size:13px;color:var(--t2);margin:24px 0 10px}
+.muted{color:var(--t3);font-size:13px}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.ic{padding:7px 9px}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+.new{box-shadow:0 0 0 2px #E9C46A;border-radius:8px}
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.lhead{display:flex;align-items:center;gap:10px;margin:26px 0 10px}
+.search{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px 7px 32px;width:240px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A8984' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 10px center no-repeat}
+.tog{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px;background:#fff}
+.tog a{padding:6px 12px;color:var(--t2);text-decoration:none}
+.tog a.on{background:var(--t1);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:9px 12px;border-bottom:1px solid var(--line2);background:#FAFAF8;white-space:nowrap}
+th i{font-size:14px;color:var(--t3);margin-left:4px;vertical-align:-2px}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.cl{cursor:pointer}tr.cl:hover td{background:#FAFAF8}
+.an{display:flex;align-items:center;gap:12px}
+.an b{font-weight:500;font-size:14px;display:block}
+.pic{border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.dt{display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+.count{font-size:12px;color:var(--t3);margin-top:8px}
+.dots{position:relative}
+.menu{position:absolute;right:8px;top:30px;background:#fff;border:1px solid var(--line2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:5px;z-index:3;min-width:170px;text-align:left}
+.menu div{padding:7px 10px;border-radius:6px;display:flex;gap:8px;align-items:center;font-size:13px}
+.menu div:hover{background:#F1F0EC}
+.menu .bad{color:var(--bad)}
+.help{background:#FAFAF8;border:1px dashed var(--line2);border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--t2);margin-top:16px;display:flex;gap:8px;line-height:1.5}
+.help i{font-size:16px;color:var(--t3)}
+.note{border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+.lic{display:flex;align-items:center;gap:14px;padding:12px 18px}
+.lic i.big{font-size:22px;color:var(--t3)}
+.recs>a,.recs>div{display:flex;align-items:center;gap:12px;padding:13px 20px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.recs>:first-child{border-top:0}
+.recs i.big{font-size:20px;color:var(--t3)}
+.recs b{font-weight:500;display:block}
+/* window + sheet */
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:flex;align-items:flex-start;justify-content:center;padding:30px 20px;overflow:auto;z-index:5}
+.win{background:#fff;border-radius:14px;width:900px;box-shadow:0 20px 60px rgba(0,0,0,.18);overflow:hidden}
+.win.sm{width:460px}
+.winbar{display:flex;justify-content:space-between;align-items:center;padding:13px 20px;border-bottom:1px solid var(--line)}
+.winbody{padding:16px 20px}
+.sheet{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.shead{display:flex;align-items:flex-start;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line)}
+.shead h2{font-size:18px;font-weight:500;margin:0}
+.band{background:#F6F6F3;padding:8px 24px;font-size:13px;font-weight:500;color:var(--t2);display:flex;align-items:center;gap:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;padding:16px 24px}
+.f{min-width:0}.f.w{grid-column:span 2}
+.f label{display:block;font-size:13px;color:var(--t2);margin-bottom:5px}
+.f .hint{font-size:12px;color:var(--t3);margin-top:4px}
+.req:after{content:" *";color:var(--bad)}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:100%;background:#fff}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{border:1px solid var(--line2);border-radius:20px;padding:4px 12px;font-size:13px;color:var(--t2);background:#fff}
+.pill.on{border-color:var(--acc);background:var(--accbg);color:var(--acc)}
+.drop{border:1px dashed var(--line2);border-radius:8px;padding:6px 12px;font-size:13px;color:var(--t2);display:inline-flex;gap:6px;align-items:center}
+.flink{color:var(--acc);display:flex;gap:6px;align-items:center;font-size:13px}
+.sfoot{display:flex;justify-content:flex-end;gap:10px;padding:14px 24px;border-top:1px solid var(--line)}
+.box{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--line2);display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.box.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chk{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+.mini{width:100%;font-size:13px}
+.mini td{padding:7px 10px}
+/* designer */
+.des{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
+.secthd{display:flex;align-items:center;gap:10px;background:#F6F6F3;border-radius:6px;padding:8px 12px;font-weight:500;margin:16px 0 6px;font-size:13px}
+.secthd:first-child{margin-top:0}
+.fld,.fhead{display:grid;grid-template-columns:minmax(0,1fr) 110px 70px 56px 150px;gap:10px;align-items:center;padding:8px 10px;font-size:13px}
+.fhead{font-size:11.5px;color:var(--t3);padding-bottom:4px}
+.fld{border:1px solid transparent;border-radius:8px}
+.fld.sel{border-color:var(--acc);background:var(--accbg)}
+.tg{width:30px;height:17px;border-radius:9px;background:#D6D4CC;position:relative;display:inline-block}
+.tg:after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.tg.on{background:var(--ok)}.tg.on:after{left:15px}
+.panel{padding:18px 20px}
+.panel .row{margin-top:14px}
+.panel label{display:block;font-size:12px;color:var(--t2);margin-bottom:5px}
+.opt{border:1px solid var(--line2);border-radius:8px;padding:9px 11px;margin-top:6px;font-size:13px;display:flex;gap:9px;align-items:flex-start}
+.opt.on{border-color:var(--acc);background:var(--accbg)}
+.rad{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--line2);flex:none;margin-top:1px}
+.opt.on .rad{border:4.5px solid var(--acc)}
+/* to do */
+.todo{padding:14px 18px;margin-bottom:14px}
+.todo .who{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--t2);margin:0 0 8px}
+.todo .row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.todo .row:first-of-type{border-top:0}
+.todo .ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.todo .t{flex:1;min-width:0}
+.todo p{margin:0}
+.av{width:22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;color:#fff;font-weight:500}
+/* paper */
+.paperbg{background:#E9E8E3;border-radius:12px;padding:26px;display:flex;justify-content:center}
+.page{background:#fff;width:600px;padding:34px 44px;box-shadow:0 2px 12px rgba(0,0,0,.12);font-size:11.5px}
+.page .svc{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+.page h3{font-size:20px;font-weight:500;margin:2px 0 6px}
+.page .lines{display:flex;gap:18px;font-size:10.5px;color:var(--t2);border-bottom:1.5px solid var(--t1);padding-bottom:8px;flex-wrap:wrap}
+.page .bnd{display:flex;gap:8px;align-items:center;background:#E6F1FB;color:#0F3D6B;padding:5px 8px;border-radius:3px;margin:14px 0 2px;font-weight:500}
+.page .no{width:17px;height:17px;border-radius:50%;background:#185FA5;color:#fff;font-size:9.5px;display:inline-flex;align-items:center;justify-content:center}
+.page .r{display:grid;grid-template-columns:40% 1fr;gap:10px;padding:6px 4px;border-bottom:.75px solid #D6D4CC}
+.page .r>span:first-child{color:var(--t2)}
+.page .bx{display:inline-flex;gap:4px;align-items:center;margin-right:12px}
+.page .bx s{text-decoration:none;width:11px;height:11px;border:1px solid #5F5E5A;border-radius:2px;display:inline-flex;align-items:center;justify-content:center;font-size:9px}
+.page .bx.on s{border-color:#185FA5;color:#185FA5}
+.page table{font-size:10.5px}.page th{padding:4px 6px;background:none;border-bottom:1px solid #5F5E5A}.page td{padding:5px 6px;border-bottom:.75px solid #D6D4CC}
+/* view switcher */
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.08);display:flex;gap:4px;flex-wrap:wrap;max-width:660px;z-index:9;align-items:center}
+.views b{font-weight:500;color:var(--t3);margin-right:4px}
+.views a{color:var(--t2);text-decoration:none;padding:3px 8px;border-radius:6px}
+.views a.on{background:var(--accbg);color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div id="ov"></div>
+<div class="views" id="views"></div>
+
+<script>
+// Proposal of 05/12/2026 (docs/base-transport.md). Yellow outline = new compared with what is built today.
+// "Today" in the mockups is Thursday 03/12/2026 (docs/base-bocetos.md).
+
+const VIEWS = [
+  ["list", "Educator: Transport"],
+  ["dots", "⋯ menu"],
+  ["archived", "Archived"],
+  ["vehicle", "Open a vehicle"],
+  ["vehicle-edit", "Edit a vehicle"],
+  ["seat", "Add a car seat"],
+  ["paper", "Printed sheet"],
+  ["todo", "To do (each role)"],
+  ["design", "Forms: expiry on a date"],
+  ["file", "Coordinator: her file"],
+  ["her", "Coordinator: her transport"],
+  ["assistant", "Assistant (only sees)"],
+  ["relief", "Relief educator"],
+  ["print", "Print from her file"],
+  ["no-licence", "Licence missing"],
+  ["licence-rule", "Documents: licence for educators"],
+  ["licence-skipped", "Licence not asked, but has a car"],
+];
+
+// State of a date that expires: ok (nothing shown), warn (30 days or less), bad (expired).
+const VEHICLES = [
+  { id: "k", n: "Toyota Kluger", year: "2019", plate: "ABC-123", seats: "7", bg: "#DCE8EE", fg: "#3F6E86",
+    rego: ["14/12/2026", "warn", "in 11 days"], ins: ["20/03/2027", "ok"], insurer: "NRMA", cover: "Comprehensive", business: "Yes",
+    svc: ["08/08/2026", "ok", "due 08/08/2027"], kit: "Yes", ac: "Yes", locks: "Yes", seatsIn: ["Britax Graphene", "Maxi-Cosi Rodi", "InfaSecure Kompakt"] },
+  { id: "j", n: "Honda Jazz", year: "2016", plate: "XYZ-789", seats: "5", bg: "#E6E1F2", fg: "#5D4E8C",
+    rego: ["02/05/2027", "ok"], ins: ["15/01/2027", "ok"], insurer: "AAMI", cover: "Comprehensive", business: "Yes",
+    svc: ["20/11/2025", "bad", "overdue since 20/11/2026"], kit: "Yes", ac: "Yes", locks: "No", seatsIn: ["InfaSecure Kompakt", "Safe-n-Sound Hi-Liner"] },
+];
+const ARCH_VEHICLES = [{ id: "m", n: "Mazda 3", year: "2012", plate: "DEF-456", bg: "#ECEAE4", fg: "#7A776E", rego: ["10/03/2026", "mute"], ins: ["01/02/2026", "mute"], svc: ["15/01/2025", "mute"], seatsIn: [] }];
+const SEATS = [
+  { n: "Britax Graphene", type: "Convertible", made: ["12/03/2021", "ok", "expires 12/03/2031"], used: ["ABC-123"], fitted: "Yes", files: 2 },
+  { n: "Maxi-Cosi Rodi", type: "Booster seat", made: ["05/06/2020", "ok", "expires 05/06/2030"], used: ["ABC-123"], fitted: "Yes", files: 1 },
+  { n: "InfaSecure Kompakt", type: "Forward-facing (harness)", made: ["01/01/2017", "warn", "expires 01/01/2027 · in 29 days"], used: ["ABC-123", "XYZ-789"], fitted: "No", files: 1 },
+  { n: "Safe-n-Sound Hi-Liner", type: "Booster seat", made: ["20/09/2022", "ok", "expires 20/09/2032"], used: ["XYZ-789"], fitted: "Yes", files: 2 },
+];
+
+function nav(i, l, on, n, red) { return `<div class="nv${on ? " on" : ""}"><i class="ti ti-${i}"></i>${l}${n ? `<span class="n${red ? " r" : ""}">${n}</span>` : ""}</div>`; }
+const brand = '<div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>';
+function educatorSide() {
+  return brand + nav("home", "Home", false, 3, true) + nav("calendar", "Calendar") + '<div class="sec">Master Data</div>' + nav("mood-kid", "Children") + nav("users", "Parents") + nav("home-2", "My Home") + nav("file-text", "My Documents") + nav("paw", "Animals") + nav("car", "Transport", true, 3, true) + nav("device-mobile", "Digital Devices") + nav("user-plus", "Other Adults");
+}
+function coordSide(docs) {
+  return brand + nav("home", "Home", false, 1, true) + nav("calendar", "Calendar") + nav("checkbox", "Approvals") + '<div class="sec">Master Data</div>' + nav("users-group", "The Team", !docs) + nav("file-certificate", "Documents", docs) + nav("mood-kid", "Children") + nav("users", "Parents") + nav("file-text", "My Documents");
+}
+function pic(v, s, ic) { s = s || 40; return `<span class="pic" style="width:${s}px;height:${s}px;background:${v.bg || "#F1F0EC"};color:${v.fg || "#5F5E5A"}"><i class="ti ti-${ic || "car"}" style="font-size:${Math.round(s * .5)}px"></i></span>`; }
+// A date that expires, as the list and the sheet show it: the date, and a pill only when it needs attention.
+function due(d, withOk) {
+  const [date, st, txt] = d;
+  if (st === "warn") return `<span class="dt">${date}<span class="pl p-warn new"><i class="ti ti-clock"></i>${txt}</span></span>`;
+  if (st === "bad") return `<span class="dt">${date}<span class="pl p-bad new"><i class="ti ti-alert-triangle"></i>${txt}</span></span>`;
+  if (st === "mute") return `<span class="muted">${date}</span>`;
+  return withOk && txt ? `<span class="dt">${date}<span class="muted" style="font-size:12px">${txt}</span></span>` : date;
+}
+function dotsCell(i, opts, items) {
+  if (!opts.canEdit) return "";
+  const menu = opts.menuAt === i ? `<div class="menu">${items}</div>` : "";
+  return `<td class="dots" style="text-align:right;width:44px"><i class="ti ti-dots" style="color:var(--t3);font-size:18px"></i>${menu}</td>`;
+}
+const TH = (cols, dots) => "<tr>" + cols.map((c) => c ? `<th>${c}<i class="ti ti-arrows-sort"></i><i class="ti ti-filter"></i></th>` : "<th></th>").join("") + (dots ? "<th></th>" : "") + "</tr>";
+
+function vehiclesTable(rows, opts) {
+  let h = '<div class="card" style="overflow:visible"><table>' + TH(["Vehicle", "Registration number", "Registration expires", "Insurance expires", "Last service", "Car seats"], opts.canEdit);
+  rows.forEach((v, i) => {
+    h += `<tr class="cl"><td><span class="an">${pic(v)}<span><b>${v.n}</b><span class="muted">${v.year || ""}</span></span></span></td><td>${v.plate}</td><td>${due(v.rego)}</td><td>${due(v.ins)}</td><td>${due(v.svc)}</td><td>${v.seatsIn.length ? v.seatsIn.length : '<span class="muted">0</span>'}</td>`;
+    h += dotsCell(i, opts, opts.archived
+      ? '<div><i class="ti ti-restore"></i>Restore</div><div class="bad"><i class="ti ti-trash"></i>Delete</div>'
+      : '<div><i class="ti ti-pencil"></i>Edit</div><div><i class="ti ti-printer"></i>Print / Download PDF</div><div><i class="ti ti-archive"></i>Archive</div>');
+    h += "</tr>";
+  });
+  return h + "</table></div>";
+}
+function seatsTable(rows, opts) {
+  let h = '<div class="card" style="overflow:visible"><table>' + TH(["Car seat", "Type", "Used in", "Date of manufacture", "Fitted by an authorised fitter?", "Files"], opts.canEdit);
+  rows.forEach((s, i) => {
+    const used = s.used.map((p) => `<span class="pl p-mute">${p}</span>`).join(" ") + (s.used.length > 1 ? ' <span class="pl p-acc">In 2 vehicles</span>' : "");
+    h += `<tr class="cl"><td><span class="an">${pic({ bg: "#F3E9DC", fg: "#8A6A43" }, 40, "armchair")}<b>${s.n}</b></span></td><td>${s.type}</td><td class="new" style="box-shadow:none">${used}</td><td>${due(s.made, true)}</td><td>${s.fitted}</td><td>${s.files ? '<i class="ti ti-paperclip"></i> ' + s.files : '<span class="muted">0</span>'}</td>`;
+    h += dotsCell(i, opts, '<div><i class="ti ti-pencil"></i>Edit</div><div><i class="ti ti-printer"></i>Print / Download PDF</div><div><i class="ti ti-archive"></i>Archive</div>');
+    h += "</tr>";
+  });
+  return h + "</table></div>";
+}
+
+function licence(own, missing, skipped) {
+  // Irene, 05/12/2026: the driver licence lives in Documents, Required for Educator (option B, "en principio").
+  if (missing) return `<div class="card lic new" style="border-color:#F0C9C9;background:var(--badbg)"><i class="ti ti-id big" style="color:var(--bad)"></i><span style="flex:1"><b style="font-weight:500">Driver licence</b> <span class="pl p-bad"><i class="ti ti-alert-triangle"></i>Missing</span><br><span style="font-size:13px;color:var(--t2)">Required for educators. Upload it in My Documents; it is checked there, like every document.</span></span><a class="btn sm pri" href="#no-licence">Upload in My Documents</a></div>`;
+  // Irene, 05/12/2026: she has a vehicle, but the licence is on "Don't ask her". Only her coordinators and the Service Admin see it.
+  if (skipped) return `<div class="card lic new" style="border-color:#F2D9B0;background:var(--warnbg)"><i class="ti ti-id big" style="color:var(--warn)"></i><span style="flex:1"><b style="font-weight:500">Driver licence</b> <span class="pl p-warn"><i class="ti ti-alert-circle"></i>Not asked of her</span><br><span style="font-size:13px;color:var(--t2)">She has a vehicle, but her driver licence is on "Don't ask her" in her Documents. Ask her again if she drives the children.</span></span><a class="btn sm" href="#licence-rule">Open her documents</a></div>`;
+  return `<div class="card lic new"><i class="ti ti-id big"></i><span style="flex:1"><b style="font-weight:500">Driver licence</b> <span class="muted">· from ${own ? "My Documents" : "her documents"}</span><br><span style="font-size:13px">Valid until 12/08/2028</span> <span class="pl p-ok">Checked</span></span><a class="btn sm" href="#list">${own ? "Open My Documents" : "Open her documents"}</a></div>`;
+}
+
+function listScreen(o) {
+  const arch = o.archived;
+  return `${o.back || ""}<div class="top"><div><h1>Transport</h1><p class="sub">${o.sub}</p></div>
+    <div style="display:flex;gap:8px"><a class="btn new" href="#paper"><i class="ti ti-printer"></i> Print / Download PDF</a></div></div>
+  ${o.note || ""}
+  ${licence(o.own, o.noLicence, o.licenceSkipped)}
+  <div class="lhead"><h2 class="lh">Vehicles</h2><span class="muted">${arch ? "1 archived" : "2"}</span>
+    <span class="tog" style="margin-left:auto"><a href="#${o.activeHash}" class="${arch ? "" : "on"}">Active</a><a href="#archived" class="${arch ? "on" : ""}">Archived (1)</a></span>
+    ${o.canEdit && !arch ? '<a class="btn pri" href="#vehicle-edit"><i class="ti ti-plus"></i> Add vehicle</a>' : ""}</div>
+  ${vehiclesTable(arch ? ARCH_VEHICLES : VEHICLES, { canEdit: o.canEdit, menuAt: o.menuAt, archived: arch })}
+  ${arch ? '<div class="help"><i class="ti ti-info-circle"></i><span>Archived: a vehicle she no longer uses. It keeps its sheet, To do stops warning about it and its car seats stop showing it in "Used in". <b>Delete</b> only from here (the same rule as every record).</span></div>' : ""}
+  ${arch ? "" : `<div class="lhead"><h2 class="lh">Car seats</h2><span class="muted">4</span>
+    <span class="tog" style="margin-left:auto"><a href="#${o.activeHash}" class="on">Active</a><a href="#archived">Archived (0)</a></span>
+    ${o.canEdit ? '<a class="btn pri" href="#seat"><i class="ti ti-plus"></i> Add car seat</a>' : ""}</div>
+  ${seatsTable(SEATS, { canEdit: o.canEdit })}`}
+  ${o.help || ""}`;
+}
+
+const HELP_LIST = `<div class="help"><i class="ti ti-info-circle"></i><span>Two lists, both the common list (sort and filter from the header, search in every column). The columns are the questions marked <b>"Show in the list"</b> in Master Data → Forms → Vehicle and → Car seat. A date marked <b>"It expires"</b> in the design shows <span class="pl p-warn" style="font-size:11px">orange</span> 30 days before and <span class="pl p-bad" style="font-size:11px">red</span> once expired, the same as in To do. <b>Car seats</b> (in Vehicles) is counted by the app from "Used in". Click a row to open its sheet in a window.</span></div>`;
+
+function f(label, val, req, wide, hint) { return `<div class="f${wide ? " w" : ""}"><label class="${req ? "req" : ""}">${label}</label>${val}${hint ? `<div class="hint">${hint}</div>` : ""}</div>`; }
+const pills = (opts, on) => '<div class="pills">' + opts.map((x) => `<span class="pill${(Array.isArray(on) ? on.includes(x) : x === on) ? " on" : ""}">${x}</span>`).join("") + "</div>";
+const inp = (v) => `<input class="in" value="${v || ""}">`;
+
+function vehicleSheet(v, editing, canEdit) {
+  const file = (n) => `<span class="flink"><i class="ti ti-file-type-pdf"></i> ${n}</span>`;
+  const up = editing ? '<span class="drop" style="margin-top:6px"><i class="ti ti-paperclip"></i> Upload files</span>' : "";
+  return `<div class="sheet">
+    <div class="shead"><div style="flex:1"><h2>Vehicle Registration Form</h2><div style="font-size:13px;color:var(--t2)">Educator: Sarah Jones · ${v.n} (${v.plate})</div><div class="muted" style="font-size:12px">Last changed 28/11/2026 09:12</div></div>
+    ${editing ? "" : '<a class="btn" href="#paper"><i class="ti ti-printer"></i> Print / Download PDF</a>' + (canEdit ? '<a class="btn pri" href="#vehicle-edit"><i class="ti ti-pencil"></i> Edit</a>' : "")}</div>
+    <div class="band">1. The vehicle</div>
+    <div class="grid">
+      ${f('Make and model <i class="ti ti-lock" style="color:var(--t3)"></i>', editing ? inp(v.n) : v.n, true)}
+      ${f('Registration number <i class="ti ti-lock" style="color:var(--t3)"></i>', editing ? inp(v.plate) : v.plate, true)}
+      ${f("Year", editing ? inp(v.year) : v.year)}
+      ${f("Number of seats (with the driver)", editing ? inp(v.seats) : v.seats)}
+    </div>
+    <div class="band">2. Registration</div>
+    <div class="grid">
+      ${f('Registration expires <span class="pl p-acc new" style="padding:0 6px;font-size:11px">It expires</span>', editing ? inp(v.rego[0]) + (v.rego[1] === "warn" ? '<div class="hint" style="color:var(--warn)">Expires in 11 days: renew it, then put the new date and the new certificate.</div>' : "") : due(v.rego), true)}
+      ${f("Registration certificate", file("Rego 2025-26.pdf") + up)}
+    </div>
+    <div class="band">3. Insurance</div>
+    <div class="grid">
+      ${f("Insurer", editing ? inp(v.insurer) : v.insurer)}
+      ${f("Type of cover", editing ? pills(["Comprehensive", "Third party property", "CTP only"], v.cover) : v.cover)}
+      ${f('Does your insurer know you carry children for work? <span class="pl p-acc new" style="padding:0 6px;font-size:11px">new question</span>', editing ? pills(["Yes", "No"], v.business) : v.business, false, true, "Some policies do not cover a car used for work. Ask your insurer.")}
+      ${f('Insurance expires <span class="pl p-acc new" style="padding:0 6px;font-size:11px">It expires</span>', editing ? inp(v.ins[0]) : due(v.ins), true)}
+      ${f("Certificate of currency", file("NRMA policy 2026.pdf") + up)}
+    </div>
+    <div class="band">4. Safety and service</div>
+    <div class="grid">
+      ${f('Last service <span class="pl p-acc new" style="padding:0 6px;font-size:11px">Expires 12 months after</span>', editing ? inp(v.svc[0]) : due(v.svc, true))}
+      ${f("Service record", editing ? up : '<span class="muted">—</span>')}
+      ${f("First aid kit in the vehicle?", editing ? pills(["Yes", "No"], v.kit) : v.kit)}
+      ${f("Air conditioning that works?", editing ? pills(["Yes", "No"], v.ac) : v.ac)}
+      ${f("Child safety locks on the rear doors?", editing ? pills(["Yes", "No"], v.locks) : v.locks)}
+    </div>
+    ${editing ? "" : `<div class="band new" style="border-radius:0">5. Car seats in this vehicle <span class="muted" style="font-weight:400">· from Car seats ("Used in"); not a question</span></div>
+    <div style="padding:8px 24px 16px"><table class="mini">${SEATS.filter((s) => s.used.includes(v.plate)).map((s) => `<tr><td>${s.n}</td><td>${s.type}</td><td>${due(s.made, true)}</td></tr>`).join("")}</table></div>`}
+    ${editing ? '<div class="sfoot"><a class="btn" href="#vehicle">Cancel</a><a class="btn pri" href="#list">Save</a></div>' : ""}
+  </div>`;
+}
+
+function seatSheet() {
+  return `<div class="sheet">
+    <div class="shead"><div style="flex:1"><h2>Child Restraint Form</h2><div style="font-size:13px;color:var(--t2)">Educator: Sarah Jones · New car seat</div></div></div>
+    <div class="band">1. The car seat</div>
+    <div class="grid">
+      ${f('Brand and model <i class="ti ti-lock" style="color:var(--t3)"></i>', inp(""), true, true)}
+      ${f("Type", pills(["Rearward-facing", "Forward-facing (harness)", "Convertible", "Booster seat"], "Convertible"), true, true, "Australian road rules: rearward-facing under 6 months; rearward or forward-facing with a harness from 6 months to 4 years; forward-facing with a harness or a booster from 4 to 7 years; a booster or an adult seatbelt from 7.")}
+      ${f("Does it meet the Australian Standard (AS/NZS 1754)?", pills(["Yes", "No"], "Yes"), true, false, "Look for the sticker with the standard number. Seats bought overseas usually do not meet it.")}
+      ${f('Date of manufacture <span class="pl p-acc new" style="padding:0 6px;font-size:11px">Expires 10 years after</span>', inp(""), true, false, "On the label under or behind the seat. Most makers say a seat lasts 10 years from this date.")}
+      ${f('Photos of the date label and the seat <span class="pl p-acc" style="padding:0 6px;font-size:11px">Photos (from Animals)</span>', '<span class="drop"><i class="ti ti-camera-plus"></i> Add photos</span>', true, true)}
+    </div>
+    <div class="band">2. In the car</div>
+    <div class="grid">
+      ${f('Used in <i class="ti ti-lock" style="color:var(--t3)"></i> <span class="pl p-acc new" style="padding:0 6px;font-size:11px">her vehicles</span>', pills(["Toyota Kluger (ABC-123)", "Honda Jazz (XYZ-789)"], ["Toyota Kluger (ABC-123)"]), false, true, "Tick every vehicle it moves between. Only her active vehicles are offered.")}
+      ${f("Fitted by an authorised restraint fitter?", pills(["Yes", "No"], "Yes"))}
+      ${f('Fitting certificate <span class="pl p-acc" style="padding:0 6px;font-size:11px">only if Yes</span>', '<span class="drop"><i class="ti ti-paperclip"></i> Upload files</span>')}
+      ${f('Has it ever been in a crash? <span class="pl p-acc new" style="padding:0 6px;font-size:11px">new question</span>', pills(["Yes", "No"], "No"), false, true, "A seat that has been in a crash must be replaced, even if it looks fine.")}
+    </div>
+    <div class="sfoot"><a class="btn" href="#list">Cancel</a><a class="btn pri" href="#list">Save</a></div>
+  </div>`;
+}
+
+function win(title, body, sm, close) {
+  return `<div class="ov"><div class="win${sm ? " sm" : ""}"><div class="winbar"><b style="font-weight:500">${title}</b><a class="btn ic" href="#${close || "list"}"><i class="ti ti-x"></i></a></div><div class="winbody">${body}</div></div></div>`;
+}
+
+function paper() {
+  const v = VEHICLES[0];
+  const r = (l, val) => `<div class="r"><span>${l}</span><span>${val}</span></div>`;
+  const bx = (opts, on) => opts.map((o) => `<span class="bx${o === on ? " on" : ""}"><s>${o === on ? "✓" : ""}</s>${o}</span>`).join("");
+  return `<div class="paperbg"><div class="page">
+    <div class="svc">Koolanga Family Day Care</div><h3>Vehicle Registration Form</h3>
+    <div class="lines"><span>Educator: Sarah Jones</span><span>Vehicle: Toyota Kluger (ABC-123)</span><span>Last changed: 28/11/2026</span><span>Printed: 03/12/2026</span></div>
+    <div class="bnd"><span class="no">1</span>The vehicle</div>
+    ${r("Make and model", v.n)}${r("Registration number", v.plate)}${r("Year", v.year)}${r("Number of seats (with the driver)", v.seats)}
+    <div class="bnd"><span class="no">2</span>Registration</div>
+    ${r("Registration expires", "14/12/2026 <b style='font-weight:500;color:#854F0B'>(expires in 11 days)</b>")}${r("Registration certificate", "Rego 2025-26.pdf")}
+    <div class="bnd"><span class="no">3</span>Insurance</div>
+    ${r("Insurer", v.insurer)}${r("Type of cover", bx(["Comprehensive", "Third party property", "CTP only"], v.cover))}${r("Does your insurer know you carry children for work?", bx(["Yes", "No"], "Yes"))}${r("Insurance expires", v.ins[0])}${r("Certificate of currency", "NRMA policy 2026.pdf")}
+    <div class="bnd"><span class="no">4</span>Safety and service</div>
+    ${r("Last service", "08/08/2026 (next due 08/08/2027)")}${r("First aid kit in the vehicle?", bx(["Yes", "No"], "Yes"))}${r("Air conditioning that works?", bx(["Yes", "No"], "Yes"))}${r("Child safety locks on the rear doors?", bx(["Yes", "No"], "Yes"))}
+    <div class="bnd new"><span class="no">5</span>Car seats in this vehicle</div>
+    <table><tr><th>Car seat</th><th>Type</th><th>Made on</th><th>Expires</th><th>Authorised fitter</th></tr>
+    ${SEATS.filter((s) => s.used.includes("ABC-123")).map((s) => `<tr><td>${s.n}</td><td>${s.type}</td><td>${s.made[0]}</td><td>${s.made[2].replace("expires ", "").replace(" · in 29 days", " (in 29 days)")}</td><td>${s.fitted}</td></tr>`).join("")}</table>
+  </div></div>`;
+}
+
+function todoView() {
+  const row = (t, ic, title, sub, btn) => `<div class="row"><span class="ic" style="background:var(--${t}bg);color:var(--${t})"><i class="ti ti-${ic}"></i></span><div class="t"><p>${title}</p><p class="muted">${sub}</p></div><a class="btn sm" href="#${btn[1]}">${btn[0]}</a></div>`;
+  const av = (i, c) => `<span class="av" style="background:${c}">${i}</span>`;
+  return `<div class="top"><div><h1>To do, from Transport</h1><p class="sub">What each person sees in their To do (Home, bell and the number in the menu). Calculated at the moment: it goes away by itself when the date is renewed or the vehicle or seat is archived.</p></div></div>
+  <div class="card todo new"><p class="who">${av("SJ", "#185FA5")}Sarah Jones · educator (one row per thing: orange 30 days before, red once expired)</p>
+    ${row("bad", "car", "Honda Jazz (XYZ-789): service overdue", "Transport · last service 20/11/2025, due 20/11/2026", ["Open", "vehicle"])}
+    ${row("warn", "car", "Toyota Kluger (ABC-123): registration expires in 11 days", "Transport · 14/12/2026", ["Open", "vehicle-edit"])}
+    ${row("warn", "armchair", "InfaSecure Kompakt: car seat expires in 29 days", "Transport · made 01/01/2017, lasts 10 years", ["Open", "list"])}
+  </div>
+  <div class="card todo new"><p class="who">${av("AL", "#3B6D11")}Anna Lee · her coordinator (only what has expired, one row per educator)</p>
+    ${row("bad", "car", "Sarah Jones: 1 thing expired in Transport", "Honda Jazz (XYZ-789): service overdue", ["Open", "her"])}
+  </div>
+  <div class="card todo new"><p class="who">${av("HC", "#854F0B")}Helen Clark · Service Admin (the same rows, for every educator)</p>
+    ${row("bad", "car", "Sarah Jones: 1 thing expired in Transport", "Honda Jazz (XYZ-789): service overdue", ["Open", "her"])}
+    ${row("bad", "car", "Tom Baker: 2 things expired in Transport", "Mitsubishi Outlander (TBK-221): registration, insurance", ["Open", "her"])}
+  </div>
+  <div class="help"><i class="ti ti-info-circle"></i><span>The same rule as Documents: the person is warned early; her coordinators and the Service Admin step in only when something has expired. Assistants and reliefs who work with her get nothing (they cannot change it). Nothing new to learn: one To do source reads every date marked <b>"It expires"</b> in any master with a list (Transport, Animals, Other Adults, Digital Devices).</span></div>`;
+}
+
+function designView() {
+  const rows = [
+    ["1. The vehicle", [["Make and model", "Short text", true, true, "—", 1], ["Registration number", "Short text", true, true, "—", 1], ["Year", "Number", false, false, "—"], ["Number of seats (with the driver)", "Number", false, false, "—"]]],
+    ["2. Registration", [["Registration expires", "Date", true, true, "On this date", 0, 1], ["Registration certificate", "Files", false, false, "—"]]],
+    ["3. Insurance", [["Insurer", "Short text", false, false, "—"], ["Type of cover", "One choice", false, false, "—"], ["Does your insurer know you carry children for work?", "Yes / No", false, false, "—"], ["Insurance expires", "Date", true, true, "On this date"], ["Certificate of currency", "Files", false, false, "—"]]],
+    ["4. Safety and service", [["Last service", "Date", false, true, "12 months after"], ["Service record", "Files", false, false, "—"], ["First aid kit in the vehicle?", "Yes / No", false, false, "—"]]],
+  ];
+  let h = `<a class="back" href="#design"><i class="ti ti-arrow-left"></i>Forms</a>
+  <div class="top"><div><h1>Vehicle <span class="pl p-mute" style="vertical-align:4px">Transport · Koolanga's copy</span></h1><p class="sub">Each service designs its own vehicle and car seat sheets (two forms: Vehicle and Car seat).</p></div>
+  <div style="display:flex;gap:8px"><a class="btn"><i class="ti ti-eye"></i> Preview</a><a class="btn">Save draft</a><a class="btn pri">Publish</a></div></div>
+  <div class="des"><div class="card" style="padding:16px 18px"><div class="fhead"><span>Question</span><span>Type</span><span>Required</span><span>In list</span><span class="new" style="padding:0 4px">It expires</span></div>`;
+  rows.forEach(([s, fl]) => {
+    h += `<div class="secthd">${s}</div>`;
+    fl.forEach((q) => {
+      h += `<div class="fld${q[6] ? " sel" : ""}"><span>${q[0]}${q[5] ? ' <i class="ti ti-lock" style="color:var(--t3)"></i>' : ""}</span><span class="muted">${q[1]}</span><span><span class="tg${q[2] ? " on" : ""}"></span></span><span>${q[3] ? '<span class="box on">✓</span>' : '<span class="box"></span>'}</span><span class="${q[4] !== "—" ? "pl p-acc" : "muted"}" style="${q[4] !== "—" ? "justify-self:start" : ""}">${q[4]}</span></div>`;
+    });
+  });
+  h += `</div>
+  <div class="card panel" style="position:sticky;top:20px"><div style="font-weight:500">Question</div>
+    <div class="row"><label>Question</label><input class="in" value="Registration expires"></div>
+    <div class="row"><label>Type</label><input class="in" value="Date" disabled style="background:#FAFAF8"></div>
+    <div class="row" style="display:flex;justify-content:space-between"><span style="font-size:13px">Required</span><span class="tg on"></span></div>
+    <div class="row" style="display:flex;justify-content:space-between"><span style="font-size:13px">Show in the list</span><span class="box on">✓</span></div>
+    <div class="row new" style="padding:8px"><label style="font-size:13px;color:var(--t1);font-weight:500">Does it expire?</label>
+      <div class="opt"><span class="rad"></span><span>No</span></div>
+      <div class="opt on"><span class="rad"></span><span>Yes, on this date<br><span class="muted" style="font-size:12px">For example: registration, insurance, a WWC card.</span></span></div>
+      <div class="opt"><span class="rad"></span><span>Yes, a time after this date<br><span style="display:flex;gap:6px;margin-top:6px"><input class="in" value="12" style="width:60px"><select class="in" style="width:100px"><option>months</option><option>years</option></select></span><span class="muted" style="font-size:12px">For example: last service, date of manufacture, last vet check.</span></span></div>
+      <div class="muted" style="font-size:12px;margin-top:8px"><i class="ti ti-bell"></i> To do warns the educator 30 days before (orange) and when it expires (red); her coordinators and the Service Admin, once it has expired. Same three choices as a document in Documents.</div>
+    </div>
+  </div></div>`;
+  return h;
+}
+
+function fileScreen(relief) {
+  const recs = [
+    ["home-2", "Home Registration Form", "The address, the emergency things and the floor plan.", true],
+    ["paw", "Animals", "3 animals · 1 archived", true],
+    ["car", "Transport", relief ? "1 vehicle · 1 car seat" : '2 vehicles · 4 car seats <span class="pl p-bad" style="margin-left:6px"><i class="ti ti-alert-triangle"></i>1 expired</span>', true, true],
+    ["user-plus", "Other Adults", "Adults who live at or visit the home.", false],
+    ["device-mobile", "Digital Devices", "Devices used with the children.", false],
+  ].filter((r) => !(relief && !["Transport", "Digital Devices"].includes(r[1])));
+  return `<a class="back" href="#file"><i class="ti ti-arrow-left"></i>The Team</a>
+  <div class="top"><div style="display:flex;gap:14px;align-items:center"><span class="pic" style="width:48px;height:48px;border-radius:50%;background:var(--accbg);color:var(--acc);font-weight:500">${relief ? "PM" : "SJ"}</span><div><h1>${relief ? "Paula Mills" : "Sarah Jones"} <span class="pl p-ok">Active</span></h1><p class="sub">${relief ? "paula@example.com · relief educator" : "sarah@example.com"}</p></div></div><a class="btn" href="#print"><i class="ti ti-printer"></i> Print / Download PDF</a></div>
+  <p class="muted">… Details, Roles, Professional details, Her team, Documents …</p>
+  <p class="lb">Her records</p>
+  <div class="card recs">${recs.map((r) => (r[3]
+      ? `<a href="#${relief && r[1] === "Transport" ? "relief-list" : "her"}" class="${r[4] ? "new" : ""}"><i class="ti ti-${r[0]} big"></i><span style="flex:1"><b>${r[1]}</b><span class="muted">${r[2]}</span></span><i class="ti ti-chevron-right" style="color:var(--t3)"></i></a>`
+      : `<div style="opacity:.7"><i class="ti ti-${r[0]} big"></i><span style="flex:1"><b>${r[1]}</b><span class="muted">${r[2]}</span></span><span class="pl p-mute">Not built yet</span></div>`)).join("")}</div>
+  ${relief ? '<div class="help"><i class="ti ti-info-circle"></i><span>Relief educator: no home of her own, so no Home, Animals or Other Adults. <b>Transport stays</b>: she may drive children in her own car. In her own menu she has Transport, the same screen as any educator.</span></div>' : ""}`;
+}
+
+// Documents → What we ask for → Driver licence. Option B (Irene, 05/12/2026, "en principio"): Required for Educator; "Don't ask her" for whoever has no car.
+function licenceRule() {
+  const lv = (on) => pills(["Not asked", "Required", "Optional"], on);
+  const roleRow = (r, on, isNew) => `<div style="display:flex;align-items:center;gap:12px;padding:7px 12px;border-top:1px solid var(--line)${isNew ? ";background:var(--hl)" : ""}"><span style="flex:1;font-size:13px;${on === "Not asked" ? "color:var(--t3)" : ""}">${r}</span>${lv(on)}</div>`;
+  const body = `${f("Name", inp("Driver licence"), true, true)}
+    <div style="height:12px"></div>
+    ${f("What to upload", inp("Both sides of your current driver licence."), false, true)}
+    <div style="height:12px"></div>
+    <div class="f w"><label>Who gives it</label>
+      <div style="border:1px solid var(--line);border-radius:8px;overflow:hidden">
+        ${roleRow("Service Admin", "Not asked")}${roleRow("Coordinator", "Not asked")}${roleRow("<b style=\"font-weight:500\">Educator</b>", "Required", true)}${roleRow("Assistant", "Not asked")}
+      </div>
+      <div class="hint">Relief educators are educators too, so they are asked as well. <b>An educator with no car</b>: in her Documents (The Team), "Don't ask her". Nothing new: this is Documents as it is built today.</div>
+    </div>
+    <div style="height:12px"></div>
+    <div class="f w"><label>Expiry</label>
+      <div class="opt"><span class="rad"></span><span>Does not expire, or the person writes the expiry date if it has one</span></div>
+      <div class="opt on"><span class="rad"></span><span>The person always writes the expiry date</span></div>
+      <div class="opt"><span class="rad"></span><span>It expires a fixed time after the issue date</span></div>
+    </div>
+    <div class="chk"><span class="box on">✓</span>Ask for the document number</div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px"><a class="btn" href="#no-licence">Cancel</a><a class="btn pri" href="#no-licence">Save</a></div>`;
+  return [`<div class="top"><div><h1>Documents</h1><p class="sub">What we ask for · Koolanga</p></div></div>
+    <div class="help"><i class="ti ti-info-circle"></i><span>Irene, 05/12/2026: the driver licence is a document, required for educators; whoever has no car gets "Don't ask her" (option B). Everything is Documents as it is built today: My Documents, the check by her coordinator, By person, the exceptions and To do. Nothing new to build.</span></div>`,
+    win("Edit: Driver licence", body, true, "no-licence")];
+}
+
+function render() {
+  const v = (location.hash || "#list").slice(1);
+  const coord = ["file", "her", "print", "assistant", "relief", "relief-list", "todo", "design", "licence-rule", "licence-skipped"].includes(v);
+  document.getElementById("side").innerHTML = coord ? coordSide(v === "licence-rule") : educatorSide();
+  let main = "", ov = "";
+  const mine = { sub: "The vehicles you use to take children, and their car seats.", own: true, canEdit: true, activeHash: "list", help: HELP_LIST };
+  if (["list", "vehicle", "vehicle-edit", "seat", "paper"].includes(v)) main = listScreen(mine);
+  if (v === "dots") main = listScreen({ ...mine, menuAt: 0 });
+  if (v === "archived") main = listScreen({ ...mine, archived: true, menuAt: 0, help: "" });
+  if (v === "vehicle") ov = win("Toyota Kluger (ABC-123)", vehicleSheet(VEHICLES[0], false, true));
+  if (v === "vehicle-edit") ov = win("Toyota Kluger (ABC-123)", vehicleSheet(VEHICLES[0], true, true));
+  if (v === "seat") ov = win("New car seat", seatSheet());
+  if (v === "paper") ov = win("Print / Download PDF (what goes on paper)", paper());
+  if (v === "no-licence") main = listScreen({ ...mine, noLicence: true, help: '<div class="help"><i class="ti ti-info-circle"></i><span>Sarah has a vehicle and no driver licence in My Documents. The warning comes from <b>Documents</b>, the same as any required document: To do shows her "Driver licence: missing" in red, and her coordinators get one row for it. Transport only shows the state here. If she has no car, the FDC admin stops asking her for it in her Documents ("Don’t ask her").</span></div>' });
+  if (v === "licence-rule") [main, ov] = licenceRule();
+  if (v === "todo") main = todoView();
+  if (v === "design") main = designView();
+  if (v === "file") main = fileScreen(false);
+  if (v === "relief") main = fileScreen(true);
+  const herBack = '<a class="back" href="#file"><i class="ti ti-arrow-left"></i>Sarah Jones</a>';
+  if (v === "licence-skipped") main = listScreen({ sub: "The vehicles and car seats of Sarah Jones.", canEdit: true, activeHash: "her", back: herBack, licenceSkipped: true, help: '<div class="help"><i class="ti ti-info-circle"></i><span>Irene, 05/12/2026. With option B the licence is taken off by hand from educators with no car. If one of them later adds a vehicle, nobody would notice. This orange line tells her coordinators and the Service Admin, here only (not in To do). Nothing new in Documents: Transport just reads it.</span></div>' });
+  if (v === "her") main =listScreen({ sub: "The vehicles and car seats of Sarah Jones.", canEdit: true, activeHash: "her", back: herBack, note: '<div class="note p-acc new">Anna Lee is one of her coordinators, so she can add and change them (the same rule as Home and Animals).</div>' });
+  if (v === "relief-list") main = listScreen({ sub: "The vehicles and car seats of Paula Mills (relief educator).", canEdit: true, activeHash: "relief-list", back: '<a class="back" href="#relief"><i class="ti ti-arrow-left"></i>Paula Mills</a>' });
+  if (v === "assistant") main = listScreen({ sub: "The vehicles and car seats of Sarah Jones.", canEdit: false, activeHash: "assistant", back: herBack, note: '<div class="note p-mute">You work with Sarah Jones as her assistant: you can see her transport, not change it.</div>' });
+  if (v === "print") {
+    main = fileScreen(false);
+    ov = win("What do you want to print?", `<div class="chk"><span class="box on">✓</span>Professional details</div><div class="chk"><span class="box on">✓</span>Home</div><div class="chk"><span class="box on">✓</span>Animals (3 sheets)</div><div class="chk new" style="padding-left:4px"><span class="box on">✓</span>Transport (2 vehicles and 4 car seats, archived ones left out)</div><p class="muted" style="font-size:12px">Each sheet starts on a new page. In the print window, choose "Save as PDF" to download it.</p><div style="display:flex;justify-content:flex-end;gap:8px"><a class="btn" href="#file">Cancel</a><a class="btn pri" href="#paper">Print</a></div>`, true, "file");
+  }
+  document.getElementById("main").innerHTML = main;
+  document.getElementById("ov").innerHTML = ov;
+  document.getElementById("views").innerHTML = "<b>View</b>" + VIEWS.map(([k, l]) => `<a href="#${k}" class="${k === v ? "on" : ""}">${l}</a>`).join("");
+  window.scrollTo(0, 0);
+}
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>

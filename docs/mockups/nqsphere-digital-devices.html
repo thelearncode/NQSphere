@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NQSphere – Digital Devices (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--warnbg);color:var(--warn)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 32px;max-width:1240px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:20px}
+h1{font-size:24px;font-weight:500;margin:0;display:flex;gap:10px;align-items:center}
+.sub{color:var(--t2);margin:4px 0 0}
+.back{color:var(--t2);font-size:13px;text-decoration:none;display:inline-flex;gap:4px;align-items:center;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.lb{font-size:13px;color:var(--t2);margin:24px 0 10px}
+.muted{color:var(--t3);font-size:13px}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.ic{padding:7px 9px}
+.btn.okb{background:var(--ok);border-color:var(--ok);color:#fff}
+.btn.badt{color:var(--bad)}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.pl i{font-size:14px}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+.new{box-shadow:0 0 0 2px #E9C46A;border-radius:8px}
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.search{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px 7px 32px;width:260px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A8984' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 10px center no-repeat}
+.tog{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px;background:#fff}
+.tog a{padding:6px 12px;color:var(--t2);text-decoration:none}
+.tog a.on{background:var(--t1);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:9px 12px;border-bottom:1px solid var(--line2);background:#FAFAF8;white-space:nowrap}
+th i{font-size:14px;color:var(--t3);margin-left:4px;vertical-align:-2px}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.cl{cursor:pointer}tr.cl:hover td{background:#FAFAF8}
+.dv{display:flex;align-items:center;gap:12px}
+.dv b{font-weight:500;font-size:14px;display:block}
+.dv small{color:var(--t3);font-size:12px}
+.pic{border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;background:#EEF0F3;color:#4A5A6E}
+.count{font-size:12px;color:var(--t3);margin-top:10px}
+.dots{position:relative}
+.menu{position:absolute;right:8px;top:30px;background:#fff;border:1px solid var(--line2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:5px;z-index:3;min-width:150px;text-align:left}
+.menu div{padding:7px 10px;border-radius:6px;display:flex;gap:8px;align-items:center;font-size:13px}
+.menu .bad{color:var(--bad)}
+.help{background:#FAFAF8;border:1px dashed var(--line2);border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--t2);margin-top:16px;display:flex;gap:8px;line-height:1.5}
+.help i{font-size:16px;color:var(--t3)}
+.help b{font-weight:500}
+.note{border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+.recs>a,.recs>div{display:flex;align-items:center;gap:12px;padding:13px 20px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.recs>:first-child{border-top:0}
+.recs i.big{font-size:20px;color:var(--t3)}
+.recs b{font-weight:500;display:block}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line2);margin-bottom:16px}
+.tabs a{padding:9px 14px;color:var(--t2);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center}
+.tabs a.on{color:var(--t1);border-color:var(--t1);font-weight:500}
+.tabs .c{font-size:11px;background:var(--accbg);color:var(--acc);border-radius:9px;padding:1px 7px}
+/* window + sheet */
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:flex;align-items:flex-start;justify-content:center;padding:30px 20px;overflow:auto;z-index:5}
+.win{background:#fff;border-radius:14px;width:900px;box-shadow:0 20px 60px rgba(0,0,0,.18);overflow:hidden}
+.win.sm{width:460px}
+.winbar{display:flex;justify-content:space-between;align-items:center;padding:13px 20px;border-bottom:1px solid var(--line)}
+.winbody{padding:16px 20px}
+.sheet{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.shead{display:flex;align-items:flex-start;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line)}
+.shead h2{font-size:18px;font-weight:500;margin:0}
+.band{background:#F6F6F3;padding:8px 24px;font-size:13px;font-weight:500;color:var(--t2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;padding:16px 24px}
+.f{min-width:0}.f.w{grid-column:span 2}
+.f label{display:block;font-size:13px;color:var(--t2);margin-bottom:5px}
+.req:after{content:" *";color:var(--bad)}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:100%;background:#fff}
+textarea.in{min-height:60px;resize:vertical}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{border:1px solid var(--line2);border-radius:20px;padding:4px 12px;font-size:13px;color:var(--t2);background:#fff}
+.pill.on{border-color:var(--acc);background:var(--accbg);color:var(--acc)}
+.cond{font-size:11px;color:var(--acc);margin-left:4px}
+.read{background:#F5F9FE;border:1px solid #CFE0F3;border-radius:10px;padding:10px 12px;font-size:13px;color:#0F3D6B;display:flex;gap:8px;line-height:1.45}
+.sfoot{display:flex;justify-content:flex-end;gap:10px;padding:14px 24px;border-top:1px solid var(--line);align-items:center}
+.box{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--line2);display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.box.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chk{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+/* approval strip (one piece, the same in the sheet and in the Approvals inbox) */
+.appr{border-radius:12px;padding:12px 16px;margin-bottom:14px;display:flex;gap:12px;align-items:flex-start;font-size:13px;line-height:1.45}
+.appr>i{font-size:20px;margin-top:1px}
+.appr b{font-weight:500}
+.appr .grow{flex:1}
+.appr.ok{background:var(--okbg);color:var(--ok)}
+.appr.acc{background:var(--accbg);color:#0F3D6B}
+.appr.warn{background:var(--warnbg);color:var(--warn)}
+.appr.bad{background:var(--badbg);color:var(--bad)}
+.decide{border:1px solid var(--line2);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.diff{margin:10px 0 0;padding:0;list-style:none;font-size:13px}
+.diff li{display:grid;grid-template-columns:200px 1fr;gap:10px;padding:6px 0;border-top:1px solid var(--line)}
+.diff s{color:var(--t3)}
+.diff ins{text-decoration:none;background:var(--hl);padding:0 4px;border-radius:4px}
+.hist{font-size:12.5px;color:var(--t2);margin-top:12px}
+.hist div{display:flex;gap:8px;padding:3px 0}
+/* paper */
+.paperbg{background:#E9E8E3;border-radius:12px;padding:26px;display:flex;justify-content:center}
+.page{background:#fff;width:600px;padding:34px 44px;box-shadow:0 2px 12px rgba(0,0,0,.12);font-size:11.5px}
+.page .svc{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+.page h3{font-size:20px;font-weight:500;margin:2px 0 6px}
+.page .lines{display:flex;gap:18px;flex-wrap:wrap;font-size:10.5px;color:var(--t2);border-bottom:1.5px solid var(--t1);padding-bottom:8px}
+.page .bnd{display:flex;gap:8px;align-items:center;background:#E6F1FB;color:#0F3D6B;padding:5px 8px;border-radius:3px;margin:14px 0 2px;font-weight:500}
+.page .no{width:17px;height:17px;border-radius:50%;background:#185FA5;color:#fff;font-size:9.5px;display:inline-flex;align-items:center;justify-content:center}
+.page .r{display:grid;grid-template-columns:36% 1fr;gap:10px;padding:6px 4px;border-bottom:.75px solid #D6D4CC}
+.page .r>span:first-child{color:var(--t2)}
+.page .bx{display:inline-flex;gap:4px;align-items:center;margin-right:12px;white-space:nowrap}
+.page .bx s{text-decoration:none;width:11px;height:11px;border:1px solid #5F5E5A;border-radius:2px;display:inline-flex;align-items:center;justify-content:center;font-size:9px}
+.page .bx.on s{border-color:#185FA5;color:#185FA5}
+.page .apf{margin-top:16px;border:1px solid #D6D4CC;border-radius:4px;padding:8px 10px;display:grid;grid-template-columns:36% 1fr;gap:10px}
+/* to do */
+.cols3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.todo{padding:16px 18px}
+.todo .row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.todo .row:first-of-type{border-top:0}
+.todo .ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.todo .t{flex:1;min-width:0}
+.todo p{margin:0}
+.who{font-size:12px;color:var(--t3);margin:0 0 10px}
+/* view switcher */
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.08);display:flex;gap:4px;flex-wrap:wrap;max-width:660px;z-index:9;align-items:center}
+.views b{font-weight:500;color:var(--t3);margin-right:4px}
+.views a{color:var(--t2);text-decoration:none;padding:3px 8px;border-radius:6px}
+.views a.on{background:var(--accbg);color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div id="ov"></div>
+<div class="views" id="views"></div>
+
+<script>
+// Proposal of 05/12/2026 (docs/base-digital-devices.md). "Today" is Thursday 03/12/2026.
+// Same pieces as Animals (docs/mockups/nqsphere-animals.html): the common list, the sheet in a window, Active | Archived,
+// "Her records" in the educator's file and "What do you want to print?". New here: the approval of each device.
+// Yellow outline = a shared piece that would change (Approvals decided by the educator's coordinators, the approval
+// strip inside a sheet).
+
+const VIEWS = [
+  ["list", "Educator: Digital Devices"],
+  ["add", "Add a device"],
+  ["sheet", "Open an approved one"],
+  ["changes", "Changes requested"],
+  ["archived", "Archived"],
+  ["archive", "Archive (why?)"],
+  ["todo", "To do"],
+  ["file", "Coordinator: her file"],
+  ["her", "Coordinator: her devices"],
+  ["review", "Coordinator: review"],
+  ["inbox", "Approvals inbox"],
+  ["assistant", "Assistant (only sees)"],
+  ["relief", "Relief educator"],
+  ["print", "Print from her file"],
+  ["paper", "Printed sheet"],
+];
+
+// Irene, 05/12/2026: "sí, solo autorizados". Digital Devices is only the register of devices supplied by Koolanga or
+// authorised by Koolanga (WA National Law, Part 6A, from 01/11/2026). Household screens are not here.
+const TYPES = ["Phone", "Tablet", "Laptop or computer", "Camera", "Smart watch", "Memory card, USB or hard drive", "Security camera (CCTV or doorbell)", "Other"];
+const SOURCES = ["Mine, authorised for Koolanga use only", "Supplied by Koolanga"];
+const WHERE = ["Only the Koolanga app", "Another of my approved devices", "A memory card approved by Koolanga", "Other"];
+const DECL = [
+  "I use it only for education and care. Never for anything personal, and I don't sign in to personal accounts on it.",
+  "I never use a personal device for photos or videos of the children.",
+  "I will tell Koolanga the same day if it is lost, stolen, used by someone else, sold, replaced or no longer used for Koolanga.",
+  "The information in this form is true.",
+];
+const ICON = { Phone: "device-mobile", Tablet: "device-tablet", "Laptop or computer": "device-laptop", Camera: "camera", "Smart watch": "device-watch", "Memory card, USB or hard drive": "device-sd-card", "Security camera (CCTV or doorbell)": "device-cctv", Other: "devices" };
+const ST = {
+  approved: ["ok", "Approved", "circle-check"],
+  waiting: ["acc", "Waiting", "hourglass"],
+  changes: ["warn", "Changes requested", "arrow-back-up"],
+  rejected: ["bad", "Rejected", "ban"],
+};
+
+// Example data only (made up). name, brand, type, serial, phone, source, photos, where, delete, kids, tell apart, kept, lock, status
+const DEVICES = [
+  { n: "Work iPhone", brand: "Apple iPhone 13", type: "Phone", serial: "IMEI 35 000000 000000 1", phone: "0400 000 111", whose: SOURCES[0], photos: "Yes", where: WHERE[0], del: "The same day", kids: "No", apart: "Yellow case with a Koolanga sticker", kept: "Locked drawer in the playroom", lock: "Yes", after: "1 minute", st: "approved", by: "Anna Lee", on: "12/03/2026", cond: "Only the Koolanga app and the camera. No personal accounts, no iCloud Photos. Koolanga may ask to see it at a visit." },
+  { n: "Koolanga iPad", brand: "Apple iPad (9th gen)", type: "Tablet", serial: "Serial DMPX0000AB12", whose: SOURCES[1], photos: "Yes", where: WHERE[0], del: "The same day", kids: "Yes", what: "Learning apps (ABC Kids, Endless Alphabet) and music, up to 20 minutes, always with me in the room.", safe: "Yes", apart: "Koolanga label on the back", kept: "Locked drawer in the playroom", lock: "Yes", after: "1 minute", st: "waiting", since: "01/12/2026", changed: true },
+  { n: "Work laptop", brand: "Lenovo IdeaPad 3", type: "Laptop or computer", serial: "Serial PF0000XY", whose: SOURCES[0], photos: "Yes", where: WHERE[0], del: "Once a week", kids: "No", apart: "Koolanga sticker on the lid", kept: "Office cupboard, locked", lock: "Yes", after: "5 minutes", st: "waiting", since: "02/12/2026" },
+  { n: "Old iPhone", brand: "Apple iPhone 11", type: "Phone", serial: "IMEI 35 000000 000000 2", phone: "", whose: SOURCES[0], photos: "Yes", where: WHERE[0], del: "Once a week", kids: "No", apart: "Black case", kept: "Kitchen bench", lock: "No", after: "Never", st: "changes", by: "Ben Ortiz", on: "02/12/2026", note: "It has no passcode and it stays on the kitchen bench, where anyone at home can pick it up. Add a passcode, keep it locked away and send it again." },
+];
+const ARCHIVED = [{ n: "Camera", brand: "Canon PowerShot SX620", type: "Camera", serial: "Serial 000000001", whose: SOURCES[0], photos: "Yes", where: WHERE[2], kids: "No", lock: "No", st: "approved", by: "Anna Lee", on: "14/02/2025", ended: "Replaced", endedBy: "Sarah Jones", endedOn: "20/11/2026" }];
+
+function nav(i, l, on, n) { return `<div class="nv${on ? " on" : ""}"><i class="ti ti-${i}"></i>${l}${n ? `<span class="n">${n}</span>` : ""}</div>`; }
+const brand = '<div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>';
+function educatorSide(on) {
+  return brand + nav("home", "Home", on === "home") + nav("calendar", "Calendar") + '<div class="sec">Master Data</div>' + nav("mood-kid", "Children") + nav("users", "Parents") + nav("home-2", "My Home") + nav("file-text", "My Documents") + nav("paw", "Animals") + nav("car", "Transport") + nav("device-mobile", "Digital Devices", on === "dd", 1) + nav("user-plus", "Other Adults");
+}
+function coordSide(on) {
+  return brand + nav("home", "Home", on === "home") + nav("calendar", "Calendar") + nav("checkbox", "Approvals", on === "appr", 3) + '<div class="sec">Master Data</div>' + nav("users-group", "The Team", on === "team") + nav("file-certificate", "Documents") + nav("mood-kid", "Children") + nav("users", "Parents") + nav("file-text", "My Documents");
+}
+function assistantSide() {
+  return brand + nav("home", "Home") + nav("calendar", "Calendar") + '<div class="sec">Master Data</div>' + nav("users-group", "The Team", true) + nav("mood-kid", "Children") + nav("file-text", "My Documents");
+}
+function pill(t, x, ic) { return `<span class="pl p-${t}">${ic ? `<i class="ti ti-${ic}"></i>` : ""}${x}</span>`; }
+function pic(d, s) { s = s || 40; return `<span class="pic" style="width:${s}px;height:${s}px"><i class="ti ti-${ICON[d.type]}" style="font-size:${Math.round(s * .55)}px"></i></span>`; }
+function status(d, review) {
+  const s = ST[d.st];
+  // Irene, 05/12/2026: "en approved necesitaría saber quién lo aprobó y cuándo". The same line for every decision.
+  const who = d.st === "waiting" ? `Since ${d.since}` : `${d.by} · ${d.on}`;
+  return `<div style="display:flex;align-items:center;gap:8px"><div>${pill(s[0], s[1], s[2])}<div class="muted new" style="font-size:12px;margin-top:3px;padding:0 4px;display:inline-block">${who}</div></div>`
+    + (review && d.st === "waiting" ? '<a class="btn sm new" href="#review" onclick="event.stopPropagation()">Review</a>' : "") + "</div>";
+}
+function photosCell(d) { return d.photos === "Yes" ? d.where : '<span class="muted">No</span>'; }
+
+// ---------- the list (the common list: sort and filter from the header) ----------
+function table(rows, o) {
+  const head = ["Device", "Type", "Supplied or authorised?", "Photos or videos of the children", "Approval"].concat(o.archived ? ["Ended"] : []);
+  let h = '<div class="card" style="overflow:visible"><table><tr>' + head.map((c) => `<th>${c}<i class="ti ti-arrows-sort"></i><i class="ti ti-filter"></i></th>`).join("") + (o.dots ? "<th></th>" : "") + "</tr>";
+  rows.forEach((d, i) => {
+    const src = d.whose === SOURCES[1] ? "Supplied by Koolanga" : "Authorised (hers)";
+    h += `<tr class="cl" onclick="location.hash='${o.open || "#sheet"}'"><td><span class="dv">${pic(d)}<span><b>${d.n}</b><small>${d.brand}</small></span></span></td><td>${d.type}</td><td>${src}</td><td>${photosCell(d)}</td><td>${status(d, o.review)}</td>`
+      + (o.archived ? `<td><div class="new" style="display:inline-block;padding:0 4px">${pill("mute", d.ended, "archive")}<div class="muted" style="font-size:12px;margin-top:3px">${d.endedBy} · ${d.endedOn}</div></div></td>` : "");
+    if (o.dots) {
+      const menu = o.menuAt === i ? `<div class="menu">${o.archived ? '<div><i class="ti ti-restore"></i>Restore</div><div class="bad"><i class="ti ti-trash"></i>Delete</div>' : '<div><i class="ti ti-pencil"></i>Edit</div><div><i class="ti ti-archive"></i>Archive</div>'}</div>` : "";
+      h += `<td class="dots" style="text-align:right;width:44px"><i class="ti ti-dots" style="color:var(--t3);font-size:18px"></i>${menu}</td>`;
+    }
+    h += "</tr>";
+  });
+  return h + "</table></div>";
+}
+function listScreen(o) {
+  const rows = o.archived ? ARCHIVED : DEVICES;
+  const word = o.archived ? "1 archived device" : "4 devices · 1 approved";
+  return `${o.back || ""}<div class="top"><div><h1>Digital Devices</h1><p class="sub">${o.sub}</p></div>${o.canAdd ? '<a class="btn pri" href="#add"><i class="ti ti-plus"></i> Add device</a>' : ""}</div>
+  ${o.note || ""}
+  <div class="bar"><input class="search" placeholder="Search in every column">
+  <span class="tog" style="margin-left:auto"><a href="#${o.activeHash}" class="${o.archived ? "" : "on"}">Active</a><a href="#archived" class="${o.archived ? "on" : ""}">Archived (1)</a></span></div>
+  ${table(rows, { dots: o.canAdd, menuAt: o.menuAt, archived: o.archived, review: o.review, open: o.open })}
+  <p class="count">${word}</p>
+  ${o.help || ""}`;
+}
+const HELP_LIST = `<div class="help"><i class="ti ti-info-circle"></i><span>The common list (sort and filter from the header). <b>Device</b> (its name, with the brand under it) and <b>Approval</b> always show: the app needs them. The other columns are the questions marked <b>"Show in the list"</b> in Master Data → Forms → Digital Devices. Click a row to open its sheet. The devices of an assistant are in <b>her own</b> Digital Devices, not here (Irene, 05/12/2026). <b>Only devices supplied or authorised by Koolanga</b>, the only ones that may be used for photos and videos of the children (WA law from 01/11/2026). The family's screens are not here (Irene, 05/12/2026).</span></div>`;
+
+// ---------- the sheet (the forms engine draws it from the service's design) ----------
+function sheet(d, editing, o) {
+  o = o || {};
+  const f = (label, val, req, wide, cond) => `<div class="f${wide ? " w" : ""}"><label class="${req ? "req" : ""}">${label}${cond ? `<span class="cond"><i class="ti ti-git-branch"></i> ${cond}</span>` : ""}</label>${val}</div>`;
+  const pills = (opts, on) => '<div class="pills">' + opts.map((x) => `<span class="pill${(Array.isArray(on) ? on.includes(x) : x === on) ? " on" : ""}">${x}</span>`).join("") + "</div>";
+  const inp = (v, ph) => `<input class="in" value="${v || ""}" placeholder="${ph || ""}">`;
+  const txt = (v) => (v ? v : '<span class="muted">—</span>');
+  const val = (opts, v) => (editing ? pills(opts, v) : Array.isArray(v) ? v.join(", ") : txt(v));
+  const showCond = !!editing;
+  const head = o.isNew ? "New device" : d.n;
+  let h = `<div class="sheet">
+    <div class="shead"><div style="flex:1"><h2>Digital Device Registration Form</h2><div style="font-size:13px;color:var(--t2)">Educator: Sarah Jones${o.isNew ? "" : " · Device: " + d.n}</div>${o.isNew ? "" : '<div class="muted" style="font-size:12px">Last changed 01/12/2026 19:05</div>'}</div>
+    ${editing ? "" : '<a class="btn" href="#paper"><i class="ti ti-printer"></i> Print / Download PDF</a>' + (o.canEdit ? '<a class="btn pri" href="#add"><i class="ti ti-pencil"></i> Edit</a>' : "")}</div>
+    <div class="band">1. The device</div>
+    <div class="grid">
+      ${editing ? `<div class="f w"><div class="read new"><i class="ti ti-info-circle"></i><span><b style="font-weight:500">Text to read.</b> Only add a device that is used <b style="font-weight:500">only for Koolanga</b>: one Koolanga gave you, or one of yours that you use for nothing else. Your everyday phone can't be authorised. These are the only devices you may use for photos and videos of the children.</span></div></div>` : ""}
+      ${f("Name", editing ? inp(o.isNew ? "" : d.n, "e.g. Work iPhone, Koolanga iPad") : d.n, true)}
+      ${f("Brand and model", editing ? inp(o.isNew ? "" : d.brand, "e.g. Apple iPhone 13") : d.brand, true)}
+      ${f("Type", val(TYPES, o.isNew ? "" : d.type), true, true)}
+      <div class="f new" style="padding:2px 4px"><label class="req">Serial number or IMEI</label>${editing ? inp(o.isNew ? "" : d.serial, "Settings → General → About") : txt(d.serial)}</div>
+      ${o.isNew || d.type === "Phone" ? `<div class="f new" style="padding:2px 4px"><label>Phone number${showCond ? '<span class="cond"><i class="ti ti-git-branch"></i> only if Type = Phone</span>' : ""}</label>${editing ? inp(o.isNew ? "" : d.phone, "04xx xxx xxx") : txt(d.phone)}</div>` : '<div class="f"></div>'}
+      <div class="f w new" style="padding:2px 4px"><label class="req">Supplied or authorised?</label>${val(SOURCES, o.isNew ? "" : d.whose)}</div>
+    </div>
+    <div class="band">2. Photos and videos of the children</div>
+    <div class="grid">
+      ${f("Will you take, keep or send photos or videos of the children with it?", val(["Yes", "No"], o.isNew ? "Yes" : d.photos), true, true)}`;
+  if (o.isNew || d.photos === "Yes") {
+    h += `<div class="f w new" style="padding:2px 4px"><label class="req">Where do they go?${showCond ? '<span class="cond"><i class="ti ti-git-branch"></i> only if photos = Yes</span>' : ""}</label>${val(WHERE, o.isNew ? "" : d.where)}</div>
+      ${f("When do you delete them from the device?", val(["The same day", "Once a week", "Once a month"], o.isNew ? "" : d.del), false, true, showCond ? "only if photos = Yes" : "")}
+      ${editing ? `<div class="f w"><div class="read new"><i class="ti ti-scale"></i><span><b style="font-weight:500">Text to read: the law.</b> Since 1 November 2026 in WA, photos and videos of the children may only be taken, kept or sent with a device supplied or authorised by Koolanga. Using a personal device for this is an offence, for you and for Koolanga. Sending includes messages, email, USB, social media and live streaming. If they go to another device, that one must be approved too.</span></div></div>` : ""}`;
+  }
+  h += `</div>
+    <div class="band">3. Security</div>
+    <div class="grid">
+      ${f("Passcode, fingerprint or Face ID?", val(["Yes", "No"], o.isNew ? "" : d.lock), true)}
+      ${f("Locks by itself after", val(["1 minute", "5 minutes", "Longer", "Never"], o.isNew ? "" : d.after))}
+      <div class="f new" style="padding:2px 4px"><label>How do you tell it apart from the family's devices?</label>${editing ? inp(o.isNew ? "" : d.apart, "e.g. yellow case, Koolanga sticker") : txt(d.apart)}</div>
+      <div class="f new" style="padding:2px 4px"><label class="req">Where is it kept when you are not using it?</label>${editing ? inp(o.isNew ? "" : d.kept, "Out of reach of the children and the family") : txt(d.kept)}</div>
+    </div>
+    <div class="band">4. Use by the children <span class="muted" style="font-weight:400">· optional section: the service can remove it</span></div>
+    <div class="grid">
+      ${f("Do the children in care use it?", val(["Yes", "No"], o.isNew ? "" : d.kids), true, true)}`;
+  if (!o.isNew && d.kids === "Yes") {
+    h += `${f("What for, for how long, and how do you supervise it?", editing ? `<textarea class="in">${d.what}</textarea>` : d.what, false, true, showCond ? "only if children use it = Yes" : "")}
+      ${f("Are parental controls or child-safe settings on?", val(["Yes", "No"], d.safe), false, true, showCond ? "only if children use it = Yes" : "")}`;
+  }
+  h += `</div>
+    <div class="band">5. Declarations</div>
+    <div class="grid"><div class="f w new" style="padding:2px 4px">${DECL.map((x) => `<div class="chk" style="font-size:13px;align-items:flex-start"><span class="box${o.isNew ? "" : " on"}" style="margin-top:2px">${o.isNew ? "" : "✓"}</span><span class="req">${x}</span></div>`).join("")}${editing ? '<div class="muted" style="font-size:12px;margin-top:4px">New type of question in Forms: "Tick to agree". All must be ticked to send.</div>' : ""}</div></div>`;
+  if (editing) {
+    h += `<div class="sfoot"><span class="muted" style="margin-right:auto">${o.approver ? "You are one of her coordinators: saving approves it." : "Your coordinators (Anna Lee or Ben Ortiz) will check it."}</span><a class="btn" href="#list">Cancel</a><a class="btn pri new" href="#list">${o.approver ? '<i class="ti ti-check"></i> Save and approve' : '<i class="ti ti-send"></i> Save and send for approval'}</a></div>`;
+  }
+  return h + "</div>";
+}
+
+// ---------- the approval strip: the same piece wherever a device is seen ----------
+function strip(d, who) {
+  if (d.st === "approved") return `<div class="appr ok"><i class="ti ti-circle-check"></i><div class="grow"><b>Approved</b> by ${d.by} on ${d.on}.${d.cond ? `<div class="new" style="margin-top:4px;padding:2px 4px"><b>Conditions of use:</b> ${d.cond}</div>` : ""}</div><a class="link muted" style="font-size:12px">History (2)</a></div>`;
+  if (d.st === "waiting") return `<div class="appr acc"><i class="ti ti-hourglass"></i><div class="grow"><b>Waiting for approval</b> since ${d.since}. ${who === "educator" ? "Anna Lee or Ben Ortiz will check it. <b>Don't use it for photos or videos of the children until it's approved.</b>" : ""}</div></div>`;
+  if (d.st === "changes") return `<div class="appr warn"><i class="ti ti-arrow-back-up"></i><div class="grow"><b>Changes requested</b> by ${d.by} on ${d.on}: "${d.note}"<div style="margin-top:4px">Don't use it with the children until it's approved.</div></div>${who === "educator" ? '<a class="btn sm pri" href="#add">Fix and send again</a>' : ""}</div>`;
+  return "";
+}
+
+// The decision, for any coordinator of the educator (and the Service Admin): the same window as the Approvals inbox.
+function decide(d) {
+  return `<div class="decide new"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-weight:500">Sent by Sarah Jones on ${d.since}</b>${pill("acc", "Waiting", "hourglass")}</div>
+  ${d.changed ? `<div class="muted" style="margin-top:10px">What changed since Anna Lee approved it (05/02/2026)</div><ul class="diff">
+    <li><span>Do the children in care use it?</span><span><s>No</s> → <ins>Yes</ins></span></li>
+    <li><span>What for, for how long…</span><span><ins>Learning apps (ABC Kids, Endless Alphabet) and music, up to 20 minutes, always with me in the room.</ins></span></li>
+    <li><span>Are parental controls on?</span><span><ins>Yes</ins></span></li></ul>` : '<div class="muted" style="margin-top:8px">New device: nothing approved before.</div>'}
+  <div class="new" style="margin-top:12px;padding:4px"><div class="muted" style="margin-bottom:6px">Conditions of use (optional: shown with the approval and on paper)</div><textarea class="in" placeholder="e.g. Only the Koolanga app and the camera. No personal accounts or personal cloud.">Only the Koolanga app, the camera and the learning apps listed. No personal accounts.</textarea></div>
+  <div style="margin-top:12px"><div class="muted" style="margin-bottom:6px">Comment (needed to request changes or reject)</div><textarea class="in" placeholder="e.g. Turn on Guided Access before the children use it"></textarea></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><a class="btn badt" href="#her"><i class="ti ti-ban"></i> Reject</a><a class="btn" href="#her"><i class="ti ti-arrow-back-up"></i> Request changes</a><a class="btn okb" href="#her"><i class="ti ti-check"></i> Approve</a></div></div>`;
+}
+
+function win(title, body, sm, close) {
+  return `<div class="ov"><div class="win${sm ? " sm" : ""}"><div class="winbar"><b style="font-weight:500">${title}</b><a class="btn ic" href="${close || "#list"}"><i class="ti ti-x"></i></a></div><div class="winbody">${body}</div></div></div>`;
+}
+
+// ---------- the educator's file (The Team) ----------
+function fileScreen(relief) {
+  const recs = [
+    ["home-2", "Home Registration Form", "The address, the emergency things and the floor plan.", true],
+    ["paw", "Animals", "3 animals · 1 archived", true],
+    ["car", "Transport", "Vehicles and car seats used to take children.", false],
+    ["user-plus", "Other Adults", "Adults who live at or visit the home.", false],
+    ["device-mobile", relief ? "Digital Devices" : "Digital Devices", relief ? "1 device · approved" : '4 devices · <span style="color:var(--acc)">2 waiting for approval</span> · <span style="color:var(--warn)">1 changes requested</span>', true, true],
+  ].filter((r) => !(relief && r[1] !== "Transport" && r[1] !== "Digital Devices"));
+  const name = relief ? "Maria Rossi" : "Sarah Jones";
+  return `<a class="back" href="#file"><i class="ti ti-arrow-left"></i>The Team</a>
+  <div class="top"><div style="display:flex;gap:14px;align-items:center"><span class="pic" style="width:48px;height:48px;border-radius:50%;background:var(--accbg);color:var(--acc);font-weight:500">${relief ? "MR" : "SJ"}</span><div><h1>${name} ${pill("ok", "Active")}</h1><p class="sub">${relief ? "Educator · relief (no home of her own)" : "Educator · coordinators Anna Lee and Ben Ortiz"}</p></div></div><a class="btn" href="#print"><i class="ti ti-printer"></i> Print / Download PDF</a></div>
+  <p class="muted">… Details, Roles, Professional details, Her team …</p>
+  <p class="lb">Her records</p>
+  <div class="card recs">${recs.map((r) => (r[3]
+    ? `<a href="#her" class="${r[4] ? "new" : ""}"><i class="ti ti-${r[0]} big"></i><span style="flex:1"><b>${r[1]}</b><span class="muted">${r[2]}</span></span><i class="ti ti-chevron-right" style="color:var(--t3)"></i></a>`
+    : `<div style="opacity:.7"><i class="ti ti-${r[0]} big"></i><span style="flex:1"><b>${r[1]}</b><span class="muted">${r[2]}</span></span><span class="pl p-mute">Not built yet</span></div>`)).join("")}</div>
+  ${relief ? '<div class="help"><i class="ti ti-info-circle"></i><span>A relief educator has no home, so no Home, Animals or Other Adults. <b>Digital Devices does apply</b> (decided): she brings her phone to other educators\' homes. She has the same Digital Devices menu, and <b>her</b> coordinators approve her devices.</span></div>' : '<div class="help"><i class="ti ti-info-circle"></i><span>The line of Digital Devices says what needs attention, so the coordinator sees it without opening the list.</span></div>'}`;
+}
+
+// ---------- To do ----------
+function todoRow(t, ic, title, sub, btn) { return `<div class="row"><span class="ic" style="background:var(--${t}bg);color:var(--${t})"><i class="ti ti-${ic}"></i></span><div class="t"><p>${title}</p><p class="muted">${sub}</p></div><a class="btn sm" href="${btn[1]}">${btn[0]}</a></div>`; }
+function todoScreen() {
+  return `<div class="top"><div><h1>To do, from Digital Devices</h1><p class="sub">What each person sees in their To do (Home, the bell and the number in the menu). Calculated at the moment: it goes away by itself.</p></div></div>
+  <div class="cols3">
+  <div class="card todo"><p class="who">Sarah Jones · educator</p>${todoRow("warn", "device-mobile", "Old iPhone: changes requested", 'Ben Ortiz: "It has no passcode…"', ["Fix", "#changes"])}<p class="muted" style="margin-top:10px">Waiting ones are not in her To do: there is nothing for her to do. They show in the list.</p></div>
+  <div class="card todo"><p class="who">Anna Lee · coordinator</p>${todoRow("warn", "checkbox", "3 requests waiting for your approval", "The oldest: 01/12/2026", ["Open", "#inbox"])}<p class="muted" style="margin-top:10px">The summary row of Approvals that already exists. Ben Ortiz sees the same 3: whoever decides first, it leaves both.</p></div>
+  <div class="card todo"><p class="who">Helen Clark · Service Admin</p>${todoRow("bad", "device-mobile", "1 device with no coordinator to approve it", "Tom Baker · Work tablet · since 25/11/2026", ["Open", "#inbox"])}<p class="muted" style="margin-top:10px">Proposal: the admin only hears about it when nobody has decided in 7 days, or when the educator has no coordinator.</p></div>
+  </div>`;
+}
+
+// ---------- Approvals inbox (exists; the device is one more type) ----------
+function inboxScreen() {
+  const rows = [
+    ["Koolanga iPad", "Sarah Jones", "Changed", "01/12/2026"],
+    ["Work laptop", "Sarah Jones", "New", "02/12/2026"],
+    ["iPad mini", "Priya Patel", "New", "03/12/2026"],
+  ];
+  return `<div class="top"><div><h1>Approvals</h1><p class="sub">What is waiting for your decision.</p></div></div>
+  <div class="tabs"><a class="on">Waiting for you <span class="c">3</span></a><a>Decided</a></div>
+  <div class="bar"><input class="search" placeholder="Search in every column"></div>
+  <div class="card"><table><tr>${["Type", "What", "Who asked", "Sent"].map((c) => `<th>${c}<i class="ti ti-arrows-sort"></i><i class="ti ti-filter"></i></th>`).join("")}<th></th></tr>
+  ${rows.map((r) => `<tr class="cl" onclick="location.hash='#review'"><td><span class="dv" style="gap:8px"><i class="ti ti-device-mobile" style="font-size:18px;color:var(--t3)"></i>Digital device</span></td><td><b style="font-weight:500">${r[0]}</b> <span class="muted">· ${r[2]}</span></td><td>${r[1]}</td><td>${r[3]}</td><td style="text-align:right"><a class="btn sm pri" href="#review">Review</a></td></tr>`).join("")}
+  </table></div>
+  <div class="help"><i class="ti ti-info-circle"></i><span>The inbox that is already built. The only change: a device of Sarah goes to <b>any of her coordinators</b> (Anna Lee and Ben Ortiz) and to the Service Admin, not to "everyone with a code". Review opens the same window as from her file.</span></div>`;
+}
+
+// ---------- printing ----------
+function paper() {
+  const d = DEVICES[0];
+  const r = (l, v) => `<div class="r"><span>${l}</span><span>${v}</span></div>`;
+  const bx = (opts, on) => opts.map((o) => `<span class="bx${(Array.isArray(on) ? on.includes(o) : o === on) ? " on" : ""}"><s>${(Array.isArray(on) ? on.includes(o) : o === on) ? "✓" : ""}</s>${o}</span>`).join(" ");
+  return `<div class="paperbg"><div class="page">
+    <div class="svc">Koolanga Family Day Care</div><h3>Digital Device Registration Form</h3>
+    <div class="lines"><span>Educator: Sarah Jones</span><span>Device: ${d.n}</span><span>Last changed: 12/03/2026</span><span>Printed: 03/12/2026</span></div>
+    <div class="bnd"><span class="no">1</span>The device</div>
+    ${r("Name", d.n)}${r("Brand and model", d.brand)}${r("Type", bx(TYPES, d.type))}${r("Serial number or IMEI", d.serial)}${r("Phone number", d.phone)}${r("Supplied or authorised?", bx(SOURCES, d.whose))}
+    <div class="bnd"><span class="no">2</span>Photos and videos of the children</div>
+    ${r("Will you take, keep or send photos or videos of the children with it?", bx(["Yes", "No"], d.photos))}${r("Where do they go?", bx(WHERE, d.where))}${r("When do you delete them from the device?", bx(["The same day", "Once a week", "Once a month"], d.del))}
+    <div class="bnd"><span class="no">3</span>Security</div>
+    ${r("Passcode, fingerprint or Face ID?", bx(["Yes", "No"], d.lock))}${r("Locks by itself after", bx(["1 minute", "5 minutes", "Longer", "Never"], d.after))}${r("How do you tell it apart from the family's devices?", d.apart)}${r("Where is it kept when you are not using it?", d.kept)}
+    <div class="bnd"><span class="no">4</span>Use by the children</div>
+    ${r("Do the children in care use it?", bx(["Yes", "No"], d.kids))}
+    <div class="bnd"><span class="no">5</span>Declarations</div>
+    ${DECL.map((x) => `<div class="r" style="grid-template-columns:18px 1fr"><span class="bx on"><s>✓</s></span><span>${x}</span></div>`).join("")}
+    <div class="apf new"><span style="color:var(--t2)">Approval</span><span><b style="font-weight:500">Approved</b> by Anna Lee (coordinator) on 12/03/2026<br><span style="color:var(--t2)">Conditions of use:</span> ${d.cond}<br><span style="color:var(--t2)">Review:</span> with the Digital devices risk assessment, once a year</span></div>
+  </div></div>`;
+}
+
+function render() {
+  const v = (location.hash || "#list").slice(1);
+  const coordViews = ["file", "her", "review", "inbox", "print"];
+  let side = educatorSide("dd");
+  if (coordViews.includes(v) || v === "relief") side = coordSide(v === "inbox" ? "appr" : "team");
+  if (v === "assistant") side = assistantSide();
+  if (v === "todo") side = educatorSide("home");
+  document.getElementById("side").innerHTML = side;
+
+  let main = "", ov = "";
+  const mine = { sub: "The devices you use only for Koolanga: the only ones for photos and videos of the children. Your coordinator approves each one before you use it.", canAdd: true, activeHash: "list", help: HELP_LIST };
+  const herBack = '<a class="back" href="#file"><i class="ti ti-arrow-left"></i>Sarah Jones</a>';
+  const her = { sub: "The devices used in the care of Sarah Jones.", canAdd: true, activeHash: "her", back: herBack, review: true, open: "#review",
+    note: '<div class="note p-acc">You are one of her coordinators: you can add and change her devices, and approve them. A device you add or change yourself is approved when you save it.</div>' };
+
+  if (["list", "add", "sheet", "changes", "paper"].includes(v)) main = listScreen(mine);
+  if (v === "archived") main = listScreen({ ...mine, archived: true, menuAt: 0, help: '<div class="help"><i class="ti ti-info-circle"></i><span>Archived = the authorisation ended. <b>Ended</b> says why, who and when (the record ACECQA asks for). It keeps its sheet and its approval history; it is not listed in the Digital devices risk assessment. Archiving needs no approval. <b>Restore</b> brings it back with its last approval. Proposal: an approved device is kept for 3 years; <b>Delete</b> only for one that was never approved.</span></div>' });
+  if (v === "archive") {
+    main = listScreen({ ...mine, menuAt: 3 });
+    ov = win("Archive Old iPhone", `<div class="new" style="padding:4px"><div class="f" style="margin-bottom:12px"><label class="req" style="display:block;font-size:13px;color:var(--t2);margin-bottom:5px">Why?</label><div class="pills">${["Lost or stolen", "Replaced", "Sold or given away", "No longer used for Koolanga", "Other"].map((x, i) => `<span class="pill${i === 0 ? " on" : ""}">${x}</span>`).join("")}</div></div>
+      <div class="f" style="margin-bottom:12px"><label style="display:block;font-size:13px;color:var(--t2);margin-bottom:5px">Since</label><input class="in" value="03/12/2026" style="width:160px"></div>
+      <div class="note p-bad" style="margin:0"><b style="font-weight:500">Lost or stolen:</b> Anna Lee and Ben Ortiz are told now, in their To do. If photos of the children were on it, call Koolanga today.</div></div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:14px"><a class="btn" href="#list">Cancel</a><a class="btn pri" href="#archived"><i class="ti ti-archive"></i> Archive</a></div>`, true);
+  }
+  if (v === "add") ov = win("New device", sheet(DEVICES[0], true, { isNew: true }));
+  if (v === "sheet") ov = win("My iPhone", strip(DEVICES[0], "educator") + sheet(DEVICES[0], false, { canEdit: true }));
+  if (v === "changes") ov = win("Old iPhone", strip(DEVICES[3], "educator") + sheet(DEVICES[3], false, { canEdit: true }));
+  if (v === "paper") ov = win("Print / Download PDF (what goes on paper)", paper());
+  if (v === "todo") main = todoScreen();
+  if (v === "file") main = fileScreen(false);
+  if (v === "relief") main = fileScreen(true);
+  if (v === "her") main = listScreen(her);
+  if (v === "review") { main = listScreen(her); ov = win("Koolanga iPad · Sarah Jones", decide(DEVICES[1]) + sheet(DEVICES[1], false, { canEdit: true }), false, "#her"); }
+  if (v === "inbox") main = inboxScreen();
+  if (v === "assistant") main = listScreen({ sub: "The devices used in the care of Sarah Jones.", canAdd: false, activeHash: "assistant", back: herBack, open: "#assistant",
+    note: '<div class="note p-mute">You work with Sarah Jones as her assistant: you can see her devices, not change or approve them. Use only the ones that are <b style="font-weight:500">Approved</b> for photos of the children.</div>' });
+  if (v === "print") {
+    main = fileScreen(false);
+    ov = win("What do you want to print?", `<div class="chk"><span class="box on">✓</span>Professional details</div><div class="chk"><span class="box on">✓</span>Home</div><div class="chk"><span class="box on">✓</span>Animals (3 sheets)</div><div class="chk new" style="padding-left:4px"><span class="box on">✓</span>Digital Devices (4 sheets, archived ones left out)</div><p class="muted" style="font-size:12px">Each one starts on a new page and carries its approval at the bottom. In the print window, choose "Save as PDF" to download it.</p><div style="display:flex;justify-content:flex-end;gap:8px"><a class="btn" href="#file">Cancel</a><a class="btn pri" href="#paper">Print</a></div>`, true, "#file");
+  }
+  document.getElementById("main").innerHTML = main;
+  document.getElementById("ov").innerHTML = ov;
+  document.getElementById("views").innerHTML = "<b>View</b>" + VIEWS.map(([k, l]) => `<a href="#${k}" class="${k === v ? "on" : ""}">${l}</a>`).join("");
+}
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>

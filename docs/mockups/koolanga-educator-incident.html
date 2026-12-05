@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koolanga – Educator Incident (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--warnfill:#EF9F27;
+--bad:#A32D2D;--badbg:#FCEBEB;--badline:#F7C1C1;--badfill:#E24B4A;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);padding:20px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--warnbg);color:var(--warn)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 36px;max-width:1240px}
+h1{font-size:24px;font-weight:500;margin:0}
+h2{font-size:19px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 0}
+.lb{font-size:13px;color:var(--t2);margin:26px 0 12px;display:flex;justify-content:space-between;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.btn{font:inherit;text-decoration:none;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.ic{padding:7px 9px}
+.av{width:38px;height:38px;border-radius:50%;background:#EDECE7;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.need{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line)}
+.need:first-child{border-top:0}
+.muted{color:var(--t3);font-size:13px}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#EDECE7;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tog{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px;background:#fff}
+.tog span{padding:6px 12px;cursor:pointer;color:var(--t2)}
+.tog span.on{background:var(--t1);color:#fff}
+.srch{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:8px;padding:6px 11px;background:#fff;color:var(--t3);font-size:13px;width:240px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:22px 0 12px;gap:12px}
+.kv{font-size:13px;color:var(--t2);margin:0;display:flex;gap:8px;align-items:center}
+.kv b{font-weight:500;color:var(--t1)}
+.lk{color:var(--acc);font-size:13px;cursor:pointer;text-decoration:none}
+.foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:9px 12px;border-bottom:1px solid var(--line2);background:#FAFAF8}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+/* sheet in a window */
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:none;align-items:flex-start;justify-content:center;padding:36px 20px;overflow:auto;z-index:5}
+.modal{background:#fff;border-radius:16px;width:560px;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.sheetw{width:820px;padding:0;overflow:hidden}
+.sheetbar{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:#FAFAF8}
+.sheet{padding:30px 44px 34px}
+.band{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:26px 0 10px}
+.band .no{width:24px;height:24px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.sr{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sr>span:first-child{color:var(--t2)}
+.sr .req:after{content:" *";color:var(--bad)}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:100%;background:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;background:#fff}
+.chip{white-space:nowrap}.chip.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.drop{border:1px dashed var(--line2);border-radius:10px;padding:12px;text-align:center;color:var(--t3);font-size:13px}
+.sheetfoot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);background:#FAFAF8}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--t1);color:#fff;border-radius:10px;padding:11px 18px;font-size:13px;display:none;z-index:9}
+.photo{border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:500;flex:none}
+.pic{border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+</style>
+<style>
+.kc{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 5px}
+.steps{display:flex;align-items:center;gap:10px;padding:12px 44px;border-bottom:1px solid var(--line);font-size:13px;color:var(--t3)}
+.stp{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.stp b{width:22px;height:22px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:11px}
+.stp.done{color:var(--ok)}.stp.done b{background:var(--okbg);border-color:#C4DCA8}
+.stp.now{color:var(--t1);font-weight:500}.stp.now b{background:var(--t1);color:#fff;border-color:var(--t1)}
+.retm{background:var(--badbg);color:var(--bad);border-radius:8px;padding:10px 14px;font-size:13px;margin-top:16px}
+.hlrow{background:var(--hl);margin:0 -10px;padding:8px 10px;border-radius:6px}
+.body{display:flex;flex-direction:column;align-items:center;gap:4px}
+.body svg{cursor:crosshair}
+.body svg circle:not(.mk),.body svg rect{fill:#F1EFEA;stroke:#CFCBC1;stroke-width:1.2}
+.body svg .mk{fill:var(--badfill);stroke:#fff;stroke-width:1.5}
+.serious{display:flex;gap:10px;align-items:flex-start;background:var(--badbg);color:var(--bad);border:1px solid var(--badline);border-radius:8px;padding:10px 14px;font-size:13px;margin:8px 0}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>
+    <div class="nv"><i class="ti ti-home"></i>Home</div>
+    <div class="sec">Care</div>
+    <div class="nv"><i class="ti ti-heart-rate-monitor"></i>Medical Conditions</div>
+    <div class="nv"><i class="ti ti-heart-handshake"></i>Support Plans</div>
+    <div class="nv"><i class="ti ti-clipboard-list"></i>Parent Requirements</div>
+    <div class="nv"><i class="ti ti-gavel"></i>Court Order</div>
+    <div class="nv"><i class="ti ti-pill"></i>Medication</div>
+    <div class="nv"><i class="ti ti-sun"></i>Daily Routine</div>
+    <div class="nv"><i class="ti ti-tools-kitchen-2"></i>Weekly Menu</div>
+    <div class="sec">Safety</div>
+    <div class="nv"><i class="ti ti-list-check"></i>Daily Checklist</div>
+    <div class="nv"><i class="ti ti-shield-check"></i>Risk Assessment</div>
+    <div class="nv"><i class="ti ti-route"></i>Emergency</div>
+    <div class="nv on"><i class="ti ti-alert-triangle"></i>Incident<span class="n">3</span></div>
+    <div class="sec">Master Data</div>
+    <div class="nv"><i class="ti ti-mood-kid"></i>Children</div>
+    <div class="nv"><i class="ti ti-users"></i>Parents<span class="n">2</span></div>
+    <div class="nv"><i class="ti ti-paw"></i>Animals</div>
+    <div class="nv"><i class="ti ti-car"></i>Transport<span class="n">1</span></div>
+    <div class="nv"><i class="ti ti-user-plus"></i>Other Adults<span class="n">2</span></div>
+  </aside>
+  <main class="main">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div><h1>Incident</h1><p class="sub">Record any injury, illness, trauma or incident and send it to the family within 24 hours.</p></div>
+      <button class="btn pri" onclick="openRec('new')"><i class="ti ti-plus"></i> Report an incident</button>
+    </div>
+
+    <p class="lb"><span>Needs you</span><span class="muted">3</span></p>
+    <div class="card">
+      <div class="need"><div class="photo" style="width:38px;height:38px;font-size:13px;background:#8DA67E">NR</div><div style="flex:1"><div><span style="font-weight:500">Noah Reid</span> · Injury · today, 10:20 am</div><div class="muted">Fell from the slide and grazed his knee. Finish it and send it to Kate Reid before 10:20 am tomorrow.</div></div><span class="pl p-mute"><i class="ti ti-pencil"></i> Draft</span><button class="btn pri" onclick="openRec('noah')">Finish and send</button></div>
+      <div class="need"><div class="photo" style="width:38px;height:38px;font-size:13px;background:#7E9BB8">MC</div><div style="flex:1"><div><span style="font-weight:500">Mia Chen</span> · Injury · 01/12/2026</div><div class="muted"><b style="font-weight:500;color:var(--t1)">Your coordinator asked:</b> "Please add the time you phoned her father."</div></div><span class="pl p-bad"><i class="ti ti-arrow-back-up"></i> Returned to you</span><button class="btn" onclick="openRec('mia')">Add it</button></div>
+      <div class="need"><div class="photo" style="width:38px;height:38px;font-size:13px;background:#C98B6B">LB</div><div style="flex:1"><div><span style="font-weight:500">Leo Brown</span> · Illness · yesterday, 2:30 pm</div><div class="muted">Sent to Anna Brown yesterday at 3:40 pm. She hasn't read and signed it yet.</div></div><span class="pl p-warn"><i class="ti ti-clock"></i> Waiting for family</span><button class="btn" onclick="toast('Reminder sent to Anna Brown.')"><i class="ti ti-send"></i> Remind</button></div>
+    </div>
+
+    <div class="bar">
+      <span class="tog" id="st"><span class="on" onclick="filt(this,'')">All</span><span onclick="filt(this,'draft')">Draft</span><span onclick="filt(this,'ret')">Returned</span><span onclick="filt(this,'wait')">Waiting for family</span><span onclick="filt(this,'rev')">Coordinator to review</span><span onclick="filt(this,'closed')">Closed</span></span>
+      <span class="srch" style="width:auto"><i class="ti ti-mood-kid"></i>Any child <i class="ti ti-chevron-down"></i></span>
+    </div>
+    <div class="card" style="overflow:hidden"><table id="list"></table></div>
+    <p class="muted" style="margin:14px 2px 0"><i class="ti ti-info-circle"></i> How a record moves: <b style="font-weight:500">Draft</b> → <b style="font-weight:500">Waiting for family</b> (the parent reads and signs) → <b style="font-weight:500">Coordinator to review</b> → <b style="font-weight:500">Closed</b>. The coordinator can return it to you with a question.</p>
+  </main>
+</div>
+
+<!-- INCIDENT, INJURY, TRAUMA AND ILLNESS RECORD -->
+<div class="ov" id="rec"><div class="modal sheetw">
+  <div class="sheetbar"><span style="font-weight:500" id="rbar">Noah Reid · today</span><span style="display:flex;gap:8px"><button class="btn"><i class="ti ti-printer"></i> Print / Download PDF</button><button class="btn ic" onclick="closeOv()"><i class="ti ti-x"></i></button></span></div>
+  <div class="steps" id="steps"></div>
+  <div class="sheet">
+    <div style="font-size:20px;font-weight:500">Incident, Injury, Trauma and Illness Record</div><div class="muted" style="margin-top:4px">Koolanga Family Day Care · Educator: Sarah Jones · Regulations 85–87</div>
+    <div id="retmsg" class="retm" style="display:none"><i class="ti ti-arrow-back-up"></i> <b style="font-weight:500">Your coordinator asked:</b> "Please add the time you phoned her father." The field is highlighted below.</div>
+
+    <div class="band"><span class="no">1</span>The child</div>
+    <div class="sr"><span class="req">Child</span><span class="chips" id="kid"></span></div>
+    <div class="sr"><span>Date of birth · age</span><span id="kage">14/05/2022 · 4 years and 6 months</span></div>
+
+    <div class="band"><span class="no">2</span>What happened</div>
+    <div class="sr"><span class="req">What was it?</span><span class="chips" id="cat"><span class="chip on">Injury</span><span class="chip">Illness</span><span class="chip">Trauma</span><span class="chip">Incident</span><span class="chip">Near miss</span></span></div>
+    <div class="sr"><span class="req">Date · time · where</span><span style="display:flex;gap:8px"><input class="in" value="03/12/2026" style="width:130px"><input class="in" value="10:20 am" style="width:100px"><input class="in" value="Backyard, small slide"></span></div>
+    <div class="sr"><span>Witness</span><input class="in" value="Sarah Jones (educator)"></div>
+    <div class="sr"><span class="req">What happened?</span><span><textarea class="in" rows="3" id="what">Noah was climbing the steps of the small slide. His foot slipped on the second step and he fell onto the grass, grazing his left knee. He cried for a minute and was settled with a cuddle.</textarea><span class="muted" style="display:block;margin-top:5px"><i class="ti ti-eye"></i> The family will read this. Don't write other children's names.</span></span></div>
+    <div class="sr"><span>Why did it happen?</span><input class="in" value="The slide steps were wet after the morning rain."></div>
+    <div class="sr"><span>Anything else?</span><span class="chips" data-multi="1" id="extra"><span class="chip">The child was missing</span><span class="chip">The child was taken from the service</span><span class="chip">Locked in or out</span></span></div>
+
+    <div id="injury">
+      <div class="band"><span class="no">3</span>The injury or illness</div>
+      <div class="sr" style="align-items:flex-start"><span>Where on the body?<br><span class="muted" style="font-size:12px">Tap the body to mark it</span></span>
+        <span style="display:flex;gap:26px;align-items:flex-start">
+          <span class="body"><svg viewBox="0 0 100 200" width="92" onclick="mark(event,this)"><circle cx="50" cy="22" r="16"/><rect x="31" y="40" width="38" height="62" rx="12"/><rect x="14" y="44" width="13" height="56" rx="6"/><rect x="73" y="44" width="13" height="56" rx="6"/><rect x="33" y="104" width="15" height="84" rx="7"/><rect x="52" y="104" width="15" height="84" rx="7"/><circle class="mk" cx="59" cy="150" r="5"/></svg><span class="muted">Front</span></span>
+          <span class="body"><svg viewBox="0 0 100 200" width="92" onclick="mark(event,this)"><circle cx="50" cy="22" r="16"/><rect x="31" y="40" width="38" height="62" rx="12"/><rect x="14" y="44" width="13" height="56" rx="6"/><rect x="73" y="44" width="13" height="56" rx="6"/><rect x="33" y="104" width="15" height="84" rx="7"/><rect x="52" y="104" width="15" height="84" rx="7"/></svg><span class="muted">Back</span></span>
+          <span class="muted" style="font-size:12px;max-width:160px">Marked: left knee (front).</span>
+        </span></div>
+      <div class="sr"><span class="req">What kind?</span><span><span class="chips" data-multi="1"><span class="chip on">Abrasion or scrape</span><span class="chip">Bruise</span><span class="chip">Cut</span><span class="chip">Bite</span><span class="chip">Burn or sunburn</span><span class="chip">Bump to the head</span><span class="chip">High temperature</span><span class="chip">Rash</span><span class="chip">Allergic reaction</span><span class="chip">Asthma</span></span><a class="lk" style="display:inline-block;margin-top:8px"><i class="ti ti-plus"></i> More (fracture, choking, seizure, sting…)</a></span></div>
+    </div>
+
+    <div class="band"><span class="no" id="n4">4</span>What you did</div>
+    <div class="sr"><span class="req">First aid and actions</span><textarea class="in" rows="2">Cleaned the graze with saline, put on a band-aid and an ice pack for 10 minutes. He went back to play after 15 minutes.</textarea></div>
+    <div class="sr"><span>Medication given?</span><span class="chips"><span class="chip">Yes</span><span class="chip on">No</span></span></div>
+    <div class="sr"><span class="req">Did an ambulance or police come?</span><span class="chips" id="em"><span class="chip">Yes</span><span class="chip on">No</span></span></div>
+    <div class="sr"><span class="req">Did the child see a doctor or go to hospital?</span><span class="chips" id="dr"><span class="chip">Yes</span><span class="chip on">No</span></span></div>
+    <div class="serious" id="serious" style="display:none"><i class="ti ti-alert-triangle"></i> <span>This may be a <b style="font-weight:500">serious incident</b>. Your coordinator is told as soon as you send it, and must tell the regulatory authority within 24 hours. Add the times and details here.</span></div>
+    <div class="sr"><span>How will you stop it happening again?</span><input class="in" value="Dry the slide steps after rain before the children go outside."></div>
+
+    <div class="band"><span class="no" id="n5">5</span>Who was told</div>
+    <div class="sr" id="toldp"><span class="req">Parent</span><span style="display:flex;gap:8px;align-items:center"><span class="chips"><span class="chip on" id="pname">Kate Reid · mother</span></span><input class="in" id="ptime" placeholder="Time you told them (phone, in person…)" style="width:270px"></span></div>
+    <div class="sr"><span>Coordinator</span><span class="muted">Told automatically when you send it</span></div>
+    <div class="sr" style="border-bottom:0"><span>Other agency · regulatory authority</span><span class="muted">Your coordinator fills this in if needed</span></div>
+
+    <div class="band"><span class="no" id="n6">6</span>Signatures</div>
+    <div class="sr"><span class="req">Educator</span><span class="drop" style="text-align:left;padding:14px">Sign here · Sarah Jones</span></div>
+    <div class="sr" style="border-bottom:0"><span>Parent</span><span class="muted"><i class="ti ti-lock"></i> The parent reads it in the app, adds a note if they want and signs "I have been told about my child's incident".</span></div>
+  </div>
+  <div class="sheetfoot"><span class="muted" style="margin-right:auto" id="due"><i class="ti ti-clock"></i> Send it to the family before 10:20 am tomorrow</span><button class="btn" onclick="closeOv();toast('Draft saved.')">Save draft</button><button class="btn pri" id="sendb" onclick="closeOv();toast('Sent to Kate Reid and your coordinator.')"><i class="ti ti-send"></i> Send to family</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var KIDS=[['Leo Brown','LB','#C98B6B'],['Mia Chen','MC','#7E9BB8'],['Noah Reid','NR','#8DA67E'],['Jack Taylor','JT','#B79A6A'],['Ava Smith','AS','#A889B5'],['Emma White','EW','#C9A24E']];
+var ST={draft:['Draft','mute','pencil'],ret:['Returned to you','bad','arrow-back-up'],wait:['Waiting for family','warn','clock'],rev:['Coordinator to review','acc','eye'],closed:['Closed','ok','check']};
+var L=[
+ ['03/12/2026 · 10:20 am','Noah Reid','Injury','Fell from the slide, grazed knee','draft','—'],
+ ['02/12/2026 · 2:30 pm','Leo Brown','Illness','High temperature (38.6°C), picked up early','wait','Sent 3:40 pm, not signed'],
+ ['01/12/2026 · 11:05 am','Mia Chen','Injury','Bitten on the arm by another child','ret','Signed by Wei Chen'],
+ ['27/11/2026 · 9:40 am','Jack Taylor','Near miss','Front gate found open at drop-off','rev','Signed by Sophie Taylor'],
+ ['18/11/2026 · 3:10 pm','Ava Smith','Injury','Bumped her head on the table','closed','Signed by Tom Smith'],
+ ['05/11/2026 · 12:15 pm','Leo Brown','Trauma','Upset after a loud storm','closed','Signed by Anna Brown']];
+var f='';
+function draw(){var h='<tr><th>When</th><th>Child</th><th>What</th><th>Status</th><th>Family</th><th></th></tr>';
+ L.forEach(function(r){if(f&&r[4]!==f)return;var k=KIDS.filter(function(x){return x[0]===r[1]})[0],s=ST[r[4]];
+  h+='<tr style="cursor:pointer" data-i="'+L.indexOf(r)+'"><td>'+r[0]+'</td><td><span style="display:flex;gap:9px;align-items:center"><span class="photo" style="width:28px;height:28px;font-size:11px;background:'+k[2]+'">'+k[1]+'</span>'+r[1]+'</span></td><td><b style="font-weight:500">'+r[2]+'</b><div class="muted" style="font-size:12px">'+r[3]+'</div></td><td><span class="pl p-'+s[1]+'"><i class="ti ti-'+s[2]+'"></i> '+s[0]+'</span></td><td class="muted">'+r[5]+'</td><td style="text-align:right"><i class="ti ti-chevron-right" style="color:var(--t3)"></i></td></tr>'});
+ document.getElementById('list').innerHTML=h;
+ [].forEach.call(document.querySelectorAll('#list tr[data-i]'),function(tr){tr.onclick=function(){var r=L[+tr.dataset.i];openRec(r[1]==='Mia Chen'?'mia':r[4]==='draft'?'noah':'view',r[1],r[0].split(' ')[0],r[4])}})}
+function filt(el,v){[].forEach.call(el.parentNode.children,function(x){x.classList.remove('on')});el.classList.add('on');f=v;draw()}
+function steps(n,ret){var S=['Written','Sent to family','Family signed','Coordinator reviewed'];
+ document.getElementById('steps').innerHTML=S.map(function(s,i){return '<span class="stp'+(i<n?' done':i===n?' now':'')+'"><b>'+(i<n?'<i class="ti ti-check"></i>':i+1)+'</b>'+s+'</span>'}).join('<i class="ti ti-chevron-right" style="color:var(--line2)"></i>')+(ret?'<span class="pl p-bad" style="margin-left:auto"><i class="ti ti-arrow-back-up"></i> Returned to you</span>':'')}
+function kids(sel){document.getElementById('kid').innerHTML=KIDS.map(function(k){return '<span class="chip kc'+(k[0]===sel?' on':'')+'"><span class="photo" style="width:20px;height:20px;font-size:9px;background:'+k[2]+'">'+k[1]+'</span>'+k[0].split(' ')[0]+'</span>'}).join('')}
+var NOAH=null;function openRec(w,nm,dt,st){var wt=document.getElementById('what');if(NOAH===null)NOAH=wt.value;wt.value=w==='mia'?'Mia was bitten on her forearm by another child while playing in the sandpit. The skin was red with teeth marks but not broken.':w==='view'?(L.filter(function(x){return x[1]===nm&&x[0].indexOf(dt)===0})[0]||[0,0,0,''])[3]+'.':w==='new'?'':NOAH;var r=document.getElementById('retmsg'),pt=document.getElementById('toldp');r.style.display='none';pt.classList.remove('hlrow');document.getElementById('ptime').value='';
+ if(w==='mia'){steps(3,true);kids('Mia Chen');r.style.display='block';pt.classList.add('hlrow');document.getElementById('pname').textContent='Wei Chen · father';document.getElementById('rbar').textContent='Mia Chen · 01/12/2026';document.getElementById('sendb').innerHTML='<i class="ti ti-send"></i> Send back to coordinator';document.getElementById('due').innerHTML='<i class="ti ti-arrow-back-up"></i> Returned by your coordinator yesterday'}
+ else{steps(w==='view'?(st==='closed'?4:st==='rev'?3:1):0,false);kids(w==='new'?'':w==='view'?nm:'Noah Reid');document.getElementById('pname').textContent='Kate Reid · mother';document.getElementById('rbar').textContent=w==='new'?'New incident':w==='view'?nm+' · '+dt:'Noah Reid · today';document.getElementById('sendb').innerHTML='<i class="ti ti-send"></i> Send to family';document.getElementById('due').innerHTML='<i class="ti ti-clock"></i> Send it to the family before 10:20 am tomorrow';if(w!=='new')document.getElementById('ptime').value='10:35 am'}
+ openOv('rec')}
+function mark(e,svg){var p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;var q=p.matrixTransform(svg.getScreenCTM().inverse());var c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('cx',q.x);c.setAttribute('cy',q.y);c.setAttribute('r',5);c.setAttribute('class','mk');svg.appendChild(c)}
+function serious(){var y=function(id){var c=document.querySelector('#'+id+' .chip.on');return c&&c.textContent==='Yes'};var x=document.querySelectorAll('#extra .chip.on').length;document.getElementById('serious').style.display=(y('em')||y('dr')||x)?'flex':'none'}
+function openOv(id){document.getElementById(id).style.display='flex'}
+function closeOv(){document.querySelectorAll('.ov').forEach(function(o){o.style.display='none'})}
+function toast(t){var e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none'},2600)}
+document.getElementById('rec').addEventListener('click',function(e){var c=e.target.closest('.chip');if(!c)return;var g=c.parentNode;
+ if(g.dataset.multi)c.classList.toggle('on');else{[].forEach.call(g.children,function(x){x.classList.remove('on')});c.classList.add('on')}
+ if(g.id==='cat'){var t=c.textContent;document.getElementById('injury').style.display=(t==='Injury'||t==='Illness'||t==='Trauma')?'block':'none';['n4','n5','n6'].forEach(function(id,i){document.getElementById(id).textContent=(t==='Injury'||t==='Illness'||t==='Trauma')?i+4:i+3})}
+ serious()});
+draw();
+if(location.hash==='#new')openRec('new');if(location.hash==='#draft')openRec('noah');if(location.hash==='#returned')openRec('mia');
+</script>
+</body>
+</html>

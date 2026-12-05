@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koolanga – Educator Medication (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--warnfill:#EF9F27;
+--bad:#A32D2D;--badbg:#FCEBEB;--badline:#F7C1C1;--badfill:#E24B4A;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);padding:20px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--badbg);color:var(--bad)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 36px;max-width:1240px}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 0}
+.lb{font-size:13px;color:var(--t2);margin:26px 0 12px;display:flex;justify-content:space-between;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.btn{font:inherit;text-decoration:none;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.av{width:38px;height:38px;border-radius:50%;background:#EDECE7;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.need{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line)}
+.need:first-child{border-top:0}
+.muted{color:var(--t3);font-size:13px}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kid{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.kid .hd{display:flex;align-items:center;gap:12px}
+.kv{font-size:13px;color:var(--t2);margin:0}
+.kv b{font-weight:500;color:var(--t1)}
+.tog{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px}
+.tog span{padding:6px 12px;cursor:pointer;color:var(--t2)}
+.tog span.on{background:var(--t1);color:#fff}
+.doc{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:start}
+.toc{position:sticky;top:20px;font-size:13px}
+.toc a{display:block;padding:7px 10px;border-radius:8px;color:var(--t2);text-decoration:none}
+.toc a.on{background:#EDECE7;color:var(--t1)}
+.paper{background:#fff;border:1px solid var(--line);border-radius:6px;padding:40px 48px;max-width:860px}
+.band{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:30px 0 12px}
+.band .no{width:24px;height:24px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:8px 10px;border-bottom:1px solid var(--line2);background:#FAFAF8}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.q{color:var(--t2);width:38%}
+.banner{display:flex;gap:12px;align-items:flex-start;background:var(--okbg);color:var(--ok);border-radius:10px;padding:12px 16px;margin:18px 0 22px;font-size:13px}
+.sig{border:1px dashed var(--line2);border-radius:8px;height:110px;display:flex;align-items:center;justify-content:center;color:var(--t3);margin:10px 0}
+/* Medication */
+.dose{display:grid;grid-template-columns:64px 38px minmax(0,1fr) 190px 150px;align-items:center;gap:14px;padding:13px 18px;border-top:1px solid var(--line)}
+.dose:first-child{border-top:0}
+.dose .tm{font-size:15px;font-weight:500}
+.dose.done{background:#FBFBF9}
+.dose.done .tm,.dose.done .what{color:var(--t3)}
+.dose.now{background:#FFFBF2}
+.dose.now .tm{color:var(--warn)}
+.st{font-size:13px;display:flex;align-items:center;gap:6px}
+.heart{color:var(--bad)}
+.ifn{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.ifn .card{padding:14px 18px;display:flex;align-items:center;gap:14px}
+.med{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.med:first-of-type{border-top:0}
+.med .nm{font-weight:500;font-size:13px}
+.yel{background:var(--hl);border-radius:8px;padding:10px 14px;font-size:13px;margin:12px 0 0}
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:none;align-items:flex-start;justify-content:center;padding:44px 20px;overflow:auto;z-index:5}
+.modal{background:#fff;border-radius:16px;width:600px;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.modal h2{font-size:19px;font-weight:500;margin:0}
+.fld{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:center;margin:12px 0;font-size:13px}
+.fld label{color:var(--t2)}
+.in{font:inherit;font-size:14px;border:1px solid var(--line2);border-radius:8px;padding:8px 11px;width:100%;background:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer;background:#fff}
+.chip.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.yn{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);font-size:13px}
+.drop{border:1px dashed var(--line2);border-radius:10px;padding:16px;text-align:center;color:var(--t3);font-size:13px}
+.ck{display:flex;gap:10px;align-items:flex-start;background:#F6F6F3;border-radius:10px;padding:12px 14px;font-size:13px;margin:14px 0;cursor:pointer}
+.ck i{font-size:20px;color:var(--t3)}
+.ck.on i{color:var(--ok)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--t1);color:#fff;border-radius:10px;padding:11px 18px;font-size:13px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>
+    <div class="nv"><i class="ti ti-home"></i>Home</div>
+    <div class="sec">Care</div>
+    <div class="nv"><i class="ti ti-heart-rate-monitor"></i>Medical Conditions</div>
+    <div class="nv"><i class="ti ti-heart-handshake"></i>Support Plans</div>
+    <div class="nv"><i class="ti ti-clipboard-list"></i>Parent Requirements</div>
+    <div class="nv"><i class="ti ti-gavel"></i>Court Order</div>
+    <div class="nv on"><i class="ti ti-pill"></i>Medication<span class="n">3</span></div>
+    <div class="nv"><i class="ti ti-sun"></i>Daily Routine</div>
+    <div class="nv"><i class="ti ti-tools-kitchen-2"></i>Weekly Menu</div>
+    <div class="sec">Safety</div>
+    <div class="nv"><i class="ti ti-list-check"></i>Daily Checklist</div>
+    <div class="nv"><i class="ti ti-shield-check"></i>Risk Assessment</div>
+    <div class="nv"><i class="ti ti-route"></i>Emergency</div>
+    <div class="nv"><i class="ti ti-alert-triangle"></i>Incident</div>
+    <div class="sec">Master Data</div>
+    <div class="nv"><i class="ti ti-mood-kid"></i>Children</div>
+    <div class="nv"><i class="ti ti-users"></i>Parents</div>
+    <div class="nv"><i class="ti ti-paw"></i>Animals</div>
+    <div class="nv"><i class="ti ti-car"></i>Transport</div>
+    <div class="nv"><i class="ti ti-user-plus"></i>Other Adults</div>
+  </aside>
+
+  <!-- LIST -->
+  <main class="main" id="list">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div><h1>Medication</h1><p class="sub">Thursday 3 December · 4 children here today</p></div>
+      <button class="btn pri"><i class="ti ti-plus"></i> New medication form</button>
+    </div>
+
+    <p class="lb"><span>Today's doses · children here today</span><span class="muted">1 to give</span></p>
+    <div class="card">
+      <div class="dose now"><span class="tm">12:00</span><div class="av">MC</div><div class="what"><span style="font-weight:500">Mia Chen</span> · Insulin (NovoRapid) 2 units · injection pen</div><span class="st" style="color:var(--warn)"><i class="ti ti-clock"></i> Due in 12 min</span><button class="btn pri" onclick="dose('Mia Chen','Insulin (NovoRapid)','2 units','Injection pen','Check blood sugar first. Give with lunch.','Today 07:30','0 of 1')"><i class="ti ti-pill"></i> Give dose</button></div>
+    </div>
+
+    <p class="lb"><span><i class="ti ti-heartbeat heart"></i> Only if needed · children here today</span><span class="muted">Ready if you need it</span></p>
+    <div class="ifn">
+      <div class="card"><div class="av">LB</div><div style="flex:1"><div><span style="font-weight:500">Leo Brown</span> · EpiPen Jr 0.15 mg</div><div class="muted">Anaphylaxis · expires 08/2027 · in the kitchen cupboard</div></div><button class="btn" onclick="dose('Leo Brown','EpiPen Jr 0.15 mg','0.15 mg','Injection (thigh)','Call 000 straight after. Note the time.','—','only if needed')">Record a dose</button></div>
+      <div class="card"><div class="av">NR</div><div style="flex:1"><div><span style="font-weight:500">Noah Reid</span> · Ventolin 4 puffs</div><div class="muted">Asthma · with spacer · expires 03/2027</div></div><button class="btn" onclick="dose('Noah Reid','Ventolin 100 mcg','4 puffs','Puffer with spacer','Wait 4 minutes. If no better, 4 more puffs and call 000.','—','only if needed')">Record a dose</button></div>
+    </div>
+
+    <p class="lb"><span>Needs you</span><span class="muted">3</span></p>
+    <div class="card">
+      <div class="need"><div class="av">EW</div><div style="flex:1"><div><span style="font-weight:500">Emma White</span> · Zyrtec 2.5 ml</div><div class="muted">Her mother signed the form. Check the box when it arrives before the first dose.</div></div><span class="pl" style="background:var(--warnbg);color:var(--warn)">Not received</span><button class="btn pri" onclick="openOv('rcv')">Receive medication</button></div>
+      <div class="need"><div class="av">AS</div><div style="flex:1"><div><span style="font-weight:500">Ava Smith</span> · Panadol 5 ml, only if needed</div><div class="muted">Waiting for her father's signature since yesterday. You can't give it until he signs.</div></div><span class="pl" style="background:#EDECE7;color:var(--t2)">Waiting for parent</span><button class="btn" onclick="toast('Reminder sent to Tom Smith, in the app and by email.')"><i class="ti ti-bell"></i> Remind</button></div>
+      <div class="need"><div class="av">LB</div><div style="flex:1"><div><span style="font-weight:500">Leo Brown</span> · EpiPen Jr</div><div class="muted">The EpiPen in the service expires in 3 weeks. Ask the family for a new one and receive it.</div></div><span class="pl" style="background:var(--warnbg);color:var(--warn)">Expires soon</span><button class="btn" onclick="openOv('rcv')">Receive new box</button></div>
+    </div>
+
+    <p class="lb"><span>All children</span><span style="display:flex;gap:10px"><span class="tog"><span class="on" onclick="tog(this,0)">All</span><span onclick="tog(this,1)">Here today</span></span><span class="tog"><span class="on">Active</span><span>Archived (12)</span></span></span></p>
+    <div class="grid" id="kids"></div>
+  </main>
+
+  <!-- FORM AS A DOCUMENT -->
+  <main class="main" id="doc" style="display:none">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;max-width:1088px">
+      <div><a onclick="show('list')" style="color:var(--acc);font-size:13px;cursor:pointer"><i class="ti ti-arrow-left"></i> Medication</a>
+      <h1 style="margin-top:8px">Mia Chen · Insulin (NovoRapid)</h1><p class="sub">Medication Authority Form · due today at 12:00</p></div>
+      <div style="display:flex;gap:10px"><button class="btn"><i class="ti ti-pencil"></i> Edit</button><button class="btn"><i class="ti ti-printer"></i> Print / Download PDF</button><button class="btn pri" onclick="dose('Mia Chen','Insulin (NovoRapid)','2 units','Injection pen','Check blood sugar first. Give with lunch.','Today 07:30','0 of 1')"><i class="ti ti-pill"></i> Give dose</button></div>
+    </div>
+    <div class="banner" style="max-width:1088px"><i class="ti ti-circle-check" style="font-size:18px"></i><div>Signed by Wei Chen (father) on 27/11/2026 for 30/11 to 19/12/2026, Monday to Friday. Medication received on 30/11/2026.</div></div>
+    <div class="doc">
+      <nav class="toc">
+        <a class="on" href="#d1">1. About the child</a>
+        <a href="#d2">2. Parent or carer</a>
+        <a href="#d3">3. The medicine</a>
+        <a href="#d4">4. When and how</a>
+        <a href="#d5">5. Doctor's details</a>
+        <a href="#d6">6. Parent authorisation</a>
+        <a href="#d7">7. Medication received</a>
+        <a href="#d8">8. Doses given</a>
+      </nav>
+      <div class="paper">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div style="font-size:20px;font-weight:500">Medication Authority Form</div><div class="muted" style="margin-top:4px">Koolanga Family Day Care</div></div>
+          <div style="text-align:right;font-size:13px;color:var(--t2)">Status: <span style="color:var(--ok)">Authorised</span><br>30/11 – 19/12/2026 · Mon–Fri<br>Educator: Sarah Jones</div>
+        </div>
+        <div class="band" id="d1"><span class="no">1</span>About the child</div>
+        <table><tr><td class="q">Child</td><td>Mia Chen · born 11/09/2021</td></tr><tr><td class="q">Medical condition</td><td>Type 1 diabetes (see her Medical Condition Plan)</td></tr></table>
+        <div class="band" id="d2"><span class="no">2</span>Parent or carer</div>
+        <table><tr><td class="q">Name · relationship</td><td>Wei Chen · Father</td></tr><tr><td class="q">Email · phone</td><td>wei.chen@example.com · 0422 333 444</td></tr></table>
+        <div class="band" id="d3"><span class="no">3</span>The medicine</div>
+        <table><tr><td class="q">Medicine</td><td>Insulin NovoRapid FlexPen</td></tr><tr><td class="q">Purpose of medication</td><td>Type 1 diabetes: insulin with lunch</td></tr><tr><td class="q">Expiry date</td><td>30/06/2027</td></tr><tr><td class="q">Storage instructions</td><td>Spare pens in the fridge. The pen in use stays in her bag, out of the sun.</td></tr></table>
+        <div class="band" id="d4"><span class="no">4</span>When and how</div>
+        <table><tr><td class="q">How will it be given?</td><td>On set days · Monday to Friday</td></tr><tr><td class="q">Starts · ends</td><td>30/11/2026 · 19/12/2026</td></tr><tr><td class="q">Dosage · times a day</td><td>2 units · 1 time a day (12:00, with lunch)</td></tr><tr><td class="q">How is it taken?</td><td>Injection with the pen (tummy or thigh)</td></tr><tr><td class="q">Special instructions</td><td>Check blood sugar first. If it is under 4, give juice, do not give insulin and call the parent.</td></tr></table>
+        <div class="yel"><b style="font-weight:500">Last dose at home:</b> today, 07:30 (breakfast)</div>
+        <div class="band" id="d5"><span class="no">5</span>Doctor's details</div>
+        <table><tr><td class="q">Prescribing doctor · phone</td><td>Dr Anil Mehta · 03 9555 8800</td></tr><tr><td class="q">Files</td><td><a style="color:var(--acc)"><i class="ti ti-file-type-pdf"></i> Diabetes action plan.pdf</a></td></tr></table>
+        <div class="band" id="d6"><span class="no">6</span>Parent authorisation</div>
+        <p style="font-size:13px;margin:0 0 8px">I, Wei Chen, authorise the educator to give this medicine to Mia as written above, from 30/11/2026 to 19/12/2026, Monday to Friday.</p>
+        <div style="display:flex;align-items:center;gap:16px;font-size:13px"><span style="font-family:'Segoe Script',cursive;font-size:20px;color:#2B3A67">W. Chen</span><span class="muted">Signed on 27/11/2026, 20:15</span></div>
+        <div class="band" id="d7"><span class="no">7</span>Medication received</div>
+        <table><tr><td class="q">Received by · on</td><td>Sarah Jones · 30/11/2026 08:05</td></tr><tr><td class="q">Expiry on the box</td><td>30/06/2027</td></tr><tr><td class="q">Checks</td><td style="color:var(--ok)"><i class="ti ti-check"></i> Name on label · <i class="ti ti-check"></i> Original packaging · <i class="ti ti-check"></i> Label matches · <i class="ti ti-check"></i> Stored as instructed</td></tr></table>
+        <div class="band" id="d8"><span class="no">8</span>Doses given</div>
+        <table><tr><th>Day</th><th>Time</th><th>Dose</th><th>How</th><th>Given by</th><th>Comment</th><th></th></tr>
+          <tr><td>Wed 02/12</td><td>12:04</td><td>2 units</td><td>Injection</td><td>Sarah Jones <span style="font-family:'Segoe Script',cursive;color:#2B3A67">SJ</span></td><td>Blood sugar 6.8</td><td><a style="color:var(--acc);font-size:12px">Change</a></td></tr>
+          <tr><td>Tue 01/12</td><td>12:01</td><td>2 units</td><td>Injection</td><td>Sarah Jones <span style="font-family:'Segoe Script',cursive;color:#2B3A67">SJ</span></td><td>Blood sugar 7.1</td><td><a style="color:var(--acc);font-size:12px">Change</a></td></tr>
+          <tr><td>Mon 30/11</td><td>12:06</td><td>2 units</td><td>Injection</td><td>Sarah Jones <span style="font-family:'Segoe Script',cursive;color:#2B3A67">SJ</span></td><td>Blood sugar 6.2</td><td><a style="color:var(--acc);font-size:12px">Change</a></td></tr>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- GIVE A DOSE -->
+<div class="ov" id="dose"><div class="modal">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h2 id="dTitle">Give a dose</h2><p class="muted" id="dSub" style="margin:4px 0 0"></p></div><button class="btn" onclick="closeOv()"><i class="ti ti-x"></i></button></div>
+  <div class="yel" id="dInfo"></div>
+  <div class="ck" onclick="this.classList.toggle('on');this.querySelector('i').className=this.classList.contains('on')?'ti ti-square-check-filled':'ti ti-square'"><i class="ti ti-square"></i><div><b style="font-weight:500">I checked before giving it</b><br><span class="muted">Right child, the label matches this form, right dose, right time and right way.</span></div></div>
+  <div class="fld"><label>Time given</label><div style="display:flex;gap:8px;align-items:center"><input class="in" value="11:52" style="width:110px"><span class="muted">now · change it if you gave it earlier</span></div></div>
+  <div class="fld"><label>Dose given</label><input class="in" id="dDose" style="width:160px"></div>
+  <div class="fld"><label>How it was taken</label><div class="chips"><span class="chip on">All of it</span><span class="chip">Some of it</span><span class="chip">Refused</span></div></div>
+  <div class="fld"><label>Comment</label><input class="in" placeholder="Optional"></div>
+  <p style="margin:16px 0 0;font-size:13px;color:var(--t2)">Your signature</p>
+  <div class="sig" style="height:96px">Sign here with your finger or mouse</div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><span class="muted">The parent is told as soon as you save.</span><span style="display:flex;gap:10px"><button class="btn" onclick="closeOv()">Cancel</button><button class="btn pri" onclick="closeOv();toast('Dose saved. The parent has been told.')">Save dose</button></span></div>
+</div></div>
+
+<!-- RECEIVE MEDICATION -->
+<div class="ov" id="rcv"><div class="modal">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start"><div><h2>Receive medication</h2><p class="muted" style="margin:4px 0 0">Emma White · Zyrtec 2.5 ml · brought by Kate White</p></div><button class="btn" onclick="closeOv()"><i class="ti ti-x"></i></button></div>
+  <div class="fld" style="margin-top:20px"><label>Expiry on the box</label><div style="display:flex;gap:8px;align-items:center"><input class="in" value="10/2027" style="width:120px"><span class="muted">The form says 10/2027. Change it if the box is different.</span></div></div>
+  <div class="yn"><span>The child's name is on the box or the label</span><span class="chips"><span class="chip on">Yes</span><span class="chip">No</span></span></div>
+  <div class="yn"><span>It is in its original packaging</span><span class="chips"><span class="chip on">Yes</span><span class="chip">No</span></span></div>
+  <div class="yn"><span>The label matches this form (medicine, dose and directions)</span><span class="chips"><span class="chip on">Yes</span><span class="chip">No</span></span></div>
+  <div class="yn"><span>Stored as instructed (fridge, locked box…)</span><span class="chips"><span class="chip on">Yes</span><span class="chip">No</span></span></div>
+  <div class="yn"><span>Quantity received</span><input class="in" value="1 bottle, 75 ml" style="width:180px"></div>
+  <div class="drop" style="margin-top:12px"><i class="ti ti-camera" style="font-size:22px"></i><br>Add a photo of the box (optional)</div>
+  <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px"><button class="btn" onclick="closeOv()">Cancel</button><button class="btn pri" onclick="closeOv();toast('Medication received. You can now give doses.')">Save · received</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var KIDS=[
+ {n:'Mia Chen',i:'MC',h:1,m:[['Insulin (NovoRapid) 2 units','12:00 · Mon–Fri · until 19/12','Due today at 12:00','warn',0]]},
+ {n:'Leo Brown',i:'LB',h:1,m:[['EpiPen Jr 0.15 mg','Only if needed · anaphylaxis','Expires soon: new box needed','warn',1],['Cetirizine 2.5 ml','Only if needed · hives','Ready','ok',1]]},
+ {n:'Noah Reid',i:'NR',h:1,m:[['Ventolin 4 puffs','Only if needed · asthma','Ready','ok',1]]},
+ {n:'Emma White',i:'EW',h:0,m:[['Zyrtec 2.5 ml','1 a day · until 18/12','Not received yet','warn',0]]},
+ {n:'Ava Smith',i:'AS',h:0,m:[['Panadol 5 ml','Only if needed · fever over 38 °C','Waiting for parent','muted',1]]}];
+function drawKids(today){var h='';KIDS.filter(function(k){return !today||k.h}).forEach(function(k){
+ h+='<div class="card kid"><div class="hd"><div class="av">'+k.i+'</div><div style="flex:1;font-weight:500">'+k.n+'</div>'+(k.h?'<span class="pl" style="background:var(--okbg);color:var(--ok)">Here today</span>':'')+'</div><div>';
+ k.m.forEach(function(m){var c=m[3]==='warn'?'var(--warn)':m[3]==='ok'?'var(--ok)':'var(--t3)';
+  h+='<div class="med">'+(m[4]?'<i class="ti ti-heartbeat heart" style="font-size:17px;margin-top:1px"></i>':'<i class="ti ti-pill" style="font-size:17px;color:var(--t3);margin-top:1px"></i>')+'<div style="flex:1"><div class="nm">'+m[0]+'</div><div class="muted" style="font-size:12px">'+m[1]+'</div><div style="font-size:12px;color:'+c+';margin-top:3px">'+m[2]+'</div></div><a onclick="show(\'doc\')" style="color:var(--acc);font-size:12px;cursor:pointer">Open</a></div>'});
+ h+='</div></div>'});
+ document.getElementById('kids').innerHTML=h}
+function tog(el,today){[].forEach.call(el.parentNode.children,function(x){x.classList.remove('on')});el.classList.add('on');drawKids(today)}
+function show(v){['list','doc'].forEach(function(x){document.getElementById(x).style.display=x===v?'block':'none'});scrollTo(0,0)}
+function openOv(id){document.getElementById(id).style.display='flex'}
+function closeOv(){document.querySelectorAll('.ov').forEach(function(o){o.style.display='none'})}
+function dose(child,med,d,how,instr,home,count){
+ document.getElementById('dTitle').textContent='Give a dose · '+child;
+ document.getElementById('dSub').textContent=med+' · '+d+' · '+how;
+ document.getElementById('dInfo').innerHTML='<b style="font-weight:500">'+instr+'</b><br>'+(count==='only if needed'?'Only if needed: record it each time you give it.':'Today: '+count+' given')+(home!=='—'?' · Last dose at home: '+home:'');
+ document.getElementById('dDose').value=d;openOv('dose')}
+document.querySelectorAll('.chips').forEach(function(g){g.addEventListener('click',function(e){if(!e.target.classList.contains('chip'))return;[].forEach.call(g.children,function(c){c.classList.remove('on')});e.target.classList.add('on')})});
+function toast(t){var e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none'},2600)}
+drawKids(0);
+if(location.hash==='#doc')show('doc');
+if(location.hash==='#dose')dose('Mia Chen','Insulin (NovoRapid)','2 units','Injection pen','Check blood sugar first. Give with lunch.','Today 07:30','0 of 1');
+if(location.hash==='#receive')openOv('rcv');
+</script>
+</body>
+</html>

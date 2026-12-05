@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koolanga – Educator Daily Routine (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--warnfill:#EF9F27;
+--bad:#A32D2D;--badbg:#FCEBEB;--badline:#F7C1C1;--badfill:#E24B4A;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);padding:20px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 36px;max-width:1240px}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 0}
+.lb{font-size:13px;color:var(--t2);margin:22px 0 10px;display:flex;justify-content:space-between;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.btn{font:inherit;text-decoration:none;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.big{font-size:15px;padding:12px 22px;border-radius:10px}
+.av{width:36px;height:36px;border-radius:50%;background:#EDECE7;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.muted{color:var(--t3);font-size:13px}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;white-space:nowrap}
+.tog{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px;background:#fff}
+.tog span{padding:6px 12px;cursor:pointer;color:var(--t2)}
+.tog span.on{background:var(--t1);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:9px 12px;border-bottom:1px solid var(--line2);background:#FAFAF8}
+td{padding:10px 12px;border-bottom:1px solid var(--line)}
+/* Daily routine */
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:22px;align-items:start;margin-top:22px}
+.cats{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 6px 9px;text-align:center;cursor:pointer;font-size:12px;color:var(--t2);position:relative}
+.cat i{font-size:22px;display:block;margin-bottom:4px}
+.cat .c{position:absolute;top:6px;right:8px;font-size:11px;color:var(--t3)}
+.cat.on{border-width:2px;padding:9px 5px 8px;color:var(--t1);font-weight:500}
+.panel{margin-top:12px;border-width:2px;overflow:hidden}
+.ph{display:flex;align-items:center;gap:10px;padding:12px 18px;font-weight:500}
+.ph i{font-size:20px}
+.pb{padding:16px 18px 18px}
+.row{display:grid;grid-template-columns:200px minmax(0,1fr);gap:14px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.who{display:flex;align-items:center;gap:10px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{border:1px solid var(--line2);border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer;background:#fff;display:inline-flex;align-items:center;gap:7px;min-width:78px;justify-content:center}
+.opt i{font-size:17px}
+.opt.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.opt.lg{flex-direction:column;min-width:96px;padding:12px 10px;gap:4px}
+.opt.lg i{font-size:24px}
+.pie{width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;flex:none}
+.kchip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:20px;padding:4px 12px 4px 4px;cursor:pointer;font-size:13px;background:#fff}
+.kchip .av{width:26px;height:26px;font-size:11px}
+.kchip.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.kchip.on .av{background:#4A4A46;color:#fff}
+.lab{font-size:12px;color:var(--t3);margin:14px 0 8px}
+.lab:first-child{margin-top:0}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:8px 11px;width:100%;background:#fff}
+.menu{border-radius:10px;padding:10px 14px;font-size:13px;display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.al{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--badbg);color:var(--bad);white-space:nowrap}
+.hist{display:grid;grid-template-columns:56px 150px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 12px;border-radius:8px;margin-top:6px;font-size:13px}
+.kid{padding:12px 14px;border-top:1px solid var(--line)}
+.kid:first-child{border-top:0}
+.kid .ln{font-size:12px;color:var(--t2);display:flex;gap:6px;align-items:center;margin-top:3px}
+.kid .ln i{font-size:14px}
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:none;align-items:flex-start;justify-content:center;padding:44px 20px;overflow:auto;z-index:5}
+.modal{background:#fff;border-radius:16px;width:620px;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.tl{position:relative;margin:16px 0 0 64px;border-left:2px solid var(--line)}
+.tli{position:relative;padding:0 0 16px 18px}
+.tli .t{position:absolute;left:-64px;top:2px;width:52px;text-align:right;font-size:13px;color:var(--t2)}
+.tli:before{content:"";position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--line2)}
+.tli .bx{background:#FAFAF8;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px}
+.tag{font-size:11px;padding:2px 8px;border-radius:6px;margin-right:6px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--t1);color:#fff;border-radius:10px;padding:11px 18px;font-size:13px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>
+    <div class="nv"><i class="ti ti-home"></i>Home</div>
+    <div class="sec">Care</div>
+    <div class="nv"><i class="ti ti-heart-rate-monitor"></i>Medical Conditions</div>
+    <div class="nv"><i class="ti ti-heart-handshake"></i>Support Plans</div>
+    <div class="nv"><i class="ti ti-clipboard-list"></i>Parent Requirements</div>
+    <div class="nv"><i class="ti ti-gavel"></i>Court Order</div>
+    <div class="nv"><i class="ti ti-pill"></i>Medication</div>
+    <div class="nv on"><i class="ti ti-sun"></i>Daily Routine</div>
+    <div class="nv"><i class="ti ti-tools-kitchen-2"></i>Weekly Menu</div>
+    <div class="sec">Safety</div>
+    <div class="nv"><i class="ti ti-list-check"></i>Daily Checklist</div>
+    <div class="nv"><i class="ti ti-shield-check"></i>Risk Assessment</div>
+    <div class="nv"><i class="ti ti-route"></i>Emergency</div>
+    <div class="nv"><i class="ti ti-alert-triangle"></i>Incident</div>
+    <div class="sec">Master Data</div>
+    <div class="nv"><i class="ti ti-mood-kid"></i>Children</div>
+    <div class="nv"><i class="ti ti-users"></i>Parents</div>
+    <div class="nv"><i class="ti ti-paw"></i>Animals</div>
+    <div class="nv"><i class="ti ti-car"></i>Transport</div>
+    <div class="nv"><i class="ti ti-user-plus"></i>Other Adults</div>
+  </aside>
+
+  <main class="main">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div><h1>Daily Routine</h1><p class="sub" id="sub">Thursday 3 December · 4 children here today</p></div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span class="tog"><span class="on" onclick="view(this,'today')">Today</span><span onclick="view(this,'past')">Past days</span></span>
+        <button class="btn"><i class="ti ti-adjustments"></i> Setup</button>
+      </div>
+    </div>
+
+    <div id="today">
+      <div class="lay">
+        <div>
+          <div class="cats" id="cats"></div>
+          <div class="card panel" id="panel"></div>
+          <p class="lb" id="histTitle"></p>
+          <div id="hist"></div>
+        </div>
+        <aside>
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)"><span style="font-weight:500">Here today</span><a style="color:var(--acc);font-size:12px;cursor:pointer">Change on Home</a></div>
+            <div id="kids"></div>
+          </div>
+          <p class="muted" style="margin:12px 4px 0;font-size:12px">Parents see each entry as soon as you add it.</p>
+        </aside>
+      </div>
+    </div>
+
+    <div id="past" style="display:none;margin-top:22px">
+      <div class="card" style="overflow:hidden">
+        <table><tr><th>Day</th><th>Child</th><th>Entries</th><th>Last entry</th><th></th></tr>
+          <tr><td>Wed 02/12</td><td>Leo Brown</td><td>11</td><td>16:40 · Nappy · Wet</td><td style="text-align:right"><a style="color:var(--acc);cursor:pointer">Open</a></td></tr>
+          <tr><td>Wed 02/12</td><td>Mia Chen</td><td>9</td><td>16:10 · Drink · Water</td><td style="text-align:right"><a style="color:var(--acc);cursor:pointer">Open</a></td></tr>
+          <tr><td>Wed 02/12</td><td>Ava Smith</td><td>8</td><td>15:55 · Note</td><td style="text-align:right"><a style="color:var(--acc);cursor:pointer">Open</a></td></tr>
+          <tr><td>Wed 02/12</td><td>Jack Taylor</td><td>10</td><td>16:30 · Afternoon Tea · Normal</td><td style="text-align:right"><a style="color:var(--acc);cursor:pointer">Open</a></td></tr>
+          <tr><td>Tue 01/12</td><td>Leo Brown</td><td>12</td><td>16:45 · Nappy · Soiled</td><td style="text-align:right"><a style="color:var(--acc);cursor:pointer">Open</a></td></tr>
+          <tr><td>Tue 01/12</td><td>Noah Reid</td><td>9</td><td>16:20 · Drink · Milk</td><td style="text-align:right"><a style="color:var(--acc);cursor:pointer">Open</a></td></tr>
+        </table>
+      </div>
+      <p class="muted" style="margin-top:12px">Open a day to see everything by section and fix a mistake. 25 rows per page.</p>
+    </div>
+  </main>
+</div>
+
+<!-- WHAT PARENTS SEE -->
+<div class="ov" id="par"><div class="modal">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="muted">What parents see</div><h2 style="font-size:19px;font-weight:500;margin:2px 0 0" id="parT"></h2></div><button class="btn" onclick="closeOv()"><i class="ti ti-x"></i></button></div>
+  <div style="display:flex;gap:6px;margin-top:14px;flex-wrap:wrap"><span class="opt on" style="min-width:0;padding:5px 12px">All</span><span class="opt" style="min-width:0;padding:5px 12px">Nappies</span><span class="opt" style="min-width:0;padding:5px 12px">Meals</span><span class="opt" style="min-width:0;padding:5px 12px">Drinks</span><span class="opt" style="min-width:0;padding:5px 12px">Sleep</span></div>
+  <div class="tl" id="parTl"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var C={nappy:{n:'Nappy',i:'ti-droplet',c:'#5E7F4E',bg:'#EEF3EA'},meals:{n:'Meals',i:'ti-tools-kitchen-2',c:'#9A6410',bg:'#FBF1DE'},drinks:{n:'Drinks',i:'ti-cup',c:'#2F7470',bg:'#E5F1EF'},sleep:{n:'Sleep',i:'ti-moon',c:'#6352A0',bg:'#EFEBF8'},care:{n:'Care',i:'ti-hand-finger',c:'#9C4A70',bg:'#F8EAF0'},health:{n:'Health',i:'ti-temperature',c:'#A5573A',bg:'#F8EBE4'},notes:{n:'Notes',i:'ti-notes',c:'#7E6A45',bg:'#F3EEE3'}};
+var ORDER=['meals','nappy','drinks','sleep','care','health','notes'];
+var KIDS=[{n:'Leo Brown',s:'Leo',i:'LB',al:'Allergy: peanuts, tree nuts'},{n:'Mia Chen',s:'Mia',i:'MC',al:'Diabetes: insulin 12:00'},{n:'Noah Reid',s:'Noah',i:'NR',al:''},{n:'Jack Taylor',s:'Jack',i:'JT',al:''}];
+var H=[
+ ['12:30','sleep','Leo Brown','Fell asleep'],['12:25','sleep','Noah Reid','Fell asleep'],
+ ['11:40','nappy','Leo Brown','Wet'],['11:40','nappy','Noah Reid','Dry'],['11:10','drinks','Mia Chen','Water · 150 ml'],
+ ['09:30','meals','Leo Brown','Morning Tea · Lots · Banana, rice crackers'],['09:30','meals','Mia Chen','Morning Tea · Normal · Banana, rice crackers'],['09:30','meals','Noah Reid','Morning Tea · Little · Banana, rice crackers'],['09:30','meals','Jack Taylor','Morning Tea · Lots · Banana, rice crackers'],
+ ['09:05','nappy','Jack Taylor','Toilet'],['08:40','health','Mia Chen','Well · 36.6 °C'],['08:20','notes','Jack Taylor','Dropped off by dad, a bit tired today']];
+var cur='meals',sel={},amt={};
+function cnt(k){return H.filter(function(h){return h[1]===k}).length}
+function drawCats(){var h='';ORDER.forEach(function(k){var c=C[k],on=k===cur;
+ h+='<div class="cat'+(on?' on':'')+'" onclick="pick(\''+k+'\')" style="'+(on?'border-color:'+c.c+';background:'+c.bg+';':'')+'"><span class="c">'+(cnt(k)||'')+'</span><i class="ti '+c.i+'" style="color:'+c.c+'"></i>'+c.n+'</div>'});
+ document.getElementById('cats').innerHTML=h}
+function pie(p){return '<span class="pie" style="background:conic-gradient(currentColor '+p+'%,transparent 0)"></span>'}
+function chips(){var h='<div class="lab">For <a style="color:var(--acc);cursor:pointer;margin-left:8px" onclick="allK(1)">All</a> · <a style="color:var(--acc);cursor:pointer" onclick="allK(0)">None</a></div><div class="opts">';
+ KIDS.forEach(function(k){h+='<span class="kchip'+(sel[k.s]?' on':'')+'" onclick="sk(\''+k.s+'\')"><span class="av">'+k.i+'</span>'+k.s+'</span>'});return h+'</div>'}
+function nSel(){return KIDS.filter(function(k){return sel[k.s]}).length}
+function opts(list,lg){var h='<div class="opts">';list.forEach(function(o,i){h+='<span class="opt'+(lg?' lg':'')+(i===0&&lg===2?' on':'')+'" onclick="one(this)"><i class="ti '+o[1]+'"></i>'+o[0]+'</span>'});return h+'</div>'}
+function addBtn(){var n=nSel();return '<div class="foot"><input class="in" placeholder="Comment (optional)" style="max-width:420px"><button class="btn pri big" '+(n?'':'disabled style="opacity:.45"')+' onclick="add()"><i class="ti ti-clock"></i> Add now'+(n?' for '+n+(n>1?' children':' child'):'')+'</button></div>'}
+function drawPanel(){var c=C[cur],h='<div class="ph" style="background:'+c.bg+';color:'+c.c+'"><i class="ti '+c.i+'"></i>'+c.n+'</div><div class="pb">';
+ if(cur==='meals'){
+  h+='<div class="lab">Meal</div><div class="opts" style="margin-bottom:14px"><span class="opt" onclick="one(this)">Breakfast</span><span class="opt" onclick="one(this)">Morning Tea</span><span class="opt on" onclick="one(this)">Lunch</span><span class="opt" onclick="one(this)">Afternoon Tea</span></div>'+
+  '<div class="menu" style="background:'+c.bg+'"><i class="ti ti-tools-kitchen-2" style="color:'+c.c+';font-size:18px"></i><div style="flex:1"><span class="muted">On the menu today</span><br>Chicken and vegetable risotto, cucumber sticks, water</div><a style="color:var(--acc);font-size:13px;cursor:pointer">Change menu</a></div>'+
+  '<div class="lab">How much did each child eat?</div>';
+  KIDS.forEach(function(k){h+='<div class="row"><div class="who"><span class="av">'+k.i+'</span><div><div style="font-weight:500">'+k.n+'</div>'+(k.al?'<span class="al">'+k.al+'</span>':'')+'</div></div><div class="opts">';
+   [['None',0],['Little',25],['Normal',60],['Lots',100]].forEach(function(o){h+='<span class="opt'+(amt[k.s]===o[0]?' on':'')+'" onclick="am(\''+k.s+'\',\''+o[0]+'\')">'+pie(o[1])+o[0]+'</span>'});
+   h+='<a class="muted" style="cursor:pointer;align-self:center;margin-left:6px"><i class="ti ti-message-plus"></i></a></div></div>'});
+  var n=Object.keys(amt).length;
+  h+='<div class="foot"><span class="muted">'+n+' of '+KIDS.length+' children marked. Leave a child empty if they did not have lunch.</span><button class="btn pri big" '+(n?'':'disabled style="opacity:.45"')+' onclick="add()"><i class="ti ti-clock"></i> Save lunch'+(n?' for '+n+(n>1?' children':' child'):'')+'</button></div>';
+ } else if(cur==='sleep'){
+  h+='<div class="lab">Tap when a child falls asleep and again when they wake up</div>';
+  KIDS.forEach(function(k){var asleep={Leo:'12:30',Noah:'12:25'}[k.s];
+   h+='<div class="row"><div class="who"><span class="av">'+k.i+'</span><div style="font-weight:500">'+k.n+'</div></div><div style="display:flex;justify-content:space-between;align-items:center">'+
+   (asleep?'<span style="color:'+c.c+'"><i class="ti ti-moon"></i> Asleep since '+asleep+' · '+(asleep==='12:30'?'1 h 05':'1 h 10')+'</span><button class="btn" onclick="toast(\''+k.s+' woke up at 13:35.\')"><i class="ti ti-sun"></i> Woke up</button>':'<span class="muted">Awake</span><button class="btn" onclick="toast(\''+k.s+' fell asleep at 13:35.\')"><i class="ti ti-moon"></i> Fell asleep</button>')+'</div></div>'});
+  h+='<p class="muted" style="margin:12px 0 0">Need another time? Add it now and change the time in the history below.</p>';
+ } else {
+  h+=chips();
+  if(cur==='nappy')h+='<div class="lab">What was it?</div>'+opts([['Dry','ti-droplet-off'],['Wet','ti-droplet'],['Soiled','ti-triangle'],['Diarrhoea','ti-droplets'],['Toilet','ti-toilet-paper']],1);
+  if(cur==='drinks')h+='<div class="lab">What did they drink?</div>'+opts([['Water','ti-glass-full'],['Milk','ti-milk'],['Bottle','ti-baby-bottle'],['Other','ti-cup']],1)+'<div class="lab">Amount (optional)</div><input class="in" placeholder="ml" style="width:120px">';
+  if(cur==='care')h+='<div class="lab">What did you do? (one or more)</div>'+opts([['Hands','ti-hand-stop'],['Face','ti-mood-smile'],['Clothes change','ti-shirt'],['Hygiene','ti-bath']],1);
+  if(cur==='health')h+='<div class="lab">How are they?</div>'+opts([['Well','ti-mood-happy'],['Unsettled','ti-mood-empty'],['Unwell','ti-mood-sick']],1)+'<div class="lab">Temperature (optional)</div><input class="in" placeholder="°C" style="width:120px">';
+  if(cur==='notes')h+='<div class="lab">Note for the parents</div><textarea class="in" rows="3" placeholder="What happened today"></textarea>';
+  h+=addBtn();
+ }
+ document.getElementById('panel').style.borderColor=c.c;
+ document.getElementById('panel').innerHTML=h+'</div>';
+ var rows=H.filter(function(x){return x[1]===cur});
+ document.getElementById('histTitle').innerHTML='<span>Today · '+c.n+'</span><span class="muted">'+rows.length+' entries · newest first</span>';
+ document.getElementById('hist').innerHTML=rows.length?rows.map(function(x){return '<div class="hist" style="background:'+c.bg+'"><span style="font-weight:500">'+x[0]+'</span><span>'+x[2]+'</span><span style="color:var(--t2)">'+x[3]+'</span><a style="color:var(--acc);cursor:pointer;font-size:12px">Edit</a></div>'}).join(''):'<p class="muted">Nothing yet today.</p>'}
+function drawKids(){var h='';KIDS.forEach(function(k){
+ var L=function(cat){var r=H.filter(function(x){return x[1]===cat&&x[2]===k.n})[0];return r};
+ var nap=L('nappy'),meal=L('meals'),sl=L('sleep');
+ h+='<div class="kid"><div style="display:flex;align-items:center;gap:10px"><span class="av">'+k.i+'</span><div style="flex:1"><div style="font-weight:500">'+k.n+'</div>'+(k.al?'<span class="al">'+k.al+'</span>':'')+'</div><a style="color:var(--acc);font-size:12px;cursor:pointer" onclick="par(\''+k.n+'\')">Their day</a></div>'+
+ '<div style="margin-left:46px">'+
+ (sl?'<div class="ln" style="color:'+C.sleep.c+'"><i class="ti ti-moon"></i>Asleep since '+sl[0]+'</div>':'')+
+ '<div class="ln"><i class="ti ti-droplet" style="color:'+C.nappy.c+'"></i>'+(nap?'Nappy '+nap[0]+' · '+nap[3]:'No nappy yet')+'</div>'+
+ '<div class="ln"><i class="ti ti-tools-kitchen-2" style="color:'+C.meals.c+'"></i>'+(meal?meal[3].split(' · ').slice(0,2).join(' · '):'No meals yet')+'</div></div></div>'});
+ document.getElementById('kids').innerHTML=h}
+function pick(k){cur=k;sel={};drawCats();drawPanel()}
+function sk(s){sel[s]=!sel[s];drawPanel()}
+function allK(v){KIDS.forEach(function(k){sel[k.s]=!!v});drawPanel()}
+function am(s,v){if(amt[s]===v)delete amt[s];else amt[s]=v;drawPanel()}
+function one(el){if(el.parentNode.parentNode&&cur==='care'){el.classList.toggle('on');return}[].forEach.call(el.parentNode.children,function(x){x.classList.remove('on')});el.classList.add('on')}
+function add(){toast('Added at 13:35. Parents can see it now.');amt={};sel={};drawPanel()}
+function view(el,v){[].forEach.call(el.parentNode.children,function(x){x.classList.remove('on')});el.classList.add('on');document.getElementById('today').style.display=v==='today'?'block':'none';document.getElementById('past').style.display=v==='past'?'block':'none'}
+function par(n){document.getElementById('parT').textContent=n+' · Thursday 3 December';
+ document.getElementById('parTl').innerHTML=H.filter(function(x){return x[2]===n}).map(function(x){var c=C[x[1]];return '<div class="tli"><span class="t">'+x[0]+'</span><div class="bx"><span class="tag" style="background:'+c.bg+';color:'+c.c+'">'+c.n+'</span>'+x[3]+'</div></div>'}).join('')||'<p class="muted">Nothing yet today.</p>';
+ document.getElementById('par').style.display='flex'}
+function closeOv(){document.querySelectorAll('.ov').forEach(function(o){o.style.display='none'})}
+function toast(t){var e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none'},2600)}
+var hc=location.hash.slice(1);if(C[hc])cur=hc;
+drawCats();drawPanel();drawKids();
+if(hc==='parents')par('Leo Brown');
+</script>
+</body>
+</html>

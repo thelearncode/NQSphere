@@ -1,0 +1,824 @@
+import type { FieldDef, FieldType, FormContent } from "@/lib/forms/types";
+
+// The kinds of record that have a form. A master joins the engine by adding a line here (and its table, SQL).
+// Children and Parents come last (Irene, 04/12/2026: "dejando padres y niños para el final").
+//
+// System questions: ONLY the ones the app needs to work (docs/base-formularios.md). They are always in the design:
+// a service can rename and move them, never remove them or change their type. Everything else is content of the design.
+// `seed` is only where a new base starts the first time Irene creates it; from then on the design is hers.
+
+export type SystemField = {
+  key: string;
+  type: FieldType;
+  /** Where the question goes if a design lost it: the label it gets. */
+  label: string;
+  /** Always required (the app can't work without it). Otherwise the design decides. */
+  alwaysRequired?: boolean;
+  options?: { key: string; label: string }[];
+  /**
+   * Its answers are other records of the same owner, not options of the design: the key of a kind that is a list
+   * (Car seat -> "Used in": her active vehicles; docs/base-transport.md point 1, Irene, 05/12/2026). Only for "choices".
+   * The app fills the options when it reads the list (lib/forms/records.ts, fillLinked).
+   */
+  linked?: string;
+};
+
+export type FormKind = {
+  key: string;
+  /** Name in the lists of forms. */
+  label: string;
+  /** What one record is. */
+  describes: string;
+  /** Title of the sheet. */
+  sheetTitle: string;
+  /** Sections can be limited to some roles (records about a person of the team). */
+  sectionsByRole?: boolean;
+  system: SystemField[];
+  seed: FormContent;
+};
+
+// Used by the designs below.
+const YES = "yes";
+
+/** Professional details of a person of The Team (table team_profiles). */
+const TEAM_MEMBER: FormKind = {
+  key: "team_member",
+  label: "The Team · team member",
+  describes: "The professional details of each person of the team",
+  sheetTitle: "Team Member Registration Form",
+  sectionsByRole: true,
+  system: [
+    { key: "start_date", type: "date", label: "Start date in the service" },
+    { key: "date_of_birth", type: "date", label: "Date of birth" },
+    // Family day care: an educator cares for children at her home by default. The exception is the relief educator,
+    // who works at other educators' homes and has no My Home (Irene, 04/12/2026: "relief no es más que una educadora
+    // sin casa"; "las educadoras cuidan niños por defecto en su casa, lo raro es una relief educator"). Not answered or
+    // No = she has a home.
+    { key: "relief_only", type: "yes_no", label: "Relief educator (no home of their own)" },
+  ],
+  seed: {
+    v: 1,
+    sections: [
+      {
+        key: "work",
+        title: "Work",
+        fields: [
+          { key: "start_date", label: "Start date in the service", type: "date", required: true },
+          {
+            key: "qualification",
+            label: "Qualification",
+            type: "choice",
+            required: true,
+            options: [
+              { key: "towards_cert3", label: "Working towards Certificate III" },
+              { key: "cert3", label: "Certificate III" },
+              { key: "diploma", label: "Diploma" },
+              { key: "bachelor", label: "Bachelor or higher" },
+            ],
+          },
+          {
+            key: "responsibilities",
+            label: "Responsibilities",
+            type: "choices",
+            options: [
+              { key: "nominated_supervisor", label: "Nominated Supervisor" },
+              { key: "educational_leader", label: "Educational Leader" },
+            ],
+          },
+        ],
+      },
+      {
+        key: "person",
+        title: "The person",
+        fields: [{ key: "date_of_birth", label: "Date of birth", type: "date", required: true }],
+      },
+      {
+        key: "emergency_contact",
+        title: "Emergency contact",
+        fields: [
+          {
+            key: "ec_info",
+            label: "Who we call if something happens to this person at work.",
+            type: "info",
+          },
+          { key: "ec_name", label: "Name", type: "short_text", required: true },
+          { key: "ec_relationship", label: "Relationship", type: "short_text" },
+          { key: "ec_phone", label: "Phone", type: "phone", required: true },
+        ],
+      },
+      {
+        key: "care",
+        title: "Care",
+        roles: ["EDUCATOR"],
+        fields: [
+          {
+            key: "relief_only",
+            label: "Relief educator (no home of their own)",
+            type: "yes_no",
+            help: "Yes only if this educator works at other educators' homes. A relief educator has no My Home.",
+          },
+          {
+            key: "days_of_care",
+            label: "Days of care",
+            type: "choices",
+            options: [
+              { key: "mon", label: "Mon" },
+              { key: "tue", label: "Tue" },
+              { key: "wed", label: "Wed" },
+              { key: "thu", label: "Thu" },
+              { key: "fri", label: "Fri" },
+              { key: "sat", label: "Sat" },
+              { key: "sun", label: "Sun" },
+            ],
+          },
+          { key: "hours_of_care", label: "Hours of care", type: "short_text", help: "For example 7:30 to 17:30" },
+        ],
+      },
+    ],
+  },
+};
+
+/** The educator's home (table homes). Emergency, the risk assessments of the home and Home Assessments read it. */
+const HOME: FormKind = {
+  key: "home",
+  label: "My Home",
+  describes: "The home where an educator cares for children",
+  sheetTitle: "Home Registration Form",
+  system: [{ key: "address", type: "address", label: "Address", alwaysRequired: true }],
+  seed: {
+    v: 1,
+    sections: [
+      {
+        key: "the_home",
+        title: "The home",
+        fields: [
+          { key: "address", label: "Address", type: "address", required: true, inList: true },
+          {
+            key: "home_type",
+            label: "Type of home",
+            type: "choice",
+            options: [
+              { key: "house", label: "House" },
+              { key: "townhouse", label: "Townhouse" },
+              { key: "unit", label: "Unit" },
+              { key: "other", label: "Other" },
+            ],
+          },
+          { key: "care_rooms", label: "Rooms used for care", type: "long_text" },
+        ],
+      },
+      {
+        key: "emergency",
+        title: "Emergency",
+        fields: [
+          { key: "lockdown_room", label: "Lockdown room", type: "short_text", required: true },
+          { key: "first_aid_kit", label: "First aid kit", type: "short_text", required: true },
+          { key: "fire_blanket", label: "Fire blanket", type: "short_text" },
+          { key: "fire_extinguisher", label: "Fire extinguisher", type: "short_text", required: true },
+          { key: "smoke_alarms_tested", label: "Smoke alarms tested on", type: "date" },
+          { key: "meeting_point", label: "Evacuation meeting point", type: "short_text", required: true },
+          { key: "floor_plan", label: "Floor plan", type: "files", required: true },
+        ],
+      },
+      {
+        key: "water_outdoors",
+        title: "Water and outdoors",
+        fields: [
+          { key: "pool", label: "Pool or spa", type: "yes_no", required: true },
+          {
+            key: "pool_fence_certificate",
+            label: "Pool fence certificate",
+            type: "files",
+            required: true,
+            help: "A photo or PDF of the current certificate",
+            showIf: { field: "pool", equals: YES },
+          },
+          { key: "outdoor_area", label: "Outdoor play area", type: "long_text" },
+        ],
+      },
+    ],
+  },
+};
+
+/**
+ * The animals at the home of an educator (table animals, a list per educator; docs/base-animals.md). Name and photos
+ * are what the list needs (Irene, 30/11/2026: "solo era obligatorio nombre y fotos, a menos que lo cambie yo en el
+ * form"); the type of animal is required in the base (Irene, 30/11/2026). The rest is the service's to change.
+ */
+const ANIMALS: FormKind = {
+  key: "animals",
+  label: "Animals",
+  describes: "Each animal at the home of an educator",
+  sheetTitle: "Animal Registration Form",
+  system: [
+    { key: "name", type: "short_text", label: "Name", alwaysRequired: true },
+    { key: "photos", type: "photos", label: "Photos", alwaysRequired: true },
+  ],
+  seed: {
+    v: 1,
+    sections: [
+      {
+        key: "the_animal",
+        title: "The animal",
+        fields: [
+          { key: "name", label: "Name", type: "short_text", required: true },
+          {
+            key: "animal_type",
+            label: "Type of animal",
+            type: "choice",
+            required: true,
+            inList: true,
+            options: [
+              { key: "dog", label: "Dog" },
+              { key: "cat", label: "Cat" },
+              { key: "bird", label: "Bird" },
+              { key: "reptile", label: "Reptile" },
+              { key: "fish", label: "Fish" },
+              { key: "small_mammal", label: "Small mammal" },
+              { key: "other", label: "Other" },
+            ],
+          },
+          { key: "photos", label: "Photos", type: "photos", required: true },
+          { key: "breed", label: "Breed or species", type: "short_text", inList: true },
+          { key: "age", label: "Age", type: "short_text", help: "For example 3 years" },
+        ],
+      },
+      {
+        key: "health",
+        title: "Health",
+        fields: [
+          { key: "last_vet_check", label: "Last vet check", type: "date", inList: true },
+          {
+            key: "vaccinations",
+            label: "Vaccinations up to date?",
+            type: "choice",
+            inList: true,
+            options: [
+              { key: "yes", label: "Yes" },
+              { key: "no", label: "No" },
+              { key: "not_applicable", label: "Not applicable" },
+            ],
+          },
+          { key: "vet_records", label: "Vet records", type: "files", help: "Vaccination certificate, microchip, vet letters" },
+        ],
+      },
+      {
+        key: "behaviour",
+        title: "Behaviour and care hours",
+        fields: [
+          { key: "temperament", label: "Temperament", type: "short_text" },
+          { key: "has_bitten", label: "Has it bitten, scratched or been aggressive?", type: "yes_no" },
+          {
+            key: "bite_details",
+            label: "What happened?",
+            type: "long_text",
+            showIf: { field: "has_bitten", equals: YES },
+          },
+          { key: "during_care", label: "Where is the animal during care hours?", type: "long_text" },
+        ],
+      },
+    ],
+  },
+};
+
+/**
+ * The devices of a person of the team that the service authorised or supplied for photos and videos of the children
+ * (table digital_devices, a list per educator or assistant; docs/base-digital-devices.md). Only authorised or supplied
+ * devices (Irene, 05/12/2026: "sí, solo autorizados"), as the WA law asks from 01/11/2026 (Part 6A). Only the name is a
+ * system question: the list, Approvals and To do need it. The rest is the service's to change (Opción, point 10).
+ */
+const DIGITAL_DEVICES: FormKind = {
+  key: "digital_devices",
+  label: "Digital Devices",
+  describes: "Each device a person of the team uses for photos or videos of the children",
+  sheetTitle: "Digital Device Registration Form",
+  system: [{ key: "name", type: "short_text", label: "Name", alwaysRequired: true }],
+  seed: {
+    v: 1,
+    sections: [
+      {
+        key: "the_device",
+        title: "The device",
+        fields: [
+          { key: "name", label: "Name", type: "short_text", required: true, help: "What you call it, for example My iPhone" },
+          {
+            key: "device_type",
+            label: "Type",
+            type: "choice",
+            required: true,
+            inList: true,
+            options: [
+              { key: "phone", label: "Phone" },
+              { key: "tablet", label: "Tablet" },
+              { key: "computer", label: "Laptop or computer" },
+              { key: "camera", label: "Camera" },
+              { key: "watch", label: "Smart watch" },
+              { key: "storage", label: "Memory card, USB or hard drive" },
+              { key: "security_camera", label: "Security camera (CCTV or doorbell)" },
+              { key: "other", label: "Other" },
+            ],
+          },
+          { key: "brand_model", label: "Brand and model", type: "short_text", required: true },
+          { key: "serial", label: "Serial number or IMEI", type: "short_text", required: true },
+          { key: "phone_number", label: "Phone number", type: "phone", showIf: { field: "device_type", equals: "phone" } },
+          {
+            key: "supplied",
+            label: "Supplied or authorised?",
+            type: "choice",
+            required: true,
+            inList: true,
+            options: [
+              { key: "authorised", label: "Mine, authorised for the service's use only" },
+              { key: "supplied", label: "Supplied by the service" },
+            ],
+          },
+        ],
+      },
+      {
+        key: "photos",
+        title: "Photos and videos of the children",
+        fields: [
+          {
+            key: "law_note",
+            label:
+              "By law, photos and videos of the children are taken, kept and sent only with a device the service supplied or authorised, and never with a personal device.",
+            type: "info",
+          },
+          { key: "takes_photos", label: "Will you take, keep or send photos or videos of the children with it?", type: "yes_no", required: true },
+          {
+            key: "photos_go",
+            label: "Where do they go?",
+            type: "choice",
+            required: true,
+            inList: true,
+            showIf: { field: "takes_photos", equals: YES },
+            options: [
+              { key: "service_app", label: "Only the service's app" },
+              { key: "approved_device", label: "Another of my approved devices" },
+              { key: "approved_card", label: "A memory card approved by the service" },
+              { key: "other", label: "Other" },
+            ],
+          },
+          { key: "deleted_when", label: "When do you delete them from the device?", type: "short_text", showIf: { field: "takes_photos", equals: YES } },
+        ],
+      },
+      {
+        key: "security",
+        title: "Security",
+        fields: [
+          { key: "passcode", label: "Passcode, fingerprint or Face ID?", type: "yes_no", required: true },
+          { key: "auto_lock", label: "Locks by itself after", type: "short_text", help: "For example 1 minute" },
+          { key: "tell_apart", label: "How do you tell it apart from the family's devices?", type: "short_text", help: "For example a cover or a label" },
+          { key: "kept_where", label: "Where is it kept when you are not using it?", type: "short_text", required: true },
+        ],
+      },
+      {
+        key: "children_use",
+        title: "Use by the children",
+        fields: [
+          { key: "children_use", label: "Do the children in care use it?", type: "yes_no" },
+          { key: "children_use_how", label: "What for, for how long and how is it supervised?", type: "long_text", showIf: { field: "children_use", equals: YES } },
+          { key: "parental_controls", label: "Does it have parental controls?", type: "yes_no", showIf: { field: "children_use", equals: YES } },
+        ],
+      },
+      {
+        key: "declarations",
+        title: "Declarations",
+        fields: [
+          { key: "only_care", label: "I use it only for education and care, never for anything personal or for personal accounts.", type: "agree", required: true },
+          { key: "no_personal", label: "I never use a personal device for photos or videos of the children.", type: "agree", required: true },
+          {
+            key: "tell_service",
+            label: "I will tell the service the same day if it is lost, stolen, used by someone else, sold, replaced or no longer used.",
+            type: "agree",
+            required: true,
+          },
+          { key: "true_info", label: "The information is true.", type: "agree", required: true },
+        ],
+      },
+    ],
+  },
+};
+
+/**
+ * The people who live at the home of an educator or are there regularly while she cares for children, children of the
+ * home too (table other_adults, a list per educator; docs/base-other-adults.md, Irene, 05/12/2026: "Sí, construye").
+ * Reg 163 and 164: everyone 18 or older needs a Working with Children Check, and the service is told of each one (each
+ * person is approved). System questions: the name (the list and Approvals), the date of birth (the age and the
+ * questions for adults) and the expiry of the WWC (To do). The base asks only for the WWC; a service can add a police
+ * check. In Queensland a service renames it "Blue Card".
+ */
+const ADULT = { field: "date_of_birth", equals: "18_or_older" };
+const OTHER_ADULTS: FormKind = {
+  key: "other_adults",
+  label: "Other Adults",
+  describes: "Each person who lives at or regularly visits the home of an educator",
+  sheetTitle: "Adult Registration Form",
+  system: [
+    { key: "first_name", type: "short_text", label: "First name", alwaysRequired: true },
+    { key: "last_name", type: "short_text", label: "Last name", alwaysRequired: true },
+    { key: "date_of_birth", type: "date", label: "Date of birth", alwaysRequired: true },
+    { key: "wwc_expiry", type: "date", label: "WWC expiry date" },
+  ],
+  seed: {
+    v: 1,
+    sections: [
+      {
+        key: "the_person",
+        title: "The person",
+        fields: [
+          { key: "first_name", label: "First name", type: "short_text", required: true },
+          { key: "last_name", label: "Last name", type: "short_text", required: true },
+          {
+            key: "relationship",
+            label: "Relationship to you",
+            type: "choice",
+            required: true,
+            inList: true,
+            options: [
+              { key: "partner", label: "Partner" },
+              { key: "child", label: "Son or daughter" },
+              { key: "parent", label: "Parent" },
+              { key: "other_family", label: "Other family" },
+              { key: "boarder", label: "Boarder or lodger" },
+              { key: "friend", label: "Friend" },
+              { key: "other", label: "Other" },
+            ],
+          },
+          {
+            key: "date_of_birth",
+            label: "Date of birth",
+            type: "date",
+            required: true,
+            help: "From 18, a Working with Children Check is needed. Add children who live here too: you get a reminder before they turn 18.",
+          },
+        ],
+      },
+      {
+        key: "at_the_home",
+        title: "At the home",
+        fields: [
+          {
+            key: "at_home",
+            label: "Lives at the home or visits?",
+            type: "choice",
+            required: true,
+            inList: true,
+            options: [
+              { key: "lives", label: "Lives at the home" },
+              { key: "visits", label: "Visits regularly" },
+            ],
+          },
+          {
+            key: "when_there",
+            label: "When is the person usually at the home?",
+            type: "short_text",
+            help: "For example Tuesday and Thursday mornings",
+            showIf: { field: "at_home", equals: "visits" },
+          },
+          { key: "during_care", label: "At the home while children are in care?", type: "yes_no" },
+        ],
+      },
+      {
+        key: "wwc",
+        title: "Working with Children Check",
+        fields: [
+          { key: "wwc_number", label: "WWC number", type: "short_text", required: true, showIf: ADULT },
+          { key: "wwc_expiry", label: "WWC expiry date", type: "date", required: true, inList: true, expires: {}, showIf: ADULT },
+          { key: "wwc_card", label: "The card", type: "files", help: "A photo or PDF of both sides", showIf: ADULT },
+        ],
+      },
+      {
+        key: "contact",
+        title: "Contact",
+        fields: [
+          { key: "phone", label: "Phone", type: "phone" },
+          { key: "email", label: "Email", type: "email" },
+        ],
+      },
+    ],
+  },
+};
+
+/**
+ * Transport (docs/base-transport.md; Irene, 05/12/2026: "me gusta"): two lists per educator, a relief too (it does not
+ * depend on the home). The vehicles she uses to take children, and her car seats. A car seat is hers, not of a vehicle:
+ * "Used in" picks the vehicles it moves between. System questions: what names a record (make and model, registration
+ * number; brand and model) and the link. The dates that expire warn in the list and in To do (lib/forms/dates.ts).
+ */
+const VEHICLES: FormKind = {
+  key: "vehicles",
+  label: "Vehicle",
+  describes: "Each vehicle an educator uses to take children",
+  sheetTitle: "Vehicle Registration Form",
+  system: [
+    { key: "make_model", type: "short_text", label: "Make and model", alwaysRequired: true },
+    { key: "registration_number", type: "short_text", label: "Registration number", alwaysRequired: true },
+  ],
+  seed: {
+    v: 1,
+    sections: [
+      {
+        key: "the_vehicle",
+        title: "The vehicle",
+        fields: [
+          { key: "make_model", label: "Make and model", type: "short_text", required: true, help: "For example Toyota Kluger" },
+          { key: "registration_number", label: "Registration number", type: "short_text", required: true, inList: true },
+          { key: "year", label: "Year", type: "number" },
+          { key: "seats", label: "Number of seats (with the driver)", type: "number" },
+        ],
+      },
+      {
+        key: "registration",
+        title: "Registration",
+        fields: [
+          { key: "registration_expires", label: "Registration expires", type: "date", required: true, inList: true, expires: {} },
+          { key: "registration_certificate", label: "Registration certificate", type: "files" },
+        ],
+      },
+      {
+        key: "insurance",
+        title: "Insurance",
+        fields: [
+          { key: "insurer", label: "Insurer", type: "short_text" },
+          {
+            key: "cover",
+            label: "Type of cover",
+            type: "choice",
+            options: [
+              { key: "comprehensive", label: "Comprehensive" },
+              { key: "third_party_property", label: "Third party property" },
+              { key: "ctp_only", label: "CTP only" },
+            ],
+          },
+          {
+            key: "insurer_knows",
+            label: "Does your insurer know you carry children for work?",
+            type: "yes_no",
+            help: "Some policies do not cover a car used for work. Ask your insurer.",
+          },
+          { key: "insurance_expires", label: "Insurance expires", type: "date", required: true, inList: true, expires: {} },
+          { key: "certificate_of_currency", label: "Certificate of currency", type: "files" },
+        ],
+      },
+      {
+        key: "safety",
+        title: "Safety and service",
+        fields: [
+          {
+            key: "last_service",
+            label: "Last service",
+            type: "date",
+            inList: true,
+            expires: { after: { n: 12, unit: "months" } },
+            help: "A service is due 12 months after the last one.",
+          },
+          { key: "service_record", label: "Service record", type: "files" },
+          { key: "first_aid_kit", label: "First aid kit in the vehicle?", type: "yes_no" },
+          { key: "air_conditioning", label: "Air conditioning that works?", type: "yes_no" },
+          { key: "child_locks", label: "Child safety locks on the rear doors?", type: "yes_no" },
+        ],
+      },
+    ],
+  },
+};
+
+const CAR_SEATS: FormKind = {
+  key: "car_seats",
+  label: "Car seat",
+  describes: "Each car seat or booster of an educator",
+  sheetTitle: "Child Restraint Form",
+  system: [
+    { key: "brand_model", type: "short_text", label: "Brand and model", alwaysRequired: true },
+    { key: "used_in", type: "choices", label: "Used in", linked: "vehicles" },
+  ],
+  seed: {
+    v: 1,
+    sections: [
+      {
+        key: "the_car_seat",
+        title: "The car seat",
+        fields: [
+          { key: "brand_model", label: "Brand and model", type: "short_text", required: true },
+          {
+            key: "seat_type",
+            label: "Type",
+            type: "choice",
+            required: true,
+            inList: true,
+            help: "Australian road rules: rearward-facing under 6 months; rearward or forward-facing with a harness from 6 months to 4 years; forward-facing with a harness or a booster from 4 to 7 years; a booster or an adult seatbelt from 7.",
+            options: [
+              { key: "rearward_facing", label: "Rearward-facing" },
+              { key: "forward_facing_harness", label: "Forward-facing (harness)" },
+              { key: "convertible", label: "Convertible" },
+              { key: "booster", label: "Booster seat" },
+            ],
+          },
+          {
+            key: "meets_standard",
+            label: "Does it meet the Australian Standard (AS/NZS 1754)?",
+            type: "yes_no",
+            required: true,
+            help: "Look for the sticker with the standard number. Seats bought overseas usually do not meet it.",
+          },
+          {
+            key: "date_of_manufacture",
+            label: "Date of manufacture",
+            type: "date",
+            required: true,
+            inList: true,
+            expires: { after: { n: 10, unit: "years" } },
+            help: "On the label under or behind the seat. Most makers say a seat lasts 10 years from this date.",
+          },
+          { key: "photos", label: "Photos of the date label and the seat", type: "photos", required: true },
+        ],
+      },
+      {
+        key: "in_the_car",
+        title: "In the car",
+        fields: [
+          {
+            key: "used_in",
+            label: "Used in",
+            type: "choices",
+            inList: true,
+            options: [],
+            help: "Tick every vehicle it moves between. Only your active vehicles are offered.",
+          },
+          { key: "fitted_by_fitter", label: "Fitted by an authorised restraint fitter?", type: "yes_no", inList: true },
+          {
+            key: "fitting_certificate",
+            label: "Fitting certificate",
+            type: "files",
+            showIf: { field: "fitted_by_fitter", equals: YES },
+          },
+          {
+            key: "been_in_crash",
+            label: "Has it ever been in a crash?",
+            type: "yes_no",
+            help: "A seat that has been in a crash must be replaced, even if it looks fine.",
+          },
+        ],
+      },
+    ],
+  },
+};
+
+/**
+ * The Child Registration Form (table child_forms; docs/base-ninos-padres.md, Irene, 05/12/2026). System questions: the
+ * name and the date of birth (the database copies them to the child, for the lists), the address, and dietary
+ * requirements, which shows in "What you need to know" (an assistant reads only that answer).
+ */
+const CHILD: FormKind = {
+  key: "child",
+  label: "Children · child",
+  describes: "The details of each child",
+  sheetTitle: "Child Registration Form",
+  system: [
+    { key: "first_name", type: "short_text", label: "First name", alwaysRequired: true },
+    { key: "last_name", type: "short_text", label: "Last name", alwaysRequired: true },
+    { key: "date_of_birth", type: "date", label: "Date of birth", alwaysRequired: true },
+    { key: "address", type: "address", label: "Address" },
+    { key: "dietary_requirements", type: "long_text", label: "Dietary requirements" },
+  ],
+  seed: {
+    v: 1,
+    sections: [
+      {
+        key: "the_child",
+        title: "The child",
+        fields: [
+          { key: "first_name", label: "First name", type: "short_text", required: true },
+          { key: "last_name", label: "Last name", type: "short_text", required: true },
+          { key: "date_of_birth", label: "Date of birth", type: "date", required: true },
+          {
+            key: "gender",
+            label: "Gender",
+            type: "choice",
+            options: [
+              { key: "male", label: "Male" },
+              { key: "female", label: "Female" },
+              { key: "another_term", label: "Another term" },
+            ],
+          },
+          { key: "address", label: "Address", type: "address" },
+          {
+            key: "aboriginal_tsi",
+            label: "Aboriginal or Torres Strait Islander",
+            type: "choice",
+            options: [
+              { key: "yes", label: "Yes" },
+              { key: "no", label: "No" },
+              { key: "not_say", label: "Prefer not to say" },
+            ],
+          },
+          { key: "language_at_home", label: "Language spoken at home", type: "short_text" },
+        ],
+      },
+      {
+        key: "health",
+        title: "Health",
+        fields: [
+          { key: "doctor", label: "Doctor or medical service", type: "short_text" },
+          { key: "doctor_phone", label: "Doctor's phone", type: "phone" },
+          { key: "medicare_number", label: "Medicare number", type: "short_text" },
+          {
+            key: "dietary_requirements",
+            label: "Dietary requirements",
+            type: "long_text",
+            help: "Leave it empty if there are none. What you write here shows in \"What you need to know\".",
+          },
+          { key: "immunisation", label: "Immunisation history statement", type: "files" },
+        ],
+      },
+      {
+        key: "all_about_me",
+        title: "All about me",
+        fields: [
+          { key: "likes", label: "What they like", type: "long_text" },
+          { key: "settles", label: "How they settle", type: "long_text" },
+        ],
+      },
+    ],
+  },
+};
+
+/**
+ * The Parent Registration Form: the details of an adult of the children (table contact_forms). The name, phone and
+ * email are system questions: the database copies them to the person, for the lists, the search and the invitation.
+ */
+const CONTACT: FormKind = {
+  key: "contact",
+  label: "Parents · adult",
+  describes: "The details of each parent, guardian or contact of the children",
+  sheetTitle: "Parent Registration Form",
+  system: [
+    { key: "first_name", type: "short_text", label: "First name", alwaysRequired: true },
+    { key: "last_name", type: "short_text", label: "Last name", alwaysRequired: true },
+    { key: "phone", type: "phone", label: "Phone" },
+    { key: "email", type: "email", label: "Email" },
+  ],
+  seed: {
+    v: 1,
+    sections: [
+      {
+        key: "the_person",
+        title: "The person",
+        fields: [
+          { key: "first_name", label: "First name", type: "short_text", required: true },
+          { key: "last_name", label: "Last name", type: "short_text", required: true },
+          { key: "phone", label: "Phone", type: "phone" },
+          { key: "email", label: "Email", type: "email", help: "Needed to invite a parent or guardian to the app." },
+          { key: "address", label: "Address", type: "address" },
+          { key: "language", label: "Language", type: "short_text" },
+        ],
+      },
+      {
+        key: "work",
+        title: "Work",
+        fields: [
+          { key: "occupation", label: "Occupation", type: "short_text" },
+          { key: "workplace", label: "Workplace", type: "short_text" },
+          { key: "work_phone", label: "Work phone", type: "phone" },
+        ],
+      },
+      {
+        key: "centrelink",
+        title: "Child Care Subsidy",
+        fields: [{ key: "crn", label: "Customer Reference Number (CRN)", type: "short_text" }],
+      },
+    ],
+  },
+};
+
+export const FORM_KINDS: readonly FormKind[] = [
+  TEAM_MEMBER,
+  HOME,
+  ANIMALS,
+  DIGITAL_DEVICES,
+  OTHER_ADULTS,
+  VEHICLES,
+  CAR_SEATS,
+  CHILD,
+  CONTACT,
+];
+
+export function formKind(key: string): FormKind | undefined {
+  return FORM_KINDS.find((k) => k.key === key);
+}
+
+/** A system question of this kind, if the key is one. */
+export function systemField(kind: FormKind, key: string): SystemField | undefined {
+  return kind.system.find((s) => s.key === key);
+}
+
+/** A system question as a question of a design (when a design lost it, it comes back with this). */
+export function systemAsField(s: SystemField): FieldDef {
+  return {
+    key: s.key,
+    label: s.label,
+    type: s.type,
+    required: s.alwaysRequired || undefined,
+    options: s.linked ? [] : s.options,
+  };
+}

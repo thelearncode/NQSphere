@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koolanga – Educator Parent Requirements (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--warnfill:#EF9F27;
+--bad:#A32D2D;--badbg:#FCEBEB;--badline:#F7C1C1;--badfill:#E24B4A;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);padding:20px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--badbg);color:var(--bad)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 36px;max-width:1240px}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 0}
+.lb{font-size:13px;color:var(--t2);margin:26px 0 12px;display:flex;justify-content:space-between;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.btn{font:inherit;text-decoration:none;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.av{width:38px;height:38px;border-radius:50%;background:#EDECE7;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.need{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line)}
+.need:first-child{border-top:0}
+.muted{color:var(--t3);font-size:13px}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kid{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.kid .hd{display:flex;align-items:center;gap:12px}
+.kv{font-size:13px;color:var(--t2);margin:0}
+.kv b{font-weight:500;color:var(--t1)}
+.tog{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px}
+.tog span{padding:6px 12px;cursor:pointer;color:var(--t2)}
+.tog span.on{background:var(--t1);color:#fff}
+.doc{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:start}
+.toc{position:sticky;top:20px;font-size:13px}
+.toc a{display:block;padding:7px 10px;border-radius:8px;color:var(--t2);text-decoration:none}
+.toc a.on{background:#EDECE7;color:var(--t1)}
+.toc .dt{width:7px;height:7px;border-radius:50%;background:var(--warnfill);display:inline-block;margin-left:6px;vertical-align:middle}
+.paper{background:#fff;border:1px solid var(--line);border-radius:6px;padding:40px 48px;max-width:860px}
+.band{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:30px 0 12px}
+.band .no{width:24px;height:24px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:8px 10px;border-bottom:1px solid var(--line2);background:#FAFAF8}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.q{color:var(--t2);width:38%}
+tr.new td{background:var(--hl)}
+td[contenteditable]{outline:none;cursor:text}
+td[contenteditable]:hover{box-shadow:inset 0 0 0 1px var(--line2)}
+td[contenteditable]:focus{box-shadow:inset 0 0 0 2px var(--acc);background:#fff}
+tr.chg td.ed{background:#E6F1FB}
+.lvl{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.lvl i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.emer{border:1px solid var(--badline);background:#FFF8F8;border-radius:8px;padding:14px 16px;margin:18px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;font-size:13px}
+.banner{display:flex;gap:12px;align-items:flex-start;background:var(--warnbg);color:var(--warn);border-radius:10px;padding:12px 16px;margin:18px 0 22px;font-size:13px}
+.sig{border:1px dashed var(--line2);border-radius:8px;height:110px;display:flex;align-items:center;justify-content:center;color:var(--t3);margin:10px 0}
+.save{display:none;position:sticky;bottom:16px;background:var(--t1);color:#fff;border-radius:10px;padding:12px 16px;align-items:center;gap:14px;margin-top:16px;max-width:860px}
+.save .btn{background:#fff}
+.ta{width:100%;border:1px solid var(--line2);border-radius:8px;padding:10px 12px;font:inherit;font-size:13px;resize:vertical;min-height:64px}
+.ta:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.rd{display:flex;gap:18px;font-size:13px}
+.rd label{display:flex;gap:6px;align-items:center}
+.sigimg{font-family:"Segoe Script","Brush Script MT",cursive;font-size:20px;color:#26215C}
+.ack{font-size:13px;color:var(--t2);line-height:1.6}
+.inl{border:1px dashed var(--line2);border-radius:8px;height:56px;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:12px}
+.hdr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 24px;font-size:13px;margin-top:18px}
+.hdr span{color:var(--t3);display:block;font-size:12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>
+    <div class="nv"><i class="ti ti-home"></i>Home</div>
+    <div class="sec">Care</div>
+    <div class="nv"><i class="ti ti-heart-rate-monitor"></i>Medical Conditions</div>
+    <div class="nv"><i class="ti ti-heart-handshake"></i>Support Plans</div>
+    <div class="nv on"><i class="ti ti-clipboard-list"></i>Parent Requirements<span class="n">2</span></div>
+    <div class="nv"><i class="ti ti-gavel"></i>Court Order</div>
+    <div class="nv"><i class="ti ti-pill"></i>Medication</div>
+    <div class="nv"><i class="ti ti-sun"></i>Daily Routine</div>
+    <div class="nv"><i class="ti ti-tools-kitchen-2"></i>Weekly Menu</div>
+    <div class="sec">Safety</div>
+    <div class="nv"><i class="ti ti-list-check"></i>Daily Checklist</div>
+    <div class="nv"><i class="ti ti-shield-check"></i>Risk Assessment</div>
+    <div class="nv"><i class="ti ti-route"></i>Emergency</div>
+    <div class="nv"><i class="ti ti-alert-triangle"></i>Incident</div>
+    <div class="sec">Master Data</div>
+    <div class="nv"><i class="ti ti-mood-kid"></i>Children</div>
+    <div class="nv"><i class="ti ti-users"></i>Parents</div>
+    <div class="nv"><i class="ti ti-paw"></i>Animals</div>
+    <div class="nv"><i class="ti ti-car"></i>Transport</div>
+    <div class="nv"><i class="ti ti-user-plus"></i>Other Adults</div>
+  </aside>
+
+  <main class="main" id="list">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start">
+      <div><h1>Parent Requirements</h1><p class="sub">What each family has asked for, and the acknowledgement you both sign.</p></div>
+      <button class="btn pri" onclick="show('new')"><i class="ti ti-plus"></i> New requirement</button>
+    </div>
+    <p class="lb"><span>Needs you</span><span class="muted">2</span></p>
+    <div class="card">
+      <div class="need"><div class="av">EW</div><div style="flex:1"><div><span style="font-weight:500">Emma Wilson</span> · No pork (halal food)</div><div class="muted">Her dad added this requirement and signed it. Read it and sign.</div></div><span class="pl" style="background:var(--warnbg);color:var(--warn)">Your signature</span><button class="btn pri" onclick="show('doc')">Read and sign</button></div>
+      <div class="need"><div class="av">AS</div><div style="flex:1"><div><span style="font-weight:500">Ava Smith</span> · Vegetarian</div><div class="muted">Renewal in 10 days. Check with the family that it is still right.</div></div><span class="pl" style="background:var(--warnbg);color:var(--warn)">Renewal</span><button class="btn">Renew</button></div>
+    </div>
+    <p class="lb"><span>All children</span><span class="tog"><span class="on" onclick="tog(this,0)">All</span><span onclick="tog(this,1)">Here today</span></span></p>
+    <div class="grid" id="kids"></div>
+  </main>
+
+  <main class="main" id="doc" style="display:none">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;max-width:860px">
+      <div><a onclick="show('list')" style="color:var(--acc);font-size:13px;cursor:pointer"><i class="ti ti-arrow-left"></i> Parent Requirements</a>
+      <h1 style="margin-top:8px">Emma Wilson · No pork (halal food)</h1><p class="sub">Started by David Wilson (father) on 01/12/2026</p></div>
+      <div style="display:flex;gap:10px"><button class="btn"><i class="ti ti-message"></i> Write to the family</button><button class="btn"><i class="ti ti-printer"></i> Print / Download PDF</button></div>
+    </div>
+    <div class="banner" style="max-width:860px"><i class="ti ti-signature" style="font-size:18px"></i><div>Emma's dad has signed. Read the requirement and sign in your row at the end. If something is not clear, write to the family before you sign.</div></div>
+    <div class="paper">
+      <div style="font-size:20px;font-weight:500">Parent Requirement</div><div class="muted" style="margin-top:4px">Koolanga Family Day Care</div>
+      <div class="hdr"><div><span>Child</span>Emma Wilson</div><div><span>Date of birth</span>19/05/2022</div><div><span>Parent</span>David Wilson (father)</div>
+      <div><span>Educator</span>Sarah Jones</div><div><span>Created</span>01/12/2026</div><div><span>Renewal</span>01/12/2027</div></div>
+      <div class="band"><span class="no">1</span>The requirement</div>
+      <table>
+        <tr><td class="q">Parent requirement</td><td>No pork. Emma eats halal food.</td></tr>
+        <tr><td class="q">Additional information</td><td>On Mondays we send halal meat from home. Vegetables, eggs and fish are fine.</td></tr>
+      </table>
+      <div class="band"><span class="no">2</span>Acknowledgement and signatures</div>
+      <p class="ack">This form acknowledges that the family has informed the Family Day Care service and the educator about their requirements for the child listed above. The service and educator will take reasonable steps to accommodate these preferences in the day-to-day care of the child. Copies of this acknowledgement are provided to both the family and the educator.</p>
+      <p class="ack"><b style="font-weight:500">Note:</b> this is an acknowledgement only. For allergies or medical conditions requiring risk minimisation, please request a Medical Condition Plan instead.</p>
+      <table style="margin-top:10px"><tr><th style="width:30%">Who</th><th>Signature</th><th style="width:16%">Date</th></tr>
+        <tr><td>David Wilson (father)</td><td><span class="sigimg">D. Wilson</span></td><td>01/12/2026</td></tr>
+        <tr><td>Sarah Jones (educator)<br><span class="muted">Your turn</span></td><td><div class="inl">Sign here with your finger or mouse</div></td><td style="vertical-align:middle"><button class="btn pri">Sign</button></td></tr>
+      </table>
+    </div>
+  </main>
+
+  <main class="main" id="new" style="display:none">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;max-width:860px">
+      <div><a onclick="show('list')" style="color:var(--acc);font-size:13px;cursor:pointer"><i class="ti ti-arrow-left"></i> Parent Requirements</a>
+      <h1 style="margin-top:8px">New requirement</h1><p class="sub">Write what the family told you. They read it, can change it, and sign first; then you sign.</p></div>
+    </div>
+    <div class="paper" style="margin-top:22px">
+      <div style="font-size:20px;font-weight:500">Parent Requirement</div><div class="muted" style="margin-top:4px">Koolanga Family Day Care</div>
+      <div class="band"><span class="no">1</span>Child and family</div>
+      <table>
+        <tr><td class="q">Child</td><td><select class="btn" style="width:240px"><option>Noah Reid</option><option>Leo Brown</option><option>Mia Chen</option></select></td></tr>
+        <tr><td class="q">Send it to</td><td><div class="rd"><label><input type="radio" name="p" checked> Sophie Reid (mother)</label><label><input type="radio" name="p"> James Reid (father)</label></div></td></tr>
+      </table>
+      <div class="band"><span class="no">2</span>The requirement</div>
+      <table>
+        <tr><td class="q">Parent requirement<br><span class="muted">Required</span></td><td><textarea class="ta" placeholder="No screen time during care"></textarea></td></tr>
+        <tr><td class="q">Additional information<br><span class="muted">Further instructions, food substitutions, or notes relevant to your child's dietary needs.</span></td><td><textarea class="ta" placeholder="Music and audiobooks are fine"></textarea></td></tr>
+      </table>
+      <div class="band"><span class="no">3</span>Acknowledgement and signatures</div>
+      <p class="ack">The family and you will sign this acknowledgement once the family has read it. The renewal date is set to 12 months from today.</p>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:18px"><button class="btn" onclick="show('list')">Cancel</button><button class="btn pri">Send to the family</button></div>
+    </div>
+  </main>
+</div>
+<script>
+var KIDS=[
+ {n:'Emma Wilson',i:'EW',c:'No pork (halal food)',d:'Halal meat from home on Mondays',s:'Waiting for your signature',sc:'warn',h:0},
+ {n:'Ava Smith',i:'AS',c:'Vegetarian',d:'Eggs and dairy are fine',s:'Renewal in 10 days',sc:'warn',h:0},
+ {n:'Leo Brown',i:'LB',c:'Sunscreen from home only',d:'Sensitive skin; the tube is in his bag',s:'Signed · renewal Mar 2027',sc:'ok',h:1},
+ {n:'Mia Chen',i:'MC',c:'Nap no longer than 1 hour',d:'Wake her gently by 2:30 pm',s:'Waiting for the family · sent 2 days ago',sc:'wait',h:1},
+ {n:'Noah Reid',i:'NR',c:'No screen time',d:'Music and audiobooks are fine',s:'Signed · renewal Jul 2027',sc:'ok',h:1},
+ {n:'Jack Taylor',i:'JT',c:'Toilet training',d:'Ask him every 2 hours; spare clothes in his bag',s:'Signed · renewal Feb 2027',sc:'ok',h:1}];
+function drawKids(today){var h='';KIDS.filter(function(k){return !today||k.h}).forEach(function(k){
+ var st=k.sc==='warn'?'color:var(--warn)':k.sc==='ok'?'color:var(--ok)':'color:var(--acc)';
+ h+='<div class="card kid"><div class="hd"><div class="av">'+k.i+'</div><div style="flex:1"><div style="font-weight:500">'+k.n+'</div><div style="color:var(--t2);font-size:13px">'+k.c+'</div></div></div>'+
+ '<p class="kv">'+k.d+'</p>'+
+ '<div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;margin-top:auto"><span style="font-size:12px;'+st+'">'+k.s+'</span><button class="btn" onclick="show(\'doc\')">Open</button></div></div>'});
+ document.getElementById('kids').innerHTML=h}
+function tog(el,today){[].forEach.call(el.parentNode.children,function(x){x.classList.remove('on')});el.classList.add('on');drawKids(today)}
+function show(v){['list','doc','new'].forEach(function(x){document.getElementById(x).style.display=x===v?'block':'none'});scrollTo(0,0)}
+drawKids(0);
+if(location.hash==='#doc')show('doc');if(location.hash==='#new')show('new');
+</script>
+</body>
+</html>

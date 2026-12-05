@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NQSphere – Helpdesk (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--badfill:#E24B4A;--hl:#FFF6D6;--note:#FFF8E6;--noteline:#F0DCA8;--pur:#5B3E96;--purbg:#EFEAF8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:20px 22px 14px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.navs{flex:1;overflow-y:auto;padding:0 14px 14px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--warnbg);color:var(--warn)}
+.sec{font-size:12px;color:var(--t3);margin:16px 10px 4px}
+.comm{border-top:1px solid var(--line);padding:10px 14px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.cm{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border-radius:8px;color:var(--t2);font-size:11px}
+.cm i{font-size:20px}
+.cm.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.cm b{position:absolute;top:2px;right:12px;background:var(--badfill);color:#fff;font-size:10px;font-weight:500;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.main{padding:28px 32px 120px;max-width:1280px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;gap:20px}
+h1{font-size:24px;font-weight:500;margin:0;display:flex;align-items:center;gap:10px}
+h1 .ti-info-circle{font-size:18px;color:var(--t3)}
+.sub{color:var(--t2);margin:4px 0 0}
+.icons{display:flex;gap:18px;align-items:center;color:var(--t2);font-size:22px}
+.me{width:34px;height:34px;border-radius:50%;background:#EDECE7;font-size:13px;display:flex;align-items:center;justify-content:center;color:var(--t1)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.muted{color:var(--t3);font-size:13px}
+.link{color:var(--acc);font-size:13px;cursor:pointer;text-decoration:none}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.round{width:34px;height:34px;padding:0;justify-content:center;border-radius:50%}
+.pl{font-size:12px;padding:3px 9px;border-radius:7px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.pl i{font-size:14px}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}.p-pur{background:var(--purbg);color:var(--pur)}
+.av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:500;flex:none}
+.pp{display:flex;gap:10px;align-items:center}
+.pp small{display:block;color:var(--t3);font-size:12px}
+/* toolbar and list (same look as the common list, nqsphere-lists.html) */
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;padding:2px;background:#fff}
+.seg span{padding:5px 12px;border-radius:7px;font-size:13px;color:var(--t2);cursor:default;display:inline-flex;gap:6px;align-items:center}
+.seg span.on{background:var(--t1);color:#fff}
+.seg span b{font-weight:500;font-size:10.5px;background:var(--badfill);color:#fff;border-radius:8px;min-width:16px;height:16px;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+.search{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px 7px 32px;width:240px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A8984' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 10px center no-repeat}
+.right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-height:30px;margin-bottom:8px}
+.fchip{display:inline-flex;align-items:center;gap:6px;background:var(--accbg);color:var(--acc);border-radius:7px;padding:4px 6px 4px 10px;font-size:12.5px}
+.fchip b{font-weight:500}.fchip i{font-size:14px;opacity:.75}
+.hint{font-size:12.5px;color:var(--t3)}
+.clear{font-size:12.5px;color:var(--t3);margin-left:4px}
+.wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:100%}
+th,td{border-bottom:1px solid var(--line);text-align:left}
+tbody tr:last-child td{border-bottom:0}
+thead th{font-weight:400;color:var(--t3);font-size:12px;padding:0 10px;height:40px;white-space:nowrap;background:#fff}
+thead th:first-child,td:first-child{padding-left:18px}
+.hd{display:inline-flex;align-items:center;gap:3px}
+.hd .ar{font-size:13px;opacity:.35}
+.hd .fb{font-size:13px;opacity:.45;margin-left:2px}
+.hd.on{color:var(--t1);font-weight:500}.hd.on .ar{opacity:1;color:var(--acc)}
+td{padding:10px 10px;vertical-align:middle}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:#FAFAF8}
+.subj{font-weight:500;display:flex;align-items:center;gap:7px}
+.subj .dotn{width:8px;height:8px;border-radius:50%;background:var(--acc);flex:none}
+.code{color:var(--t3);font-size:12px;display:flex;gap:8px;align-items:center;margin-top:2px}
+.code i{font-size:13px}
+.foot{font-size:12.5px;color:var(--t3);margin-top:10px}
+.unas{color:var(--t3);font-style:italic}
+/* note on top of each view */
+.note{background:#fff;border:1px dashed var(--line2);border-radius:12px;padding:12px 16px;font-size:12.5px;color:var(--t2);margin-bottom:18px;line-height:1.55}
+.note b{color:var(--t1);font-weight:500}
+.note ul{margin:6px 0 0;padding-left:18px}
+.note .chgl li::marker{color:#C99A1E}
+/* ticket page */
+.back{font-size:13px;color:var(--acc);display:inline-flex;align-items:center;gap:4px;margin-bottom:10px;text-decoration:none}
+.tk{display:grid;grid-template-columns:1fr 330px;gap:20px;align-items:start}
+.msg{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.msg:first-child{border-top:0;padding-top:2px}
+.msg .body{flex:1;min-width:0}
+.msg .who{font-size:13px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.msg .who b{font-weight:500}
+.msg .who span{color:var(--t3);font-size:12px}
+.msg p{margin:6px 0 0;line-height:1.55}
+.msg.int{background:var(--note);border:1px solid var(--noteline);border-radius:10px;padding:12px 14px;margin:10px 0}
+.msg.int + .msg{border-top:0}
+.msg.ev{padding:8px 0;font-size:12.5px;color:var(--t3);gap:8px;align-items:center}
+.msg.ev i{font-size:15px}
+.att{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:9px;padding:6px 10px;margin-top:8px;font-size:12.5px;background:#fff}
+.att i{font-size:18px;color:var(--bad)}
+.att.img i{color:var(--acc)}
+.comp{border-top:1px solid var(--line);margin-top:6px;padding-top:14px}
+.ctabs{display:flex;gap:4px;margin-bottom:8px}
+.ctabs span{padding:5px 12px;border-radius:7px;font-size:13px;color:var(--t2);border:1px solid transparent}
+.ctabs span.on{border-color:var(--line2);background:#fff;color:var(--t1);font-weight:500}
+.ctabs span.oni{background:var(--note);border-color:var(--noteline);color:var(--warn);font-weight:500}
+.ta{width:100%;min-height:84px;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;resize:vertical;background:#fff}
+.cfoot{display:flex;gap:8px;align-items:center;margin-top:8px}
+.dl{font-size:13px}
+.dl .r{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:9px 0;border-top:1px solid var(--line);align-items:start}
+.dl .r:first-child{border-top:0;padding-top:0}
+.dl .k{color:var(--t3);padding-top:2px}
+.dl .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.sel{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:5px 8px;background:#fff}
+.lock{display:flex;gap:8px;font-size:12px;color:var(--t2);background:#F6F6F3;border-radius:8px;padding:8px 10px;margin-top:8px;line-height:1.45}
+.lock i{font-size:15px;color:var(--t3)}
+.banner{display:flex;gap:14px;align-items:center;background:var(--okbg);border:1px solid #C0DD97;border-radius:12px;padding:14px 16px;margin-bottom:16px}
+.banner i.big{font-size:26px;color:var(--ok)}
+.banner p{margin:0}
+.waitb{background:var(--warnbg);border-color:#F2D3A0}
+.waitb i.big{color:var(--warn)}
+/* windows */
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:none;align-items:flex-start;justify-content:center;padding:36px 20px;overflow:auto;z-index:5}
+.ov.show{display:flex}
+.win{background:#fff;border-radius:16px;width:640px;box-shadow:0 20px 60px rgba(0,0,0,.18);overflow:hidden}
+.winbar{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:#FAFAF8;font-weight:500}
+.winbar i{font-size:18px;color:var(--t3);font-weight:400}
+.winbody{padding:18px 24px}
+.winfoot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);background:#FAFAF8;align-items:center}
+.fr{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:start;padding:10px 0;font-size:13px}
+.fr>span:first-child{color:var(--t2);padding-top:7px}
+.req:after{content:" *";color:var(--bad)}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:100%;background:#fff}
+textarea.in{min-height:96px;resize:vertical}
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchip{border:1px solid var(--line2);border-radius:8px;padding:6px 11px;font-size:13px;background:#fff;display:inline-flex;gap:6px;align-items:center}
+.tchip i{font-size:15px;color:var(--t3)}
+.tchip.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.tchip.on i{color:#fff}
+.goes{display:flex;gap:10px;align-items:center;background:var(--accbg);color:var(--acc);border-radius:10px;padding:10px 12px;font-size:13px}
+.goes i{font-size:18px}
+.goes small{display:block;color:var(--t2);font-size:12px}
+.box{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--line2);flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.box.on{background:var(--t1);border-color:var(--t1);color:#fff}
+.chk{display:flex;gap:9px;align-items:flex-start;font-size:13px}
+.chk small{display:block;color:var(--t3);font-size:12px}
+.drop{border:1.5px dashed var(--line2);border-radius:10px;padding:10px;text-align:center;color:var(--t2);font-size:12.5px}
+.radio{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
+.radio.on{border-color:var(--acc);background:#F5F9FE}
+.radio small{display:block;color:var(--t3);font-size:12px;margin-top:2px}
+.dot{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line2);flex:none;margin-top:1px}
+.radio.on .dot{border:5px solid var(--acc)}
+/* home To do */
+.todo .row{display:flex;gap:10px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.todo .row:first-of-type{border-top:0}
+.todo .ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.todo .t{flex:1;min-width:0}.todo p{margin:0}
+.src{font-size:11px;color:var(--t3);display:inline-flex;align-items:center;gap:3px;margin-top:2px}
+.mail{font-family:Georgia,serif;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;font-size:13.5px;line-height:1.6}
+.mail .mh{font-family:Inter,sans-serif;font-size:12px;color:var(--t3);border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:10px}
+/* marks of what changes compared with riskcare */
+body.diff .chg{outline:2px solid #E9C46A;outline-offset:2px;border-radius:6px;background-color:var(--hl)}
+/* mockup view switcher */
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.08);display:flex;gap:4px;flex-wrap:wrap;max-width:700px;z-index:9;align-items:center}
+.views b{font-weight:500;color:var(--t3);margin-right:4px}
+.views a{color:var(--t2);text-decoration:none;padding:3px 8px;border-radius:6px}
+.views a.on{background:var(--accbg);color:var(--acc)}
+.views label{display:inline-flex;gap:5px;align-items:center;margin-left:6px;padding-left:8px;border-left:1px solid var(--line);color:var(--t2);cursor:pointer}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="ov" id="ov"></div>
+<div class="views" id="views"></div>
+
+<script>
+// Helpdesk proposal of 05/12/2026 (docs/base-helpdesk.md, "NQSphere"). "Today" is Thursday 03/12/2026. Every view is an Option.
+// Yellow (tick "Mark changes") = what changes compared with the old Helpdesk of riskcare.
+
+var P={
+ helen:{n:'Helen Clark',i:'HC',c:'#6F8F8A',r:'Service Admin'},
+ anna:{n:'Anna Lee',i:'AL',c:'#7E9BB8',r:'Coordinator'},
+ grace:{n:'Grace Park',i:'GP',c:'#9A86B5',r:'Coordinator'},
+ sarah:{n:'Sarah Jones',i:'SJ',c:'#C08A6B',r:'Educator'},
+ emily:{n:'Emily Watson',i:'EW',c:'#8FA36B',r:'Educator'},
+ kate:{n:'Kate Miller',i:'KM',c:'#B7797E',r:'Educator'},
+ lucy:{n:'Lucy Nguyen',i:'LN',c:'#6B9AC0',r:'Assistant'},
+ james:{n:'James Brown',i:'JB',c:'#A0A07A',r:'Parent'},
+ nq:{n:'NQSphere support',i:'NQ',c:'#185FA5',r:'Platform'},
+ irene:{n:'Irene',i:'IS',c:'#185FA5',r:'Master Admin'},
+ tom:{n:'Tom Reyes',i:'TR',c:'#8E8E6A',r:'Service Admin'}
+};
+// Where a ticket goes: the coordinator of the educator, the service office (Service Admins) or NQSphere support.
+var Q={anna:'Anna Lee (coordinator)',grace:'Grace Park (coordinator)',office:'Service office',nq:'NQSphere support'};
+
+// st: new | prog | wait | res | closed. pr: low | normal | high | critical.
+var T=[
+ {c:'HD-0034',s:'Home visit date for January',ty:'Home and safety',f:'sarah',q:'anna',st:'new',pr:'normal',a:null,l:'Today 10:05',u:true},
+ {c:'HD-0033',s:'Police check renewal: which form?',ty:'Training and documents',f:'lucy',q:'office',st:'new',pr:'normal',a:null,l:'Today 09:50',u:true},
+ {c:'HD-0031',s:"Noah's asthma plan PDF won't upload",ty:'Problem with the app',f:'sarah',q:'office',st:'wait',pr:'high',a:'helen',l:'Today 09:40',files:1,block:true},
+ {c:'HD-0028',s:'Pick-up time change for Leo',ty:'Families and enrolments',f:'james',ab:'sarah',q:'anna',st:'new',pr:'normal',a:null,l:'Today 08:12',u:true},
+ {c:'HD-0030',s:'Relief cover for Friday 11 December',ty:'Roster and relief',f:'sarah',q:'anna',st:'prog',pr:'normal',a:'anna',l:'Yesterday'},
+ {c:'HD-0029',s:"Storing Mia's insulin on excursions",ty:'Care question',f:'lucy',q:'anna',st:'wait',pr:'normal',a:'anna',l:'Tue 1 Dec'},
+ {c:'HD-0027',s:'November invoice shows the wrong hours',ty:'Payments and fees',f:'emily',q:'office',st:'prog',pr:'high',a:'helen',l:'Tue 1 Dec',u:true},
+ {c:'HD-0026',s:'First aid refresher: is there a group course?',ty:'Training and documents',f:'anna',q:'office',st:'new',pr:'low',a:null,l:'Mon 30 Nov'},
+ {c:'HD-0025',s:'Fire blanket needs replacing',ty:'Home and safety',f:'kate',q:'grace',st:'prog',pr:'normal',a:'grace',l:'Mon 30 Nov'},
+ {c:'HD-0022',s:'Excursion form for the library visit',ty:'Care question',f:'sarah',q:'anna',st:'res',pr:'normal',a:'anna',l:'Wed 2 Dec'}
+];
+var ST={new:['New','acc'],prog:['In progress','warn'],wait:['Waiting',''],res:['Resolved','ok'],closed:['Closed','mute']};
+var PR={low:['Low','mute'],normal:['Normal','mute'],high:['High','warn'],critical:['Critical','bad']};
+
+function av(k,s){var p=P[k];s=s||30;return '<span class="av" style="width:'+s+'px;height:'+s+'px;font-size:'+Math.round(s*.36)+'px;background:'+p.c+'">'+p.i+'</span>'}
+function pill(t,x,ic,cls){return '<span class="pl p-'+t+(cls?' '+cls:'')+'">'+(ic?'<i class="ti ti-'+ic+'"></i>':'')+x+'</span>'}
+function person(k,sub){return '<div class="pp">'+av(k)+'<div>'+P[k].n+(sub!==false?'<small>'+(sub||P[k].r)+'</small>':'')+'</div></div>'}
+// The status pill speaks to whoever looks: the requester reads "Waiting for you", the others "Waiting for Sarah".
+function stPill(t,viewer){
+  if(t.st==='wait'){var you=viewer===t.f;return pill('warn',you?'Waiting for you':'Waiting for '+P[t.f].n.split(' ')[0],'',you?'chg':'chg')}
+  return pill(ST[t.st][1],ST[t.st][0]);
+}
+function prPill(t){return pill(PR[t.pr][1],PR[t.pr][0],t.block?'player-stop':'')}
+
+// ---------- side menu ----------
+var MENUS={
+ helen:[['home','Home'],['calendar','Calendar'],['checkbox','Approvals'],'Master Data',['users-group','The Team'],['file-certificate','Documents'],['mood-kid','Children'],['users','Parents']],
+ anna:[['home','Home'],['calendar','Calendar'],['checkbox','Approvals',3],'Master Data',['users-group','The Team'],['mood-kid','Children'],['users','Parents'],'Safety',['shield-check','Risk Assessments'],['alert-triangle','Incident']],
+ sarah:[['home','Home'],['calendar','Calendar'],'Care',['heartbeat','Medical Conditions'],['pill','Medication'],'Master Data',['mood-kid','Children'],['users','Parents'],['home-2','My Home']],
+ lucy:[['home','Home'],['calendar','Calendar'],'Care',['heartbeat','Medical Conditions']],
+ james:[['home','Home'],['calendar','Calendar'],['mood-kid','My children']],
+ irene:[['home','Home'],'Platform',['building','Services'],['users','Users'],['key','Roles and Authorizations'],['clipboard-list','Forms']]
+};
+var BALL={helen:3,anna:2,sarah:1,lucy:0,james:0,irene:1};
+function side(who,helpOn){
+  var h='<div class="brand"><div class="logo">'+(who==='irene'?'N':'K')+'</div><span style="font-size:16px;font-weight:500">'+(who==='irene'?'NQSphere':'Koolanga')+'</span></div><div class="navs">';
+  MENUS[who].forEach(function(e){h+=typeof e==='string'?'<div class="sec">'+e+'</div>':'<div class="nv"><i class="ti ti-'+e[0]+'"></i>'+e[1]+(e[2]?'<span class="n">'+e[2]+'</span>':'')+'</div>'});
+  var b=BALL[who];
+  h+='</div><div class="comm"><div class="cm"><i class="ti ti-news"></i>News</div><div class="cm"><i class="ti ti-messages"></i>Chats</div>'
+   +'<div class="cm'+(helpOn!==false?' on':'')+'"><i class="ti ti-headset"></i>Help'+(b?'<b class="chg">'+b+'</b>':'')+'</div><div class="cm"><i class="ti ti-bulb"></i>Ideas</div></div>';
+  document.getElementById('side').innerHTML=h;
+}
+function topbar(title,sub,who,extra){
+  return '<div class="top"><div><h1>'+title+' <i class="ti ti-info-circle"></i></h1>'+(sub?'<p class="sub">'+sub+'</p>':'')+'</div><div class="icons">'+(extra||'')+'<i class="ti ti-bell"></i>'+av(who,34)+'</div></div>';
+}
+function note(title,text,changes){
+  return '<div class="note"><b>'+title+'</b> '+text+(changes&&changes.length?'<ul class="chgl">'+changes.map(function(c){return '<li>'+c+'</li>'}).join('')+'</ul>':'')+'</div>';
+}
+
+// ---------- the list (common list: components/list/data-list.tsx) ----------
+function th(l,on,noFilter){return '<th><span class="hd'+(on?' on':'')+'">'+l+'<i class="ti '+(on?'ti-arrow-down':'ti-arrows-sort')+' ar"></i>'+(noFilter?'':'<i class="ti ti-filter fb"></i>')+'</span></th>'}
+function list(rows,viewer,opt){
+  opt=opt||{};
+  var h='<div class="wrap"><table><thead><tr>'+th('Ticket')+(opt.service?th('Service'):'')+(opt.noFrom?'':th('From'))+th('Type')+(opt.goes?th('Goes to'):'')+th('Status')+th('Priority')+th('Assigned to')+th('Last activity',true)+'<th></th></tr></thead><tbody>';
+  rows.forEach(function(t){
+    h+='<tr onclick="location.hash=\''+(opt.open||'ticket')+'\'"><td><div class="subj">'+(t.u?'<span class="dotn" title="Something new for you"></span>':'')+t.s+'</div><div class="code">'+t.c
+      +(t.files?'<span><i class="ti ti-paperclip"></i>'+t.files+'</span>':'')
+      +(t.ab&&!opt.noAbout?'<span class="chg">about '+P[t.ab].n+'</span>':'')+'</div></td>'
+      +(opt.service?'<td>'+t.sv+'</td>':'')
+      +(opt.noFrom?'':'<td>'+person(t.f)+'</td>')
+      +'<td>'+t.ty+'</td>'
+      +(opt.goes?'<td class="chg" style="color:var(--t2)">'+Q[t.q]+'</td>':'')
+      +'<td>'+stPill(t,viewer)+'</td><td>'+prPill(t)+'</td>'
+      +'<td>'+(t.a?person(t.a,false):'<span class="unas">Nobody yet</span>')+'</td>'
+      +'<td style="color:var(--t2)">'+t.l+'</td>'
+      +'<td style="text-align:right;padding-right:16px">'+(!t.a&&opt.take?'<span class="btn sm" onclick="event.stopPropagation()">Take</span>':'')+'</td></tr>';
+  });
+  if(!rows.length)h+='<tr><td colspan="9" class="muted" style="padding:28px;text-align:center">You have no open tickets.</td></tr>';
+  return h+'</tbody></table></div><div class="foot">'+rows.length+' of '+rows.length+' tickets · sorted by Last activity</div>';
+}
+function toolbar(segs,on,buttons,ballOn){
+  var s='';
+  if(segs){s='<span class="seg chg">'+segs.map(function(x){return '<span class="'+(x[0]===on?'on':'')+'">'+x[0]+(x[1]?'<b>'+x[1]+'</b>':'')+'</span>'}).join('')+'</span>'}
+  return '<div class="bar">'+s+'<span class="seg"><span class="on">Open</span><span>Resolved</span></span><input class="search" placeholder="Search in every column"><div class="right">'+buttons+'</div></div>';
+}
+
+// ---------- views ----------
+var V={};
+
+V.list=function(){ // Service Admin
+  side('helen');
+  var rows=T.filter(function(t){return (t.q==='office'||t.a==='helen')&&t.f!=='helen'&&t.st!=='res'});
+  return note('Helpdesk of the Service Admin (Helen), "To handle".','Everything that comes to the service office, plus the tickets she has. Nobody chooses the people a ticket goes to: the type of the ticket decides it (see #types). "All" shows every ticket of the service, also the ones the coordinators handle; "I asked" are hers (her own go to NQSphere support).',
+    ['"To handle" replaces "Assigned to me": it also brings the new tickets nobody has taken yet (in riskcare you had to go to "All" to find them).','"Waiting for Sarah" instead of "Waiting for requester".','Column filters (Assigned to, Type, Priority…) come from the common list: "Nobody yet" is a value of Assigned to.'])
+   +topbar('Helpdesk','Questions and problems people send to the service.','helen','<span class="btn round chg" title="Ticket types"><i class="ti ti-settings" style="font-size:17px"></i></span>')
+   +toolbar([['To handle',2],['All'],['I asked']],'To handle','<span class="btn pri"><i class="ti ti-plus"></i>New ticket</span>')
+   +'<div class="chips"><span class="hint">Click a column name to sort it, or <i class="ti ti-filter"></i> to filter it.</span></div>'
+   +list(rows,'helen',{take:true});
+};
+
+V.coordinator=function(){
+  side('anna');
+  var rows=T.filter(function(t){return t.q==='anna'&&t.st!=='res'});
+  return note('Helpdesk of a coordinator (Anna), "To handle".','The tickets of her educators and their assistants, and of the families of her educators (James Brown writes about Sarah Jones). Sarah never sees the family ticket. Grace Park\'s educators go to Grace.',
+    ['Who receives a ticket comes from The Team (the coordinator of the educator), no longer from the approval chains: one coordinator, not everybody named in any chain.','"about Sarah Jones" under the code: the educator a family ticket is about.'])
+   +topbar('Helpdesk','Questions and problems people send to you.','anna')
+   +toolbar([['To handle',2],['I asked']],'To handle','<span class="btn pri"><i class="ti ti-plus"></i>New ticket</span>')
+   +'<div class="chips"><span class="hint">Click a column name to sort it, or <i class="ti ti-filter"></i> to filter it.</span></div>'
+   +list(rows,'anna',{take:true});
+};
+
+V.mine=function(){ // Educator
+  side('sarah');
+  var rows=T.filter(function(t){return t.f==='sarah'&&t.st!=='res'});
+  return note('Helpdesk of an educator (Sarah). Same screen, fewer things.','She only asks, so there is no view selector and no "From" column. "Goes to" tells her who has her ticket now. Assistants and families see exactly this.',
+    ['"Goes to" column: in riskcare she did not know who would read her ticket.','"Waiting for you" in orange, and the same row in To do on Home.'])
+   +topbar('Helpdesk','Ask your coordinator or the service office.','sarah')
+   +toolbar(null,null,'<span class="btn pri"><i class="ti ti-plus"></i>New ticket</span>')
+   +'<div class="chips"><span class="hint">Click a column name to sort it, or <i class="ti ti-filter"></i> to filter it.</span></div>'
+   +list(rows,'sarah',{noFrom:true,goes:true,open:'ticket-mine'});
+};
+
+function newWin(who){
+  var parent=who==='james';
+  var types=parent?[['Families and enrolments','users',1],['Care question','heartbeat'],['Payments and fees','receipt']]
+    :[['Care question','heartbeat'],['Roster and relief','calendar-user',1],['Home and safety','home-shield'],['Training and documents','certificate'],['Payments and fees','receipt'],['Problem with the app','bug']];
+  return '<div class="win"><div class="winbar">New ticket<i class="ti ti-x"></i></div><div class="winbody">'
+   +'<div class="fr"><span class="req">What is it about?</span><div class="tchips">'+types.map(function(t){return '<span class="tchip'+(t[2]?' on':'')+'"><i class="ti ti-'+t[1]+'"></i>'+t[0]+'</span>'}).join('')+'</div></div>'
+   +(parent?'<div class="fr"><span>Educator</span><div><select class="in" disabled><option>Sarah Jones (Leo\'s educator)</option></select><div class="muted" style="margin-top:4px">Only one educator: chosen for you. Sarah does not see your ticket.</div></div></div>':'')
+   +'<div class="fr"><span>Goes to</span><div class="goes chg"><i class="ti ti-arrow-right-circle"></i><div>Anna Lee<small>'+(parent?'Coordinator of Sarah Jones, Leo\'s educator':'Your coordinator')+'</small></div></div></div>'
+   +'<div class="fr"><span class="req">Subject</span><input class="in" value="'+(parent?'Pick-up time change for Leo':'Relief cover for Friday 11 December')+'"></div>'
+   +'<div class="fr"><span class="req">Tell us more</span><textarea class="in">'+(parent?'From next week I finish work later. Could Leo be picked up at 5:45 pm instead of 5:15 pm on Mondays and Wednesdays?':'I have a medical appointment on Friday 11 December from 1 pm. Can someone cover the afternoon? Four children that day.')+'</textarea></div>'
+   +'<div class="fr"><span>Files</span><div class="drop"><i class="ti ti-paperclip"></i> Drop files or click to add (PDF, PNG, JPG · up to 5, 10 MB each)</div></div>'
+   +(parent?'':'<div class="fr"><span></span><div class="chk chg"><span class="box"></span><div>This is stopping my work<small>The ticket starts as High priority.</small></div></div></div>')
+   +'</div><div class="winfoot"><span class="btn">Cancel</span><span class="btn pri">Send</span></div></div>';
+}
+V['new']=function(){
+  var h=V.mine();show(newWin('sarah'));
+  return h.replace('<b>Helpdesk of an educator (Sarah). Same screen, fewer things.</b>','<b>New ticket (same window for every role).</b>').replace(/She only asks[^<]*/,'She picks what it is about; the type decides where it goes and the window says it before she sends it. Subject and text, files, and "This is stopping my work". No priority to choose.').replace(/<ul class="chgl">[\s\S]*?<\/ul>/,'<ul class="chgl"><li>"Goes to" is shown before sending (riskcare decided it out of sight).</li><li>Types as buttons, not a drop-down: there are few and she sees them all.</li><li>"This is stopping my work" now raises the priority to High (in riskcare it was a separate mark and the priority stayed Normal).</li></ul>');
+};
+V['new-parent']=function(){
+  side('james');
+  show(newWin('james'));
+  return note('New ticket from a family (James Brown).','Same window. Only the types marked for Parent. If the family has one educator, it is chosen for them; with two or more, they pick. The ticket goes to that educator\'s coordinator and the educator never sees it.',
+    ['Educator chosen automatically when there is only one.','Complaints are not a ticket type: they go to Governance → Complaints (decided 05/12/2026).'])
+   +topbar('Helpdesk','Ask the service.','james')
+   +toolbar(null,null,'<span class="btn pri"><i class="ti ti-plus"></i>New ticket</span>')
+   +list([],'james',{noFrom:true});
+};
+
+V.ticket=function(){ // handler view of a family ticket
+  side('anna');
+  var t=T[3];
+  return note('A ticket, seen by whoever handles it (Anna).','Its own page with an address (HD-0028), so the To do, the bell and the email open it straight away. Conversation on the left, details on the right, like riskcare. Replying to James takes the ticket if nobody has it.',
+    ['A page, not a window: it has its own link and works on the phone. "← Helpdesk" returns to the list as she left it.','"Send and resolve" in one click.','Internal notes in yellow, so they never look like a reply.','The activity (taken, status…) goes inside the conversation, in grey, instead of a separate box.'])
+   +'<a class="back" href="#coordinator"><i class="ti ti-arrow-left"></i>Helpdesk</a>'
+   +topbar(t.s,'<span class="muted">'+t.c+' · Families and enrolments · created today 08:12</span>','anna')
+   +'<div class="tk"><div class="card">'
+   +'<div class="msg">'+av('james',34)+'<div class="body"><div class="who"><b>James Brown</b><span>Parent · Today 08:12</span></div><p>From next week I finish work later. Could Leo be picked up at 5:45 pm instead of 5:15 pm on Mondays and Wednesdays?</p></div></div>'
+   +'<div class="msg ev chg"><i class="ti ti-user-check"></i>Anna Lee took the ticket · Today 08:40</div>'
+   +'<div class="msg int">'+av('anna',34)+'<div class="body"><div class="who"><b>Anna Lee</b><span>Internal note · Today 08:55</span></div><p>Called Sarah: she closes at 6 pm, so 5:45 pm is fine on both days. Need to update the enrolment hours.</p></div></div>'
+   +'<div class="comp"><div class="ctabs"><span class="on">Reply to James</span><span>Internal note</span></div>'
+   +'<textarea class="ta">Hi James, Sarah can do 5:45 pm on Mondays and Wednesdays from Monday 7 December. I have updated Leo\'s hours.</textarea>'
+   +'<div class="cfoot"><span class="btn sm"><i class="ti ti-paperclip"></i>Attach</span><span class="muted">James gets an email saying there is a reply (never the text).</span><div class="right"><span class="btn chg">Send and resolve</span><span class="btn pri">Send</span></div></div></div>'
+   +'</div><div class="card dl">'
+   +'<div class="r"><span class="k">Status</span><div>'+pill('warn','In progress')+'<div class="acts"><span class="btn sm">Waiting for James</span><span class="btn sm">Resolve</span></div></div></div>'
+   +'<div class="r"><span class="k">Assigned to</span><div>'+person('anna',false)+'<div class="acts"><span class="btn sm">Release</span><select class="sel"><option>Reassign to…</option><option>Helen Clark (Service Admin)</option><option>Grace Park (coordinator)</option></select></div></div></div>'
+   +'<div class="r"><span class="k">Priority</span><div><select class="sel"><option>Low</option><option selected>Normal</option><option>High</option><option>Critical</option></select></div></div>'
+   +'<div class="r"><span class="k">From</span><div>'+person('james')+'</div></div>'
+   +'<div class="r"><span class="k">About</span><div>'+person('sarah','Educator of Leo Brown')+'<div class="lock chg"><i class="ti ti-lock"></i>Sarah cannot see this ticket. Families\' tickets never reach the educator.</div></div></div>'
+   +'<div class="r"><span class="k">Type</span><div>Families and enrolments</div></div>'
+   +'<div class="r"><span class="k">Went to</span><div class="chg">Anna Lee, coordinator of Sarah Jones<div class="muted">Helen Clark (Service Admin) can also see it.</div></div></div>'
+   +'</div></div>';
+};
+
+V['ticket-mine']=function(){ // requester view, resolved
+  side('sarah');
+  return note('A ticket, seen by whoever asked (Sarah), after it was resolved.','She only sees the replies (never internal notes or the activity). One question closes the loop.',
+    ['"Did this solve it?" replaces the 1–5 stars and the Close button: Yes closes it, No reopens it with her message. If she does nothing, it closes by itself after 7 days.'])
+   +'<a class="back" href="#mine"><i class="ti ti-arrow-left"></i>Helpdesk</a>'
+   +topbar('Excursion form for the library visit','<span class="muted">HD-0022 · Care question · created Mon 30 Nov</span>','sarah')
+   +'<div class="banner chg"><i class="ti ti-circle-check big"></i><div style="flex:1"><p><b>Anna Lee marked this as resolved.</b></p><p class="muted">Did this solve it? If you don\'t answer, it closes on Wednesday 9 December.</p></div><span class="btn">No, I still need help</span><span class="btn pri">Yes, close it</span></div>'
+   +'<div class="tk"><div class="card">'
+   +'<div class="msg">'+av('sarah',34)+'<div class="body"><div class="who"><b>Sarah Jones</b><span>Mon 30 Nov 14:20</span></div><p>We are walking to the library on Friday. Do I need the full excursion risk assessment or is the regular outing form enough?</p></div></div>'
+   +'<div class="msg">'+av('anna',34)+'<div class="body"><div class="who"><b>Anna Lee</b><span>Coordinator · Wed 2 Dec 11:05</span></div><p>The regular outing applies: the library is on your approved routine outings list. Parents already signed it in July. Attached is the list for your folder.</p><span class="att"><i class="ti ti-file-type-pdf"></i>Regular outings – Sarah Jones.pdf · 210 KB</span></div></div>'
+   +'<div class="comp"><div class="ctabs"><span class="on">Reply to Anna</span></div><textarea class="ta" placeholder="Writing here reopens the ticket."></textarea><div class="cfoot"><span class="btn sm"><i class="ti ti-paperclip"></i>Attach</span><div class="right"><span class="btn pri">Send</span></div></div></div>'
+   +'</div><div class="card dl">'
+   +'<div class="r"><span class="k">Status</span><div>'+pill('ok','Resolved')+'</div></div>'
+   +'<div class="r"><span class="k">With</span><div>'+person('anna')+'</div></div>'
+   +'<div class="r"><span class="k">Priority</span><div>'+pill('mute','Normal')+'</div></div>'
+   +'<div class="r"><span class="k">Type</span><div>Care question</div></div>'
+   +'</div></div>';
+};
+
+V.types=function(){
+  side('helen',true);
+  var R=[
+   ['Care question','Educator, Assistant, Parent','anna','The coordinator of the educator',14],
+   ['Roster and relief','Educator, Assistant','anna','The coordinator of the educator',9],
+   ['Home and safety','Educator','anna','The coordinator of the educator',6],
+   ['Families and enrolments','Educator, Parent','anna','The coordinator of the educator',11],
+   ['Training and documents','Educator, Assistant, Coordinator','office','Service office',7],
+   ['Payments and fees','Educator, Parent','office','Service office',5],
+   ['Problem with the app','Educator, Assistant, Coordinator','office','Service office',4],
+   ['Ask NQSphere','Service Admin','nq','NQSphere support',2]
+  ];
+  var h='<div class="wrap"><table><thead><tr>'+th('Type')+th('Who can choose it')+th('Goes to')+th('Tickets',false,true)+'<th></th></tr></thead><tbody>';
+  R.forEach(function(r){h+='<tr onclick="location.hash=\'type-edit\'"><td style="font-weight:500">'+r[0]+'</td><td style="color:var(--t2)">'+r[1]+'</td><td class="chg">'+(r[2]==='nq'?pill('pur','NQSphere support','lifebuoy'):r[2]==='office'?pill('mute','Service office','building'):pill('acc','Their coordinator','user'))+'</td><td>'+r[4]+'</td><td style="text-align:right;padding-right:16px"><i class="ti ti-dots" style="color:var(--t3)"></i></td></tr>'});
+  h+='</tbody></table></div><div class="foot">8 of 8 types · NQSphere gives every new service this list; each service changes its own.</div>';
+  return note('Ticket types (Service Admin, from the gear of Helpdesk).','Each type says who can choose it and where it goes. This replaces three special cases of riskcare: the receivers taken from the approval chains, the "FDC One" view and "Report an Error" going only to the FDC admin.',
+    ['New column "Goes to": Their coordinator, Service office or NQSphere support.','In the Helpdesk screen itself (gear), not in Organisation settings.','No "Helpdesk active" switch: the module of the contract and the authorization decide it.'])
+   +'<a class="back" href="#list"><i class="ti ti-arrow-left"></i>Helpdesk</a>'
+   +topbar('Ticket types','What people can ask about, and who receives it.','helen')
+   +'<div class="bar"><input class="search" placeholder="Search in every column"><div class="right"><span class="btn"><i class="ti ti-archive"></i>Archived</span><span class="btn pri"><i class="ti ti-plus"></i>Add type</span></div></div>'+h;
+};
+V['type-edit']=function(){
+  var h=V.types();
+  show('<div class="win"><div class="winbar">Edit type<i class="ti ti-x"></i></div><div class="winbody">'
+   +'<div class="fr"><span class="req">Name</span><input class="in" value="Care question"></div>'
+   +'<div class="fr"><span class="req">Who can choose it</span><div class="tchips"><span class="tchip on"><i class="ti ti-check"></i>Educator</span><span class="tchip on"><i class="ti ti-check"></i>Assistant</span><span class="tchip on"><i class="ti ti-check"></i>Parent</span><span class="tchip">Coordinator</span><span class="tchip">Service Admin</span></div></div>'
+   +'<div class="fr chg"><span class="req">Goes to</span><div>'
+   +'<div class="radio on"><span class="dot"></span><div>Their coordinator<small>The coordinator of the educator (for an assistant or a family: of their educator). If the educator has none, it goes to the service office.</small></div></div>'
+   +'<div class="radio"><span class="dot"></span><div>Service office<small>Everyone with "Handle all tickets" (today: Helen Clark). For a coordinator\'s own tickets too.</small></div></div>'
+   +'<div class="radio"><span class="dot"></span><div>NQSphere support<small>Only for types the Service Admin chooses: questions about the platform itself.</small></div></div>'
+   +'</div></div></div><div class="winfoot"><span class="btn" style="margin-right:auto">Archive</span><span class="btn">Cancel</span><span class="btn pri">Save</span></div></div>');
+  return h;
+};
+
+V.platform=function(){
+  side('irene');
+  var rows=[
+   {c:'HD-0035',s:'Can we have a second Service Admin?',sv:'Koolanga',ty:'Ask NQSphere',f:'helen',st:'new',pr:'normal',a:null,l:'Today 11:20',u:true},
+   {c:'HD-0012',s:'Export of the children list for the audit',sv:'Sunrise FDC (example)',ty:'Ask NQSphere',f:'tom',st:'prog',pr:'high',a:'irene',l:'Yesterday'}
+  ];
+  return note('NQSphere support (Irene, master admin).','The same screen. The tickets of every service whose type goes to NQSphere support, with a Service column. She only answers: no "New ticket".',
+    ['Kept from riskcare ("FDC One"), but now it is just a type that goes to NQSphere, not a separate view and special database rules.'])
+   +topbar('Helpdesk','Tickets the services send to NQSphere.','irene')
+   +toolbar([['To handle',1],['All']],'To handle','')
+   +'<div class="chips"><span class="hint">Click a column name to sort it, or <i class="ti ti-filter"></i> to filter it.</span></div>'
+   +list(rows,'irene',{service:true,take:true});
+};
+
+V.todo=function(){
+  side('sarah',false);
+  return note('How people find out (no new pieces: the common To do, the number on Help and one short email).','',
+    ['To do (Home): "waiting for you" for whoever asked; "nobody has taken" for whoever receives (red if High or Critical, or after 2 working days).','The number on Help = tickets with something new for you, same rule as riskcare.','Email: to whoever asked, when there is a reply and when it is resolved (as riskcare, never the text). New: to whoever receives, only for High or Critical tickets.'])
+   +topbar('Good morning, Sarah','Thursday 3 December','sarah')
+   +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px"><div class="card todo"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><b style="font-weight:500">To do</b><span class="link">View all 4</span></div>'
+   +'<div class="row chg"><span class="ic" style="background:var(--warnbg);color:var(--warn)"><i class="ti ti-headset"></i></span><div class="t"><p>Helen Clark is waiting for your answer</p><span class="src"><i class="ti ti-headset"></i>Helpdesk · HD-0031 Noah\'s asthma plan PDF won\'t upload</span></div><span class="btn sm">Open</span></div>'
+   +'<div class="row"><span class="ic" style="background:var(--badbg);color:var(--bad)"><i class="ti ti-pill"></i></span><div class="t"><p>Ventolin for Noah Reid expires in 5 days</p><span class="src"><i class="ti ti-pill"></i>Medication</span></div><span class="btn sm">Renew</span></div>'
+   +'<div class="row"><span class="ic" style="background:var(--warnbg);color:var(--warn)"><i class="ti ti-shield-check"></i></span><div class="t"><p>Sleep and rest RA due for review</p><span class="src"><i class="ti ti-shield-check"></i>Risk Assessments</span></div><span class="btn sm">Review</span></div>'
+   +'</div><div><div class="mail"><div class="mh">From: Koolanga (NQSphere) · To: Sarah Jones · Subject: Reply on HD-0031</div>You have a reply on ticket HD-0031.<br><br>Sign in to NQSphere and open Helpdesk to read it.<br><span style="color:var(--acc)">https://…/helpdesk/HD-0031</span></div>'
+   +'<p class="muted" style="margin-top:10px">The link opens the ticket itself (riskcare opened the list).</p></div></div>';
+};
+
+// ---------- switcher ----------
+var ORDER=[['list','Service Admin'],['coordinator','Coordinator'],['mine','Educator'],['new','New ticket'],['new-parent','New (family)'],['ticket','Ticket (handler)'],['ticket-mine','Ticket (asker)'],['types','Types'],['type-edit','Edit type'],['platform','NQSphere'],['todo','To do & email']];
+function show(html){var o=document.getElementById('ov');o.innerHTML=html;o.classList.add('show')}
+function render(){
+  var k=(location.hash||'#list').slice(1);if(!V[k])k='list';
+  var o=document.getElementById('ov');o.classList.remove('show');o.innerHTML='';
+  document.getElementById('main').innerHTML=V[k]();
+  document.getElementById('views').innerHTML='<b>Views</b>'+ORDER.map(function(v){return '<a href="#'+v[0]+'" class="'+(v[0]===k?'on':'')+'">'+v[1]+'</a>'}).join('')
+    +'<label><input type="checkbox" id="dx" '+(document.body.classList.contains('diff')?'checked':'')+' onchange="document.body.classList.toggle(\'diff\',this.checked)">Mark changes vs riskcare</label>';
+  window.scrollTo(0,0);
+}
+document.getElementById('ov').addEventListener('click',function(e){if(e.target.id==='ov')location.hash='#'+((location.hash==='#new'?'mine':location.hash==='#new-parent'?'new-parent':location.hash==='#type-edit'?'types':'list'))});
+if(location.search.indexOf('diff')>-1)document.body.classList.add('diff');
+window.addEventListener('hashchange',render);render();
+</script>
+</body>
+</html>

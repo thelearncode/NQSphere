@@ -1,0 +1,119 @@
+# base-complex-forms — formularios complejos configurables por servicio
+
+Creado: 09/11/2026. Última actualización: 10/11/2026. Estado de cada punto: **Decidido** (lo dijo Irene), **Opción** (propuesta de Claude, provisional) o **Pendiente**. Nada pasa a Decidido sin que Irene lo diga.
+
+## Decidido (Irene, 09/11/2026, en el chat)
+- Daily Routine, Medication y Weekly Menu **no se recrean con el motor de formularios** (`lib/record-forms`): son complejos (filas repetidas, niño y día, firmas, ficheros, padres, avisos).
+- Se hacen **configurables por servicio, como los formularios simples**: "yo copio el Master, lo adapto y lo publico, y entonces el servicio ya puede cambiarlo". El Master tiene una definición base, hace la copia para un servicio, la adapta y la publica; desde entonces el FDC admin del servicio puede cambiarla. Las pantallas siguen siendo las mismas.
+- Viven en **"Complex forms"** (antes "Multiforms"), en Master Data y en Service Data, junto a los Risk Assessments ("sí a todo").
+- **Service Data > Complex forms (FDC admin): sin pestañas** y se quita la pestaña RA Templates. **RA Library es una instanciación de las plantillas, así que irá fuera**; dónde, está **pendiente**.
+- **Orden de construcción: Daily Routine, luego Weekly Menu, luego Medication. Cuando todo esté, el de Medical Condition.**
+- Unir con los menús: ya está hecho (Care > Daily Routine, Medication y Weekly Menu abren sus pantallas). El tipo "Daily Routine" que Irene creó en el Master ya está borrado.
+
+## Hecho (09/11/2026)
+- Renombrado **Multiforms → Complex forms** en el menú del personal (código), en el de Service Data, en las pantallas y en el mensaje de alta de servicio. La dirección y la clave interna siguen siendo `multiforms`. **El menú de Master Data se guarda en la tabla `menu_items`** y conserva el nombre antiguo: hace falta un SQL para renombrar esa fila (ver el chat).
+- **Service Data > Complex forms**: sin pestañas, con el desplegable **Type**. El botón de menú Safety > Library del FDC admin sigue abriendo la RA Library (`?tab=biblioteca`) bajo su propio título, hasta decidir dónde va.
+- **Daily Routine configurable (primera etapa)**:
+  - Tabla `complex_form_definitions` (SQL en el chat): una base del Master por tipo (`fdc_service_id` null; se crea desde el código la primera vez que el Master abre el tipo) y UNA copia por servicio y tipo, con estado Assigned / Published.
+  - Master Data > Complex forms > Type = Daily Routine: lista con la base y las copias. Base: Edit y Duplicate. Copia Assigned: Publish, Edit y Delete. Copia Published: View y Unpublish.
+  - Service Data > Complex forms > Type = Daily Routine: la definición que usa el servicio. Con copia publicada, el FDC admin la edita; sin copia, ve la base del Master (solo lectura).
+  - Qué cambia la definición: **qué secciones se usan, su nombre y subtítulo, qué opciones ofrece cada sección y cómo se llaman, y si el comentario es obligatorio** (el de Daily Notes lo es siempre). **No cambia** la estructura de la pantalla (reloj, cantidad, número, horas de sueño), ni las claves de secciones y opciones, ni los iconos.
+  - Daily Routine lo lee en la educadora (tablero, Setup, historial), en la coordinadora y el admin (historial) y en los padres. El servidor usa la misma definición al validar lo que la educadora guarda (comentario obligatorio). Si falta la tabla o hay cualquier problema, Daily Routine sigue como el código (nunca se rompe).
+  - Un entrada hecha antes de apagar una opción o sección se sigue leyendo con el nombre del código; la sección apagada deja de verse y reaparece si se vuelve a encender.
+  - Código: `lib/complex-forms/` (`daily-routine.ts` reglas puras, `server.ts`, `kinds.ts`, `validate.ts`, `info.ts`), `components/complex-forms/`, `components/daily-routine/section-defs.tsx` (contexto con las secciones), acciones `app/dashboard/admin/master-data/complex-forms-actions.ts` y `app/dashboard/admin/service-data/complex-forms-actions.ts`.
+- **Weekly Menu configurable** (segunda etapa, misma tabla y mismas pantallas de Complex forms, Type = Weekly Menu):
+  - Qué cambia la definición: **qué comidas se pueden añadir a un día y cómo se llaman** (`lib/complex-forms/weekly-menu.ts`). **No cambia** los días, Save / Publish, las marcas de cambio de hoy ni las claves de las comidas.
+  - Una comida apagada deja de ofrecerse en "Add a meal...", pero un menú que ya la tiene la sigue mostrando y guardando (con el nombre de la definición). Siempre queda al menos una comida.
+  - La educadora (editor y vista previa), los padres y los mensajes del servidor usan los nombres de la definición del servicio. Contexto `components/weekly-menu/meal-defs.tsx`; `mealLabel` y `checkItems` aceptan las comidas como parámetro opcional. Sin la tabla, todo sigue como el código.
+- **Medication configurable** (tercera etapa, Type = Medication):
+  - Qué cambia la definición: **cómo se llama cada campo del formulario del registro** y, en los campos que pueden cambiar (purpose, last given by family, special instructions, storage instructions, doctor name, doctor phone, when required, how is it to be taken), **si se pregunta y si es obligatorio** (`lib/complex-forms/medication.ts`).
+  - **Fijos** (siempre se preguntan y son obligatorios): nombre del medicamento, caducidad, inicio, dosage y doses per day. La fecha de fin siempre se pregunta y es opcional. "Doses per day" conserva su nombre (cambia solo con "only if needed"). **No cambia**: la firma del padre, las dosis, los ficheros, los estados, los avisos ni los textos de "Only if needed".
+  - Un campo apagado no se pregunta ni es obligatorio; **lo que un registro ya tenga se conserva y se sigue viendo** en su ventana. Contexto `components/medication/field-defs.tsx`; `checkRecordFields` acepta la definición como parámetro opcional y la usan las acciones de crear y cambiar registros. Sin la tabla, todo sigue como el código.
+  - No toqué los avisos, la lista ni el formulario de las dosis (sus textos siguen siendo los del código).
+
+## Todos los complex forms en `ra_structure` (10/11/2026)
+**Decidido** (Irene, 10/11/2026: "se debe ajustar el resto a las tablas actuales de los RA"; "al menos la de cabecera, la de detalle es diferente para cada tipo de doc"; "no se te escape, revisa todo el código"). **Hecho en el código; falta que Irene ejecute el SQL y probar.** Sustituye a la tabla `complex_form_definitions` (ya no se lee; queda como copia de seguridad) y a lo dicho más arriba de "una copia por servicio y tipo", "Unpublish" y "editar directamente lo publicado".
+- Cada complex form es **una fila de `ra_structure`**, sea Risk Assessment o Daily Routine, Weekly Menu, Medication. Mismo ciclo: borrador, publicada, retirada, versiones nuevas, Duplicate para un servicio (nace Assigned), Publish, Retire. Las funciones y la protección de la base de datos son las de siempre.
+- Columnas nuevas: **`kind`** (`risk_assessment` por defecto; `daily_routine`, `weekly_menu`, `medication`) y **`subtype`** (texto libre). `ra_type_id` admite nulos para los que no son RA.
+- `schema` = `{ schemaVersion: 1, header, body }`. La **cabecera** (campos) es común y hoy va vacía para las tres definiciones: es la Etapa 2 (campos propios, con un sitio donde guardar su valor en cada registro). El **cuerpo** es el de cada tipo (en RA, los bloques de plan y revisión; en las otras, la definición de siempre). `lib/complex-forms/schema.ts`.
+- **Subtipo**: en Risk Assessments es su tipo (`ra_types`), fijo. En los demás lo da el Master al hacer **Duplicate** (texto libre) y lo puede cambiar con la acción **Subtype** de los tres puntos.
+- **Cambia editar** (como RA): para cambiar algo publicado hay que **New Version**, editarla y **Publish**, o **Unpublish** (ver "Mismo editor que los RA y Unpublish", más abajo, que sustituye a lo que decía aquí de que Unpublish desaparecía). Si una copia del servicio se retira, el servicio vuelve a usar la base publicada del Master. El FDC admin no borra nada que ya exista (solo retira).
+- Un servicio puede tener varias copias del mismo tipo (distinto nombre/subtipo). Hoy el servicio usa la **última publicada**. **Pendiente**: decidir qué subtipo aplica a quién (por sala, por educadora...).
+- Sitios revisados (todas las consultas a `ra_structure`): las que listan plantillas para crear un RA, la biblioteca de excursiones, mandatory y los alta de RA filtran `kind = 'risk_assessment'`. Las que buscan por id de una instancia (`ra_structure_id`) no necesitan filtro. Los editores de RA (`templates/[id]`, `service-data/templates/[id]`, `template-content-page`) devuelven 404 para las otras clases.
+- Código: `lib/complex-forms/server.ts` (lee de `ra_structure`; `ensureBases` crea la base desde el código la primera vez), `lib/complex-forms/definitions-core.ts`, `lib/ra-template/template-actions.ts` (el núcleo sabe el `kind` de cada versión), `lib/ra-template/master-assignments.ts` (Duplicate para un servicio y subtipo), `lib/ra-template/list-data.ts`. Se borraron los ficheros de acciones propios de las definiciones.
+- **Orden al desplegar**: ejecutar el SQL **antes** de abrir la app con este código: las consultas de RA ya piden `kind`.
+
+## Mismo editor que los RA y Unpublish (10/11/2026)
+**Decidido** (Irene, 10/11/2026: "en los RA adaptamos los valores con estas pestañas; para el resto me pones add field y una tabla complicada [...] todo debe ser igual que los RA"; "el despublicar no es retirar, ¿no debería haber un despublicar?"; "¿por qué diferenciar con un icono solo los RA? yo no pondría ninguno"). **Hecho en el código; falta que Irene ejecute el SQL y probar.**
+- Una fila de Daily Routine, Weekly Menu o Medication se abre en **la misma página que una plantilla de RA** (`components/complex-forms/definition-editor.tsx`, página en `definition-editor-page.tsx`), con pestañas: **Header** (los campos propios, con el editor de campos de los RA) y **Body** (lo propio de cada tipo: secciones, comidas o campos de Medication). No hay pestañas Plan / Review ni Audit: son del RA. Botones: Save draft, **Publish** (guarda y publica), Discard draft, Create new version, **Unpublish**, selector de versión. Se borraron las ventanas de cada tipo y la de "Extra fields".
+- **Opción de Claude (provisional)**: el cuerpo de Medication sigue siendo la tabla de campos (nombre, si se pide, si es obligatorio), ahora como pestaña **Body**. Pasar esos campos a la pestaña Header (campos reales con la misma ficha que un campo de RA) es posible pero toca la pantalla de Medication, que tiene columnas fijas: **Pendiente** de decidir.
+- **Unpublish** (para RA y para los otros tres): una versión publicada vuelve a **borrador** para poder cambiarla, **solo mientras ningún Risk Assessment se haya creado con ella** y la plantilla no tenga otro borrador. **No es Retire**: Retire conserva la versión para lo que ya la usa. SQL `unpublish_ra_template` (la protección de la tabla sigue congelando lo publicado salvo por esa función). En la lista, tres puntos > Unpublish; en el editor, botón Unpublish. Una copia de un servicio que se despublica vuelve a **Assigned** (el servicio vuelve a usar la base).
+- **Las bases de los tres tipos se crean como borrador** (antes las publicaba yo, para que un servicio sin copia usara la base: no hace falta, sin base publicada usa el código, que es lo mismo). Se publican cuando el Master quiere. Las bases de los RA las publica el Master, como siempre.
+- **Lista**: ninguna fila lleva icono en el nombre; el nombre y su descripción ocupan el espacio.
+
+## Etapa 2: campos extra (la cabecera común) (10/11/2026)
+**Decidido** (Irene, 10/11/2026: "al menos la de cabecera [igual que los RA], la de detalle es diferente para cada tipo"; "acaba etapa 2 y lo pruebo todo"). **Hecho en el código; falta que Irene ejecute el SQL y probar.**
+- La **cabecera** (`schema.header.pages`) de Daily Routine, Weekly Menu y Medication lleva **campos extra**, con el **mismo editor, los mismos campos y la misma comprobación que la cabecera de un RA** (`HeaderBuilder` y `FieldEditor` en modo sencillo, `FieldInput`, `sanitizeHeader` y `checkCompleteness`). El **cuerpo** sigue siendo propio de cada tipo.
+- **Tipos de campo que se ofrecen**: texto corto, texto largo, número, fecha, hora, Yes / No (con comentario opcional), desplegable y lista de casillas; hasta 20. **No se ofrecen** los que necesitan datos de la educadora (autorrelleno, animales, niños, medicinas), ficheros, tablas ni viaje de ida y vuelta: siguen siendo de los RA. Se puede mostrar un campo solo si otro Yes / No tiene cierta respuesta.
+- **Dónde se editan**: en la pestaña **Header** del editor de la fila (ver "Mismo editor que los RA y Unpublish"). Antes era una ventana "Extra fields", que ya no existe.
+- **A qué se refieren** (**Opción de Claude**, provisional, la cabecera es del documento entero):
+  - **Medication**: a cada registro (`medication_records.extra`). Forman parte de lo que firma el padre.
+  - **Weekly Menu**: a cada educadora y semana (tabla nueva `weekly_menu_weeks`, borrador y publicado).
+  - **Daily Routine**: a cada niño y día (tabla nueva `daily_routine_days`), no a cada sección.
+- Lo que ya está escrito se **conserva** si se quita un campo (solo deja de pedirse). Un campo extra obligatorio vacío no deja guardar un registro de Medication, publicar un menú ni guardar el detalle del día; un borrador de menú sí puede estar incompleto.
+- Código: `lib/complex-forms/extra-fields.ts` (todo puro), `components/complex-forms/extra-fields-modal.tsx` (editor), `components/complex-forms/extra-fields-form.tsx` (rellenar y leer). Las pantallas leen las páginas con `loadExtraPages` (`lib/complex-forms/server.ts`) y un contexto (`useExtraFields`).
+- **Orden**: ejecutar el SQL (columna `extra` de `medication_records` y las dos tablas) **antes** de abrir Medication: su consulta ya pide la columna.
+
+## Una sola lista de Complex forms (10/11/2026)
+**Decidido** (Irene, 10/11/2026: "no me gusta este desplegable. Tiene que estar como en forms normales. Para mí son todos complex forms, cada uno de su tipo, y quiero que estén todos listados siempre. Ya haré yo el filtrado. Que aparezca si es base o está en un service. Tendrá un tipo, y luego puede tener un subtipo [...] la columna subtipo es fija."). **Hecho; falta probarlo en pantalla.** Sustituye al desplegable **Type** de la cabecera descrito más arriba (ya no existe).
+- Master Data y Service Data > Complex forms: **una lista** con todo: plantillas de Risk Assessments y las definiciones de Daily Routine, Weekly Menu y Medication. Componente único `components/complex-forms/complex-forms-list.tsx` (los dos roles), pantallas `master-data/complex-forms-screen.tsx` y `service-data/complex-forms-screen.tsx`.
+- Columnas: **Name, Type, Subtype, Service** (Base, o el servicio; en Service Data "Used from": Base / Your service / Standard), **Status, Version** y, solo en Service Data, **Mandatory** (solo plantillas RA).
+- **Subtype es una columna fija.** Hoy: en Risk Assessments es el tipo de RA (Excursion...); los demás salen con "—". Cuando exista un subtipo para otros (por ejemplo Daily Routine de bebés y de toddlers) irá en esa columna. Aún no hay dónde guardarlo para las definiciones (haría falta una columna en `complex_form_definitions`).
+- El **desplegable Type** está junto a los botones, como en Forms ("All types" por defecto). Los botones New Template y New from Word (plantillas RA, lo único que se crea desde cero; el resto se duplica) salen con "All types" o con Risk Assessments elegido.
+- Las acciones de cada fila son las de su clase: plantillas RA (`template-row-actions.tsx`) y definiciones (`definition-actions.tsx`, Duplicate con servicio, Publish, Unpublish, Delete). Active | Archived: las plantillas RA retiradas van a Archived.
+- Se borraron `templates-table.tsx`, `definitions-list.tsx` y `type-select.tsx`. La carga de plantillas RA pasó a `lib/ra-template/list-data.ts`. `?type=` en la dirección ya no se usa (se ignora).
+- **Opción de Claude (provisional)**: en Service Data la misma lista sirve al FDC admin (sin pestañas, con su propio Type). Una definición Standard (sin base ni copia) sale como fila "Standard", solo lectura.
+
+## Risk Assessments como Forms (10/11/2026)
+**Decidido** (Irene, 10/11/2026: "quiero que funcione como todos los otros forms"; antes: "quiero que se pueda duplicar indicando para que servicio, y ya el servicio lo puede cambiar si quiere"). **Hecho; falta probarlo en pantalla.**
+- Master Data > Complex forms > Type = Risk Assessments: **desaparece el botón Assignments**. En una plantilla del Master, tres puntos > **Duplicate** pide **For** (el servicio), el nombre y la descripción. La copia aparece en **la misma lista**, con la columna **Service** y estado **Assigned**.
+- Copia **Assigned**: el servicio **no la ve** (ni en su lista ni abriendo la dirección) y no puede cambiarla. El Master la abre con **Edit** (el mismo editor de plantillas), la adapta y pulsa **Publish** (en los tres puntos o dentro del editor). **Delete** la borra si nunca se publicó.
+- Copia **Published**: pasa a ser **del servicio** (su FDC admin crea nuevas versiones, la retira, etc., como con cualquier plantilla propia). El Master sigue viendo la fila y solo puede **Retire** (el servicio deja de ofrecerla; los Risk Assessments hechos siguen valiendo). El Master no abre el contenido de lo que el servicio cambió.
+- Hacer más copias de un mismo master para un servicio es posible si el nombre es distinto. Para dar una versión nueva de un master a un servicio que ya tiene copia: **Duplicate otra vez** (no existe "Update copy").
+- Sin SQL nuevo: una copia Assigned es una plantilla del servicio cuya única versión es un borrador y que apunta al master del que sale (`assigned_from_master_template_id`); `isHeldCopy` en `lib/ra-template/rows.ts`, `lib/ra-template/held.ts`. Duplicate lo hace `duplicateToServiceCore` (`lib/ra-template/master-assignments.ts`). Se quitó `components/ra-template/assignments-dialog.tsx`; `assignMasterCore` queda en el código sin usarse desde la pantalla.
+- **Opción de Claude (provisional)**: no hay Unpublish de una copia publicada (la base de datos congela lo publicado): el equivalente es Retire. Las copias que ya tenían los servicios por el flujo antiguo salen en la lista como Published con su servicio.
+
+## Opción de Claude (provisional)
+- **Las secciones activas** son las que marca el servicio en Organisation settings > Daily Routine Y que la definición usa (se cruzan). Esa pestaña se mantiene por ahora; plegarla dentro de la definición queda pendiente.
+- Una sola copia por servicio y tipo; no sigue los cambios posteriores de la base.
+- La opción de una sección que lo exige (`optionRequired`) no se puede dejar sin ninguna opción; la lógica de qué sección pide opción, cantidad o número es del código y no se cambia.
+- Un tipo nuevo añade una línea en `lib/complex-forms/kinds.ts`, otra en `validate.ts` y un modal de definición; su pantalla lee la definición con un contexto, como Daily Routine, Weekly Menu y Medication.
+- Medication: qué campos son fijos (siempre preguntados y obligatorios) y cuáles se pueden apagar es decisión de Claude; Irene lo confirma o lo cambia.
+
+## Animals NO es un complex form (30/11/2026)
+**Decidido** (Irene, 30/11/2026: "esto no es un complex form. No tendrá un workflow. Es solo un form para rellenar"). Animals se probó un momento como quinto tipo de Complex forms y se **deshizo**: es un formulario de Forms (tipo `animals`, diseño en Master Data > Forms). Ver `base-animals.md`.
+
+## Copia Assigned: Publish es el botón de la fila (01/12/2026)
+**Decidido** (Irene, 01/12/2026, al duplicar Compliance Visit: "esto nunca pasa. Cuando duplico ya directamente sale el botón de publicar allí, ¿se edita en los tres puntos?"). Una copia recién duplicada para un servicio (Assigned) muestra **Publish** como botón de la fila y **Edit** en los tres puntos, como en Forms. Antes era al revés (Edit en la fila, Publish en los tres puntos). Vale para todas las copias Assigned de Complex forms (también las de Risk Assessments). Código: `components/ra-template/template-row-actions.tsx`. Sin probar en pantalla.
+
+## Pendiente
+- **SQL por ejecutar (Irene), en este orden**: (1) el de `kind` y `subtype` en `ra_structure` (hecho el 10/11/2026 según Irene); (2) el de las columnas y tablas de los campos extra (columna `extra` de `medication_records`, tablas `weekly_menu_weeks` y `daily_routine_days`). Hasta (2), Medication no carga.
+- **Subtipo**: qué subtipo se aplica a quién cuando un servicio tiene varias copias publicadas del mismo tipo (hoy usa la última publicada). Para **Compliance Visit** hay una opción propuesta (01/12/2026): que quien crea la visita elija el formulario al pulsar New visit (ver `base-compliance-visits.md`, "Varios formularios de visita en un servicio"). Para Daily Routine, Weekly Menu y Medication sigue pendiente.
+- Campos extra: no hay **editar el detalle del día de un día pasado** (la educadora solo edita hoy); los **adjuntos**, tablas y datos de la educadora siguen siendo solo de los RA; el contenido extra no se **imprime ni exporta**; no se fija a la versión con la que se rellenó (un registro se lee con los campos de la definición actual).
+- **Medical Condition** (Irene: "una vez esté todo haremos el de medical condition"). Al diseñar el plan, partir de `components/medication/record-form.tsx` y de su definición (`base-medication.md`).
+- Dónde va la **RA Library** (instanciación de las plantillas).
+- Plegar la pestaña Daily Routine de Organisation settings dentro de la definición.
+- Probar en pantalla (Master, FDC admin, educadora, padre).
+
+## Nada de contenido en el código (21/11/2026)
+**Decidido** (Irene, 21/11/2026: "no quiero nada por código. Para eso estamos creando los formularios, para que se pueda personalizar para cada servicio. Si está en código será un caos si tenemos 50 servicios"; "los campos que sean obligatorios lo serán en todos los formularios, tendrás que rehacerlo todo"; "empecemos con medicación y luego ve recordándome los otros pasos pendientes"). Regla: **en un complex form el código solo guarda los campos con una función** (los que las reglas del sistema necesitan; se preguntan siempre y no se pueden quitar, pero cada servicio los puede renombrar). **Todo lo demás es contenido de la definición** que el Master copia a un servicio y el servicio adapta (añadir, quitar, reordenar, renombrar).
+
+**Hecho**
+- **Medication** (21/11/2026): fijos solo medicina, caducidad, inicio, fin, dosage, times a day y los días ("how it is given"). Las demás preguntas (para qué es, instrucciones especiales, cómo guardarla, médico y teléfono, cuándo, cómo se toma, última dosis en casa) son **campos de la cabecera** de la definición, con los mismos editor y tipos que los campos extra. Sus respuestas están en `medication_records.extra`. SQL `migration_medication_free_fields.sql` (copia lo que ya tenían los registros). Detalle en `base-medication.md`.
+
+**Pasos pendientes (recordatorio, en el orden propuesto; Irene lo confirmó el 21/11/2026 solo para empezar por Medication)**
+1. **Medical Condition**: "General information" y "Information about the condition" (hoy fijos por decisión del 21/11, ver `base-medical-condition.md`; esto lo cambiaría), los pasos y el texto del acuerdo del padre.
+2. **Daily Routine**: secciones libres (hoy 7 secciones en el código; la definición solo renombra, enciende y apaga).
+3. **Weekly Menu**: comidas libres (hoy la lista está en el código; la definición solo renombra y apaga).
+4. **Formularios de niños, padres y educadoras** y los **pasos del Growth plan**: sospecha de Claude (sin comprobar en el código) de que también tienen contenido fijo; **Irene decide si entran**.
+- Además, antes de hacerlos: decidir si "Medical Condition" mantiene los campos fijos que decidió el 21/11 o también pasan a la definición.

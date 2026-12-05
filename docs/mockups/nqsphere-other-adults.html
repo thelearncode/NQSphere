@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koolanga – Other Adults (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);white-space:nowrap;cursor:pointer}
+.nv:hover{background:#F1F0EC}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--warnbg);color:var(--warn)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 32px;max-width:1240px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:20px}
+h1{font-size:24px;font-weight:500;margin:0;display:flex;align-items:center;gap:10px}
+.sub{color:var(--t2);margin:4px 0 0}
+.icons{display:flex;gap:18px;align-items:center;color:var(--t2);font-size:22px}
+.me{width:34px;height:34px;border-radius:50%;background:#EDECE7;font-size:13px;display:flex;align-items:center;justify-content:center;color:var(--t1)}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--t2);font-size:13px;margin-bottom:10px;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.muted{color:var(--t3);font-size:13px}
+.link{color:var(--acc);font-size:13px;cursor:pointer;text-decoration:none}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.pl i{font-size:14px}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+.av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:500;flex:none}
+.help{background:#FAFAF8;border-radius:8px;padding:9px 12px;font-size:12.5px;color:var(--t2);margin-top:14px;display:flex;gap:8px;line-height:1.5}
+.help i{font-size:16px;color:var(--t3)}
+.help b{font-weight:500;color:var(--t1)}
+.pp{display:flex;gap:10px;align-items:center}
+/* list (components/list/data-list.tsx look) */
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.search{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px 7px 32px;width:260px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A8984' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 10px center no-repeat}
+.tog{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px;background:#fff}
+.tog span{padding:6px 12px;cursor:pointer;color:var(--t2)}
+.tog span.on{background:var(--t1);color:#fff}
+.wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:100%}
+th,td{border-bottom:1px solid var(--line);text-align:left}
+tbody tr:last-child td{border-bottom:0}
+thead th{font-weight:400;color:var(--t3);font-size:12px;padding:0 12px;height:40px;white-space:nowrap;background:#fff}
+thead th:first-child,td:first-child{padding-left:20px}
+.hd{display:inline-flex;align-items:center;gap:4px}
+.lbl{display:inline-flex;align-items:center;gap:3px;border-radius:6px;padding:4px 6px;margin-left:-6px;cursor:pointer}
+.lbl .ar{font-size:13px;opacity:0}
+.lbl.on{color:var(--t1);font-weight:500}.lbl.on .ar{opacity:1;color:var(--acc)}
+.fb{border:0;background:none;color:var(--t3);border-radius:6px;padding:3px 4px;display:inline-flex;font-size:11px;opacity:.55}
+td{padding:11px 12px;vertical-align:middle}
+tbody tr.cl{cursor:pointer}
+tbody tr.cl:hover td{background:#FAFAF8}
+.foot{margin-top:9px;font-size:12px;color:var(--t3)}
+.dots{color:var(--t3);font-size:18px}
+/* her records (the person file) */
+.rec{display:flex;align-items:center;gap:12px;padding:13px 20px;border-top:1px solid var(--line);text-decoration:none;color:inherit}
+.rec:first-child{border-top:0}
+.rec.go:hover{background:#FAFAF8}
+.rec>i:first-child{font-size:20px;color:var(--t3)}
+.rec .t{flex:1}
+.rec .t b{font-weight:500;display:block}
+.rec.off{opacity:.6}
+.slabel{font-size:13px;color:var(--t2);margin:26px 0 10px;display:flex;justify-content:space-between;align-items:center}
+/* windows and the sheet */
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:none;align-items:flex-start;justify-content:center;padding:36px 20px;overflow:auto;z-index:5}
+.ov.show{display:flex}
+.win{background:#fff;border-radius:16px;width:840px;box-shadow:0 20px 60px rgba(0,0,0,.18);overflow:hidden}
+.win.wide{width:1020px}
+.winbar{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:#FAFAF8;gap:10px}
+.winfoot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);background:#FAFAF8;align-items:center}
+.sheet{padding:28px 44px 30px}
+.stitle{text-align:center;font-size:19px;font-weight:500;margin:0}
+.slines{display:flex;justify-content:center;gap:22px;color:var(--t2);font-size:12.5px;margin-top:6px}
+.band{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:24px 0 8px}
+.band .no{width:24px;height:24px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.band .cnd{margin-left:auto;font-weight:400;font-size:12px;color:var(--t2)}
+.band.dim{background:#F3F3F0;color:var(--t2)}
+.band.dim .no{background:#B9B7AF}
+.sr{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sr>span:first-child{color:var(--t2)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}.two .sr{grid-template-columns:110px 1fr}
+.req:after{content:" *";color:var(--bad)}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:100%;background:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);border-radius:8px;padding:5px 11px;font-size:13px;background:#fff}
+.chip.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.file{display:inline-flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px 11px}
+.file i{font-size:20px;color:var(--bad)}
+.drop{border:1px dashed var(--line2);border-radius:10px;padding:7px 12px;text-align:center;color:var(--t3);font-size:13px;display:inline-block}
+.box{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--line2);flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.box.on{background:var(--t1);border-color:var(--t1);color:#fff}
+.banner{border-radius:10px;padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:center;margin:0 0 4px}
+.banner i{font-size:18px}
+/* print */
+.cols2{display:grid;grid-template-columns:300px 1fr;gap:22px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.opt:first-child{border-top:0}
+.opt .s{margin-left:26px;margin-top:6px;display:flex;flex-direction:column;gap:6px}
+.paper{background:#EFEEEA;border-radius:12px;padding:20px;display:flex;justify-content:center}
+.pg{background:#fff;width:100%;max-width:560px;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.1);padding:26px 28px;font-size:11px}
+.pg table{font-size:10.5px}
+.pg th{font-size:10px;height:auto;padding:5px 6px;background:#FAFAF8;color:var(--t2)}
+.pg td{padding:6px}
+.pg th:first-child,.pg td:first-child{padding-left:6px}
+/* to do */
+.todo .row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.todo .row:first-of-type{border-top:0}
+.todo .ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.todo .t{flex:1;min-width:0}
+.todo p{margin:0}
+.who{font-size:12px;color:var(--t3);margin:0 0 10px;display:flex;gap:8px;align-items:center}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+/* designer (nqsphere-forms-engine.html look) */
+.des{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
+.secthd{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:18px 0 6px}
+.secthd:first-of-type{margin-top:0}
+.secthd .no{width:24px;height:24px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.secthd .r{margin-left:auto;font-weight:400;font-size:12px;color:var(--t2);display:flex;gap:10px;align-items:center}
+.fhead,.fld{display:grid;grid-template-columns:22px minmax(0,1fr) 120px 70px 56px 22px;gap:10px;align-items:center}
+.fhead{padding:0 10px 6px;font-size:11.5px;color:var(--t3)}
+.fld{padding:8px 10px;border:1px solid transparent;border-radius:8px;font-size:13px}
+.fld.sel{border-color:var(--acc);background:var(--accbg)}
+.fld .h{color:var(--t3)}
+.fld .cond{font-size:11.5px;color:var(--acc);display:block;margin-top:2px}
+.tg{width:30px;height:17px;border-radius:9px;background:#D6D4CC;position:relative;display:inline-block;flex:none}
+.tg:after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.tg.on{background:var(--ok)}.tg.on:after{left:15px}
+.tick{width:16px;height:16px;border:1.5px solid var(--line2);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+.tick.on{background:var(--t1);border-color:var(--t1)}
+.lock{color:var(--t3);font-size:15px}
+.nw{font-size:10.5px;background:var(--hl);border:1px solid #F0DC9A;color:var(--warn);border-radius:6px;padding:1px 6px;font-weight:500}
+.panel .row{margin-top:14px}
+.panel label{display:block;font-size:12px;color:var(--t2);margin-bottom:5px}
+.panel .line{display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:10px}
+/* mockup only */
+.note{background:var(--hl);border:1px solid #F0DC9A;border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--t2);margin-bottom:18px;line-height:1.5}
+.note b{color:var(--t1);font-weight:500}
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.08);display:flex;gap:4px;flex-wrap:wrap;max-width:640px;z-index:9;align-items:center}
+.views b{font-weight:500;color:var(--t3);margin-right:4px}
+.views a{color:var(--t2);text-decoration:none;padding:3px 8px;border-radius:6px}
+.views a.on{background:var(--accbg);color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="ov" id="ov"></div>
+<div class="views" id="views"></div>
+
+<script>
+// Proposal of 05/12/2026 (docs/base-other-adults.md). Everything here is an Option until Irene decides.
+// "Today" is Thursday 03/12/2026. Educator: Sarah Jones. Her coordinator: Anna Lee. Service Admin: Helen Clark.
+
+// ---------- menus (simplified) ----------
+function nav(i,l,k,on,n){return '<div class="nv'+(on&&on===k?' on':'')+'"><i class="ti ti-'+i+'"></i>'+l+(n?'<span class="n">'+n+'</span>':'')+'</div>'}
+function brand(l,t){return '<div class="brand"><div class="logo">'+(l||'K')+'</div><span style="font-size:16px;font-weight:500">'+(t||'Koolanga')+'</span></div>'}
+function educatorSide(on){return brand()+nav('home','Home','home',on,2)+nav('calendar','Calendar')
+  +'<div class="sec">Master Data</div>'+nav('mood-kid','Children')+nav('users','Parents')+nav('home-2','My Home')+nav('file-text','My Documents')+nav('paw','Animals')+nav('car','Transport')+nav('device-mobile','Digital Devices')+nav('user-plus','Other Adults','oa',on)}
+function coordSide(on){return brand()+nav('home','Home','home',on,3)+nav('calendar','Calendar')+nav('checkbox','Approvals')
+  +'<div class="sec">Master Data</div>'+nav('users-group','The Team','team',on)+nav('file-certificate','Documents')+nav('mood-kid','Children')+nav('users','Parents')+nav('file-text','My Documents')}
+function assistantSide(on){return brand()+nav('home','Home')+nav('calendar','Calendar')
+  +'<div class="sec">Master Data</div>'+nav('users-group','The Team','team',on)+nav('mood-kid','Children')+nav('file-text','My Documents')}
+function platformSide(){return brand('N','NQSphere')+nav('home','Home')+'<div class="sec">Platform</div>'+nav('building','Services')+nav('users','Users')+nav('key','Roles and Authorizations')+nav('forms','Forms','f','f')+nav('file-certificate','Documents')}
+function topRight(me){return '<div class="icons"><i class="ti ti-bell"></i><div class="me">'+me+'</div></div>'}
+function pill(t,x,ic){return '<span class="pl p-'+t+'">'+(ic?'<i class="ti ti-'+ic+'"></i>':'')+x+'</span>'}
+function av(i,c,s){s=s||32;return '<span class="av" style="width:'+s+'px;height:'+s+'px;font-size:'+Math.round(s*.36)+'px;background:'+c+'">'+i+'</span>'}
+
+// ---------- the adults of Sarah Jones's home ----------
+// name, initials, colour, relationship, at the home, age, WWC status [type,text,icon], checked [type,text]
+var A=[
+ {k:'tom',n:'Tom Jones',i:'TJ',c:'#7E9BB8',rel:'Partner',home:'Lives here',age:41,dob:'12/03/1985',wwc:['plain','14/05/2029'],chk:['ok','Anna Lee · 10/02/2026'],no:'WWC1234567E',exp:'14/05/2029'},
+ {k:'daniel',n:'Daniel Smith',i:'DS',c:'#8DA67E',rel:'Boarder or lodger',home:'Lives here',age:29,dob:'04/07/1997',wwc:['plain','30/06/2031'],chk:['acc','To check'],no:'WWC0987654E',exp:'30/06/2031'},
+ {k:'margaret',n:'Margaret Jones',i:'MJ',c:'#C27A8E',rel:'Parent',home:'Visits · Tue and Thu mornings',age:68,dob:'21/09/1958',wwc:['warn','28/12/2026 · in 25 days','clock'],chk:['ok','Anna Lee · 15/01/2024'],no:'WWC5550123V',exp:'28/12/2026'},
+ {k:'emily',n:'Emily Jones',i:'EJ',c:'#D0A35C',rel:'Son or daughter',home:'Lives here',age:17,dob:'20/12/2008',wwc:['warn','Turns 18 in 17 days','cake'],chk:['mute','—']}
+];
+var ARCH=[{n:'Jake Morris',i:'JM',c:'#9A8F7A',rel:'Boarder or lodger',home:'Moved out 15/08/2026'}];
+
+function th(l,on){return '<th><span class="hd"><span class="lbl'+(on?' on':'')+'">'+l+'<i class="ti ti-arrow-up ar"></i></span><span class="fb"><i class="ti ti-filter"></i></span></span></th>'}
+
+// mode: 'edit' (educator, coordinator, admin), 'view' (assistant, relief covering her)
+function list(mode,open){
+  var h='<div class="bar"><input class="search" placeholder="Search in every column"><span class="tog"><span class="on">Active</span><span>Archived (1)</span></span>'
+   +(mode==='edit'?'<span style="margin-left:auto"></span><button class="btn"><i class="ti ti-printer"></i> Print the list</button><a class="btn pri" href="#add"><i class="ti ti-plus"></i> Add a person</a>':'')+'</div>';
+  h+='<div class="wrap"><table><thead><tr>'+th('Name',true)+th('Relationship')+th('At the home')+th('Age')+th('WWC expires')+(mode==='edit'?th('Confirmed by')+'<th></th>':'')+'</tr></thead><tbody>';
+  A.forEach(function(a){
+    // educator: '#p-<key>'; coordinator: '#c-<key>' (Daniel = '#check'); Emily (under 18) = '#edit'
+    var go=mode!=='edit'?'':a.k==='emily'&&open==='edit'?'#edit':open==='check'?(a.k==='daniel'?'#check':'#c-'+a.k):'#p-'+a.k;
+    h+='<tr'+(go?' class="cl" onclick="location.hash=\''+go+'\'"':'')+'><td><div class="pp">'+av(a.i,a.c)+'<span style="font-weight:500">'+a.n+'</span></div></td><td>'+a.rel+'</td><td style="color:var(--t2)">'+a.home+'</td><td>'+a.age+'</td><td>'+(a.wwc[0]==='plain'?a.wwc[1]:pill(a.wwc[0],a.wwc[1],a.wwc[2]))+'</td>'
+     +(mode==='edit'?'<td>'+(a.chk[0]==='mute'?'<span class="muted">—</span>':(a.chk[0]==='ok'?a.chk[1]:pill(a.chk[0],a.chk[1],'hourglass')))+'</td><td style="text-align:right"><i class="ti ti-dots dots"></i></td>':'')+'</tr>'});
+  h+='</tbody></table></div><div class="foot">4 people</div>';
+  return h;
+}
+
+// ---------- 1. the educator's own list (Master Data > Other Adults) ----------
+function viewList(){
+  side.innerHTML=educatorSide('oa');
+  var h='<div class="top"><div><h1>Other Adults</h1><p class="sub">People who live at your home, or are there regularly while you care for children.</p></div>'+topRight('SJ')+'</div>';
+  h+=list('edit','edit');
+  h+='<div class="help"><i class="ti ti-info-circle"></i><span>Everyone <b>18 or older</b> needs a valid Working with Children Check. To do reminds you 30 days before one expires, and 30 days before someone turns 18. Your coordinator checks and confirms each new person, as with the documents of the team.<br>Not here: <b>your assistants and relief educators</b> (they are part of the team, with their own documents) and <b>people who visit now and then</b> (Visitor Records).</span></div>';
+  main.innerHTML=h;
+}
+
+// ---------- the sheet ("Adult Registration Form"), drawn by the forms engine from the design of the service ----------
+function sr(l,v,req){return '<div class="sr"><span'+(req?' class="req"':'')+'>'+l+'</span><div>'+v+'</div></div>'}
+function band(n,t,cnd,dim){return '<div class="band'+(dim?' dim':'')+'"><span class="no">'+n+'</span>'+t+(cnd?'<span class="cnd">'+cnd+'</span>':'')+'</div>'}
+function chips(opts,on){return '<div class="chips">'+opts.map(function(o){return '<span class="chip'+(o===on?' on':'')+'">'+o+'</span>'}).join('')+'</div>'}
+var RELS=['Partner','Son or daughter','Parent','Other family','Boarder or lodger','Friend','Other'];
+function sheet(a,isNew){
+  var adult=a.age>=18;
+  var h='<div class="sheet"><p class="stitle">Adult Registration Form</p><div class="slines"><span>Educator: Sarah Jones</span><span>Koolanga Family Day Care</span>'+(isNew?'':'<span>Added 02/12/2026</span>')+'</div>';
+  h+=band(1,'The person');
+  h+='<div class="two">'+sr('First name','<input class="in" value="'+a.n.split(' ')[0]+'">',1)+sr('Last name','<input class="in" value="'+a.n.split(' ')[1]+'">',1)+'</div>';
+  h+=sr('Relationship to you',chips(RELS,a.rel),1);
+  h+=sr('Date of birth','<div style="display:flex;gap:10px;align-items:center"><input class="in" value="'+a.dob+'" style="width:150px"><span class="muted">'+a.age+' years old</span></div>',1);
+  h+=band(2,'At the home');
+  h+=sr('Lives at the home or visits?',chips(['Lives at the home','Visits regularly'],a.home.indexOf('Visits')===0?'Visits regularly':'Lives at the home'),1);
+  if(a.home.indexOf('Visits')===0)h+=sr('When is the person usually at the home?','<input class="in" value="Tuesday and Thursday mornings">');
+  h+=sr('At the home while children are in care?',chips(['Yes','No'],'Yes'));
+  if(adult){
+    h+=band(3,'Working with Children Check','<i class="ti ti-git-branch"></i> Only if 18 or older');
+    h+=sr('WWC number','<input class="in" value="'+a.no+'" style="width:220px">',1);
+    h+=sr('Expiry date','<div style="display:flex;gap:10px;align-items:center"><input class="in" value="'+a.exp+'" style="width:150px">'+(a.wwc[0]==='warn'?pill('warn','in 25 days','clock'):'')+'</div>',1);
+    h+=sr('Card (photo or PDF)',isNew?'<span class="drop"><i class="ti ti-upload"></i> Add a photo or a PDF</span>':'<span class="file"><i class="ti ti-file-type-pdf"></i>wwc-card-front.jpg</span>');
+  }else{
+    h+=band(3,'Working with Children Check','<i class="ti ti-git-branch"></i> Only if 18 or older',true);
+    h+='<div class="banner" style="background:var(--warnbg);color:var(--warn);margin-top:8px"><i class="ti ti-cake"></i><span>Not needed yet. Emily turns 18 on <b style="font-weight:500">20/12/2026</b>: from that day this part is required. To do reminds you from 30 days before.</span></div>';
+  }
+  h+=band(4,'Contact');
+  h+='<div class="two">'+sr('Phone','<input class="in" value="'+(isNew?'0412 555 019':'')+'">')+sr('Email','<input class="in">')+'</div>';
+  return h+'</div>';
+}
+function sheetWin(a,opts){
+  opts=opts||{};
+  var h='<div class="win"><div class="winbar"><span style="font-weight:500">'+(opts.isNew?'Add a person':a.n)+'</span><span style="display:flex;gap:8px">'+(opts.isNew?'':'<button class="btn sm"><i class="ti ti-printer"></i> Print / Download PDF</button>')+'<a class="btn sm" href="'+(opts.back||'#list')+'"><i class="ti ti-x"></i></a></span></div>';
+  if(opts.check)h+='<div style="padding:14px 44px 0"><div class="banner" style="background:var(--accbg);color:var(--acc)"><i class="ti ti-hourglass"></i><span><b style="font-weight:500">New · added by Sarah Jones on 02/12/2026.</b> Check the WWC on the state register, then confirm it. If the WWC number or its expiry date change, it comes back to check.</span></div></div>';
+  h+=sheet(a,opts.isNew);
+  if(opts.check)h+='<div style="padding:0 44px 20px"><div class="muted" style="margin-bottom:6px">Why are you sending it back? (only to send it back)</div><textarea class="in" style="min-height:56px" placeholder="e.g. The photo of the card is blurry, please add it again"></textarea></div>';
+  h+='<div class="winfoot">'+(opts.isNew?'':'<button class="btn" style="margin-right:auto"><i class="ti ti-archive"></i> Archive</button>')+'<a class="btn" href="'+(opts.back||'#list')+'">Cancel</a>'+(opts.check?'<a class="btn" href="'+opts.back+'"><i class="ti ti-arrow-back-up"></i> Send back</a><a class="btn pri" href="'+opts.back+'"><i class="ti ti-check"></i> Confirm</a>':'<a class="btn pri" href="'+(opts.back||'#list')+'">Save</a>')+'</div></div>';
+  return h;
+}
+var NEWADULT={n:'Daniel Smith',rel:'Boarder or lodger',home:'Lives here',age:29,dob:'04/07/1997',wwc:['ok','',''],no:'WWC0987654E',exp:'30/06/2031'};
+
+// ---------- 2. the coordinator: from the educator's file (The Team) ----------
+function viewFile(){
+  side.innerHTML=coordSide('team');
+  var h='<a class="back" href="#file"><i class="ti ti-arrow-left"></i> The Team</a>';
+  h+='<div class="top"><div class="pp">'+av('SJ','#C98B6B',52)+'<div><h1>Sarah Jones</h1><p class="sub">Educator · Mona Vale · coordinators Anna Lee, Ben Ortiz</p></div></div><div style="display:flex;gap:8px"><a class="btn" href="#print"><i class="ti ti-printer"></i> Print / Download PDF</a><button class="btn">Edit</button></div></div>';
+  h+='<div class="muted" style="margin-bottom:8px">… Professional details · Her team …</div>';
+  h+='<div class="slabel"><span>Her records</span></div><div class="card" style="padding:0">';
+  var R=[['home-2','Home Registration Form','The address, the emergency things and the floor plan.',''],
+         ['paw','Animals','The animals at the home.','2'],
+         ['car','Transport','Vehicles and car seats used to take children.','1'],
+         ['user-plus','Other Adults','4 people · 1 to check','oa'],
+         ['device-mobile','Digital Devices','Devices used with the children.','2']];
+  R.forEach(function(r){var oa=r[3]==='oa';
+    h+='<a class="rec go" href="'+(oa?'#coordinator':'#file')+'"'+(oa?' style="background:var(--hl)"':'')+'><i class="ti ti-'+r[0]+'"></i><span class="t"><b>'+r[1]+'</b><span class="muted">'+r[2]+'</span></span>'+(oa?pill('acc','1 to check','hourglass'):'')+'<i class="ti ti-chevron-right" style="color:var(--t3)"></i></a>'});
+  h+='</div>';
+  h+='<div class="help"><i class="ti ti-info-circle"></i><span>The Service Admin and the coordinator do not have Other Adults in their menu (Irene, 04/12/2026): they open it from each educator\'s file. A relief educator\'s file has no Other Adults (no home of her own). Yellow = the line this mockup is about.</span></div>';
+  main.innerHTML=h;
+}
+function viewCoordinator(){
+  side.innerHTML=coordSide('team');
+  var h='<a class="back" href="#file"><i class="ti ti-arrow-left"></i> Sarah Jones</a>';
+  h+='<div class="top"><div><h1>Other Adults</h1><p class="sub">Sarah Jones\'s home · 12 Ocean Street, Mona Vale</p></div>'+topRight('AL')+'</div>';
+  h+=list('edit','check');
+  h+='<div class="help"><i class="ti ti-info-circle"></i><span>The same screen and the same sheet Sarah sees, for one educator. Her coordinators and the Service Admin can add, change and archive (the same rule as the rest of "Her records"). Open Daniel to check him: Confirm or Send back, the same words as Documents.</span></div>';
+  main.innerHTML=h;
+}
+
+// ---------- 3. assistant (or relief covering Sarah): only sees ----------
+function viewAssistant(){
+  side.innerHTML=assistantSide('team');
+  var h='<a class="back" href="#assistant"><i class="ti ti-arrow-left"></i> Sarah Jones</a>';
+  h+='<div class="top"><div><h1>Other Adults</h1><p class="sub">Sarah Jones\'s home. You can see who lives there or visits regularly.</p></div>'+topRight('LN')+'</div>';
+  h+=list('view');
+  h+='<div class="help"><i class="ti ti-info-circle"></i><span><b>Option to decide:</b> an assistant or a relief educator sees who is at the home and whether their WWC is valid, but <b>not</b> the date of birth, the WWC number, the card or the phone (rows do not open). They need to know who may be at the home; they do not need the family\'s personal details.</span></div>';
+  main.innerHTML=h;
+}
+
+// ---------- 4. relief educator: the menu entry, no home ----------
+function viewRelief(){
+  side.innerHTML=educatorSide('oa');
+  var h='<div class="top"><div><h1>Other Adults</h1><p class="sub">People who live at your home, or are there regularly while you care for children.</p></div>'+topRight('MR')+'</div>';
+  h+='<div class="card" style="text-align:center;padding:46px 20px"><i class="ti ti-home-off" style="font-size:34px;color:var(--t3)"></i><p style="margin:10px 0 4px;font-weight:500">You are a relief educator</p><p class="muted" style="margin:0">You have no home of your own in Koolanga, so there are no other adults to register.<br>If that changes, ask the Service Admin to update your professional details.</p></div>';
+  main.innerHTML=h;
+}
+
+// ---------- 5. To do ----------
+function row(t,ic,title,sub,btn){return '<div class="row"><span class="ic" style="background:var(--'+t+'bg);color:var(--'+t+')"><i class="ti ti-'+ic+'"></i></span><div class="t"><p>'+title+'</p><p class="muted">'+sub+'</p></div><button class="btn sm">'+btn+'</button></div>'}
+function viewTodo(){
+  side.innerHTML=coordSide('home');
+  var h='<div class="top"><div><h1>To do, from Other Adults</h1><p class="sub">What each person sees in their To do. Calculated at the moment: it goes away by itself when the card is renewed, the person is checked or archived.</p></div>'+topRight('AL')+'</div>';
+  h+='<div class="grid3">';
+  h+='<div class="card todo"><p class="who">'+av('SJ','#C98B6B',22)+'Sarah Jones · educator</p>'+row('warn','clock','Margaret Jones\'s WWC expires in 25 days','Other Adults · 28/12/2026','Open')+row('warn','cake','Emily Jones turns 18 in 17 days','From 20/12/2026 she needs a WWC','Open')+'</div>';
+  h+='<div class="card todo"><p class="who">'+av('AL','#7E9BB8',22)+'Anna Lee · coordinator</p>'+row('acc','hourglass','1 person to check in Other Adults','Sarah Jones · Daniel Smith','Check')+row('bad','alert-triangle','Priya Patel: 1 thing expired in Other Adults','Her educator','Open')+'</div>';
+  h+='<div class="card todo"><p class="who">'+av('HC','#6F8F8A',22)+'Helen Clark · Service Admin</p>'+row('acc','hourglass','1 person to check in Other Adults','The oldest: 02/12/2026','Show')+row('bad','alert-triangle','Priya Patel: 1 thing expired in Other Adults','Coordinator Anna Lee','Open')+'</div>';
+  h+='</div>';
+  h+='<div class="help"><i class="ti ti-info-circle"></i><span>The expiry rows come from the <b>expiry piece of the forms engine</b> proposed in Transport (one To do source for every master with a list): the educator, one row each, <b>orange</b> 30 days before and <b>red</b> when expired; her coordinators and the Service Admin, only what has expired, one row per educator. New in Other Adults: <b>turns 18</b> (orange 30 days before; red if 18 or older without a WWC) and <b>to check</b> (blue, red after 3 days, like Documents).</span></div>';
+  main.innerHTML=h;
+}
+
+// ---------- 6. print, from the educator's file ----------
+function printWin(){
+  var reg='<p style="font-size:14px;font-weight:500;margin:0 0 2px;text-align:center">Other Adults at the home</p><p style="text-align:center;color:var(--t2);margin:0 0 12px">Sarah Jones · 12 Ocean Street, Mona Vale · printed 03/12/2026</p>'
+   +'<table><tr><th>Name</th><th>Relationship</th><th>At the home</th><th>Date of birth</th><th>WWC number</th><th>Expires</th><th>Checked</th></tr>'
+   +A.map(function(a){return '<tr><td>'+a.n+'</td><td>'+a.rel+'</td><td>'+a.home.replace('Visits · ','Visits, ')+'</td><td>'+a.dob+'</td><td>'+(a.no||'Under 18')+'</td><td>'+(a.exp||'—')+'</td><td>'+(a.chk[0]==='ok'?a.chk[1].split(' · ')[1]:a.chk[0]==='acc'?'To check':'—')+'</td></tr>'}).join('')+'</table>';
+  return '<div class="win wide"><div class="winbar"><span style="font-weight:500">Print / Download PDF · Sarah Jones</span><a class="btn sm" href="#file"><i class="ti ti-x"></i></a></div><div style="padding:20px 24px"><div class="cols2"><div>'
+   +'<div class="muted" style="margin-bottom:8px">What goes on paper, in one document</div>'
+   +'<div class="opt"><span class="box on"><i class="ti ti-check"></i></span>Professional details</div>'
+   +'<div class="opt"><span class="box on"><i class="ti ti-check"></i></span>Home Registration Form</div>'
+   +'<div class="opt"><span class="box"></span>Animals (2)</div>'
+   +'<div class="opt"><span class="box"></span>Transport (1)</div>'
+   +'<div class="opt" style="display:block"><div style="display:flex;gap:10px"><span class="box on"><i class="ti ti-check"></i></span>Other Adults (4)</div><div class="s"><label style="display:flex;gap:8px;align-items:center"><span class="box on"><i class="ti ti-check"></i></span>The list, on one page</label><label style="display:flex;gap:8px;align-items:center"><span class="box"></span>Each person\'s sheet</label></div></div>'
+   +'<div class="opt"><span class="box"></span>Digital Devices (2)</div>'
+   +'<div class="help"><i class="ti ti-info-circle"></i><span>Files (the WWC cards) are not printed: the sheet says how many there are. Archived people are not printed.</span></div>'
+   +'</div><div class="paper"><div class="pg">'+reg+'</div></div></div></div>'
+   +'<div class="winfoot"><a class="btn" href="#file">Cancel</a><a class="btn pri" href="#file"><i class="ti ti-printer"></i> Print / Download PDF</a></div></div>';
+}
+
+// ---------- 7. the design (Platform > Forms > Other Adults, the NQSphere base; each service adapts its copy) ----------
+// label, type, required, in list, locked, condition, new
+var S=[
+ ['The person','',[['First name','Short text',1,1,1],['Last name','Short text',1,1,1],['Relationship to you','One choice',1,1,0],['Date of birth','Date',1,1,1,'Shows in the list as the age']]],
+ ['At the home','',[['Lives at the home or visits?','One choice',1,1,0],['When is the person usually at the home?','Short text',0,0,0,'Only if "Lives at the home or visits?" is Visits regularly'],['At the home while children are in care?','Yes / No',0,0,0]]],
+ ['Working with Children Check','Only if 18 or older',[['WWC number','Short text',1,0,0],['Expiry date','Date',1,1,1,'Expires on this date (To do warns)',1],['Card (photo or PDF)','Files',0,0,0]]],
+ ['Contact','',[['Phone','Phone',0,0,0],['Email','Email',0,0,0]]]];
+function viewDesign(){
+  side.innerHTML=platformSide();
+  var h='<a class="back" href="#design"><i class="ti ti-arrow-left"></i> Forms</a><div class="top"><div><h1>Other Adults '+pill('mute','NQSphere base · Draft')+'</h1><p class="sub">One person at the educator\'s home. Each service gets its own copy and adapts it (for example "Blue Card" in Queensland).</p></div>'
+   +'<div style="display:flex;gap:8px"><button class="btn"><i class="ti ti-eye"></i> Preview</button><button class="btn">Save draft</button><button class="btn pri">Publish</button></div></div>';
+  h+='<div class="des"><div class="card"><div class="fhead"><span></span><span>Question</span><span>Type</span><span>Required</span><span>In list</span><span></span></div>';
+  S.forEach(function(s,si){
+    h+='<div class="secthd"><span class="no">'+(si+1)+'</span>'+s[0]+'<span class="r">'+(s[1]?'<span style="color:var(--acc)"><i class="ti ti-git-branch"></i> '+s[1]+'</span><span class="nw">New</span>':'')+'<span><i class="ti ti-pencil"></i> Rename</span></span></div>';
+    s[2].forEach(function(f){var sel=f[6];
+      h+='<div class="fld'+(sel?' sel':'')+'"><i class="ti ti-grip-vertical h"></i><span><span style="display:flex;gap:6px;align-items:center">'+f[0]+(f[4]?'<i class="ti ti-lock lock" title="The app needs it: it can be renamed and moved, not removed"></i>':'')+(f[6]?'<span class="nw">New</span>':'')+'</span>'+(f[5]?'<span class="cond">'+f[5]+'</span>':'')+'</span><span class="muted">'+f[1]+'</span><span><span class="tg'+(f[2]?' on':'')+'"></span></span><span><span class="tick'+(f[3]?' on':'')+'">'+(f[3]?'<i class="ti ti-check"></i>':'')+'</span></span><i class="ti ti-dots" style="color:var(--t3)"></i></div>'});
+  });
+  h+='<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px;display:flex;gap:8px"><button class="btn sm"><i class="ti ti-plus"></i> Add a question</button><button class="btn sm"><i class="ti ti-plus"></i> Add a section</button></div></div>';
+  h+='<div class="card panel" style="position:sticky;top:20px"><div style="font-weight:500">Question</div>'
+   +'<div class="row"><label>Question</label><input class="in" value="Expiry date"></div>'
+   +'<div class="row"><label>Help text (optional)</label><input class="in" value="As printed on the card"></div>'
+   +'<div class="row"><label>Type</label><input class="in" value="Date" disabled></div>'
+   +'<div class="row line"><span>Required</span><span class="tg on"></span></div>'
+   +'<div class="row line"><span>Show in the list</span><span class="tick on"><i class="ti ti-check"></i></span></div>'
+   +'<div class="row" style="border:1px solid #F0DC9A;background:var(--hl);border-radius:10px;padding:10px 12px"><div style="font-weight:500;margin-bottom:8px">Does it expire? <span class="nw">From Transport</span></div><div class="chips" style="flex-direction:column;gap:5px"><span class="chip">No</span><span class="chip on">Yes, on this date</span><span class="chip">Yes, a time after this date</span></div><div class="muted" style="margin-top:8px">The proposal of the Transport thread, one piece of the engine for every master: To do warns 30 days before and when it has expired, and the list shows the date in orange or red. The same words as Documents.</div></div>'
+   +'<div class="help"><i class="ti ti-lock"></i><span>Locked: the app needs it (the name for the list and To do; the date of birth for "18 or older"; this date for the WWC reminder). It can be renamed and moved, not removed.</span></div>'
+   +'<div class="help" style="background:var(--hl)"><i class="ti ti-git-branch"></i><span><b>New for sections:</b> "Show only if" can look at a date of birth: <i>18 or older</i>. Under 18 the section is hidden, and To do warns 30 days before the birthday if the section has required questions.</span></div>'
+   +'</div></div>';
+  main.innerHTML=h;
+}
+
+// ---------- views ----------
+var VIEWS={
+ list:['Educator: list',viewList],add:['Add a person',viewList],edit:['Under 18 (Emily)',viewList],
+ file:['Coordinator: Sarah\'s file',viewFile],coordinator:['Coordinator: her list',viewCoordinator],check:['Check a new person',viewCoordinator],
+ print:['Print from the file',viewFile],assistant:['Assistant: only sees',viewAssistant],relief:['Relief educator',viewRelief],
+ todo:['To do',viewTodo],design:['Design (Forms)',viewDesign]
+};
+var WINS={
+ add:function(){return sheetWin(NEWADULT,{isNew:true})},
+ edit:function(){return sheetWin(A[3])},
+ check:function(){return sheetWin(A[1],{check:true,back:'#coordinator'})},
+ print:printWin
+};
+var side=document.getElementById('side'),main=document.getElementById('main'),ov=document.getElementById('ov');
+function draw(){
+  var k=(location.hash||'#list').slice(1),one=null;
+  // '#p-<key>' (educator) and '#c-<key>' (coordinator): the sheet of that person
+  if(/^[pc]-/.test(k)){one=A.filter(function(a){return a.k===k.slice(2)})[0];var c=k[0]==='c';k=c?'coordinator':'list';
+    if(one)WINS['_']=function(){return sheetWin(one,{back:c?'#coordinator':'#list'})}}
+  if(!VIEWS[k])k='list';
+  VIEWS[k][1]();
+  var w=one?WINS['_']:WINS[k];
+  if(w){ov.innerHTML=w();ov.classList.add('show')}else{ov.classList.remove('show');ov.innerHTML=''}
+  document.getElementById('views').innerHTML='<b>Mockup views</b>'+Object.keys(VIEWS).map(function(v){return '<a href="#'+v+'"'+(v===k?' class="on"':'')+'>'+VIEWS[v][0]+'</a>'}).join('');
+  window.scrollTo(0,0);
+}
+draw();window.onhashchange=draw;
+</script>
+</body>
+</html>

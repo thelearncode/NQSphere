@@ -1,0 +1,173 @@
+// The authorization codes the app checks (docs/base-usuarios-autorizaciones.md). Each one is also a row of the table
+// `authorizations` in Supabase: a new code is added here AND by SQL, together with the screen or action that uses it.
+// Who has each code (roles, exceptions) is data that the master admin manages, never code.
+//
+// Format: BLOCK.ENTRY opens a menu entry; BLOCK.ENTRY.ACTION is an action with weight inside it (approve, delete...).
+// The module a code belongs to lives in the table (authorizations.module_code): a code of a module the service has not
+// contracted is not given to anybody (public.user_authorizations).
+export const AUTH = {
+  // Platform (the master admin, people without a service)
+  PLATFORM_SERVICES_MANAGE: "PLATFORM.SERVICES.MANAGE",
+  PLATFORM_USERS_MANAGE: "PLATFORM.USERS.MANAGE",
+  PLATFORM_AUTHORIZATIONS_MANAGE: "PLATFORM.AUTHORIZATIONS.MANAGE",
+  /** The base designs of the forms and the copies for each service (Irene, 04/12/2026; docs/base-formularios.md). */
+  PLATFORM_FORMS_MANAGE: "PLATFORM.FORMS.MANAGE",
+  /** The NQSphere list of documents, that a service copies to start (Irene, 05/12/2026; docs/base-documentos.md). */
+  PLATFORM_DOCUMENTS_MANAGE: "PLATFORM.DOCUMENTS.MANAGE",
+  /**
+   * Got a Good Idea? as the NQSphere team: status, category, response, Roadmap, merge, split, delete, the categories,
+   * and who wrote each idea (Irene, 05/12/2026; docs/base-ideas.md). It also opens the screen (the master admin has no
+   * service, so no COMMUNICATION.IDEAS).
+   */
+  PLATFORM_IDEAS_MANAGE: "PLATFORM.IDEAS.MANAGE",
+  /**
+   * Helpdesk as NQSphere support: answers the tickets services send to NQSphere (docs/base-helpdesk.md). It also opens the
+   * screen (the master admin has no service, so no COMMUNICATION.HELPDESK).
+   */
+  PLATFORM_HELPDESK_SUPPORT: "PLATFORM.HELPDESK.SUPPORT",
+
+  // The whole service
+  /**
+   * See the data of the whole service, not only of the people one works with (team_links). One code for the whole app,
+   * given to the Service Admin (Irene, 04/12/2026; docs/base-the-team.md, "Relaciones y visibilidad").
+   */
+  SERVICE_ALL_DATA: "SERVICE.ALL_DATA",
+
+  // Loose entries at the top and the bottom of the menu
+  CALENDAR: "CALENDAR.VIEW",
+  APPROVALS: "APPROVALS.INBOX",
+  /**
+   * Reports (Irene, 05/12/2026; docs/base-reports.md): opens the menu entry. Each report has its own code after it
+   * (REPORTS.VIEW.<REPORT>, lib/reports/registry.ts): who sees which report is decided in Roles and Authorizations.
+   */
+  REPORTS: "REPORTS.VIEW",
+  REPORTS_TEAM_DOCUMENTS: "REPORTS.VIEW.TEAM_DOCUMENTS",
+  REPORTS_TEAM_LINKS: "REPORTS.VIEW.TEAM_LINKS",
+  REPORTS_DIGITAL_DEVICES: "REPORTS.VIEW.DIGITAL_DEVICES",
+  REPORTS_CHILDREN: "REPORTS.VIEW.CHILDREN",
+  REPORTS_PARENTS: "REPORTS.VIEW.PARENTS",
+  ANALYTICS: "ANALYTICS.VIEW",
+
+  // Child Learning
+  CHILD_LEARNING_PLANNING_CYCLE: "CHILD_LEARNING.PLANNING_CYCLE",
+  CHILD_LEARNING_VOICE_OF_THE_CHILD: "CHILD_LEARNING.VOICE_OF_THE_CHILD",
+  CHILD_LEARNING_REPORTING: "CHILD_LEARNING.REPORTING",
+  CHILD_LEARNING_RESOURCES_LIBRARY: "CHILD_LEARNING.RESOURCES_LIBRARY",
+
+  // Care
+  CARE_MEDICAL_CONDITIONS: "CARE.MEDICAL_CONDITIONS",
+  CARE_SUPPORT_PLANS: "CARE.SUPPORT_PLANS",
+  CARE_PARENT_REQUIREMENTS: "CARE.PARENT_REQUIREMENTS",
+  CARE_COURT_ORDER: "CARE.COURT_ORDER",
+  CARE_MEDICATION: "CARE.MEDICATION",
+  CARE_DAILY_ROUTINE: "CARE.DAILY_ROUTINE",
+  CARE_WEEKLY_MENU: "CARE.WEEKLY_MENU",
+
+  // Safety
+  SAFETY_ROSTER: "SAFETY.ROSTER",
+  SAFETY_DAILY_CHECKLIST: "SAFETY.DAILY_CHECKLIST",
+  SAFETY_RISK_ASSESSMENTS: "SAFETY.RISK_ASSESSMENTS",
+  SAFETY_EMERGENCY: "SAFETY.EMERGENCY",
+  SAFETY_INCIDENT: "SAFETY.INCIDENT",
+  SAFETY_CHILD_SAFETY_CONCERN: "SAFETY.CHILD_SAFETY_CONCERN",
+  SAFETY_VISITOR_RECORDS: "SAFETY.VISITOR_RECORDS",
+  SAFETY_DISPLAY: "SAFETY.DISPLAY",
+  SAFETY_CHANGE_AT_THE_RESIDENCE: "SAFETY.CHANGE_AT_THE_RESIDENCE",
+  SAFETY_HOME_ASSESSMENTS: "SAFETY.HOME_ASSESSMENTS",
+  SAFETY_COMPLIANCE_VISITS: "SAFETY.COMPLIANCE_VISITS",
+  SAFETY_NON_COMPLIANCE: "SAFETY.NON_COMPLIANCE",
+
+  // Knowledge Base
+  KNOWLEDGE_BASE_SHARED_FILES: "KNOWLEDGE_BASE.SHARED_FILES",
+  KNOWLEDGE_BASE_GUIDELINES: "KNOWLEDGE_BASE.GUIDELINES",
+  KNOWLEDGE_BASE_FAQS: "KNOWLEDGE_BASE.FAQS",
+  KNOWLEDGE_BASE_COMMUNITY: "KNOWLEDGE_BASE.COMMUNITY",
+
+  // Master Data
+  MASTER_DATA_THE_TEAM: "MASTER_DATA.THE_TEAM",
+  /** Add people to the team (invitation), change their roles, archive them (docs/base-usuarios-autorizaciones.md). */
+  MASTER_DATA_THE_TEAM_MANAGE: "MASTER_DATA.THE_TEAM.MANAGE",
+  MASTER_DATA_CHILDREN: "MASTER_DATA.CHILDREN",
+  /**
+   * Add, change and delete every child of the service and their people (the Service Admin). A coordinator changes the
+   * children of her educators without it, by her links (Irene, 05/12/2026; docs/base-ninos-padres.md).
+   */
+  MASTER_DATA_CHILDREN_MANAGE: "MASTER_DATA.CHILDREN.MANAGE",
+  MASTER_DATA_PARENTS: "MASTER_DATA.PARENTS",
+  /** The educator's home: address, where the emergency things are, floor plan (Irene, 04/12/2026; docs/base-the-team.md). */
+  MASTER_DATA_MY_HOME: "MASTER_DATA.MY_HOME",
+  MASTER_DATA_ANIMALS: "MASTER_DATA.ANIMALS",
+  MASTER_DATA_TRANSPORT: "MASTER_DATA.TRANSPORT",
+  MASTER_DATA_DIGITAL_DEVICES: "MASTER_DATA.DIGITAL_DEVICES",
+  MASTER_DATA_OTHER_ADULTS: "MASTER_DATA.OTHER_ADULTS",
+  /** The service changes and publishes its own copy of the forms (docs/base-formularios.md). */
+  MASTER_DATA_FORMS: "MASTER_DATA.FORMS",
+  // Documents (Irene, 04-05/12/2026; docs/base-documentos.md): module Basic. They were PEOPLE.MY_DOCUMENTS and
+  // PEOPLE.DOCUMENTS.
+  /** My Documents: what the service asks me for; I upload my own. */
+  MASTER_DATA_MY_DOCUMENTS: "MASTER_DATA.MY_DOCUMENTS",
+  /** Documents: check what the people I work with upload (the whole team with SERVICE.ALL_DATA). */
+  MASTER_DATA_DOCUMENTS: "MASTER_DATA.DOCUMENTS",
+  /** Change "What we ask for", the list of the service. Its own code: each service decides who (Irene, 05/12/2026). */
+  MASTER_DATA_DOCUMENTS_MANAGE: "MASTER_DATA.DOCUMENTS.MANAGE",
+
+  // Governance
+  GOVERNANCE_POLICIES: "GOVERNANCE.POLICIES",
+  GOVERNANCE_PROCEDURES: "GOVERNANCE.PROCEDURES",
+  GOVERNANCE_MEETINGS_AND_DECISIONS: "GOVERNANCE.MEETINGS_AND_DECISIONS",
+  GOVERNANCE_COMPLAINTS: "GOVERNANCE.COMPLAINTS",
+  GOVERNANCE_ROLES_AND_RESPONSIBILITIES: "GOVERNANCE.ROLES_AND_RESPONSIBILITIES",
+  GOVERNANCE_REFLECTIVE_PRACTICE: "GOVERNANCE.REFLECTIVE_PRACTICE",
+  GOVERNANCE_WORKER_REGISTER: "GOVERNANCE.WORKER_REGISTER",
+  GOVERNANCE_CARE_EXCEPTIONS: "GOVERNANCE.CARE_EXCEPTIONS",
+
+  // Quality
+  QUALITY_VISION: "QUALITY.VISION",
+  QUALITY_SELF_ASSESSMENT: "QUALITY.SELF_ASSESSMENT",
+  QUALITY_QIP: "QUALITY.QIP",
+  QUALITY_ACTIONS: "QUALITY.ACTIONS",
+
+  // Reconciliation
+  RECONCILIATION_VISION: "RECONCILIATION.VISION",
+  RECONCILIATION_SELF_ASSESSMENT: "RECONCILIATION.SELF_ASSESSMENT",
+  RECONCILIATION_RAP: "RECONCILIATION.RAP",
+  RECONCILIATION_ACTIONS: "RECONCILIATION.ACTIONS",
+
+  // People
+  PEOPLE_MY_TEAM: "PEOPLE.MY_TEAM",
+  PEOPLE_ONBOARDING: "PEOPLE.ONBOARDING",
+  PEOPLE_STAFFING_ARRANGEMENTS: "PEOPLE.STAFFING_ARRANGEMENTS",
+  PEOPLE_GROWTH_PLAN: "PEOPLE.GROWTH_PLAN",
+  PEOPLE_GROWTH_PLANS: "PEOPLE.GROWTH_PLANS",
+  PEOPLE_MY_TRAINING: "PEOPLE.MY_TRAINING",
+  PEOPLE_TRAINING: "PEOPLE.TRAINING",
+  PEOPLE_COURSES: "PEOPLE.COURSES",
+  PEOPLE_COLLABORATION: "PEOPLE.COLLABORATION",
+  PEOPLE_STRENGTHS: "PEOPLE.STRENGTHS",
+
+  // Communication (the bar at the bottom of the menu)
+  COMMUNICATION_NOTICEBOARD: "COMMUNICATION.NOTICEBOARD",
+  // Who writes on the Noticeboard (docs/base-updates.md, "Plan técnico" point 10; Irene, 05/12/2026): given in Roles until
+  // each service can switch codes on for its roles (the general piece of the GENERAL thread).
+  /** Write updates that wait for approval. */
+  COMMUNICATION_NOTICEBOARD_POST: "COMMUNICATION.NOTICEBOARD.POST",
+  /** Write updates that are published at once. */
+  COMMUNICATION_NOTICEBOARD_POST_DIRECT: "COMMUNICATION.NOTICEBOARD.POST_DIRECT",
+  /** Sign as the service; change any update signed by the service; remove comments on it. */
+  COMMUNICATION_NOTICEBOARD_AS_SERVICE: "COMMUNICATION.NOTICEBOARD.AS_SERVICE",
+  /** Approve updates (in Approvals). */
+  COMMUNICATION_NOTICEBOARD_APPROVE: "COMMUNICATION.NOTICEBOARD.APPROVE",
+  COMMUNICATION_CHATS: "COMMUNICATION.CHATS",
+  /**
+   * Be in the parent chats of the children one cares for; coordinators and the Service Admin read them all and join by
+   * writing (docs/base-chat.md). Educator, Coordinator and Service Admin; not the Assistant, who gets it as a personal
+   * exception (Irene, 06/12/2026).
+   */
+  COMMUNICATION_CHATS_PARENTS: "COMMUNICATION.CHATS.PARENTS",
+  COMMUNICATION_HELPDESK: "COMMUNICATION.HELPDESK",
+  /** Helpdesk: every ticket of the service, the ones for the service office and the ticket types (docs/base-helpdesk.md). */
+  COMMUNICATION_HELPDESK_ALL: "COMMUNICATION.HELPDESK.ALL",
+  COMMUNICATION_IDEAS: "COMMUNICATION.IDEAS",
+} as const;
+
+export type AuthCode = (typeof AUTH)[keyof typeof AUTH];

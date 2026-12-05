@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koolanga – Educator Risk Assessments (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--warnfill:#EF9F27;
+--bad:#A32D2D;--badbg:#FCEBEB;--badline:#F7C1C1;--badfill:#E24B4A;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);padding:20px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--warnbg);color:var(--warn)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 36px;max-width:1240px}
+h1{font-size:24px;font-weight:500;margin:0}
+h2{font-size:19px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 0}
+.lb{font-size:13px;color:var(--t2);margin:26px 0 12px;display:flex;justify-content:space-between;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.btn{font:inherit;text-decoration:none;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.ic{padding:7px 9px}
+.av{width:38px;height:38px;border-radius:50%;background:#EDECE7;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.need{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line)}
+.need:first-child{border-top:0}
+.muted{color:var(--t3);font-size:13px}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#EDECE7;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tog{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px;background:#fff}
+.tog span{padding:6px 12px;cursor:pointer;color:var(--t2)}
+.tog span.on{background:var(--t1);color:#fff}
+.srch{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:8px;padding:6px 11px;background:#fff;color:var(--t3);font-size:13px;width:240px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:22px 0 12px;gap:12px}
+.kv{font-size:13px;color:var(--t2);margin:0;display:flex;gap:8px;align-items:center}
+.kv b{font-weight:500;color:var(--t1)}
+.lk{color:var(--acc);font-size:13px;cursor:pointer;text-decoration:none}
+.foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:9px 12px;border-bottom:1px solid var(--line2);background:#FAFAF8}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+/* sheet in a window */
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:none;align-items:flex-start;justify-content:center;padding:36px 20px;overflow:auto;z-index:5}
+.modal{background:#fff;border-radius:16px;width:560px;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.sheetw{width:820px;padding:0;overflow:hidden}
+.sheetbar{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:#FAFAF8}
+.sheet{padding:30px 44px 34px}
+.band{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:26px 0 10px}
+.band .no{width:24px;height:24px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.sr{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sr>span:first-child{color:var(--t2)}
+.sr .req:after{content:" *";color:var(--bad)}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:100%;background:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;background:#fff}
+.chip.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.drop{border:1px dashed var(--line2);border-radius:10px;padding:12px;text-align:center;color:var(--t3);font-size:13px}
+.sheetfoot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);background:#FAFAF8}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--t1);color:#fff;border-radius:10px;padding:11px 18px;font-size:13px;display:none;z-index:9}
+.photo{border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:500;flex:none}
+.pic{border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+</style>
+<style>
+.cnt{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;margin-top:22px}
+.ct{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.ct b{font-size:22px;font-weight:500}
+.ct span{font-size:13px;color:var(--t2)}
+.ct.bad b{color:var(--bad)}.ct.warn b{color:var(--warn)}.ct.okc b{color:var(--ok)}
+.ct.you span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--badfill);margin-right:6px;vertical-align:1px}
+.ct.on{border-color:var(--t1);box-shadow:0 0 0 1px var(--t1)}
+.ic-ex{background:#E6F1FB;color:#185FA5;width:38px;height:38px}.ic-home{background:#EEF2EA;color:#4E6B40;width:38px;height:38px}
+.need .pic i{font-size:20px}
+.rn{display:flex;gap:12px;align-items:center}.rn>span:last-child{display:flex;flex-direction:column}.rn b{font-weight:500;font-size:14px}
+tr.gr td{background:#FAFAF8;font-size:12px;color:var(--t2);font-weight:500;padding:7px 12px}
+tr.fin td{opacity:.6}
+tr.nb td:first-child{box-shadow:inset 3px 0 0 var(--badfill)}tr.nw td:first-child{box-shadow:inset 3px 0 0 var(--warnfill)}tr.na td:first-child{box-shadow:inset 3px 0 0 var(--acc)}
+.why{font-size:12px;margin-top:4px;max-width:220px;line-height:1.35}
+.tl{height:4px;border-radius:2px;background:#EDECE7;margin-top:5px;width:120px;overflow:hidden}.tl span{display:block;height:100%}
+.mt{display:flex;align-items:center;gap:8px}.mt b{font-weight:500;font-size:13px;width:34px}
+.mtb{width:70px;height:6px;border-radius:3px;background:#EDECE7;overflow:hidden}.mtb span{display:block;height:100%;border-radius:3px}
+.libg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:18px 24px 24px;max-height:62vh;overflow:auto;background:var(--bg)}
+.lc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px}
+.lcm{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:12px;color:var(--t2)}
+.lcm span{display:flex;align-items:center;gap:4px}
+.lcf{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>
+    <div class="nv"><i class="ti ti-home"></i>Home</div>
+    <div class="sec">Care</div>
+    <div class="nv"><i class="ti ti-heart-rate-monitor"></i>Medical Conditions</div>
+    <div class="nv"><i class="ti ti-heart-handshake"></i>Support Plans</div>
+    <div class="nv"><i class="ti ti-clipboard-list"></i>Parent Requirements</div>
+    <div class="nv"><i class="ti ti-gavel"></i>Court Order</div>
+    <div class="nv"><i class="ti ti-pill"></i>Medication</div>
+    <div class="nv"><i class="ti ti-sun"></i>Daily Routine</div>
+    <div class="nv"><i class="ti ti-tools-kitchen-2"></i>Weekly Menu</div>
+    <div class="sec">Safety</div>
+    <div class="nv"><i class="ti ti-list-check"></i>Daily Checklist</div>
+    <div class="nv on"><i class="ti ti-shield-check"></i>Risk Assessment<span class="n" style="background:var(--badbg);color:var(--bad)">5</span></div>
+    <div class="nv"><i class="ti ti-route"></i>Emergency</div>
+    <div class="nv"><i class="ti ti-alert-triangle"></i>Incident</div>
+    <div class="sec">Master Data</div>
+    <div class="nv"><i class="ti ti-mood-kid"></i>Children</div>
+    <div class="nv"><i class="ti ti-users"></i>Parents<span class="n">2</span></div>
+    <div class="nv"><i class="ti ti-paw"></i>Animals</div>
+    <div class="nv"><i class="ti ti-car"></i>Transport<span class="n">1</span></div>
+    <div class="nv"><i class="ti ti-user-plus"></i>Other Adults<span class="n">2</span></div>
+  </aside>
+  <main class="main">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div><h1>Risk Assessments</h1><p class="sub">Your home and your excursions. Each one is valid for 12 months, or until the day of a one-off excursion.</p></div>
+      <button class="btn pri" onclick="openOv('lib')"><i class="ti ti-plus"></i> New risk assessment</button>
+    </div>
+
+    <div class="cnt">
+      <div class="ct on" data-f=""><b>12</b><span>All</span></div>
+      <div class="ct you" data-f="you"><b>5</b><span>Needs you</span></div>
+      <div class="ct bad" data-f="exp"><b>1</b><span>Expired</span></div>
+      <div class="ct warn" data-f="due"><b>2</b><span>Due in 30 days</span></div>
+      <div class="ct" data-f="work"><b>3</b><span>In progress</span></div>
+      <div class="ct" data-f="par"><b>2</b><span>Waiting for parents</span></div>
+      <div class="ct okc" data-f="act"><b>5</b><span>Active</span></div>
+    </div>
+
+    <div class="bar">
+      <span class="srch"><i class="ti ti-search"></i>Search</span>
+      <span class="tog"><span class="on">Current</span><span>History (9)</span></span>
+    </div>
+    <div class="card" style="overflow:hidden"><table id="tbl"></table></div>
+    <p class="muted" style="margin:14px 2px 0"><i class="ti ti-info-circle"></i> <b style="font-weight:500">Personalised</b> shows how much of the minimisation plan you have adapted to your home, your children and your way of working. The template alone is 0%.</p>
+  </main>
+</div>
+
+<!-- LIBRARY -->
+<div class="ov" id="lib"><div class="modal sheetw" style="width:1100px">
+  <div class="sheetbar"><span style="font-weight:500">New risk assessment <span class="muted" style="font-weight:400">· Koolanga library</span></span><button class="btn ic" onclick="closeOv()"><i class="ti ti-x"></i></button></div>
+  <div style="padding:16px 24px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center">
+    <span class="tog" id="lt"><span class="on" data-k="ex">Excursions (11)</span><span data-k="home">Your home (6)</span></span>
+    <span class="srch"><i class="ti ti-search"></i>Search a place or activity</span>
+    <span class="muted" style="margin-left:auto"><i class="ti ti-info-circle"></i> You start from Koolanga's template and make it yours.</span>
+  </div>
+  <div class="libg" id="libg"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// [title, kind ex/home, icon, frequency, version, status, validUntil, daysLeft, pct, parents, action, href, filterKeys, why (only rows that need you)]
+// Needs you is no longer a separate block (Irene, 03/12/2026): those rows go first, with a coloured edge and the reason under the status.
+var R=[
+ ['TAFE Playgroup','ex','users-group','Every Monday','v1','exp','28/11/2026',-5,62,'4 of 5 signed','Renew','#renew','exp you',"Children can't go until you renew it"],
+ ['Perth Zoo','ex','paw','One-off · 12/12/2026','v1','draft','12/12/2026',9,50,'After approval','Continue','','work you','Must be approved before the trip'],
+ ['Water hazard','home','droplet','Your home','v2','due','15/12/2026',12,75,'5 of 5 signed','Start renewal','#renew','due you','Families are told when you start'],
+ ['Sleep and rest','home','bed','Your home','v1 → v2','renewing','20/12/2026',17,40,'Told 01/12','Continue renewal','#renew','due work'],
+ ['Digital devices','home','device-tablet','Your home','v1','changes','—',null,35,'Not needed','Open','','work you','Coordinator: "Add tablet supervision"'],
+ ['Landsdale Farm','ex','tractor','One-off · 19/12/2026','v1','coord','19/12/2026',16,71,'After approval','View','',''],
+ ['Joondalup Library','ex','books','Story time, every Wednesday','v1','active','02/09/2027',273,66,'3 of 5 signed','Remind 2','','act par you',"Ava and Emma can't go yet"],
+ ['Transport','home','car','Your home','v1','active','10/09/2027',281,64,'3 of 5 signed','View','','act par'],
+ ['Bathers Park','ex','trees','Every Tuesday and Thursday','v1','active','05/05/2027',153,90,'5 of 5 signed','View','','act'],
+ ['Residence environment','home','home','Your home','v2','active','14/03/2027',101,72,'Not needed','View','','act'],
+ ['Animals','home','paw','Your home','v2','active','02/08/2027',242,85,'Not needed','View','','act'],
+ ['AQWA','ex','fish','One-off · 28/11/2026','v1','finished','28/11/2026',null,58,'5 of 5 signed','View','',''] ];
+var ST={exp:['Expired','bad','alert-triangle'],draft:['Draft','mute','pencil'],due:['Renewal due','warn','clock'],renewing:['Renewing','acc','refresh'],changes:['Changes requested','bad','arrow-back-up'],coord:['With coordinator','acc','eye'],active:['Active','ok','circle-check'],finished:['Finished','mute','flag']};
+function meter(p){var c=p>=70?'var(--ok)':p>=40?'var(--warnfill)':'var(--badfill)';return '<span class="mt"><span class="mtb"><span style="width:'+p+'%;background:'+c+'"></span></span><b>'+p+'%</b></span>'}
+function valid(r){if(r[5]==='changes')return '<span class="muted">Not active yet</span>';if(r[5]==='finished')return '<span class="muted">Trip done '+r[6]+'</span>';if(r[5]==='draft'||r[5]==='coord')return '<span>Trip '+r[6]+'</span><div class="muted" style="font-size:12px">Needs approval before then</div>';
+ var d=r[7],col=d<0?'var(--bad)':d<=30?'var(--warn)':'var(--t3)',txt=d<0?'Expired '+(-d)+' days ago':d<=30?'In '+d+' days':'In '+Math.round(d/30)+' months';
+ var w=d<0?100:Math.max(4,Math.min(100,100-d/365*100));
+ return '<span>'+r[6]+'</span><div style="font-size:12px;color:'+col+'">'+txt+'</div><div class="tl"><span style="width:'+w+'%;background:'+(d<0?'var(--badfill)':d<=30?'var(--warnfill)':'#CFCBC1')+'"></span></div>'}
+function par(s){if(s.indexOf('of')>0){var a=s.split(' ');var full=a[0]===a[2];return '<span class="pl '+(full?'p-ok':'p-acc')+'"><i class="ti ti-signature"></i> '+s+'</span>'}return '<span class="muted">'+s+'</span>'}
+var f='';
+// Order inside each group: what needs you, then the rest, then finished trips
+function rk(r){return r[12].indexOf('you')>=0?0:r[5]==='finished'?2:1}
+function draw(){var h='<tr><th>Risk assessment</th><th>Status</th><th>Valid until</th><th>Personalised</th><th>Parents</th><th></th></tr>';
+ [['ex','Excursions'],['home','Your home']].forEach(function(g){var rows=R.filter(function(r){return r[1]===g[0]&&(!f||r[12].split(' ').indexOf(f)>=0)});if(!rows.length)return;
+  h+='<tr class="gr"><td colspan="6">'+g[1]+'</td></tr>';
+  rows.sort(function(a,b){return rk(a)-rk(b)});
+  rows.forEach(function(r){var s=ST[r[5]],you=r[12].indexOf('you')>=0,tone=r[5]==='exp'||r[5]==='changes'?'bad':r[5]==='active'?'acc':'warn';h+='<tr class="'+(r[5]==='finished'?'fin':you?'n'+tone[0]:'')+'"><td><span class="rn"><span class="pic '+(r[1]==='ex'?'ic-ex':'ic-home')+'" style="width:36px;height:36px"><i class="ti ti-'+r[2]+'" style="font-size:18px"></i></span><span><b>'+r[0]+'</b><span class="muted" style="font-size:12px">'+r[3]+' · '+r[4]+'</span></span></span></td><td><span class="pl p-'+s[1]+'"><i class="ti ti-'+s[2]+'"></i> '+s[0]+'</span>'+(you?'<div class="why" style="color:var(--'+(tone==='acc'?'t2':tone)+')">'+r[13]+'</div>':'')+'</td><td>'+valid(r)+'</td><td>'+meter(r[8])+'</td><td>'+par(r[9])+'</td><td style="text-align:right">'+(r[10].indexOf('Remind')===0?'<button class="btn pri" onclick="remind()"><i class="ti ti-send"></i> '+r[10]+'</button>':'<a class="btn'+(you?' pri':'')+'" href="koolanga-educator-ra.html'+r[11]+'">'+r[10]+'</a>')+'</td></tr>'})});
+ document.getElementById('tbl').innerHTML=h}
+document.querySelectorAll('.ct').forEach(function(c){c.onclick=function(){document.querySelectorAll('.ct').forEach(function(x){x.classList.remove('on')});c.classList.add('on');f=c.dataset.f;draw()}});
+var LIB={ex:[['trees','Bathers Park','One-off or regular',16,'High',23,1],['books','Joondalup Library','Regular',12,'Moderate',18,1],['fish','AQWA','One-off',17,'High',6,1],['paw','Perth Zoo','One-off',18,'High',7,1],['tractor','Landsdale Farm','One-off',17,'High',5,1],['building-store','Morley Shopping Centre','One-off or regular',13,'Moderate',6,0],['users-group','TAFE Playgroup','Regular',11,'Moderate',14,1],['school','Yanchep Primary School','Regular',14,'High',16,0],['bus','Bus or train trip','One-off',20,'High',4,0],['confetti','Community event','One-off',18,'High',3,0],['map-pin','Other place','One-off or regular',10,'Moderate',8,0]],
+ home:[['home','Residence environment','Every year',24,'High',41,'have'],['droplet','Water hazard','Every year',15,'Critical',41,'have'],['bed','Sleep and rest','Every year',14,'High',41,'have'],['device-tablet','Digital devices','Every year',11,'Moderate',38,'have'],['paw','Animals','Every year',12,'Moderate',29,'have'],['car','Transport','Every year',18,'High',33,'have']]};
+function lib(k){document.getElementById('libg').innerHTML=LIB[k].map(function(l){var have=l[6]==='have';
+ return '<div class="lc"><div style="display:flex;gap:12px;align-items:center"><span class="pic '+(k==='ex'?'ic-ex':'ic-home')+'" style="width:42px;height:42px"><i class="ti ti-'+l[0]+'" style="font-size:21px"></i></span><div style="flex:1"><div style="font-weight:500">'+l[1]+'</div><div class="muted" style="font-size:12px">'+l[2]+'</div></div></div>'
+ +'<div class="lcm"><span><i class="ti ti-list-details"></i> '+l[3]+' lines</span><span><i class="ti ti-alert-triangle"></i> Up to '+l[4]+'</span><span><i class="ti ti-users"></i> Used by '+l[5]+' educators</span>'+(k==='ex'||l[1]==='Water hazard'||l[1]==='Transport'?'<span><i class="ti ti-signature"></i> Parents sign</span>':'')+'</div>'
+ +(have?'<div class="lcf"><span class="pl p-ok"><i class="ti ti-check"></i> You have it</span><span class="muted" style="font-size:12px">One per home</span></div>':'<div class="lcf">'+(l[6]?'<span class="pl p-mute">You have '+l[6]+'</span>':'<span></span>')+'<a class="btn pri" href="koolanga-educator-ra.html">Make it yours</a></div>')+'</div>'}).join('');
+ document.querySelectorAll('#lt span').forEach(function(x){x.classList.toggle('on',x.dataset.k===k)})}
+document.getElementById('lt').onclick=function(e){var s=e.target.closest('span[data-k]');if(s)lib(s.dataset.k)};
+function openOv(id){document.getElementById(id).style.display='flex'}
+function closeOv(){document.querySelectorAll('.ov').forEach(function(o){o.style.display='none'})}
+function remind(){toast('Reminder sent to Tom Smith and Kate White.')}
+function toast(t){var e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none'},2600)}
+draw();lib('ex');
+if(location.hash==='#library')openOv('lib');
+</script>
+</body>
+</html>

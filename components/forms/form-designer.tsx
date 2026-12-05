@@ -1,0 +1,690 @@
+"use client";
+
+import { useState } from "react";
+import { ArrowDown, ArrowUp, Eye, GitBranch, Lock, Pencil, Plus, Trash2, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Panel } from "@/components/app-shell/page-parts";
+import { FormError, Notice, selectClass, textareaClass } from "@/components/app-shell/form-parts";
+import { Modal } from "@/components/app-shell/modal";
+import { useAction } from "@/components/app-shell/use-action";
+import { FormSheet } from "@/components/forms/form-sheet";
+import { cn } from "@/lib/utils";
+import type { DateFormat } from "@/lib/date-format";
+import { conditionAnswers } from "@/lib/forms/dates";
+import { discardDraft, publishDraft, saveDraft } from "@/lib/forms/design-actions";
+import {
+  FIELD_TYPES,
+  FIELD_TYPE_LABELS,
+  canBeCondition,
+  hasOptions,
+  type FieldDef,
+  type FieldType,
+  type FormContent,
+} from "@/lib/forms/types";
+
+// The designer of a form: the same for Irene (the base, the copies before they are published) and for a service (its
+// own copy). Changes stay in a draft until "Publish". The rules are checked on the server (lib/forms/content.ts); here
+// only what helps: system questions can't be removed or change type, published questions can't change type.
+
+type Option = { value: string; label: string };
+type Sel = { s: number; f: number } | null;
+
+const newKey = (prefix: string) => `${prefix}_${Math.random().toString(36).slice(2, 9)}`;
+const clone = (c: FormContent): FormContent => JSON.parse(JSON.stringify(c));
+
+export function FormDesigner({
+  id,
+  initial,
+  publishedContent,
+  hasDraft,
+  systemKeys,
+  alwaysRequired,
+  linked = {},
+  lockedTypes,
+  sectionsByRole,
+  roles,
+  sheetTitle,
+  serviceId,
+  dateFormat,
+  timeZone,
+  intro,
+}: {
+  id: string;
+  /** The draft if there is one, else what is published. */
+  initial: FormContent;
+  /** What is published now; null = never published. */
+  publishedContent: FormContent | null;
+  hasDraft: boolean;
+  systemKeys: string[];
+  alwaysRequired: string[];
+  /** System questions whose answers are other records of the owner: key -> kind (Car seat -> "Used in": vehicles). */
+  linked?: Record<string, string>;
+  /** Questions already published: their type can't change. */
+  lockedTypes: string[];
+  sectionsByRole: boolean;
+  /** The roles a section can be limited to (only if sectionsByRole). */
+  roles: Option[];
+  sheetTitle: string;
+  serviceId: string;
+  dateFormat: DateFormat;
+  timeZone: string;
+  intro: string;
+}) {
+  const [content, setContent] = useState<FormContent>(() => clone(initial));
+  const [saved, setSaved] = useState(() => JSON.stringify(initial));
+  const [sel, setSel] = useState<Sel>(null);
+  const [renaming, setRenaming] = useState<number | null>(null);
+  const [preview, setPreview] = useState(false);
+  const [confirmPublish, setConfirmPublish] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [previewRoles, setPreviewRoles] = useState<string[]>(roles.map((r) => r.value));
+  const { pending, error, setError, run } = useAction();
+
+  const published = publishedContent !== null;
+  const dirty = JSON.stringify(content) !== saved;
+  // Publish only what changes something: publishing the same design again only adds a version (Irene, 06/12/2026, the
+  // Other Adults base published twice by mistake). The server checks it too (publishDraft).
+  const unchanged = published && JSON.stringify(content) === JSON.stringify(publishedContent);
+  const system = new Set(systemKeys);
+  const locked = new Set(lockedTypes);
+  const all = content.sections.flatMap((s) => s.fields);
+  const field = sel ? content.sections[sel.s]?.fields[sel.f] : undefined;
+
+  /** Change the design: a copy, changed, put back. */
+  const change = (fn: (c: FormContent) => void) =>
+    setContent((c) => {
+      const next = clone(c);
+      fn(next);
+      return next;
+    });
+  const changeField = (fn: (f: FieldDef) => void) =>
+    sel && change((c) => fn(c.sections[sel.s].fields[sel.f]));
+
+  function addSection() {
+    change((c) => c.sections.push({ key: newKey("s"), title: "New section", fields: [] }));
+    setRenaming(content.sections.length);
+  }
+  function moveSection(i: number, by: -1 | 1) {
+    const j = i + by;
+    if (j < 0 || j >= content.sections.length) return;
+    change((c) => ([c.sections[i], c.sections[j]] = [c.sections[j], c.sections[i]]));
+    setSel(null);
+  }
+  function removeSection(i: number) {
+    const s = content.sections[i];
+    if (s.fields.some((f) => system.has(f.key))) {
+      setError(`"${s.title}" has questions the app needs: move them to another section first.`);
+      return;
+    }
+    if (content.sections.length === 1) {
+      setError("The form needs at least one section.");
+      return;
+    }
+    change((c) => c.sections.splice(i, 1));
+    setSel(null);
+  }
+  function addField(s: number) {
+    change((c) => c.sections[s].fields.push({ key: newKey("q"), label: "New question", type: "short_text" }));
+    setSel({ s, f: content.sections[s].fields.length });
+  }
+  function moveField(by: -1 | 1) {
+    if (!sel) return;
+    const fields = content.sections[sel.s].fields;
+    const j = sel.f + by;
+    if (j < 0 || j >= fields.length) return;
+    change((c) => {
+      const list = c.sections[sel.s].fields;
+      [list[sel.f], list[j]] = [list[j], list[sel.f]];
+    });
+    setSel({ s: sel.s, f: j });
+  }
+  function moveFieldTo(s: number) {
+    if (!sel || s === sel.s) return;
+    change((c) => {
+      const [f] = c.sections[sel.s].fields.splice(sel.f, 1);
+      c.sections[s].fields.push(f);
+    });
+    setSel({ s, f: content.sections[s].fields.length });
+  }
+  function removeField() {
+    if (!sel || !field || system.has(field.key)) return;
+    change((c) => {
+      c.sections[sel.s].fields.splice(sel.f, 1);
+      // A question that depended on it shows always from now on.
+      for (const sec of c.sections) for (const f of sec.fields) if (f.showIf?.field === field.key) delete f.showIf;
+    });
+    setSel(null);
+  }
+  function setType(type: FieldType) {
+    changeField((f) => {
+      f.type = type;
+      if (hasOptions(type) && !f.options?.length) {
+        f.options = [
+          { key: newKey("o"), label: "Option 1" },
+          { key: newKey("o"), label: "Option 2" },
+        ];
+      }
+      if (!hasOptions(type)) delete f.options;
+      if (type !== "date") delete f.expires;
+      if (type === "info") {
+        delete f.required;
+        delete f.inList;
+        delete f.help;
+      }
+    });
+  }
+
+  function save() {
+    run(
+      () => saveDraft(id, content),
+      (m) => {
+        setSaved(JSON.stringify(content));
+        setNotice(m);
+      },
+    );
+  }
+  function publish() {
+    run(
+      () => publishDraft(id, content),
+      (m) => {
+        setConfirmPublish(false);
+        setSaved(JSON.stringify(content));
+        setNotice(m);
+      },
+    );
+  }
+  function discard() {
+    run(
+      () => discardDraft(id),
+      (m) => {
+        if (publishedContent) {
+          setContent(clone(publishedContent));
+          setSaved(JSON.stringify(publishedContent));
+        }
+        setSel(null);
+        setNotice(m);
+      },
+    );
+  }
+
+  const conditions = all.filter((f) => f.key !== field?.key && canBeCondition(f.type));
+  const condTarget = field?.showIf ? all.find((f) => f.key === field.showIf?.field) : undefined;
+  const condAnswers = condTarget ? conditionAnswers(condTarget) : [];
+
+  if (preview) {
+    return (
+      <>
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          <Button type="button" variant="outline" onClick={() => setPreview(false)}>
+            Back to the design
+          </Button>
+          {sectionsByRole && (
+            <span className="ml-2 flex flex-wrap items-center gap-1.5 text-[13px] text-nq-ink2">
+              As a person with the roles:
+              {roles.map((r) => {
+                const on = previewRoles.includes(r.value);
+                return (
+                  <button
+                    key={r.value}
+                    type="button"
+                    onClick={() => setPreviewRoles(on ? previewRoles.filter((x) => x !== r.value) : [...previewRoles, r.value])}
+                    className={cn(
+                      "rounded-full border px-2.5 py-0.5 text-xs",
+                      on ? "border-nq-acc bg-nq-accbg text-nq-acc" : "border-nq-line text-nq-ink2",
+                    )}
+                  >
+                    {r.label}
+                  </button>
+                );
+              })}
+            </span>
+          )}
+        </div>
+        <FormSheet
+          kindKey=""
+          title={sheetTitle}
+          subtitle="Preview: fill it in to try it. Nothing is saved."
+          content={content}
+          answers={{}}
+          links={{}}
+          ctx={{ roles: previewRoles }}
+          serviceId={serviceId}
+          canEdit={false}
+          preview
+          startEditing
+          dateFormat={dateFormat}
+          timeZone={timeZone}
+        />
+      </>
+    );
+  }
+
+  return (
+    <>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <p className="mr-auto max-w-2xl text-[13px] text-nq-ink2">{intro}</p>
+        <Button type="button" variant="outline" onClick={() => setPreview(true)}>
+          <Eye className="size-4" strokeWidth={1.75} /> Preview
+        </Button>
+        {published && hasDraft && !dirty && (
+          <Button type="button" variant="outline" disabled={pending} onClick={discard}>
+            Discard draft
+          </Button>
+        )}
+        <Button type="button" variant="outline" disabled={pending || !dirty} onClick={save}>
+          Save draft
+        </Button>
+        <Button
+          type="button"
+          disabled={pending || unchanged}
+          title={unchanged ? "Nothing to publish: it is the same as what is published." : undefined}
+          onClick={() => setConfirmPublish(true)}
+        >
+          Publish
+        </Button>
+      </div>
+      <Notice message={notice} onClose={() => setNotice(null)} />
+      <div className="mb-3">
+        <FormError message={error} />
+      </div>
+
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <Panel className="px-0 py-2">
+          {content.sections.map((section, si) => (
+            <div key={section.key} className="border-b border-nq-line last:border-b-0">
+              <div className="flex items-center gap-2 bg-nq-page px-5 py-2">
+                <span className="flex size-5 items-center justify-center rounded-full bg-white text-xs text-nq-ink2">{si + 1}</span>
+                {renaming === si ? (
+                  <Input
+                    autoFocus
+                    value={section.title}
+                    onChange={(e) => change((c) => (c.sections[si].title = e.target.value))}
+                    onBlur={() => setRenaming(null)}
+                    onKeyDown={(e) => e.key === "Enter" && setRenaming(null)}
+                    className="h-7 max-w-xs bg-white"
+                    aria-label="Section title"
+                  />
+                ) : (
+                  <span className="font-medium">{section.title || "Untitled section"}</span>
+                )}
+                <span className="ml-auto flex items-center gap-0.5">
+                  <IconButton label="Rename section" onClick={() => setRenaming(si)} icon={Pencil} />
+                  <IconButton label="Move section up" onClick={() => moveSection(si, -1)} icon={ArrowUp} disabled={si === 0} />
+                  <IconButton
+                    label="Move section down"
+                    onClick={() => moveSection(si, 1)}
+                    icon={ArrowDown}
+                    disabled={si === content.sections.length - 1}
+                  />
+                  <IconButton label="Remove section" onClick={() => removeSection(si)} icon={Trash2} />
+                </span>
+              </div>
+              {sectionsByRole && (
+                <div className="flex flex-wrap items-center gap-1.5 px-5 pt-2 text-xs text-nq-ink3">
+                  Only for:
+                  {roles.map((r) => {
+                    const on = section.roles?.includes(r.value) ?? false;
+                    return (
+                      <button
+                        key={r.value}
+                        type="button"
+                        onClick={() =>
+                          change((c) => {
+                            const list = c.sections[si].roles ?? [];
+                            const next = on ? list.filter((x) => x !== r.value) : [...list, r.value];
+                            if (next.length) c.sections[si].roles = next;
+                            else delete c.sections[si].roles;
+                          })
+                        }
+                        className={cn(
+                          "rounded-full border px-2 py-0.5",
+                          on ? "border-nq-acc bg-nq-accbg text-nq-acc" : "border-nq-line text-nq-ink2 hover:bg-nq-hover",
+                        )}
+                      >
+                        {r.label}
+                      </button>
+                    );
+                  })}
+                  {!section.roles?.length && <span>everybody</span>}
+                </div>
+              )}
+              <ul className="py-1">
+                {section.fields.map((f, fi) => {
+                  const on = sel?.s === si && sel.f === fi;
+                  return (
+                    <li key={f.key}>
+                      <button
+                        type="button"
+                        onClick={() => setSel({ s: si, f: fi })}
+                        className={cn(
+                          "grid w-full grid-cols-[minmax(0,1fr)_130px_70px] items-center gap-3 px-5 py-2 text-left hover:bg-nq-hover",
+                          on && "bg-nq-accbg hover:bg-nq-accbg",
+                        )}
+                      >
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          <span className="truncate">{f.label || "Untitled question"}</span>
+                          {system.has(f.key) && (
+                            <Lock className="size-3.5 shrink-0 text-nq-ink3" strokeWidth={1.75} aria-label="The app needs this question" />
+                          )}
+                          {f.showIf && <GitBranch className="size-3.5 shrink-0 text-nq-ink3" strokeWidth={1.75} aria-label="Shows only if" />}
+                        </span>
+                        <span className="text-[13px] text-nq-ink3">{FIELD_TYPE_LABELS[f.type]}</span>
+                        <span className="text-xs text-nq-ink3">{f.required ? "Required" : ""}</span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              <div className="px-5 pb-3">
+                <Button type="button" variant="outline" size="sm" onClick={() => addField(si)}>
+                  <Plus className="size-4" strokeWidth={1.75} /> Add a question
+                </Button>
+              </div>
+            </div>
+          ))}
+          <div className="px-5 py-3">
+            <Button type="button" variant="outline" onClick={addSection}>
+              <Plus className="size-4" strokeWidth={1.75} /> Add a section
+            </Button>
+          </div>
+        </Panel>
+
+        <Panel className="space-y-4 lg:sticky lg:top-5">
+          {!field || !sel ? (
+            <p className="text-[13px] text-nq-ink3">Choose a question to change it.</p>
+          ) : (
+            <>
+              <div className="flex items-center gap-1">
+                <p className="mr-auto font-medium">Question</p>
+                <IconButton label="Move up" onClick={() => moveField(-1)} icon={ArrowUp} disabled={sel.f === 0} />
+                <IconButton
+                  label="Move down"
+                  onClick={() => moveField(1)}
+                  icon={ArrowDown}
+                  disabled={sel.f === content.sections[sel.s].fields.length - 1}
+                />
+                {!system.has(field.key) && <IconButton label="Remove question" onClick={removeField} icon={Trash2} />}
+                <IconButton label="Close" onClick={() => setSel(null)} icon={X} />
+              </div>
+              {system.has(field.key) && (
+                <p className="rounded-lg bg-nq-page px-3 py-2 text-xs text-nq-ink2">
+                  The app needs this question: it can be renamed and moved, not removed, and its type can&apos;t change.
+                </p>
+              )}
+              <Row label={field.type === "info" ? "Text to read" : "Question"} htmlFor="d-label">
+                {field.type === "info" ? (
+                  <textarea id="d-label" value={field.label} onChange={(e) => changeField((f) => (f.label = e.target.value))} className={textareaClass} />
+                ) : (
+                  <Input id="d-label" value={field.label} onChange={(e) => changeField((f) => (f.label = e.target.value))} />
+                )}
+              </Row>
+              {field.type !== "info" && (
+                <Row label="Help text (optional)" htmlFor="d-help">
+                  <Input
+                    id="d-help"
+                    value={field.help ?? ""}
+                    onChange={(e) => changeField((f) => (e.target.value ? (f.help = e.target.value) : delete f.help))}
+                  />
+                </Row>
+              )}
+              <Row label="Type" htmlFor="d-type">
+                <select
+                  id="d-type"
+                  value={field.type}
+                  disabled={system.has(field.key) || locked.has(field.key)}
+                  onChange={(e) => setType(e.target.value as FieldType)}
+                  className={selectClass}
+                >
+                  {FIELD_TYPES.map((t) => (
+                    <option key={t} value={t}>
+                      {FIELD_TYPE_LABELS[t]}
+                    </option>
+                  ))}
+                </select>
+                {locked.has(field.key) && !system.has(field.key) && (
+                  <p className="text-xs text-nq-ink3">Already published: its type can&apos;t change. Add a new question instead.</p>
+                )}
+              </Row>
+              {field.type !== "info" && (
+                <>
+                  <Toggle
+                    label="Required"
+                    on={Boolean(field.required) || alwaysRequired.includes(field.key)}
+                    disabled={alwaysRequired.includes(field.key)}
+                    onChange={(v) => changeField((f) => (v ? (f.required = true) : delete f.required))}
+                  />
+                  <Toggle
+                    label="Show in the list"
+                    on={Boolean(field.inList)}
+                    onChange={(v) => changeField((f) => (v ? (f.inList = true) : delete f.inList))}
+                  />
+                </>
+              )}
+              {field.type === "date" && (
+                // docs/base-transport.md point 4 (Irene, 05/12/2026): the list, the sheet, the paper and To do warn.
+                <Row label="Does it expire?" htmlFor="d-expires">
+                  <select
+                    id="d-expires"
+                    value={!field.expires ? "no" : field.expires.after ? "after" : "on"}
+                    onChange={(e) =>
+                      changeField((f) => {
+                        if (e.target.value === "no") delete f.expires;
+                        else if (e.target.value === "on") f.expires = {};
+                        else f.expires = { after: { n: 12, unit: "months" } };
+                      })
+                    }
+                    className={selectClass}
+                  >
+                    <option value="no">No</option>
+                    <option value="on">Yes, on this date</option>
+                    <option value="after">Yes, a time after this date</option>
+                  </select>
+                  {field.expires?.after && (
+                    <div className="flex items-center gap-1.5">
+                      <Input
+                        aria-label="How long"
+                        type="number"
+                        min={1}
+                        value={field.expires.after.n}
+                        onChange={(e) => changeField((f) => f.expires?.after && (f.expires.after.n = Number(e.target.value)))}
+                        className="h-8 w-20"
+                      />
+                      <select
+                        aria-label="Months or years"
+                        value={field.expires.after.unit}
+                        onChange={(e) =>
+                          changeField((f) => f.expires?.after && (f.expires.after.unit = e.target.value as "months" | "years"))
+                        }
+                        className={cn(selectClass, "w-32")}
+                      >
+                        <option value="months">months</option>
+                        <option value="years">years</option>
+                      </select>
+                      <span className="text-xs text-nq-ink3">after the date answered</span>
+                    </div>
+                  )}
+                  {field.expires && (
+                    <p className="text-xs text-nq-ink3">Orange 30 days before it expires, red once expired, and a row in To do.</p>
+                  )}
+                </Row>
+              )}
+              {hasOptions(field.type) && linked[field.key] && (
+                <Row label="Answers to choose from" htmlFor="d-linked">
+                  <p id="d-linked" className="text-xs text-nq-ink3">
+                    The app fills them: the {linked[field.key] === "vehicles" ? "active vehicles" : "active records"} of the
+                    same person.
+                  </p>
+                </Row>
+              )}
+              {hasOptions(field.type) && !linked[field.key] && (
+                <Row label="Answers to choose from" htmlFor="d-opt-0">
+                  <div className="space-y-1.5">
+                    {(field.options ?? []).map((o, oi) => (
+                      <div key={o.key} className="flex items-center gap-1">
+                        <Input
+                          id={`d-opt-${oi}`}
+                          value={o.label}
+                          onChange={(e) => changeField((f) => (f.options![oi].label = e.target.value))}
+                          className="h-8"
+                        />
+                        <IconButton
+                          label="Remove answer"
+                          icon={X}
+                          onClick={() => changeField((f) => f.options!.splice(oi, 1))}
+                        />
+                      </div>
+                    ))}
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => changeField((f) => (f.options = [...(f.options ?? []), { key: newKey("o"), label: "" }]))}
+                    >
+                      <Plus className="size-4" strokeWidth={1.75} /> Add an answer
+                    </Button>
+                  </div>
+                </Row>
+              )}
+              {conditions.length > 0 ? (
+                <Row label="Show only if" htmlFor="d-cond">
+                  <div className="flex gap-1.5">
+                    <select
+                      id="d-cond"
+                      value={field.showIf?.field ?? ""}
+                      onChange={(e) =>
+                        changeField((f) => {
+                          const target = all.find((x) => x.key === e.target.value);
+                          if (!target) delete f.showIf;
+                          else f.showIf = { field: target.key, equals: conditionAnswers(target)[0]?.key ?? "" };
+                        })
+                      }
+                      className={selectClass}
+                    >
+                      <option value="">Always show</option>
+                      {conditions.map((c) => (
+                        <option key={c.key} value={c.key}>
+                          {c.label}
+                        </option>
+                      ))}
+                    </select>
+                    {field.showIf && (
+                      <select
+                        aria-label="Answer"
+                        value={field.showIf.equals}
+                        onChange={(e) => changeField((f) => f.showIf && (f.showIf.equals = e.target.value))}
+                        className={cn(selectClass, "w-32")}
+                      >
+                        {condAnswers.map((a) => (
+                          <option key={a.key} value={a.key}>
+                            is {a.label}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                  </div>
+                </Row>
+              ) : null}
+              {content.sections.length > 1 && (
+                <Row label="Section" htmlFor="d-section">
+                  <select id="d-section" value={sel.s} onChange={(e) => moveFieldTo(Number(e.target.value))} className={selectClass}>
+                    {content.sections.map((s, i) => (
+                      <option key={s.key} value={i}>
+                        {i + 1}. {s.title}
+                      </option>
+                    ))}
+                  </select>
+                </Row>
+              )}
+              <p className="rounded-lg bg-nq-page px-3 py-2 text-xs text-nq-ink2">
+                Removing a question never deletes answers: they stay saved and stop showing.
+              </p>
+            </>
+          )}
+        </Panel>
+      </div>
+
+      <Modal open={confirmPublish} onClose={() => setConfirmPublish(false)} title="Publish this form?">
+        <div className="space-y-3">
+          <p className="text-sm text-nq-ink2">
+            {published
+              ? "The new version is used from now on. The answers already saved stay."
+              : "It is used from now on."}{" "}
+            Once a question is published, its type can&apos;t change.
+          </p>
+          <FormError message={error} />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setConfirmPublish(false)}>
+              Cancel
+            </Button>
+            <Button type="button" disabled={pending} onClick={publish}>
+              {pending ? "Publishing..." : "Publish"}
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    </>
+  );
+}
+
+function IconButton({
+  label,
+  icon: Icon,
+  onClick,
+  disabled,
+}: {
+  label: string;
+  icon: typeof Pencil;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      disabled={disabled}
+      className="rounded p-1 text-nq-ink3 hover:bg-white hover:text-nq-ink2 disabled:opacity-30"
+    >
+      <Icon className="size-4" strokeWidth={1.75} />
+    </button>
+  );
+}
+
+function Row({ label, htmlFor, children }: { label: string; htmlFor: string; children: React.ReactNode }) {
+  return (
+    <div className="space-y-1.5">
+      <label htmlFor={htmlFor} className="block text-[13px] text-nq-ink2">
+        {label}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+function Toggle({
+  label,
+  on,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  on: boolean;
+  disabled?: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  return (
+    <label className={cn("flex items-center justify-between text-[13px]", disabled && "opacity-60")}>
+      {label}
+      <input
+        type="checkbox"
+        checked={on}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.checked)}
+        className="size-4 accent-nq-acc"
+      />
+    </label>
+  );
+}
+

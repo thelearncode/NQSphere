@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koolanga – Educator home (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--okline:#C0DD97;--okfill:#639922;
+--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--badline:#F7C1C1}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);padding:20px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;color:var(--t2);white-space:nowrap;cursor:pointer}
+.nv:hover{background:#F1F0EC}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 40px;max-width:1240px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:26px}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 0}
+.icons{display:flex;gap:18px;align-items:center;color:var(--t2);font-size:22px}
+.me{width:34px;height:34px;border-radius:50%;background:#EDECE7;font-size:13px;display:flex;align-items:center;justify-content:center;color:var(--t1)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.lb{font-size:13px;color:var(--t2);margin:0 0 12px;display:flex;justify-content:space-between}
+.ch{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid var(--line2);cursor:pointer;color:var(--t2);background:#fff;font-size:14px;user-select:none}
+.ch .av{width:28px;height:28px;border-radius:50%;background:#EDECE7;display:flex;align-items:center;justify-content:center;font-size:12px}
+.ch.on{background:var(--okbg);color:var(--ok);border-color:var(--okline)}
+.ch.on .av{background:var(--okfill);color:#fff}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1.3fr;gap:16px;margin:18px 0}
+.task{display:flex;align-items:center;gap:14px}
+.task i{font-size:28px}
+.task .t{flex:1}
+.task p{margin:0}
+.btn{font:inherit;text-decoration:none;font-size:13px;padding:7px 16px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap}
+.btn:hover{background:#F1F0EC}
+.med{border-color:var(--badline)}
+.rw{display:grid;grid-template-columns:110px 1fr auto;align-items:center;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
+.rw:first-of-type{border-top:0}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;text-align:center}
+.muted{color:var(--t3);font-size:13px}
+.empty{text-align:center;color:var(--t2);padding:40px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>
+    <div class="nv on"><i class="ti ti-home"></i>Home</div>
+    <div class="sec">Care</div>
+    <div class="nv"><i class="ti ti-heart-rate-monitor"></i>Medical Conditions</div>
+    <div class="nv"><i class="ti ti-heart-handshake"></i>Support Plans</div>
+    <div class="nv"><i class="ti ti-clipboard-list"></i>Parent Requirements</div>
+    <div class="nv"><i class="ti ti-gavel"></i>Court Order</div>
+    <div class="nv"><i class="ti ti-pill"></i>Medication</div>
+    <div class="nv"><i class="ti ti-sun"></i>Daily Routine</div>
+    <div class="nv"><i class="ti ti-tools-kitchen-2"></i>Weekly Menu</div>
+    <div class="sec">Safety</div>
+    <div class="nv"><i class="ti ti-list-check"></i>Daily Checklist</div>
+    <div class="nv"><i class="ti ti-shield-check"></i>Risk Assessment</div>
+    <div class="nv"><i class="ti ti-route"></i>Emergency</div>
+    <div class="nv"><i class="ti ti-alert-triangle"></i>Incident</div>
+    <div class="sec">Master Data</div>
+    <div class="nv"><i class="ti ti-mood-kid"></i>Children</div>
+    <div class="nv"><i class="ti ti-users"></i>Parents</div>
+    <div class="nv"><i class="ti ti-paw"></i>Animals</div>
+    <div class="nv"><i class="ti ti-car"></i>Transport</div>
+    <div class="nv"><i class="ti ti-user-plus"></i>Other Adults</div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <div><h1>Good morning, Sarah</h1><p class="sub">Thursday 3 December</p></div>
+      <div class="icons"><i class="ti ti-bell"></i><i class="ti ti-message"></i><div class="me">SJ</div></div>
+    </div>
+    <p class="lb"><span>1. Who's here today</span><span id="cnt" class="muted"></span></p>
+    <div class="card">
+      <div id="kids" style="display:flex;flex-wrap:wrap;gap:10px"></div>
+    </div>
+    <div id="plan"></div>
+  </main>
+</div>
+<script>
+var K=[['Leo','LB'],['Mia','MC'],['Noah','NR'],['Ava','AS'],['Emma','EW'],['Jack','JT']];
+var here={Leo:1,Mia:1,Noah:1,Jack:1};
+var ALL=['Leo','Mia','Noah','Ava','Emma','Jack'];
+var O=[{n:'Walk to the local park',s:ALL,d:[]},{n:'Beach day',s:ALL,d:[]},{n:'Botanic gardens',s:ALL,d:[]},{n:'Playgroup at the community hall',s:ALL,d:[]},{n:'Bike track',s:ALL,d:[]},
+{n:'Library visit',s:['Noah','Ava','Jack'],d:[]},{n:'Swimming lessons',s:['Leo','Mia','Noah'],d:[]},{n:'Museum trip',s:['Leo','Noah','Jack'],d:[]},{n:'Zoo visit',s:['Mia','Jack'],d:[]},
+{n:'Farm excursion',s:['Leo','Noah','Ava','Jack'],d:['Mia']}];
+var MED={Leo:'Anaphylaxis: EpiPen',Mia:'Medication at 12:00',Noah:'Asthma: Ventolin',Jack:'Epilepsy: action plan',Ava:'Coeliac: gluten-free food',Emma:'Medication at 15:30'};
+function list(a){return a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+function draw(){
+  var kd=document.getElementById('kids');kd.innerHTML='';
+  K.forEach(function(k){var b=document.createElement('div');b.className='ch'+(here[k[0]]?' on':'');b.innerHTML='<span class="av">'+(here[k[0]]?'<i class="ti ti-check"></i>':k[1])+'</span>'+k[0];b.onclick=function(){if(here[k[0]])delete here[k[0]];else here[k[0]]=1;draw()};kd.appendChild(b)});
+  var p=Object.keys(here);document.getElementById('cnt').textContent=p.length+' of '+K.length+' here';
+  var pl=document.getElementById('plan');
+  if(!p.length){pl.innerHTML='<div class="card empty" style="margin-top:18px">Mark who is here to see today\'s plan.</div>';return}
+  var h='<p class="lb" style="margin:26px 0 12px"><span>2. Today</span></p><div class="grid3" style="margin-top:0">';
+  h+='<div class="card task"><i class="ti ti-list-check" style="color:var(--warn)"></i><div class="t"><p style="font-weight:500">Daily checklist</p><p style="color:var(--warn);font-size:13px">Not started</p></div><button class="btn">Start</button></div>';
+  h+='<div class="card task"><i class="ti ti-sun" style="color:var(--acc)"></i><div class="t"><p style="font-weight:500">Daily routine</p><p class="muted">'+p.length+' children today</p></div><button class="btn">Open</button></div>';
+  var m=p.filter(function(c){return MED[c]});
+  if(m.length){h+='<div class="card med"><p style="font-weight:500;margin:0 0 6px;color:var(--bad)"><i class="ti ti-heart-rate-monitor"></i> Medical needs today</p>';m.slice(0,4).forEach(function(c){h+='<p style="margin:3px 0"><span style="font-weight:500">'+c+'</span> <span style="color:var(--t2)">'+MED[c]+'</span></p>'});if(m.length>4)h+='<p style="margin:6px 0 0;color:var(--acc);font-size:13px">+'+(m.length-4)+' more <i class="ti ti-arrow-right"></i></p>';h+='</div>'}
+  else h+='<div class="card med"><p style="font-weight:500;margin:0;color:var(--t2)">No medical needs today</p></div>';
+  h+='</div><p class="lb" style="margin:26px 0 12px"><span>3. Outings today</span></p><div class="card">';
+  function rank(o){return p.some(function(c){return o.d.indexOf(c)>=0})?0:p.some(function(c){return o.s.indexOf(c)<0})?1:2}
+  O.slice().sort(function(a,b){return rank(a)-rank(b)}).forEach(function(o){var dec=p.filter(function(c){return o.d.indexOf(c)>=0});var miss=p.filter(function(c){return o.s.indexOf(c)<0&&o.d.indexOf(c)<0});
+    var tag,txt,btn;
+    if(dec.length){tag='<span class="pl" style="background:var(--badbg);color:var(--bad)">Can\'t go</span>';txt=list(dec)+(dec.length>1?'\'s parents':'\'s parent')+' said no';btn='View'}
+    else if(miss.length){tag='<span class="pl" style="background:var(--warnbg);color:var(--warn)">Can\'t go</span>';txt=list(miss)+(miss.length>1?' have':' has')+' no signed form';btn='Ask parents'}
+    else{tag='<span class="pl" style="background:var(--okbg);color:var(--ok)">Ready</span>';txt='All '+p.length+' children signed';btn='Go'}
+    h+='<div class="rw">'+tag+'<div><div>'+o.n+'</div><div class="muted">'+txt+'</div></div><button class="btn">'+btn+'</button></div>'});
+  pl.innerHTML=h+'</div>';
+}
+draw();
+</script>
+</body>
+</html>

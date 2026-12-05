@@ -1,0 +1,608 @@
+"use client";
+
+import { useState } from "react";
+import { Camera, FileText, Paperclip, Pencil, Printer, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { AddressFields, emptyAddress, type AddressValue } from "@/components/address-fields";
+import { FormError, Notice, textareaClass } from "@/components/app-shell/form-parts";
+import { useAction } from "@/components/app-shell/use-action";
+import { cn } from "@/lib/utils";
+import { formatDate, type DateFormat } from "@/lib/date-format";
+import { createClient } from "@/lib/supabase/client";
+import { createRecord, saveAnswers } from "@/lib/forms/answer-actions";
+import { printHtml } from "@/lib/forms/print-html";
+import { printDocument } from "@/components/forms/print-document";
+import { answerText, sectionShows, visibleKeys } from "@/lib/forms/answers";
+import { expiryAfterText, expiryOf, expiryState, expiryText, localToday } from "@/lib/forms/dates";
+import {
+  FILE_ACCEPT,
+  FILES_BUCKET,
+  MAX_FILE_BYTES,
+  MAX_FILES_PER_FIELD,
+  PHOTO_ACCEPT,
+  PHOTO_TYPES,
+  type AnswerValue,
+  type Answers,
+  type FieldDef,
+  type FileAnswer,
+  type FormContent,
+  type FormContext,
+} from "@/lib/forms/types";
+
+// THE sheet of every form (docs/base-formularios.md): it draws any design, to read or to fill in. Used by every master
+// (The Team, My Home, Animals...) and by the preview of the designer. What can be saved is checked again on the server
+// (lib/forms/answer-actions.ts): this screen only helps.
+
+type Draft = Record<string, unknown>;
+
+export type FormSheetProps = {
+  kindKey: string;
+  /** The record (the person, the educator of the home...). Missing in the preview of the designer. */
+  recordId?: string;
+  title: string;
+  subtitle?: string;
+  content: FormContent;
+  answers: Answers;
+  /** path -> link to see a file. */
+  links: Record<string, string>;
+  ctx: FormContext;
+  serviceId: string;
+  canEdit: boolean;
+  dateFormat: DateFormat;
+  timeZone: string;
+  /** The designer: fill it in to try it, nothing is saved or uploaded. */
+  preview?: boolean;
+  /** Open in edit mode (a record never saved, or the preview). */
+  startEditing?: boolean;
+  /** A line under the title: who last changed it, or that it is still empty. */
+  note?: string;
+  /** For the printed sheet: the service, and lines under the title (who it is about...). */
+  serviceName?: string;
+  printLines?: [string, string][];
+  /**
+   * No Print button of its own: the page already prints it, with others (the file of a person on The Team, where the
+   * button at the top lets one choose what goes on paper; Irene, 05/12/2026).
+   */
+  noPrint?: boolean;
+  /** The Save button (lists with approval: "Save and send for approval" or "Save and approve"). */
+  saveLabel?: string;
+  /** Above the sheet: the approval strip of a list with approval (components/forms/record-approval.tsx). */
+  top?: React.ReactNode;
+  /** A new record of a list (an animal...): Save creates it for this person. */
+  createFor?: string;
+  /** After a save that worked (a window closes). */
+  onSaved?: (message: string) => void;
+  /** Cancel while editing (a window of a new record closes). */
+  onCancel?: () => void;
+};
+
+export function FormSheet(props: FormSheetProps) {
+  const { content, answers, canEdit, preview } = props;
+  // A preview with no roles given shows the sections of every role.
+  const ctx =
+    preview && !props.ctx.roles ? { roles: [...new Set(content.sections.flatMap((s) => s.roles ?? []))] } : props.ctx;
+  const [editing, setEditing] = useState(Boolean(props.startEditing && (canEdit || preview)));
+  const [draft, setDraft] = useState<Draft>(answers);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(0);
+  // Photos uploaded in this edit: shown from the computer until the record is saved and read again.
+  const [local, setLocal] = useState<Record<string, string>>({});
+  const links = { ...props.links, ...local };
+  const { pending, error, setError, run } = useAction();
+
+  const values = editing ? draft : answers;
+  const shown = visibleKeys(content, values as Answers, ctx);
+  const sections = content.sections
+    .filter((s) => sectionShows(s, ctx))
+    .map((s) => ({ ...s, fields: s.fields.filter((f) => shown.has(f.key)) }))
+    .filter((s) => s.fields.length > 0);
+
+  const set = (key: string, value: unknown) => setDraft((d) => ({ ...d, [key]: value }));
+
+  function save() {
+    if (preview) {
+      setNotice("This is a preview: nothing is saved.");
+      return;
+    }
+    const recordId = props.recordId;
+    const createFor = props.createFor;
+    if (!recordId && !createFor) return;
+    run(
+      () => (recordId ? saveAnswers(props.kindKey, recordId, draft) : createRecord(props.kindKey, createFor!, draft)),
+      (message) => {
+        setNotice(message);
+        setEditing(false);
+        props.onSaved?.(message);
+      },
+    );
+  }
+
+  function cancel() {
+    setDraft(answers);
+    setError(null);
+    setEditing(false);
+    props.onCancel?.();
+  }
+
+  function print() {
+    printDocument(
+      printHtml({
+        title: props.title,
+        serviceName: props.serviceName,
+        lines: [...(props.printLines ?? []), ["Printed", formatDate(new Date(), props.dateFormat, props.timeZone)]],
+        content,
+        answers: values as Answers,
+        links,
+        ctx,
+        dateFormat: props.dateFormat,
+        timeZone: props.timeZone,
+      }),
+    );
+  }
+
+  async function upload(field: FieldDef, files: FileList | null) {
+    if (!files?.length) return;
+    const current = Array.isArray(draft[field.key]) ? (draft[field.key] as FileAnswer[]) : [];
+    if (current.length + files.length > MAX_FILES_PER_FIELD) {
+      setError(`"${field.label}": at most ${MAX_FILES_PER_FIELD} files.`);
+      return;
+    }
+    const photos = field.type === "photos";
+    const notPhoto = photos ? [...files].find((f) => !PHOTO_TYPES.includes(f.type)) : undefined;
+    if (notPhoto) {
+      setError(`"${notPhoto.name}" is not a photo (JPEG, PNG or WebP).`);
+      return;
+    }
+    const tooBig = [...files].find((f) => f.size > MAX_FILE_BYTES);
+    if (tooBig) {
+      setError(`"${tooBig.name}" is too big (at most ${MAX_FILE_BYTES / 1024 / 1024} MB).`);
+      return;
+    }
+    setError(null);
+    setUploading((n) => n + 1);
+    const supabase = createClient();
+    const added: FileAnswer[] = [];
+    for (const file of files) {
+      const name = file.name.replace(/[^A-Za-z0-9._-]+/g, "_").slice(-100) || "file";
+      const path = `${props.serviceId}/${props.kindKey}/${crypto.randomUUID()}/${name}`;
+      const { error: upError } = await supabase.storage
+        .from(FILES_BUCKET)
+        .upload(path, file, { contentType: file.type || undefined, upsert: false });
+      if (upError) {
+        setError(`"${file.name}" could not be uploaded: ${upError.message}`);
+        break;
+      }
+      added.push({ path, name: file.name.slice(0, 200), size: file.size, type: file.type });
+      if (photos) {
+        const url = URL.createObjectURL(file);
+        setLocal((l) => ({ ...l, [path]: url }));
+      }
+    }
+    setUploading((n) => n - 1);
+    if (added.length) setDraft((d) => ({ ...d, [field.key]: [...current, ...added] }));
+  }
+
+  return (
+    <div>
+      <Notice message={notice} onClose={() => setNotice(null)} />
+      {props.top}
+      <div className="overflow-hidden rounded-[14px] border border-nq-line bg-white">
+        <div className="flex items-start gap-3 border-b border-nq-line px-6 py-4">
+          <div className="min-w-0 flex-1">
+            <h2 className="text-lg font-medium">{props.title}</h2>
+            {props.subtitle && <p className="text-[13px] text-nq-ink2">{props.subtitle}</p>}
+            {props.note && <p className="mt-0.5 text-xs text-nq-ink3">{props.note}</p>}
+          </div>
+          <div className="flex shrink-0 gap-2">
+            {!editing && !props.noPrint && (
+              <Button type="button" variant="outline" size="sm" onClick={print}>
+                <Printer className="size-4" strokeWidth={1.75} /> Print / Download PDF
+              </Button>
+            )}
+            {!editing && (canEdit || preview) && (
+              <Button type="button" size="sm" onClick={() => setEditing(true)}>
+                <Pencil className="size-4" strokeWidth={1.75} /> Edit
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {sections.length === 0 && <p className="px-6 py-5 text-sm text-nq-ink3">This form has no questions for this person.</p>}
+
+        {sections.map((section, index) => {
+          return (
+            <section key={section.key} className="break-inside-avoid-page">
+              <h3 className="bg-nq-page px-6 py-2 text-[13px] font-medium text-nq-ink2">
+                {index + 1}. {section.title}
+              </h3>
+              <div className="grid gap-x-6 gap-y-4 px-6 py-4 sm:grid-cols-2">
+                {section.fields.map((field) =>
+                  editing ? (
+                    <FieldInput
+                      key={field.key}
+                      field={field}
+                      value={draft[field.key]}
+                      onChange={(v) => set(field.key, v)}
+                      onUpload={(files) => upload(field, files)}
+                      uploadsOff={Boolean(preview)}
+                      links={links}
+                    />
+                  ) : (
+                    <FieldView
+                      key={field.key}
+                      field={field}
+                      value={answers[field.key]}
+                      links={links}
+                      dateFormat={props.dateFormat}
+                      timeZone={props.timeZone}
+                    />
+                  ),
+                )}
+              </div>
+            </section>
+          );
+        })}
+
+        {editing && (
+          <div className="space-y-3 border-t border-nq-line px-6 py-4">
+            <FormError message={error} />
+            <div className="flex items-center justify-end gap-2">
+              {uploading > 0 && <span className="mr-auto text-xs text-nq-ink3">Uploading...</span>}
+              <Button type="button" variant="outline" disabled={pending} onClick={cancel}>
+                Cancel
+              </Button>
+              <Button type="button" disabled={pending || uploading > 0} onClick={save}>
+                {pending ? "Saving..." : (props.saveLabel ?? "Save")}
+              </Button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const wide = (field: FieldDef) =>
+  field.type === "long_text" || field.type === "address" || field.type === "files" || field.type === "photos" ||
+  field.type === "info" ||
+  field.type === "choices" || (field.type === "choice" && (field.options?.length ?? 0) > 3);
+
+function Label({ field, htmlFor }: { field: FieldDef; htmlFor?: string }) {
+  return (
+    <label htmlFor={htmlFor} className="block text-[13px] text-nq-ink2">
+      {field.label}
+      {field.required && <span className="text-nq-bad"> *</span>}
+    </label>
+  );
+}
+
+function FieldView({
+  field,
+  value,
+  links,
+  dateFormat,
+  timeZone,
+}: {
+  field: FieldDef;
+  value: AnswerValue | undefined;
+  links: Record<string, string>;
+  dateFormat: DateFormat;
+  timeZone: string;
+}) {
+  if (field.type === "info") {
+    return <p className="whitespace-pre-line text-[13px] text-nq-ink2 sm:col-span-2">{field.label}</p>;
+  }
+  if (field.type === "agree") {
+    const on = value === "yes";
+    return (
+      <p className="flex items-start gap-2.5 text-sm sm:col-span-2">
+        <span
+          className={cn(
+            "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border text-[11px]",
+            on ? "border-nq-acc bg-nq-acc text-white" : "border-nq-line2",
+          )}
+        >
+          {on ? "✓" : ""}
+        </span>
+        <span className={on ? "" : "text-nq-ink3"}>{field.label}</span>
+      </p>
+    );
+  }
+  let shown: React.ReactNode = answerText(field, value) || <span className="text-nq-ink3">—</span>;
+  if (field.type === "date" && typeof value === "string" && value) {
+    shown = formatDate(value, dateFormat, timeZone);
+    // A date that expires (lib/forms/dates.ts): when, and orange or red as it comes near or passes.
+    const expiry = expiryOf(field, value);
+    if (expiry) {
+      const st = expiryState(expiry, localToday());
+      shown = (
+        <>
+          {shown}
+          {field.expires?.after && <span className="text-nq-ink3"> · expires {formatDate(expiry, dateFormat, timeZone)}</span>}
+          {st.state !== "ok" && (
+            <span className={cn("ml-1.5 text-[13px] font-medium", st.state === "expired" ? "text-nq-bad" : "text-nq-warn")}>
+              {expiryText(st)}
+            </span>
+          )}
+        </>
+      );
+    }
+  }
+  if (field.type === "photos" && Array.isArray(value) && value.length) {
+    shown = <PhotoRow files={value as FileAnswer[]} links={links} />;
+  }
+  if (field.type === "files" && Array.isArray(value) && value.length) {
+    shown = (
+      <ul className="space-y-1">
+        {(value as FileAnswer[]).map((f) => (
+          <li key={f.path} className="flex items-center gap-1.5">
+            <FileText className="size-4 shrink-0 text-nq-ink3" strokeWidth={1.75} />
+            {links[f.path] ? (
+              <a href={links[f.path]} target="_blank" rel="noreferrer" className="text-nq-acc hover:underline">
+                {f.name}
+              </a>
+            ) : (
+              f.name
+            )}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  return (
+    <div className={cn("min-w-0", wide(field) && "sm:col-span-2")}>
+      <Label field={field} />
+      <div className={cn("mt-1 break-words", field.type === "long_text" && "whitespace-pre-line")}>{shown}</div>
+    </div>
+  );
+}
+
+const pillClass = (on: boolean) =>
+  cn(
+    "rounded-full border px-3 py-1 text-[13px] transition-colors",
+    on ? "border-nq-acc bg-nq-accbg text-nq-acc" : "border-nq-line bg-white text-nq-ink2 hover:bg-nq-hover",
+  );
+
+function FieldInput({
+  field,
+  value,
+  onChange,
+  onUpload,
+  uploadsOff,
+  links,
+}: {
+  field: FieldDef;
+  value: unknown;
+  onChange: (value: unknown) => void;
+  onUpload: (files: FileList | null) => void;
+  uploadsOff: boolean;
+  links: Record<string, string>;
+}) {
+  const id = `q-${field.key}`;
+  const text = typeof value === "string" || typeof value === "number" ? String(value) : "";
+  let control: React.ReactNode;
+
+  switch (field.type) {
+    case "info":
+      return <p className="whitespace-pre-line rounded-lg bg-nq-page px-3 py-2 text-[13px] text-nq-ink2 sm:col-span-2">{field.label}</p>;
+    case "agree":
+      // The sentence is the question: one box to tick, the whole width.
+      return (
+        <label className="flex cursor-pointer items-start gap-2.5 text-sm sm:col-span-2">
+          <input
+            id={id}
+            type="checkbox"
+            checked={value === "yes"}
+            onChange={(e) => onChange(e.target.checked ? "yes" : "")}
+            className="mt-0.5 size-4 shrink-0 cursor-pointer accent-nq-acc"
+          />
+          <span>
+            {field.label}
+            {field.required && <span className="text-nq-bad"> *</span>}
+            {field.help && <span className="block text-xs text-nq-ink3">{field.help}</span>}
+          </span>
+        </label>
+      );
+    case "long_text":
+      control = <textarea id={id} value={text} onChange={(e) => onChange(e.target.value)} className={textareaClass} />;
+      break;
+    case "yes_no":
+    case "choice": {
+      const options = field.type === "yes_no" ? [{ key: "yes", label: "Yes" }, { key: "no", label: "No" }] : field.options ?? [];
+      control = (
+        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={field.label}>
+          {options.map((o) => (
+            <button
+              key={o.key}
+              type="button"
+              role="radio"
+              aria-checked={value === o.key}
+              className={pillClass(value === o.key)}
+              // Click again to leave it unanswered.
+              onClick={() => onChange(value === o.key ? "" : o.key)}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      );
+      break;
+    }
+    case "choices": {
+      const picked = Array.isArray(value) ? (value as string[]) : [];
+      control = (
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={field.label}>
+          {(field.options ?? []).map((o) => {
+            const on = picked.includes(o.key);
+            return (
+              <button
+                key={o.key}
+                type="button"
+                role="checkbox"
+                aria-checked={on}
+                className={pillClass(on)}
+                onClick={() => onChange(on ? picked.filter((k) => k !== o.key) : [...picked, o.key])}
+              >
+                {o.label}
+              </button>
+            );
+          })}
+        </div>
+      );
+      break;
+    }
+    case "address": {
+      const a = typeof value === "object" && value !== null && !Array.isArray(value) ? (value as AddressValue) : emptyAddress;
+      control = <AddressFields idPrefix={id} value={{ ...emptyAddress, ...a }} onChange={onChange} />;
+      break;
+    }
+    case "photos": {
+      const files = Array.isArray(value) ? (value as FileAnswer[]) : [];
+      control = (
+        <div className="space-y-1.5">
+          <PhotoRow files={files} links={links} onRemove={(path) => onChange(files.filter((x) => x.path !== path))} />
+          <label
+            className={cn(
+              "inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-dashed border-nq-line2 px-3 py-1.5 text-[13px] text-nq-ink2 hover:bg-nq-hover",
+              uploadsOff && "pointer-events-none opacity-60",
+            )}
+          >
+            <Camera className="size-4" strokeWidth={1.75} />
+            {uploadsOff ? "Add photos (not in the preview)" : "Add photos"}
+            <input
+              id={id}
+              type="file"
+              multiple
+              accept={PHOTO_ACCEPT}
+              disabled={uploadsOff}
+              className="sr-only"
+              onChange={(e) => {
+                onUpload(e.target.files);
+                e.target.value = "";
+              }}
+            />
+          </label>
+          <p className="text-xs text-nq-ink3">JPEG, PNG or WebP, up to {MAX_FILE_BYTES / 1024 / 1024} MB each.</p>
+        </div>
+      );
+      break;
+    }
+    case "files": {
+      const files = Array.isArray(value) ? (value as FileAnswer[]) : [];
+      control = (
+        <div className="space-y-1.5">
+          {files.map((f) => (
+            <div key={f.path} className="flex items-center gap-1.5 text-[13px]">
+              <FileText className="size-4 shrink-0 text-nq-ink3" strokeWidth={1.75} />
+              <span className="min-w-0 flex-1 truncate">{f.name}</span>
+              <button
+                type="button"
+                aria-label={`Remove ${f.name}`}
+                onClick={() => onChange(files.filter((x) => x.path !== f.path))}
+                className="rounded p-0.5 text-nq-ink3 hover:bg-nq-hover hover:text-nq-ink2"
+              >
+                <X className="size-4" strokeWidth={1.75} />
+              </button>
+            </div>
+          ))}
+          <label
+            className={cn(
+              "inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-dashed border-nq-line2 px-3 py-1.5 text-[13px] text-nq-ink2 hover:bg-nq-hover",
+              uploadsOff && "pointer-events-none opacity-60",
+            )}
+          >
+            <Paperclip className="size-4" strokeWidth={1.75} />
+            {uploadsOff ? "Upload files (not in the preview)" : "Upload files"}
+            <input
+              id={id}
+              type="file"
+              multiple
+              accept={FILE_ACCEPT}
+              disabled={uploadsOff}
+              className="sr-only"
+              onChange={(e) => {
+                onUpload(e.target.files);
+                e.target.value = "";
+              }}
+            />
+          </label>
+          <p className="text-xs text-nq-ink3">PDF or image, up to {MAX_FILE_BYTES / 1024 / 1024} MB each.</p>
+        </div>
+      );
+      break;
+    }
+    default: {
+      const type = { number: "number", date: "date", phone: "tel", email: "email" }[field.type as string] ?? "text";
+      control = (
+        <Input
+          id={id}
+          type={type}
+          value={text}
+          inputMode={field.type === "number" ? "decimal" : undefined}
+          onChange={(e) => onChange(e.target.value)}
+          className="bg-white"
+        />
+      );
+    }
+  }
+
+  return (
+    <div className={cn("min-w-0 space-y-1.5", wide(field) && "sm:col-span-2")}>
+      <Label field={field} htmlFor={field.type === "yes_no" || field.type === "choice" || field.type === "choices" ? undefined : id} />
+      {control}
+      {field.help && <p className="text-xs text-nq-ink3">{field.help}</p>}
+      {field.expires?.after && <p className="text-xs text-nq-ink3">Expires {expiryAfterText(field.expires)} after this date.</p>}
+    </div>
+  );
+}
+
+
+/** The photos of a question, as pictures (a click opens the photo). With onRemove, each one has a cross. */
+function PhotoRow({
+  files,
+  links,
+  onRemove,
+}: {
+  files: FileAnswer[];
+  links: Record<string, string>;
+  onRemove?: (path: string) => void;
+}) {
+  if (files.length === 0) return null;
+  return (
+    <div className="flex flex-wrap gap-2.5">
+      {files.map((f) => {
+        const src = links[f.path];
+        const picture = src ? (
+          // eslint-disable-next-line @next/next/no-img-element -- a private photo behind a link that expires
+          <img src={src} alt={f.name} className="size-24 rounded-lg border border-nq-line object-cover" />
+        ) : (
+          <span className="flex size-24 items-center justify-center rounded-lg border border-nq-line bg-nq-page px-1 text-center text-[11px] text-nq-ink3">
+            {f.name}
+          </span>
+        );
+        return (
+          <span key={f.path} className="relative">
+            {src && !onRemove ? (
+              <a href={src} target="_blank" rel="noreferrer" title={f.name}>
+                {picture}
+              </a>
+            ) : (
+              picture
+            )}
+            {onRemove && (
+              <button
+                type="button"
+                aria-label={`Remove ${f.name}`}
+                onClick={() => onRemove(f.path)}
+                className="absolute -right-1.5 -top-1.5 rounded-full border border-nq-line bg-white p-0.5 text-nq-ink3 shadow-sm hover:text-nq-ink2"
+              >
+                <X className="size-3.5" strokeWidth={2} />
+              </button>
+            )}
+          </span>
+        );
+      })}
+    </div>
+  );
+}

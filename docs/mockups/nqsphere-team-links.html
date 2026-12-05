@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NQSphere – Who works with whom (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;font-weight:500}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2)}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 32px;min-width:0}
+.back{font-size:13px;color:var(--t3);display:inline-flex;align-items:center;gap:4px;margin-bottom:8px}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 22px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line2);margin-bottom:16px}
+.tabs a{padding:9px 14px;color:var(--t2);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.tabs a.on{color:var(--t1);border-color:var(--t1);font-weight:500}
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+.search{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px 7px 32px;width:240px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A8984' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 10px center no-repeat}
+.chip{border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;background:#fff;user-select:none}
+.chip.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.chip .c{opacity:.7;margin-left:4px}
+.count{margin-left:auto;color:var(--t3);font-size:13px}
+.wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto;max-height:calc(100vh - 260px)}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:max-content;min-width:100%}
+th,td{border-bottom:1px solid var(--line);padding:0;background:#fff}
+thead th{position:sticky;top:0;z-index:2;background:#FAFAF8;border-bottom:1px solid var(--line2);font-weight:500;color:var(--t2);vertical-align:bottom}
+.name{position:sticky;left:0;z-index:1;width:250px;min-width:250px;padding:9px 14px;text-align:left;border-right:1px solid var(--line)}
+thead .name{z-index:3}
+.col{width:96px;min-width:96px;text-align:center;padding:10px 6px 8px}
+.col .who{display:block;font-size:12.5px;color:var(--t1);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.col .n{display:block;font-size:11px;color:var(--t3);font-weight:400;margin:2px 0 6px}
+.col .all,.ra{font-size:11px;color:var(--acc);cursor:pointer;font-weight:400}
+.col .all:hover,.ra:hover{text-decoration:underline}
+.col .sep,.rs{color:var(--line2);margin:0 3px;font-size:11px}
+.racts{display:flex;align-items:center;white-space:nowrap;margin-left:8px}
+.name{width:330px;min-width:330px}
+td.cell{text-align:center;cursor:pointer}
+td.cell:hover{background:#F3F7FC}
+td.cell input{width:16px;height:16px;accent-color:var(--acc);cursor:pointer;pointer-events:none}
+tr:hover td{background:#FAFAF8}
+tr:hover td.cell:hover{background:#EEF4FB}
+.ed{display:flex;align-items:center;gap:10px}
+.ed small{display:block;color:var(--t3);font-size:12px}
+.warn{font-size:11px;padding:2px 8px;border-radius:7px;background:var(--warnbg);color:var(--warn);margin-left:auto;white-space:nowrap}
+.cnt{margin-left:auto;font-size:12px;color:var(--t3)}
+.av{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;background:var(--accbg);color:var(--acc);flex:none}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--t1);color:#fff;padding:9px 16px;border-radius:9px;font-size:13px;opacity:0;transition:opacity .2s;display:flex;gap:12px;align-items:center}
+.toast.show{opacity:1}
+.toast a{color:#9CC7F2;cursor:pointer}
+.note{background:var(--hl);border:1px solid #F0DC9A;border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--t2);margin-bottom:18px;max-width:900px}
+.note b{color:var(--t1);font-weight:500}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo"><i class="ti ti-sphere"></i></span>Koolanga</div>
+    <div class="nv"><i class="ti ti-home"></i>Home</div>
+    <div class="nv"><i class="ti ti-checklist"></i>To do</div>
+    <div class="sec">Master Data</div>
+    <div class="nv on"><i class="ti ti-users"></i>The Team</div>
+    <div class="nv"><i class="ti ti-mood-kid"></i>Children</div>
+    <div class="nv"><i class="ti ti-users-group"></i>Parents</div>
+    <div class="nv"><i class="ti ti-home-2"></i>My Home</div>
+  </aside>
+
+  <main class="main">
+    <div class="note"><b>Mockup (Option).</b> Opens from The Team with the button "Who works with whom" (instead of the window "Assign"). Tick or untick a box: it saves at once. "All shown" / "None" in a column ticks or unticks that coordinator for every educator in the list as it is filtered. "All" / "None" in a row does the same for one educator with every coordinator. Sample: 10 coordinators, 100 educators, 8 assistants.</div>
+
+    <span class="back"><i class="ti ti-chevron-left"></i>The Team</span>
+    <h1>Who works with whom</h1>
+    <p class="sub">Each row is an educator. Tick who works with her.</p>
+
+    <div class="tabs">
+      <a data-tab="coordinator" class="on">Coordinators</a>
+      <a data-tab="assistant">Assistants</a>
+    </div>
+
+    <div class="bar">
+      <input id="q" class="search" placeholder="Search educator or suburb">
+      <span class="chip on" data-f="all">All educators</span>
+      <span class="chip" data-f="none">Without a <span class="kind">coordinator</span> <span class="c" id="nNone"></span></span>
+      <select id="of" class="chip" style="padding:5px 8px"></select>
+      <span class="count" id="count"></span>
+    </div>
+
+    <div class="wrap"><table id="t"></table></div>
+  </main>
+</div>
+<div class="toast" id="toast"><span id="toastText"></span><a id="undo">Undo</a></div>
+
+<script>
+const first=["Adriana","Bella","Chloe","Dana","Ella","Fatima","Grace","Hana","Isla","Jade","Kira","Lena","Maya","Nora","Olivia","Priya","Quinn","Rosa","Sara","Tara"];
+const last=["Wood","Lee","Nguyen","Smith","Khan","Brown","Patel","Jones","Kelly","Murray"];
+const suburbs=["Bunbury","Mandurah","Rockingham","Joondalup","Midland","Armadale","Fremantle","Busselton"];
+const educators=[];for(let i=0;i<100;i++)educators.push({id:"e"+i,name:first[i%20]+" "+last[Math.floor(i/10)%10],suburb:suburbs[i%8]});
+const people={coordinator:["Helen Clark","Louella Ray","Mia Torres","Kate Byrne","Sue Lim","Ana Silva","Jo Hart","Pam Reid","Liz Ford","Ruth Moss"].map((n,i)=>({id:"c"+i,name:n})),
+  assistant:["Amy Cole","Bea Fox","Cat Gray","Dot Hill","Eve Ivy","Fay Jay","Gia Kim","Ivy Low"].map((n,i)=>({id:"a"+i,name:n}))};
+const links=new Set();
+educators.forEach((e,i)=>{if(i%7!==3)links.add("coordinator|c"+(i%10)+"|"+e.id);if(i%9===0)links.add("coordinator|c"+((i+3)%10)+"|"+e.id);if(i%4===0)links.add("assistant|a"+(i%8)+"|"+e.id)});
+let tab="coordinator",filter="all",of="";
+const key=(m,e)=>tab+"|"+m+"|"+e;
+const ini=n=>n.split(" ").map(x=>x[0]).join("");
+function shown(){const q=document.getElementById("q").value.trim().toLowerCase();
+  return educators.filter(e=>(!q||e.name.toLowerCase().includes(q)||e.suburb.toLowerCase().includes(q))
+   &&(filter!=="none"||!people[tab].some(p=>links.has(key(p.id,e.id))))
+   &&(!of||links.has(key(of,e.id))))}
+function render(){
+  const list=shown(),ps=people[tab];
+  document.querySelectorAll(".kind").forEach(k=>k.textContent=tab);
+  document.getElementById("nNone").textContent=educators.filter(e=>!ps.some(p=>links.has(key(p.id,e.id)))).length;
+  const sel=document.getElementById("of");
+  sel.innerHTML=`<option value="">Of any ${tab}</option>`+ps.map(p=>`<option value="${p.id}" ${p.id===of?"selected":""}>Of ${p.name}</option>`).join("");
+  document.getElementById("count").textContent=`${list.length} of ${educators.length} educators`;
+  let h=`<thead><tr><th class="name">Educator</th>`+ps.map(p=>{const n=educators.filter(e=>links.has(key(p.id,e.id))).length;
+    return `<th class="col"><span class="who" title="${p.name}">${p.name.split(" ")[0]}</span><span class="n">${n} educators</span><span class="all" data-all="${p.id}">All shown</span><span class="sep">·</span><span class="all" data-none="${p.id}">None</span></th>`}).join("")+`</tr></thead><tbody>`;
+  for(const e of list){const n=ps.filter(p=>links.has(key(p.id,e.id))).length;
+    h+=`<tr><td class="name"><div class="ed"><span class="av">${ini(e.name)}</span><span>${e.name}<small>${e.suburb}</small></span>${n?`<span class="cnt">${n}</span>`:`<span class="warn">None</span>`}<span class="racts"><span class="ra" data-rall="${e.id}">All</span><span class="rs">·</span><span class="ra" data-rnone="${e.id}">None</span></span></div></td>`+
+    ps.map(p=>`<td class="cell" data-m="${p.id}" data-e="${e.id}"><input type="checkbox" ${links.has(key(p.id,e.id))?"checked":""}></td>`).join("")+`</tr>`}
+  document.getElementById("t").innerHTML=h+`</tbody>`}
+let undoFn=null;
+function toast(t,undo){undoFn=undo;document.getElementById("toastText").textContent=t;const el=document.getElementById("toast");el.classList.add("show");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("show"),5000)}
+document.getElementById("undo").onclick=()=>{if(undoFn){undoFn();undoFn=null;render()}document.getElementById("toast").classList.remove("show")};
+document.getElementById("t").onclick=ev=>{
+  const c=ev.target.closest("td.cell");
+  if(c){const k=key(c.dataset.m,c.dataset.e);const had=links.has(k);had?links.delete(k):links.add(k);render();
+    toast(had?"Removed. Saved.":"Added. Saved.",()=>had?links.add(k):links.delete(k));return}
+  const nn=ev.target.closest("[data-none]");
+  if(nn){const m=nn.dataset.none,gone=shown().map(e=>key(m,e.id)).filter(k=>links.has(k));gone.forEach(k=>links.delete(k));render();
+    const name=people[tab].find(p=>p.id===m).name;
+    toast(gone.length?`${name} no longer works with ${gone.length} educators. Saved.`:`${name} had none of them.`,()=>gone.forEach(k=>links.add(k)));return}
+  const ra=ev.target.closest("[data-rall],[data-rnone]");
+  if(ra){const eid=ra.dataset.rall||ra.dataset.rnone,on=!!ra.dataset.rall,ed=educators.find(e=>e.id===eid);
+    const ks=people[tab].map(p=>key(p.id,eid)).filter(k=>on?!links.has(k):links.has(k));ks.forEach(k=>on?links.add(k):links.delete(k));render();
+    toast(ks.length?`${ed.name}: ${ks.length} ${tab}s ${on?"added":"removed"}. Saved.`:"Nothing to change.",()=>ks.forEach(k=>on?links.delete(k):links.add(k)));return}
+  const a=ev.target.closest("[data-all]");
+  if(a){const m=a.dataset.all,added=shown().map(e=>key(m,e.id)).filter(k=>!links.has(k));added.forEach(k=>links.add(k));render();
+    const name=people[tab].find(p=>p.id===m).name;
+    toast(added.length?`${name} now works with ${added.length} more educators. Saved.`:`${name} already works with all of them.`,()=>added.forEach(k=>links.delete(k)))}};
+document.querySelectorAll("[data-f]").forEach(c=>c.onclick=()=>{filter=c.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.classList.toggle("on",x===c));render()});
+document.querySelectorAll("[data-tab]").forEach(t=>t.onclick=()=>{tab=t.dataset.tab;of="";document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("on",x===t));render()});
+document.getElementById("of").onchange=e=>{of=e.target.value;render()};
+document.getElementById("q").oninput=render;
+render();
+</script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koolanga – Educator Weekly Menu (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--warnfill:#EF9F27;
+--bad:#A32D2D;--badbg:#FCEBEB;--badline:#F7C1C1;--badfill:#E24B4A;--hl:#FFF6D6;--sage:#DCE5D8;--sagedk:#4F6B44}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);padding:20px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 36px;max-width:1240px}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.btn{font:inherit;text-decoration:none;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.muted{color:var(--t3);font-size:13px}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;white-space:nowrap}
+/* Weekly menu */
+.wk{display:flex;align-items:center;justify-content:space-between;margin:22px 0 14px}
+.wk .nav{display:flex;align-items:center;gap:8px}
+.ib{width:34px;height:34px;border-radius:8px;border:1px solid var(--line2);background:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.mt{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:13px}
+.mt th{background:var(--sage);color:var(--sagedk);font-weight:500;text-align:left;padding:10px 12px;border-right:1px solid #fff}
+.mt th:first-child{border-top-left-radius:13px;background:#fff;color:var(--t2);border-bottom:1px solid var(--line)}
+.mt th:last-child{border-top-right-radius:13px;border-right:0}
+.mt th small{display:block;font-weight:400;color:#6E8466;font-size:12px}
+.mt th.today{background:var(--sagedk);color:#fff}
+.mt th.today small{color:#DCE5D8}
+.mt td{border-top:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top;padding:0;background:#fff}
+.mt td:last-child{border-right:0}
+.mt td.ml{padding:12px;color:var(--t2)}
+.mt td.ml b{display:block;font-weight:500;color:var(--t1);margin-bottom:6px}
+.mt td.td{background:#FBFCFA}
+.cell{min-height:74px;padding:10px 12px;outline:none;line-height:1.45;cursor:text}
+.cell:hover{box-shadow:inset 0 0 0 1px var(--line2)}
+.cell:focus{box-shadow:inset 0 0 0 2px var(--acc);background:#fff}
+.cell:empty:before{content:"Nothing planned";color:var(--t3)}
+td.chg{background:var(--hl)!important}
+.mk{display:block;font-size:11px;color:var(--warn);padding:0 12px 8px}
+.lk{color:var(--acc);font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.mt tr:last-child td.ml{border-bottom-left-radius:13px}
+.add{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--t2);flex-wrap:wrap}
+.chip{border:1px dashed var(--line2);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;background:#fff;color:var(--t2)}
+.chip:hover{border-style:solid}
+.needs{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 16px;font-size:13px;margin-top:6px}
+.al{font-size:12px;padding:2px 9px;border-radius:6px;background:var(--badbg);color:var(--bad);white-space:nowrap}
+.flag{display:inline-flex;align-items:center;gap:8px}
+.flag svg{border-radius:2px}
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:none;align-items:flex-start;justify-content:center;padding:44px 20px;overflow:auto;z-index:5}
+.modal{background:#fff;border-radius:16px;width:560px;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.modal.wide{width:1060px}
+.modal h2{font-size:19px;font-weight:500;margin:0}
+.day{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.day .hd{background:var(--sage);color:var(--sagedk);padding:9px 14px;font-weight:500}
+.day .it{padding:9px 14px;border-top:1px solid var(--line);font-size:13px}
+.day .it span{display:block;font-size:11px;color:var(--t3);margin-bottom:2px}
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:16px}
+.cg{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;background:var(--warnbg);color:var(--warn);margin-left:6px}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--t1);color:#fff;border-radius:10px;padding:11px 18px;font-size:13px;display:none;z-index:9}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>
+    <div class="nv"><i class="ti ti-home"></i>Home</div>
+    <div class="sec">Care</div>
+    <div class="nv"><i class="ti ti-heart-rate-monitor"></i>Medical Conditions</div>
+    <div class="nv"><i class="ti ti-heart-handshake"></i>Support Plans</div>
+    <div class="nv"><i class="ti ti-clipboard-list"></i>Parent Requirements</div>
+    <div class="nv"><i class="ti ti-gavel"></i>Court Order</div>
+    <div class="nv"><i class="ti ti-pill"></i>Medication</div>
+    <div class="nv"><i class="ti ti-sun"></i>Daily Routine</div>
+    <div class="nv on"><i class="ti ti-tools-kitchen-2"></i>Weekly Menu</div>
+    <div class="sec">Safety</div>
+    <div class="nv"><i class="ti ti-list-check"></i>Daily Checklist</div>
+    <div class="nv"><i class="ti ti-shield-check"></i>Risk Assessment</div>
+    <div class="nv"><i class="ti ti-route"></i>Emergency</div>
+    <div class="nv"><i class="ti ti-alert-triangle"></i>Incident</div>
+    <div class="sec">Master Data</div>
+    <div class="nv"><i class="ti ti-mood-kid"></i>Children</div>
+    <div class="nv"><i class="ti ti-users"></i>Parents</div>
+    <div class="nv"><i class="ti ti-paw"></i>Animals</div>
+    <div class="nv"><i class="ti ti-car"></i>Transport</div>
+    <div class="nv"><i class="ti ti-user-plus"></i>Other Adults</div>
+  </aside>
+
+  <main class="main">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div><h1>Weekly Menu</h1><p class="sub">What you will offer each day. Parents see it once you publish.</p></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn flag" title="Australian Dietary Guidelines Summary"><svg width="22" height="14" viewBox="0 0 22 14"><rect width="22" height="14" fill="#012169"/><path d="M0 0L11 7M11 0L0 7" stroke="#fff" stroke-width="1.6"/><path d="M0 0L11 7M11 0L0 7" stroke="#C8102E" stroke-width=".6"/><path d="M5.5 0V7M0 3.5H11" stroke="#fff" stroke-width="2.2"/><path d="M5.5 0V7M0 3.5H11" stroke="#C8102E" stroke-width="1.2"/><circle cx="5.5" cy="10.5" r="1.4" fill="#fff"/><circle cx="16.5" cy="3" r=".8" fill="#fff"/><circle cx="19" cy="6" r=".8" fill="#fff"/><circle cx="14.5" cy="7" r=".8" fill="#fff"/><circle cx="16.5" cy="11" r=".8" fill="#fff"/></svg>Dietary guidelines</button>
+        <button class="btn" onclick="openOv('par')"><i class="ti ti-eye"></i> What parents see</button>
+        <button class="btn" onclick="toast('Draft saved. Parents still see the published menu.')">Save draft</button>
+        <button class="btn pri" onclick="openOv('pub')"><i class="ti ti-send"></i> Publish changes</button>
+      </div>
+    </div>
+
+    <div class="needs"><i class="ti ti-alert-circle" style="color:var(--bad);font-size:18px"></i><span style="color:var(--t2)">Food needs of your children:</span><span class="al">Leo · no peanuts or tree nuts</span><span class="al">Ava · gluten free</span><span class="al">Mia · diabetes, count carbs</span><a class="lk" style="margin-left:auto">Medical Conditions</a></div>
+
+    <div class="wk">
+      <div class="nav"><span class="ib"><i class="ti ti-chevron-left"></i></span><span style="font-weight:500;font-size:15px;min-width:230px;text-align:center">30 November – 4 December 2026</span><span class="ib"><i class="ti ti-chevron-right"></i></span><button class="btn" style="margin-left:6px">This week</button></div>
+      <div style="display:flex;gap:10px;align-items:center"><span class="pl" style="background:var(--okbg);color:var(--ok)"><i class="ti ti-circle-check"></i> Published</span><span class="pl" style="background:var(--warnbg);color:var(--warn)" id="unp">1 change not published</span></div>
+    </div>
+
+    <div class="card" style="overflow:hidden">
+      <table class="mt" id="mt"></table>
+    </div>
+    <div class="add"><span>Add a meal you serve:</span><span class="chip"><i class="ti ti-plus"></i> Late Afternoon Tea</span><span class="chip"><i class="ti ti-plus"></i> Dinner</span><span style="margin-left:auto;display:flex;gap:10px"><span class="chip"><i class="ti ti-plus"></i> Add Saturday</span><span class="chip"><i class="ti ti-plus"></i> Add Sunday</span><button class="btn"><i class="ti ti-copy"></i> Copy last week</button></span></div>
+    <p class="muted" style="margin-top:18px"><i class="ti ti-sun"></i> Today's column is what Daily Routine shows as "On the menu today" when you record a meal.</p>
+    <div class="card" style="margin-top:18px;padding:14px 18px;display:flex;align-items:center;gap:16px"><div style="width:86px;height:64px;border-radius:8px;background:#EEF2EA;display:flex;align-items:center;justify-content:center;color:var(--sagedk)"><i class="ti ti-chart-pie" style="font-size:28px"></i></div><div style="flex:1"><div style="font-weight:500">Australian Guide to Healthy Eating</div><div class="muted">The five food groups to plan a balanced week. Click to see it full size.</div></div></div>
+  </main>
+</div>
+
+<!-- PUBLISH: today changed -->
+<div class="ov" id="pub"><div class="modal">
+  <h2>Change today's menu?</h2>
+  <p style="color:var(--t2);font-size:13px;margin:8px 0 0">You changed Thursday, and parents already saw it. They will see the change marked, with what was planned.</p>
+  <div class="day" style="margin-top:16px"><div class="hd">Thursday 3 December · as parents will see it</div>
+    <div class="it"><span>Breakfast</span>Weet-Bix with milk, sliced banana</div>
+    <div class="it"><span>Morning Tea</span>Banana, rice crackers</div>
+    <div class="it"><span>Lunch</span>Chicken and vegetable risotto, cucumber sticks</div>
+    <div class="it" style="background:var(--hl)"><span>Afternoon Tea <em class="cg" style="font-style:normal">Changed</em></span>Orange slices, cheese and crackers<div class="muted" style="font-size:12px;margin-top:3px">Planned: <s>Orange slices, cheese</s></div></div>
+  </div>
+  <p class="muted" style="margin:12px 0 0">Changes to other days arrive without a mark.</p>
+  <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:16px"><button class="btn" onclick="closeOv()">Cancel</button><button class="btn pri" onclick="closeOv();published()">Publish</button></div>
+</div></div>
+
+<!-- WHAT PARENTS SEE -->
+<div class="ov" id="par"><div class="modal wide">
+  <div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="muted">What parents see · published menu</div><h2 style="margin-top:2px">30 November – 4 December 2026</h2></div><button class="btn" onclick="closeOv()"><i class="ti ti-x"></i></button></div>
+  <div class="strip" id="strip"></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+var DAYS=[['Monday','30 Nov'],['Tuesday','1 Dec'],['Wednesday','2 Dec'],['Thursday','3 Dec',1],['Friday','4 Dec']];
+var MEALS=[
+ ['Breakfast','ti-coffee',['Weet-Bix with milk, sliced banana','Weet-Bix with milk, sliced banana','Weet-Bix with milk, sliced banana','Weet-Bix with milk, sliced banana','Toast with avocado, milk']],
+ ['Morning Tea','ti-apple',['Apple slices, cheese cubes','Rice crackers, carrot sticks','Yoghurt, berries','Banana, rice crackers','Pikelets, pear']],
+ ['Lunch','ti-bowl',['Spaghetti bolognese, green beans','Chicken wraps, salad','Vegetable frittata, bread','Chicken and vegetable risotto, cucumber sticks','Fish tacos, coleslaw']],
+ ['Afternoon Tea','ti-cookie',['Watermelon, crackers','Banana bread','Hummus, veggie sticks','Orange slices, cheese and crackers','Popcorn, apple']]];
+var PUB={'3-3':'Orange slices, cheese'};
+function draw(){var h='<tr><th style="width:150px"></th>';DAYS.forEach(function(d){h+='<th class="'+(d[2]?'today':'')+'">'+d[0]+(d[2]?' · today':'')+'<small>'+d[1]+'</small></th>'});h+='</tr>';
+ MEALS.forEach(function(m,r){h+='<tr><td class="ml"><b><i class="ti '+m[1]+'"></i> '+m[0]+'</b><span class="lk" onclick="same('+r+')"><i class="ti ti-copy"></i> Same every day</span></td>';
+  m[2].forEach(function(t,c){var k=r+'-'+c,chg=PUB[k]!==undefined;h+='<td class="'+(DAYS[c][2]?'td ':'')+(chg?'chg':'')+'"><div class="cell" contenteditable>'+t+'</div>'+(chg?'<span class="mk"><i class="ti ti-pencil"></i> Not published · was "'+PUB[k]+'"</span>':'')+'</td>'});h+='</tr>'});
+ document.getElementById('mt').innerHTML=h}
+function same(r){var t=MEALS[r][2][0];MEALS[r][2]=MEALS[r][2].map(function(){return t});draw();toast(MEALS[r][0]+' copied to every day. Save or publish to keep it.')}
+function strip(){var h='';DAYS.forEach(function(d,c){h+='<div class="day"><div class="hd">'+d[0]+' <span style="font-weight:400;font-size:12px">'+d[1]+'</span></div>';MEALS.forEach(function(m,r){var p=PUB[r+'-'+c];h+='<div class="it"><span>'+m[0]+'</span>'+(p!==undefined?p:m[2][c])+'</div>'});h+='</div>'});document.getElementById('strip').innerHTML=h}
+function published(){PUB={};draw();strip();document.getElementById('unp').style.display='none';toast('Published. Parents see Thursday\'s change marked.')}
+function openOv(id){document.getElementById(id).style.display='flex'}
+function closeOv(){document.querySelectorAll('.ov').forEach(function(o){o.style.display='none'})}
+function toast(t){var e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none'},2600)}
+draw();strip();
+if(location.hash==='#publish')openOv('pub');
+if(location.hash==='#parents')openOv('par');
+</script>
+</body>
+</html>

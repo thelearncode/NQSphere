@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NQSphere – Animals (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 32px;max-width:1240px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:20px}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 0}
+.back{color:var(--t2);font-size:13px;text-decoration:none;display:inline-flex;gap:4px;align-items:center;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.lb{font-size:13px;color:var(--t2);margin:24px 0 10px}
+.muted{color:var(--t3);font-size:13px}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.ic{padding:7px 9px}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+.new{box-shadow:0 0 0 2px #E9C46A;border-radius:8px}
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.search{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px 7px 32px;width:260px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A8984' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 10px center no-repeat}
+.tog{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px;background:#fff}
+.tog a{padding:6px 12px;color:var(--t2);text-decoration:none}
+.tog a.on{background:var(--t1);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:9px 12px;border-bottom:1px solid var(--line2);background:#FAFAF8;white-space:nowrap}
+th i{font-size:14px;color:var(--t3);margin-left:4px;vertical-align:-2px}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.cl{cursor:pointer}tr.cl:hover td{background:#FAFAF8}
+.an{display:flex;align-items:center;gap:12px}
+.an b{font-weight:500;font-size:14px}
+.pic{border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.count{font-size:12px;color:var(--t3);margin-top:10px}
+.dots{position:relative}
+.menu{position:absolute;right:8px;top:30px;background:#fff;border:1px solid var(--line2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:5px;z-index:3;min-width:150px;text-align:left}
+.menu div{padding:7px 10px;border-radius:6px;display:flex;gap:8px;align-items:center;font-size:13px}
+.menu div:hover{background:#F1F0EC}
+.menu .bad{color:var(--bad)}
+.help{background:#FAFAF8;border:1px dashed var(--line2);border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--t2);margin-top:16px;display:flex;gap:8px;line-height:1.5}
+.help i{font-size:16px;color:var(--t3)}
+.note{border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px}
+.recs>a,.recs>div{display:flex;align-items:center;gap:12px;padding:13px 20px;border-top:1px solid var(--line);color:inherit;text-decoration:none}
+.recs>:first-child{border-top:0}
+.recs i.big{font-size:20px;color:var(--t3)}
+.recs b{font-weight:500;display:block}
+/* window + sheet */
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:flex;align-items:flex-start;justify-content:center;padding:30px 20px;overflow:auto;z-index:5}
+.win{background:#fff;border-radius:14px;width:900px;box-shadow:0 20px 60px rgba(0,0,0,.18);overflow:hidden}
+.win.sm{width:440px}
+.winbar{display:flex;justify-content:space-between;align-items:center;padding:13px 20px;border-bottom:1px solid var(--line)}
+.winbody{padding:16px 20px}
+.sheet{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.shead{display:flex;align-items:flex-start;gap:12px;padding:16px 24px;border-bottom:1px solid var(--line)}
+.shead h2{font-size:18px;font-weight:500;margin:0}
+.band{background:#F6F6F3;padding:8px 24px;font-size:13px;font-weight:500;color:var(--t2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 24px;padding:16px 24px}
+.f{min-width:0}.f.w{grid-column:span 2}
+.f label{display:block;font-size:13px;color:var(--t2);margin-bottom:5px}
+.req:after{content:" *";color:var(--bad)}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:100%;background:#fff}
+textarea.in{min-height:60px;resize:vertical}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{border:1px solid var(--line2);border-radius:20px;padding:4px 12px;font-size:13px;color:var(--t2);background:#fff}
+.pill.on{border-color:var(--acc);background:var(--accbg);color:var(--acc)}
+.photos{display:flex;gap:10px;align-items:center}
+.drop{border:1px dashed var(--line2);border-radius:8px;padding:6px 12px;font-size:13px;color:var(--t2);display:inline-flex;gap:6px;align-items:center}
+.flink{color:var(--acc);display:flex;gap:6px;align-items:center;font-size:13px}
+.sfoot{display:flex;justify-content:flex-end;gap:10px;padding:14px 24px;border-top:1px solid var(--line)}
+.box{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--line2);display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.box.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chk{display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14px}
+/* paper */
+.paperbg{background:#E9E8E3;border-radius:12px;padding:26px;display:flex;justify-content:center}
+.page{background:#fff;width:600px;padding:34px 44px;box-shadow:0 2px 12px rgba(0,0,0,.12);font-size:11.5px}
+.page .svc{font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--t2)}
+.page h3{font-size:20px;font-weight:500;margin:2px 0 6px}
+.page .lines{display:flex;gap:18px;font-size:10.5px;color:var(--t2);border-bottom:1.5px solid var(--t1);padding-bottom:8px}
+.page .bnd{display:flex;gap:8px;align-items:center;background:#E6F1FB;color:#0F3D6B;padding:5px 8px;border-radius:3px;margin:14px 0 2px;font-weight:500}
+.page .no{width:17px;height:17px;border-radius:50%;background:#185FA5;color:#fff;font-size:9.5px;display:inline-flex;align-items:center;justify-content:center}
+.page .r{display:grid;grid-template-columns:36% 1fr;gap:10px;padding:6px 4px;border-bottom:.75px solid #D6D4CC}
+.page .r>span:first-child{color:var(--t2)}
+.page .bx{display:inline-flex;gap:4px;align-items:center;margin-right:12px}
+.page .bx s{text-decoration:none;width:11px;height:11px;border:1px solid #5F5E5A;border-radius:2px;display:inline-flex;align-items:center;justify-content:center;font-size:9px}
+.page .bx.on s{border-color:#185FA5;color:#185FA5}
+/* view switcher */
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.08);display:flex;gap:4px;flex-wrap:wrap;max-width:640px;z-index:9;align-items:center}
+.views b{font-weight:500;color:var(--t3);margin-right:4px}
+.views a{color:var(--t2);text-decoration:none;padding:3px 8px;border-radius:6px}
+.views a.on{background:var(--accbg);color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div id="ov"></div>
+<div class="views" id="views"></div>
+
+<script>
+// Proposal of 05/12/2026 (docs/base-animals.md, "NQSphere"). Yellow outline = new compared with what is built today.
+
+const VIEWS = [
+  ["list", "Educator: Animals"],
+  ["dots", "⋯ menu"],
+  ["archived", "Archived"],
+  ["sheet", "Open an animal"],
+  ["edit", "Add / Edit"],
+  ["paper", "Printed sheet"],
+  ["file", "Coordinator: her file"],
+  ["her", "Coordinator: her animals"],
+  ["assistant", "Assistant (only sees)"],
+  ["print", "Print from her file"],
+  ["relief", "Relief educator"],
+];
+
+const ANIMALS = [
+  { n: "Rex", ic: "dog", bg: "#E3D6C3", fg: "#7A5A33", type: "Dog", breed: "Labrador", age: "6 years", vet: "10/02/2026", vac: "Yes", files: 2, temp: "Calm, good with children", bit: "No", where: "In the backyard during care hours, behind the pool fence." },
+  { n: "Mittens", ic: "cat", bg: "#E9DCCB", fg: "#8A6A43", type: "Cat", breed: "Domestic shorthair", age: "3 years", vet: "04/01/2026", vac: "Yes", files: 1, temp: "Shy with new people", bit: "Yes", what: "Scratched a child who pulled her tail (March 2026).", where: "In the laundry during care hours." },
+  { n: "Goldie", ic: "fish", bg: "#DCE8EE", fg: "#3F6E86", type: "Fish", breed: "Goldfish", age: "1 year", vet: "", vac: "Not applicable", files: 0, temp: "", bit: "No", where: "Tank in the living room, out of reach." },
+];
+const ARCHIVED = [{ n: "Bella", ic: "dog", bg: "#E6E1D8", fg: "#7A6F5F", type: "Dog", breed: "Kelpie", age: "12 years", vet: "03/08/2025", vac: "Yes", files: 1 }];
+
+function nav(i, l, on) { return `<div class="nv${on ? " on" : ""}"><i class="ti ti-${i}"></i>${l}</div>`; }
+const brand = '<div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>';
+function educatorSide() {
+  return brand + nav("home", "Home") + nav("calendar", "Calendar") + '<div class="sec">Master Data</div>' + nav("mood-kid", "Children") + nav("users", "Parents") + nav("home-2", "My Home") + nav("file-text", "My Documents") + nav("paw", "Animals", true) + nav("car", "Transport") + nav("device-mobile", "Digital Devices") + nav("user-plus", "Other Adults");
+}
+function coordSide() {
+  return brand + nav("home", "Home") + nav("calendar", "Calendar") + nav("checkbox", "Approvals") + '<div class="sec">Master Data</div>' + nav("users-group", "The Team", true) + nav("file-certificate", "Documents") + nav("mood-kid", "Children") + nav("users", "Parents") + nav("file-text", "My Documents");
+}
+function pic(a, s) { s = s || 44; return `<span class="pic" style="width:${s}px;height:${s}px;background:${a.bg};color:${a.fg}"><i class="ti ti-${a.ic}" style="font-size:${Math.round(s * .52)}px"></i></span>`; }
+function vac(v) { return v === "Yes" ? "Yes" : v === "No" ? "No" : '<span class="muted">' + v + "</span>"; }
+
+function table(rows, opts) {
+  const head = ["Animal", "Type of animal", "Breed or species", "Last vet check", "Vaccinations up to date?", "Files"];
+  let h = '<div class="card" style="overflow:visible"><table><tr>' + head.map((c) => `<th>${c}<i class="ti ti-arrows-sort"></i><i class="ti ti-filter"></i></th>`).join("") + (opts.dots ? "<th></th>" : "") + "</tr>";
+  rows.forEach((a, i) => {
+    h += `<tr class="cl"><td><span class="an">${pic(a)}<b>${a.n}</b></span></td><td>${a.type}</td><td>${a.breed}</td><td>${a.vet || '<span class="muted">—</span>'}</td><td>${vac(a.vac)}</td><td>${a.files ? '<i class="ti ti-paperclip"></i> ' + a.files : '<span class="muted">0</span>'}</td>`;
+    if (opts.dots) {
+      const menu = opts.menuAt === i
+        ? `<div class="menu">${opts.archived
+            ? '<div><i class="ti ti-restore"></i>Restore</div><div class="bad"><i class="ti ti-trash"></i>Delete</div>'
+            : '<div><i class="ti ti-pencil"></i>Edit</div><div><i class="ti ti-archive"></i>Archive</div>'}</div>`
+        : "";
+      h += `<td class="dots" style="text-align:right;width:44px"><i class="ti ti-dots" style="color:var(--t3);font-size:18px"></i>${menu}</td>`;
+    }
+    h += "</tr>";
+  });
+  return h + "</table></div>";
+}
+
+function listScreen(o) {
+  const archived = o.archived;
+  const rows = archived ? ARCHIVED : ANIMALS;
+  const word = archived ? "1 archived animal" : "3 animals";
+  return `${o.back || ""}<div class="top"><div><h1>Animals</h1><p class="sub">${o.sub}</p></div>${o.canAdd ? '<a class="btn pri" href="#edit"><i class="ti ti-plus"></i> Add animal</a>' : ""}</div>
+  ${o.note || ""}
+  <div class="bar"><input class="search" placeholder="Search in every column">
+  <span class="tog new" style="margin-left:auto"><a href="#${o.activeHash}" class="${archived ? "" : "on"}">Active</a><a href="#archived" class="${archived ? "on" : ""}">Archived (1)</a></span></div>
+  ${table(rows, { dots: o.canAdd, menuAt: o.menuAt, archived })}
+  <p class="count">${word}</p>
+  ${o.help || ""}`;
+}
+
+const HELP_LIST = `<div class="help"><i class="ti ti-info-circle"></i><span>The common list (sort and filter from the header). <b>Photo and name</b> always show. The other columns are the questions marked <b>"Show in the list"</b> in Master Data → Forms → Animals; if none is marked, the first three. <b>Files</b> counts the files of the questions of type Files. Click a row (or Edit) to open its sheet in a window.</span></div>`;
+
+function sheet(a, editing, canEdit) {
+  const f = (label, val, req, wide) => `<div class="f${wide ? " w" : ""}"><label class="${req ? "req" : ""}">${label}</label>${val}</div>`;
+  const pills = (opts, on) => '<div class="pills">' + opts.map((x) => `<span class="pill${x === on ? " on" : ""}">${x}</span>`).join("") + "</div>";
+  const inp = (v) => `<input class="in" value="${v || ""}">`;
+  const txt = (v) => (v ? v : '<span class="muted">—</span>');
+  const photos = editing
+    ? `<div class="photos">${pic(a, 72)}<span class="drop"><i class="ti ti-camera-plus"></i> Add photos</span></div>`
+    : `<div class="photos">${pic(a, 72)}</div>`;
+  const vetFiles = a.files ? '<span class="flink"><i class="ti ti-file-type-pdf"></i> Vaccination certificate 2026.pdf</span>' + (a.files > 1 ? '<span class="flink"><i class="ti ti-photo"></i> Microchip.jpg</span>' : "") : "";
+  return `<div class="sheet">
+    <div class="shead"><div style="flex:1"><h2>Animal Registration Form</h2><div style="font-size:13px;color:var(--t2)">Educator: Sarah Jones · Animal: ${a.n}</div><div class="muted" style="font-size:12px">Last changed 04/12/2026 18:20</div></div>
+    ${editing ? "" : '<a class="btn" href="#paper"><i class="ti ti-printer"></i> Print / Download PDF</a>' + (canEdit ? '<a class="btn pri" href="#edit"><i class="ti ti-pencil"></i> Edit</a>' : "")}</div>
+    <div class="band">1. The animal</div>
+    <div class="grid">
+      ${f("Name", editing ? inp(a.n) : a.n, true)}
+      ${f("Type of animal", editing ? pills(["Dog", "Cat", "Bird", "Reptile", "Fish", "Small mammal", "Other"], a.type) : a.type, true)}
+      ${f('Photos <span class="pl p-acc new" style="padding:0 6px;font-size:11px">new type: Photos</span>', photos, true, true)}
+      ${f("Breed or species", editing ? inp(a.breed) : a.breed)}
+      ${f("Age", editing ? inp(a.age) : a.age)}
+    </div>
+    <div class="band">2. Health</div>
+    <div class="grid">
+      ${f("Last vet check", editing ? inp(a.vet) : txt(a.vet))}
+      ${f("Vaccinations up to date?", editing ? pills(["Yes", "No", "Not applicable"], a.vac) : a.vac)}
+      ${f("Vet records", editing ? vetFiles + '<span class="drop" style="margin-top:6px"><i class="ti ti-paperclip"></i> Upload files</span>' : vetFiles || '<span class="muted">—</span>', false, true)}
+    </div>
+    <div class="band">3. Behaviour and care hours</div>
+    <div class="grid">
+      ${f("Temperament", editing ? inp(a.temp) : txt(a.temp), false, true)}
+      ${f("Has it bitten, scratched or been aggressive?", editing ? pills(["Yes", "No"], a.bit) : a.bit)}
+      ${a.bit === "Yes" ? f('What happened? <span class="pl p-acc new" style="padding:0 6px;font-size:11px">only if Yes</span>', editing ? `<textarea class="in">${a.what}</textarea>` : a.what, false, true) : ""}
+      ${f('Where is the animal during care hours? <span class="pl p-acc new" style="padding:0 6px;font-size:11px">new question</span>', editing ? `<textarea class="in">${a.where}</textarea>` : a.where, false, true)}
+    </div>
+    ${editing ? '<div class="sfoot"><a class="btn" href="#sheet">Cancel</a><a class="btn pri" href="#list">Save</a></div>' : ""}
+  </div>`;
+}
+
+function win(title, body, sm) {
+  return `<div class="ov"><div class="win${sm ? " sm" : ""}"><div class="winbar"><b style="font-weight:500">${title}</b><a class="btn ic" href="#list"><i class="ti ti-x"></i></a></div><div class="winbody">${body}</div></div></div>`;
+}
+
+function fileScreen(relief) {
+  const recs = [
+    ["home-2", "Home Registration Form", "The address, the emergency things and the floor plan.", true, false],
+    ["paw", "Animals", "3 animals · 1 archived", true, true],
+    ["car", "Transport", "Vehicles and car seats used to take children.", false, false],
+    ["user-plus", "Other Adults", "Adults who live at or visit the home.", false, false],
+    ["device-mobile", "Digital Devices", "Devices used with the children.", false, false],
+  ].filter((r) => !(relief && (r[1] !== "Transport" && r[1] !== "Digital Devices")));
+  return `<a class="back" href="#file"><i class="ti ti-arrow-left"></i>The Team</a>
+  <div class="top"><div style="display:flex;gap:14px;align-items:center"><span class="pic" style="width:48px;height:48px;border-radius:50%;background:var(--accbg);color:var(--acc);font-weight:500">${relief ? "PM" : "SJ"}</span><div><h1>${relief ? "Paula Mills" : "Sarah Jones"} <span class="pl p-ok">Active</span></h1><p class="sub">${relief ? "paula@example.com" : "sarah@example.com"}</p></div></div><a class="btn" href="#print"><i class="ti ti-printer"></i> Print / Download PDF</a></div>
+  <p class="muted">… Details, Roles, Professional details, Her team …</p>
+  <p class="lb">Her records</p>
+  <div class="card recs">${recs.map((r) => (r[3]
+      ? `<a href="#her" class="${r[4] ? "new" : ""}"><i class="ti ti-${r[0]} big"></i><span style="flex:1"><b>${r[1]}</b><span class="muted">${r[2]}</span></span><i class="ti ti-chevron-right" style="color:var(--t3)"></i></a>`
+      : `<div style="opacity:.7"><i class="ti ti-${r[0]} big"></i><span style="flex:1"><b>${r[1]}</b><span class="muted">${r[2]}</span></span><span class="pl p-mute">Not built yet</span></div>`)).join("")}</div>
+  ${relief ? '<p class="muted" style="font-size:12px;margin-top:8px">Relief educator: no home of her own, so no Home, Animals or Other Adults.</p>' : ""}`;
+}
+
+function paper() {
+  const a = ANIMALS[1];
+  const r = (l, v) => `<div class="r"><span>${l}</span><span>${v}</span></div>`;
+  const bx = (opts, on) => opts.map((o) => `<span class="bx${o === on ? " on" : ""}"><s>${o === on ? "✓" : ""}</s>${o}</span>`).join("");
+  return `<div class="paperbg"><div class="page">
+    <div class="svc">Koolanga Family Day Care</div><h3>Animal Registration Form</h3>
+    <div class="lines"><span>Educator: Sarah Jones</span><span>Animal: Mittens</span><span>Last changed: 04/12/2026</span><span>Printed: 05/12/2026</span></div>
+    <div class="bnd"><span class="no">1</span>The animal</div>
+    ${r("Name", a.n)}${r("Type of animal", bx(["Dog", "Cat", "Bird", "Reptile", "Fish", "Small mammal", "Other"], a.type))}
+    ${r("Photos", `<span class="new" style="display:inline-block">${pic(a, 80)}</span>`)}${r("Breed or species", a.breed)}${r("Age", a.age)}
+    <div class="bnd"><span class="no">2</span>Health</div>
+    ${r("Last vet check", a.vet)}${r("Vaccinations up to date?", bx(["Yes", "No", "Not applicable"], a.vac))}${r("Vet records", "Vaccination certificate 2026.pdf")}
+    <div class="bnd"><span class="no">3</span>Behaviour and care hours</div>
+    ${r("Temperament", a.temp)}${r("Has it bitten, scratched or been aggressive?", bx(["Yes", "No"], a.bit))}${r("What happened?", a.what)}${r("Where is the animal during care hours?", a.where)}
+  </div></div>`;
+}
+
+function render() {
+  const v = (location.hash || "#list").slice(1);
+  const coord = ["file", "her", "print", "assistant", "relief"].includes(v);
+  document.getElementById("side").innerHTML = coord && v !== "relief" ? coordSide() : v === "relief" ? coordSide() : educatorSide();
+  let main = "", ov = "";
+  const mine = { sub: "The animals at your home. Their sheets go with your risk assessments.", canAdd: true, activeHash: "list", help: HELP_LIST };
+  if (v === "list" || v === "sheet" || v === "edit" || v === "paper") main = listScreen(mine);
+  if (v === "dots") main = listScreen({ ...mine, menuAt: 1 });
+  if (v === "archived") main = listScreen({ ...mine, archived: true, menuAt: 0, help: '<div class="help"><i class="ti ti-info-circle"></i><span>Archived: an animal that no longer lives at the home. It keeps its sheet; it is not offered to new risk assessments. <b>Delete</b> only from here (the same rule as the other records).</span></div>' });
+  if (v === "sheet") ov = win("Mittens", sheet(ANIMALS[1], false, true));
+  if (v === "edit") ov = win("Mittens", sheet(ANIMALS[1], true, true));
+  if (v === "paper") ov = win("Print / Download PDF (what goes on paper)", paper());
+  if (v === "file") main = fileScreen(false);
+  if (v === "relief") main = fileScreen(true);
+  if (v === "her") main = listScreen({ sub: "The animals at the home of Sarah Jones.", canAdd: true, activeHash: "her", back: '<a class="back" href="#file"><i class="ti ti-arrow-left"></i>Sarah Jones</a>', note: '<div class="note p-acc new">Anna Lee is one of her coordinators, so she can add and change them (the same rule as Home).</div>' });
+  if (v === "assistant") {
+    main = listScreen({ sub: "The animals at the home of Sarah Jones.", canAdd: false, activeHash: "assistant", back: '<a class="back" href="#file"><i class="ti ti-arrow-left"></i>Sarah Jones</a>', note: '<div class="note p-mute">You work with Sarah Jones as her assistant: you can see her animals, not change them.</div>' });
+  }
+  if (v === "print") {
+    main = fileScreen(false);
+    ov = win("What do you want to print?", `<div class="chk"><span class="box on">✓</span>Professional details</div><div class="chk"><span class="box on">✓</span>Home</div><div class="chk new" style="padding-left:4px"><span class="box on">✓</span>Animals (3 sheets, archived ones left out)</div><p class="muted" style="font-size:12px">Each one starts on a new page. In the print window, choose "Save as PDF" to download it.</p><div style="display:flex;justify-content:flex-end;gap:8px"><a class="btn" href="#file">Cancel</a><a class="btn pri" href="#paper">Print</a></div>`, true);
+  }
+  document.getElementById("main").innerHTML = main;
+  document.getElementById("ov").innerHTML = ov;
+  document.getElementById("views").innerHTML = "<b>View</b>" + VIEWS.map(([k, l]) => `<a href="#${k}" class="${k === v ? "on" : ""}">${l}</a>`).join("");
+}
+window.addEventListener("hashchange", render);
+render();
+</script>
+</body>
+</html>

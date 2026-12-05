@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koolanga – Educator Digital Devices (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--warnfill:#EF9F27;
+--bad:#A32D2D;--badbg:#FCEBEB;--badline:#F7C1C1;--badfill:#E24B4A;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);padding:20px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--warnbg);color:var(--warn)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 36px;max-width:1240px}
+h1{font-size:24px;font-weight:500;margin:0}
+h2{font-size:19px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 0}
+.lb{font-size:13px;color:var(--t2);margin:26px 0 12px;display:flex;justify-content:space-between;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.btn{font:inherit;text-decoration:none;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.ic{padding:7px 9px}
+.av{width:38px;height:38px;border-radius:50%;background:#EDECE7;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.need{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line)}
+.need:first-child{border-top:0}
+.muted{color:var(--t3);font-size:13px}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#EDECE7;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tog{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px;background:#fff}
+.tog span{padding:6px 12px;cursor:pointer;color:var(--t2)}
+.tog span.on{background:var(--t1);color:#fff}
+.srch{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:8px;padding:6px 11px;background:#fff;color:var(--t3);font-size:13px;width:240px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:22px 0 12px;gap:12px}
+.kv{font-size:13px;color:var(--t2);margin:0;display:flex;gap:8px;align-items:center}
+.kv b{font-weight:500;color:var(--t1)}
+.lk{color:var(--acc);font-size:13px;cursor:pointer;text-decoration:none}
+.foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:9px 12px;border-bottom:1px solid var(--line2);background:#FAFAF8}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+/* sheet in a window */
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:none;align-items:flex-start;justify-content:center;padding:36px 20px;overflow:auto;z-index:5}
+.modal{background:#fff;border-radius:16px;width:560px;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.sheetw{width:820px;padding:0;overflow:hidden}
+.sheetbar{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:#FAFAF8}
+.sheet{padding:30px 44px 34px}
+.band{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:26px 0 10px}
+.band .no{width:24px;height:24px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.sr{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sr>span:first-child{color:var(--t2)}
+.sr .req:after{content:" *";color:var(--bad)}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:100%;background:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;background:#fff}
+.chip.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.drop{border:1px dashed var(--line2);border-radius:10px;padding:12px;text-align:center;color:var(--t3);font-size:13px}
+.sheetfoot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);background:#FAFAF8}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--t1);color:#fff;border-radius:10px;padding:11px 18px;font-size:13px;display:none;z-index:9}
+.photo{border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:500;flex:none}
+.pic{border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+</style>
+<style>.veh{padding:18px 20px}.vh{display:flex;gap:12px;align-items:center;margin-bottom:10px}.dr{display:grid;grid-template-columns:120px 1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:13px}.dr span:first-child{color:var(--t2)}.sh{font-size:12px;color:var(--t3);margin:16px 0 4px}.seat{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:#FAFAF8;margin-top:6px;font-size:13px}.seat b{font-weight:500;display:block}.seat .muted{font-size:12px}.seat.shared{background:var(--accbg)}</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>
+    <div class="nv"><i class="ti ti-home"></i>Home</div>
+    <div class="sec">Care</div>
+    <div class="nv"><i class="ti ti-heart-rate-monitor"></i>Medical Conditions</div>
+    <div class="nv"><i class="ti ti-heart-handshake"></i>Support Plans</div>
+    <div class="nv"><i class="ti ti-clipboard-list"></i>Parent Requirements</div>
+    <div class="nv"><i class="ti ti-gavel"></i>Court Order</div>
+    <div class="nv"><i class="ti ti-pill"></i>Medication</div>
+    <div class="nv"><i class="ti ti-sun"></i>Daily Routine</div>
+    <div class="nv"><i class="ti ti-tools-kitchen-2"></i>Weekly Menu</div>
+    <div class="sec">Safety</div>
+    <div class="nv"><i class="ti ti-list-check"></i>Daily Checklist</div>
+    <div class="nv"><i class="ti ti-shield-check"></i>Risk Assessment</div>
+    <div class="nv"><i class="ti ti-route"></i>Emergency</div>
+    <div class="nv"><i class="ti ti-alert-triangle"></i>Incident</div>
+    <div class="sec">Master Data</div>
+    <div class="nv"><i class="ti ti-mood-kid"></i>Children</div>
+    <div class="nv"><i class="ti ti-users"></i>Parents<span class="n">2</span></div>
+    <div class="nv"><i class="ti ti-paw"></i>Animals</div>
+    <div class="nv"><i class="ti ti-car"></i>Transport<span class="n">1</span></div>
+    <div class="nv on"><i class="ti ti-device-mobile"></i>Digital Devices<span class="n">2</span></div>
+    <div class="nv"><i class="ti ti-user-plus"></i>Other Adults<span class="n">2</span></div>
+  </aside>
+  <main class="main">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div><h1>Digital Devices</h1><p class="sub">The phones, tablets, computers and cameras you use with the children. Your coordinator approves each one before you use it for photos or videos.</p></div>
+      <button class="btn pri" onclick="openOv('dev')"><i class="ti ti-plus"></i> Add device</button>
+    </div>
+
+    <p class="lb"><span>Needs you</span><span class="muted">2</span></p>
+    <div class="card">
+      <div class="need"><div class="pic" style="width:38px;height:38px;background:var(--badbg);color:var(--bad)"><i class="ti ti-device-mobile" style="font-size:20px"></i></div><div style="flex:1"><div><span style="font-weight:500">iPhone 11</span> · Yours, the old one</div><div class="muted"><b style="font-weight:500;color:var(--t1)">Your coordinator said:</b> "It has no passcode. Add one and send it again."</div></div><span class="pl p-bad"><i class="ti ti-x"></i> Not approved</span><button class="btn pri" onclick="openOv('dev')">Fix and send</button></div>
+      <div class="need"><div class="pic" style="width:38px;height:38px;background:var(--warnbg);color:var(--warn)"><i class="ti ti-device-tablet" style="font-size:20px"></i></div><div style="flex:1"><div><span style="font-weight:500">Samsung Galaxy Tab A8</span> · Yours</div><div class="muted">Sent on 01/12/2026. Don't use it for photos of the children until it's approved.</div></div><span class="pl p-warn"><i class="ti ti-clock"></i> Waiting for approval</span><button class="btn" onclick="toast('Reminder sent to Anna Lee.')">Remind</button></div>
+    </div>
+
+    <div class="bar">
+      <span class="muted">4 devices · 2 approved</span>
+      <span class="tog"><span class="on">Active</span><span>Removed (1)</span></span>
+    </div>
+    <div class="grid2">
+      <div class="card veh">
+        <div class="vh"><div class="pic" style="width:52px;height:52px;background:var(--accbg);color:var(--acc)"><i class="ti ti-device-mobile" style="font-size:28px"></i></div><div style="flex:1"><div style="font-weight:500;font-size:16px">iPhone 14</div><div class="muted">Phone · yours</div></div><span class="pl p-ok"><i class="ti ti-circle-check"></i> Approved</span><a class="btn ic" onclick="openOv('dev')"><i class="ti ti-pencil"></i></a></div>
+        <div class="dr"><span>Photos or videos</span><span>Yes, only in the Koolanga app</span><span class="pl p-ok">OK</span></div>
+        <div class="dr"><span>Passcode</span><span>Face ID and passcode</span><span class="pl p-ok">OK</span></div>
+        <div class="dr"><span>Who else uses it</span><span>Only you</span><span class="pl p-ok">OK</span></div>
+        <div class="dr"><span>Approved</span><span>by Anna Lee on 12/03/2026</span><span></span></div>
+      </div>
+      <div class="card veh">
+        <div class="vh"><div class="pic" style="width:52px;height:52px;background:var(--accbg);color:var(--acc)"><i class="ti ti-device-ipad" style="font-size:28px"></i></div><div style="flex:1"><div style="font-weight:500;font-size:16px">Koolanga iPad</div><div class="muted">Tablet · given by Koolanga</div></div><span class="pl p-ok"><i class="ti ti-circle-check"></i> Approved</span><a class="btn ic" onclick="openOv('dev')"><i class="ti ti-pencil"></i></a></div>
+        <div class="dr"><span>Photos or videos</span><span>Yes, only in the Koolanga app</span><span class="pl p-ok">OK</span></div>
+        <div class="dr"><span>Passcode</span><span>Passcode</span><span class="pl p-ok">OK</span></div>
+        <div class="dr"><span>Who else uses it</span><span>The children, for learning apps</span><span class="pl p-acc">Supervised</span></div>
+        <div class="dr"><span>Approved</span><span>by Anna Lee on 05/02/2026</span><span></span></div>
+      </div>
+      <div class="card veh">
+        <div class="vh"><div class="pic" style="width:52px;height:52px;background:var(--warnbg);color:var(--warn)"><i class="ti ti-device-tablet" style="font-size:28px"></i></div><div style="flex:1"><div style="font-weight:500;font-size:16px">Samsung Galaxy Tab A8</div><div class="muted">Tablet · yours</div></div><span class="pl p-warn"><i class="ti ti-clock"></i> Waiting</span><a class="btn ic" onclick="openOv('dev')"><i class="ti ti-pencil"></i></a></div>
+        <div class="dr"><span>Photos or videos</span><span>No</span><span></span></div>
+        <div class="dr"><span>Passcode</span><span>Passcode</span><span class="pl p-ok">OK</span></div>
+        <div class="dr"><span>Who else uses it</span><span>Your partner</span><span class="pl p-warn">Check</span></div>
+        <div class="dr"><span>Sent</span><span>on 01/12/2026 to Anna Lee</span><span></span></div>
+      </div>
+      <div class="card veh">
+        <div class="vh"><div class="pic" style="width:52px;height:52px;background:var(--badbg);color:var(--bad)"><i class="ti ti-device-mobile" style="font-size:28px"></i></div><div style="flex:1"><div style="font-weight:500;font-size:16px">iPhone 11</div><div class="muted">Phone · yours, the old one</div></div><span class="pl p-bad"><i class="ti ti-x"></i> Not approved</span><a class="btn ic" onclick="openOv('dev')"><i class="ti ti-pencil"></i></a></div>
+        <div class="dr"><span>Photos or videos</span><span>Yes, in the phone gallery</span><span class="pl p-bad">Not allowed</span></div>
+        <div class="dr"><span>Passcode</span><span>None</span><span class="pl p-bad">Missing</span></div>
+        <div class="dr"><span>Who else uses it</span><span>Your children</span><span class="pl p-warn">Check</span></div>
+        <div class="dr"><span>Not approved</span><span>by Anna Lee on 02/12/2026</span><span></span></div>
+      </div>
+    </div>
+    <p class="muted" style="margin:16px 2px 0"><i class="ti ti-info-circle"></i> Your <a class="lk" href="koolanga-educator-risk-assessments.html">Digital devices risk assessment</a> reads this list. Adding or changing a device doesn't change the risk assessment: only the device needs approval.</p>
+  </main>
+</div>
+
+<!-- DIGITAL DEVICE FORM -->
+<div class="ov" id="dev"><div class="modal sheetw">
+  <div class="sheetbar"><span style="font-weight:500">New device</span><button class="btn ic" onclick="closeOv()"><i class="ti ti-x"></i></button></div>
+  <div class="sheet">
+    <div style="font-size:20px;font-weight:500">Digital Device Form</div><div class="muted" style="margin-top:4px">Koolanga Family Day Care · Educator: Sarah Jones</div>
+    <div class="band"><span class="no">1</span>The device</div>
+    <div class="sr"><span class="req">Type</span><span class="chips"><span class="chip">Phone</span><span class="chip">Tablet</span><span class="chip">Computer</span><span class="chip">Camera</span><span class="chip">Other</span></span></div>
+    <div class="sr"><span class="req">Brand and model</span><input class="in" placeholder="e.g. iPhone 14"></div>
+    <div class="sr"><span class="req">Whose is it?</span><span class="chips"><span class="chip">Mine</span><span class="chip">Given by Koolanga</span><span class="chip">Someone else at home</span></span></div>
+    <div class="band"><span class="no">2</span>Photos and videos of the children</div>
+    <div class="sr"><span class="req">Will you take photos or videos with it?</span><span class="chips" id="ph"><span class="chip">Yes</span><span class="chip">No</span></span></div>
+    <div class="sr"><span class="req">Where do they go?</span><span class="chips" id="wh"><span class="chip">Only the Koolanga app</span><span class="chip">The phone gallery</span><span class="chip">A cloud (iCloud, Google Photos)</span></span></div>
+    <div class="sr" id="warn" style="display:none;border-bottom:0"><span></span><span class="pl p-warn" style="white-space:normal;text-align:left;padding:8px 12px">Photos of the children shouldn't stay on a personal device or a personal cloud (National Model Code, 2024). Your coordinator may not approve it.</span></div>
+    <div class="band"><span class="no">3</span>Who uses it and security</div>
+    <div class="sr"><span class="req">Who else uses it?</span><span class="chips" data-multi="1"><span class="chip">Only me</span><span class="chip">My partner</span><span class="chip">My children</span><span class="chip">My assistant</span><span class="chip">The children in care</span></span></div>
+    <div class="sr"><span class="req">Passcode, fingerprint or Face ID</span><span class="chips"><span class="chip">Yes</span><span class="chip">No</span></span></div>
+    <div class="sr" style="border-bottom:0"><span>Locks by itself after</span><span class="chips"><span class="chip">1 minute</span><span class="chip">5 minutes</span><span class="chip">Never</span></span></div>
+    <div class="band"><span class="no">4</span>Approval</div>
+    <p class="muted" style="margin:6px 0 0">Your coordinator, Anna Lee, will check it. Until it's approved, don't use it for photos or videos of the children.</p>
+  </div>
+  <div class="sheetfoot"><button class="btn" onclick="closeOv()">Cancel</button><button class="btn pri" onclick="closeOv();toast('Sent to Anna Lee for approval.')">Send for approval</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// Digital Devices (Master Data, Irene 04/12/2026): each device needs the coordinator's approval; the Digital devices risk assessment reads this list, it doesn't copy it
+function openOv(id){document.getElementById(id).style.display='flex'}
+function closeOv(){document.querySelectorAll('.ov').forEach(function(o){o.style.display='none'})}
+function toast(t){var e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none'},2400)}
+document.querySelectorAll('.chips').forEach(function(g){g.addEventListener('click',function(e){var c=e.target.closest('.chip');if(!c)return;if(g.dataset.multi){c.classList.toggle('on');return}[].forEach.call(g.children,function(x){x.classList.remove('on')});c.classList.add('on');
+ if(g.id==='wh')document.getElementById('warn').style.display=c.textContent.indexOf('Koolanga')<0?'grid':'none'})});
+if(location.hash==='#device')openOv('dev');
+</script>
+</body>
+</html>

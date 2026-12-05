@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koolanga – Educator Court Order (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--warnfill:#EF9F27;
+--bad:#A32D2D;--badbg:#FCEBEB;--badline:#F7C1C1;--badfill:#E24B4A;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);padding:20px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--badbg);color:var(--bad)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 36px;max-width:1240px}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 0}
+.lb{font-size:13px;color:var(--t2);margin:26px 0 12px;display:flex;justify-content:space-between;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.btn{font:inherit;text-decoration:none;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.av{width:38px;height:38px;border-radius:50%;background:#EDECE7;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.need{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line)}
+.need:first-child{border-top:0}
+.muted{color:var(--t3);font-size:13px}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kid{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.kid .hd{display:flex;align-items:center;gap:12px}
+.kv{font-size:13px;color:var(--t2);margin:0}
+.kv b{font-weight:500;color:var(--t1)}
+.tog{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px}
+.tog span{padding:6px 12px;cursor:pointer;color:var(--t2)}
+.tog span.on{background:var(--t1);color:#fff}
+.doc{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:start}
+.toc{position:sticky;top:20px;font-size:13px}
+.toc a{display:block;padding:7px 10px;border-radius:8px;color:var(--t2);text-decoration:none}
+.toc a.on{background:#EDECE7;color:var(--t1)}
+.toc .dt{width:7px;height:7px;border-radius:50%;background:var(--warnfill);display:inline-block;margin-left:6px;vertical-align:middle}
+.paper{background:#fff;border:1px solid var(--line);border-radius:6px;padding:40px 48px;max-width:860px}
+.band{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:30px 0 12px}
+.band .no{width:24px;height:24px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:8px 10px;border-bottom:1px solid var(--line2);background:#FAFAF8}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.q{color:var(--t2);width:38%}
+tr.new td{background:var(--hl)}
+td[contenteditable]{outline:none;cursor:text}
+td[contenteditable]:hover{box-shadow:inset 0 0 0 1px var(--line2)}
+td[contenteditable]:focus{box-shadow:inset 0 0 0 2px var(--acc);background:#fff}
+tr.chg td.ed{background:#E6F1FB}
+.lvl{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.lvl i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.emer{border:1px solid var(--badline);background:#FFF8F8;border-radius:8px;padding:14px 16px;margin:18px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;font-size:13px}
+.banner{display:flex;gap:12px;align-items:flex-start;background:var(--warnbg);color:var(--warn);border-radius:10px;padding:12px 16px;margin:18px 0 22px;font-size:13px}
+.sig{border:1px dashed var(--line2);border-radius:8px;height:110px;display:flex;align-items:center;justify-content:center;color:var(--t3);margin:10px 0}
+.save{display:none;position:sticky;bottom:16px;background:var(--t1);color:#fff;border-radius:10px;padding:12px 16px;align-items:center;gap:14px;margin-top:16px;max-width:860px}
+.save .btn{background:#fff}
+.conf{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--t2);background:#EDECE7;border-radius:8px;padding:3px 10px}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;font-size:13px}
+.who{display:flex;flex-direction:column;gap:2px}
+.who b{font-weight:500}
+.can{color:var(--ok)}
+.cant{color:var(--bad)}
+.today{background:var(--okbg);color:var(--ok);border-radius:8px;padding:7px 10px;font-size:13px}
+.pkbox{border:1px solid var(--badline);background:#FFF8F8;border-radius:8px;padding:16px 18px;margin:18px 0 0;font-size:13px;display:grid;grid-template-columns:1fr 1fr;gap:12px 28px}
+.ph{width:56px;height:56px;border-radius:8px;background:#EDECE7;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:22px;flex:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>
+    <div class="nv"><i class="ti ti-home"></i>Home</div>
+    <div class="sec">Care</div>
+    <div class="nv"><i class="ti ti-heart-rate-monitor"></i>Medical Conditions</div>
+    <div class="nv"><i class="ti ti-heart-handshake"></i>Support Plans</div>
+    <div class="nv"><i class="ti ti-clipboard-list"></i>Parent Requirements</div>
+    <div class="nv on"><i class="ti ti-gavel"></i>Court Order<span class="n">2</span></div>
+    <div class="nv"><i class="ti ti-pill"></i>Medication</div>
+    <div class="nv"><i class="ti ti-sun"></i>Daily Routine</div>
+    <div class="nv"><i class="ti ti-tools-kitchen-2"></i>Weekly Menu</div>
+    <div class="sec">Safety</div>
+    <div class="nv"><i class="ti ti-list-check"></i>Daily Checklist</div>
+    <div class="nv"><i class="ti ti-shield-check"></i>Risk Assessment</div>
+    <div class="nv"><i class="ti ti-route"></i>Emergency</div>
+    <div class="nv"><i class="ti ti-alert-triangle"></i>Incident</div>
+    <div class="sec">Master Data</div>
+    <div class="nv"><i class="ti ti-mood-kid"></i>Children</div>
+    <div class="nv"><i class="ti ti-users"></i>Parents</div>
+    <div class="nv"><i class="ti ti-paw"></i>Animals</div>
+    <div class="nv"><i class="ti ti-car"></i>Transport</div>
+    <div class="nv"><i class="ti ti-user-plus"></i>Other Adults</div>
+  </aside>
+
+  <main class="main" id="list">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div><h1>Court Order</h1><p class="sub">Children with a court order or a parenting plan: who can collect them, and what to do.</p></div>
+      <span class="conf"><i class="ti ti-lock"></i> Confidential: only you, the coordinator and one parent see this</span>
+    </div>
+    <p class="lb"><span>Needs you</span><span class="muted">2</span></p>
+    <div class="card">
+      <div class="need"><div class="av">KH</div><div style="flex:1"><div><span style="font-weight:500">Koa Hughes</span> · Court order</div><div class="muted">The coordinator prepared the plan and his mother signed it. Read it and sign.</div></div><span class="pl" style="background:var(--warnbg);color:var(--warn)">Your signature</span><button class="btn pri" onclick="show('plan')">Read and sign</button></div>
+      <div class="need"><div class="av">JM</div><div style="flex:1"><div><span style="font-weight:500">Jonas Miller</span> · Parenting plan</div><div class="muted">The yearly review is due in 9 days. Check the strategies and sign.</div></div><span class="pl" style="background:var(--warnbg);color:var(--warn)">Review</span><button class="btn">Review</button></div>
+    </div>
+    <p class="lb"><span>All children</span><span class="tog"><span class="on" onclick="tog(this,0)">All</span><span onclick="tog(this,1)">Here today</span></span></p>
+    <div class="grid" id="kids"></div>
+    <p class="muted" style="margin-top:22px">A new plan is prepared by the coordinator. You will get it here when it is your turn to read and sign it.</p>
+  </main>
+
+  <main class="main" id="plan" style="display:none">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;max-width:1088px">
+      <div><a onclick="show('list')" style="color:var(--acc);font-size:13px;cursor:pointer"><i class="ti ti-arrow-left"></i> Court Order</a>
+      <h1 style="margin-top:8px">Koa Hughes · Court order</h1><p class="sub">Court order plan · revision 1 · <span class="conf" style="padding:1px 8px"><i class="ti ti-lock"></i> Confidential</span></p></div>
+      <div style="display:flex;gap:10px"><button class="btn"><i class="ti ti-message"></i> Write to the coordinator</button><button class="btn"><i class="ti ti-printer"></i> Print / Download PDF</button></div>
+    </div>
+    <div class="banner" style="max-width:1088px"><i class="ti ti-signature" style="font-size:18px"></i><div>Koa's mother has signed. Read the plan and sign at the end. If a strategy is not right, click its text to suggest a change.</div></div>
+    <div class="doc">
+      <nav class="toc">
+        <a class="on" href="#s0">At pick-up</a>
+        <a href="#s1">1. About the order</a>
+        <a href="#s2">2. Minimisation plan</a>
+        <a href="#s3">3. Signatures<span class="dt"></span></a>
+      </nav>
+      <div>
+        <div class="paper">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div><div style="font-size:20px;font-weight:500">Court Order Plan</div><div class="muted" style="margin-top:4px">Koolanga Family Day Care · Confidential</div></div>
+            <div style="text-align:right;font-size:13px;color:var(--t2)">Koa Hughes · born 08/10/2021<br>Educator: Sarah Jones<br>Next review: 03/12/2027</div>
+          </div>
+          <div class="pkbox" id="s0">
+            <div style="grid-column:1/3;font-weight:500;color:var(--bad)"><i class="ti ti-door-exit"></i> At pick-up</div>
+            <div><span class="muted">Can collect Koa</span>
+              <div class="who can" style="margin-top:6px"><b><i class="ti ti-circle-check"></i> Lena Hughes</b><span class="muted">Mother · 0412 555 010</span></div>
+              <div class="who can" style="margin-top:6px"><b><i class="ti ti-circle-check"></i> Ruth Hughes</b><span class="muted">Grandmother · 0400 222 333</span></div></div>
+            <div><span class="muted">Must not collect Koa or have contact</span>
+              <div style="display:flex;gap:12px;align-items:center;margin-top:6px"><div class="ph"><i class="ti ti-user"></i></div><div class="who cant"><b><i class="ti ti-ban"></i> Daniel Pomare</b><span class="muted">Father · order until 30/06/2028</span></div></div></div>
+            <div style="grid-column:1/3;border-top:1px solid var(--badline);padding-top:10px"><span class="muted">If he arrives</span><br>Do not release Koa. Keep the children inside and the door locked. Call 000, then Lena and the coordinator.</div>
+          </div>
+
+          <div class="band" id="s1"><span class="no">1</span>About the order</div>
+          <table>
+            <tr><td class="q">Type of order</td><td>Family court order (no contact)</td></tr>
+            <tr><td class="q">Date of the order · ends</td><td>12/06/2026 · 30/06/2028</td></tr>
+            <tr><td class="q">Summary of the restrictions</td><td>Daniel Pomare must not come within 100 m of Koa or his mother, and must not collect him.</td></tr>
+            <tr><td class="q">Does the service hold a copy of the order?</td><td>Yes</td></tr>
+            <tr><td class="q">Copies of the order</td><td><a style="color:var(--acc)"><i class="ti ti-file-type-pdf"></i> Court order 12-06-2026.pdf</a></td></tr>
+          </table>
+
+          <div class="band" id="s2"><span class="no">2</span>Minimisation plan</div>
+          <table id="min"><tr><th style="width:32%">Risk</th><th>Strategy</th><th style="width:15%">Who</th><th style="width:11%">Level</th></tr>
+            <tr><td>The restricted person arrives at pick-up</td><td class="ed" contenteditable>Release Koa only to the people listed above. Check photo ID if you do not know the person.</td><td>Educator</td><td><span class="lvl"><i style="background:var(--badfill)"></i>High</span></td></tr>
+            <tr><td>Contact on an outing</td><td class="ed" contenteditable>Avoid the places listed by the mother. Carry this plan and a phone on every outing.</td><td>Educator</td><td><span class="lvl"><i style="background:var(--badfill)"></i>High</span></td></tr>
+            <tr><td>Relief educator does not know the order</td><td class="ed" contenteditable>Show the "At pick-up" box to every relief educator before they start.</td><td>Educator</td><td><span class="lvl"><i style="background:var(--warnfill)"></i>Medium</span></td></tr>
+            <tr><td>Phone call asking about Koa</td><td class="ed" contenteditable>Give no information by phone. Write down the call and tell the coordinator.</td><td>Educator</td><td><span class="lvl"><i style="background:var(--warnfill)"></i>Medium</span></td></tr>
+          </table>
+
+          <div class="band" id="s3"><span class="no">3</span>Signatures</div>
+          <table><tr><th>Who</th><th>Status</th><th>Date</th></tr>
+            <tr><td>Lena Hughes (mother)</td><td style="color:var(--ok)"><i class="ti ti-check"></i> Signed</td><td>02/12/2026</td></tr>
+            <tr><td>Sarah Jones (educator)</td><td style="color:var(--warn)">Your turn</td><td></td></tr>
+            <tr><td>Service</td><td class="muted">After you</td><td></td></tr></table>
+          <p style="margin:22px 0 4px;font-weight:500">I have read the whole plan above and I agree to it</p>
+          <div class="sig">Sign here with your finger or mouse</div>
+          <div style="display:flex;justify-content:flex-end;gap:10px"><button class="btn">Clear</button><button class="btn pri">Sign the plan</button></div>
+        </div>
+        <div class="save" id="save"><i class="ti ti-pencil"></i><span style="flex:1">You suggested a change to a strategy. It goes to the coordinator; the plan stays as it is until she accepts it.</span><button class="btn" onclick="undo()">Undo</button><button class="btn">Send suggestion</button></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+var KIDS=[
+ {n:'Koa Hughes',i:'KH',t:'Court order',hi:1,can:'Lena (mother), Ruth (grandmother)',cant:'Daniel Pomare (father)',today:'',s:'Waiting for your signature',sc:'warn',h:1},
+ {n:'Jonas Miller',i:'JM',t:'Parenting plan',hi:0,can:'Anna (mother), Peter (father)',cant:'',today:'Today (Thursday): Peter collects',s:'Review due in 9 days',sc:'warn',h:1},
+ {n:'Isla Brooks',i:'IB',t:'Parenting plan',hi:0,can:'Kate (mother) Mon–Wed, Ben (father) Thu–Fri',cant:'',today:'Today (Thursday): Ben collects',s:'Signed · review Aug 2027',sc:'ok',h:1},
+ {n:'Leo Grant',i:'LG',t:'Court order',hi:1,can:'Mia (mother)',cant:'Two people: see the plan',today:'',s:'Plan being prepared by the coordinator',sc:'muted',h:0}];
+function drawKids(today){var h='';KIDS.filter(function(k){return !today||k.h}).forEach(function(k){
+ var st=k.sc==='warn'?'color:var(--warn)':k.sc==='ok'?'color:var(--ok)':'color:var(--t3)';
+ var tag=k.hi?'<span class="pl" style="background:var(--badbg);color:var(--bad)">'+k.t+'</span>':'<span class="pl" style="background:#EDECE7;color:var(--t2)">'+k.t+'</span>';
+ h+='<div class="card kid"><div class="hd"><div class="av">'+k.i+'</div><div style="flex:1"><div style="font-weight:500">'+k.n+'</div></div>'+tag+'</div>'+
+ (k.today?'<div class="today"><i class="ti ti-calendar-event"></i> '+k.today+'</div>':'')+
+ '<p class="kv"><b class="can"><i class="ti ti-circle-check"></i> Can collect</b> '+k.can+'</p>'+
+ (k.cant?'<p class="kv"><b class="cant"><i class="ti ti-ban"></i> Must not collect</b> '+k.cant+'</p>':'')+
+ '<div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;margin-top:auto"><span style="font-size:12px;'+st+'">'+k.s+'</span><button class="btn" '+(k.sc==='muted'?'disabled style="opacity:.5"':'onclick="show(\'plan\')"')+'>Open plan</button></div></div>'});
+ document.getElementById('kids').innerHTML=h}
+function tog(el,today){[].forEach.call(el.parentNode.children,function(x){x.classList.remove('on')});el.classList.add('on');drawKids(today)}
+function show(v){['list','plan'].forEach(function(x){document.getElementById(x).style.display=x===v?'block':'none'});scrollTo(0,0)}
+var orig={};document.querySelectorAll('#min td.ed').forEach(function(td,i){orig[i]=td.textContent;td.addEventListener('input',check)});
+function check(){var any=false;document.querySelectorAll('#min td.ed').forEach(function(td,i){var c=td.textContent!==orig[i];td.parentNode.classList.toggle('chg',c);any=any||c});document.getElementById('save').style.display=any?'flex':'none'}
+function undo(){document.querySelectorAll('#min td.ed').forEach(function(td,i){td.textContent=orig[i]});check()}
+drawKids(0);
+if(location.hash==='#plan')show('plan');
+</script>
+</body>
+</html>

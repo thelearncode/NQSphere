@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NQSphere – Got a Good Idea? (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--hl:#FFF6D6;
+--pur:#5B3FB5;--purbg:#EEE9FB;--rec:#3D5A63;--recbg:#E4EEF0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+button{font:inherit}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:20px 22px 14px;font-weight:500;font-size:16px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:15px}
+.navs{flex:1;overflow:auto;padding:0 14px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv i{font-size:19px}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.comm{border-top:1px solid var(--line);padding:10px 14px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.cm{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border-radius:8px;color:var(--t2);font-size:11px}
+.cm i{font-size:20px}
+.cm.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.main{padding:24px 32px 40px;min-width:0;max-width:1320px}
+.note{background:var(--hl);border:1px solid #F0DC9A;border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--t2);margin-bottom:10px;line-height:1.5}
+.note b{color:var(--t1);font-weight:500}
+.parts{display:flex;gap:6px;margin-bottom:20px;flex-wrap:wrap;align-items:center}
+.parts a{font-size:12px;color:var(--t2);border:1px dashed var(--line2);border-radius:7px;padding:3px 9px;text-decoration:none}
+.parts a:hover{color:var(--t1);border-color:var(--t2)}
+.parts label{font-size:12px;color:var(--t1);display:inline-flex;gap:5px;align-items:center;margin-right:6px}
+.head{display:flex;align-items:flex-start;gap:12px}
+h1{font-size:24px;font-weight:500;margin:0;display:flex;align-items:center;gap:8px}
+h1 .ti{font-size:18px;color:var(--t3)}
+.sub{color:var(--t2);margin:4px 0 16px}
+.hbtns{margin-left:auto;display:flex;gap:8px}
+.btn{border:1px solid var(--line2);border-radius:8px;padding:7px 12px;font-size:13px;background:#fff;display:inline-flex;gap:6px;align-items:center;cursor:pointer;color:var(--t1)}
+.btn:hover{background:#FAFAF8}
+.btn.dark{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.red{background:var(--bad);color:#fff;border-color:var(--bad)}
+.btn i{font-size:16px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:9px;padding:2px;background:#fff;gap:2px}
+.seg span{padding:5px 14px;border-radius:7px;font-size:13px;color:var(--t2);cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.seg span.on{background:var(--t1);color:#fff}
+.seg span small{font-size:11px;opacity:.75}
+.views{margin-bottom:18px}
+h2{font-size:14px;font-weight:500;margin:0 0 8px;display:flex;gap:8px;align-items:baseline}
+h2 small{font-weight:400;color:var(--t3);font-size:12px}
+/* Top 4 */
+.top4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.tc{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;cursor:pointer;position:relative;overflow:hidden}
+.tc:hover{border-color:var(--line2)}
+.tc .stripe{position:absolute;left:0;right:0;top:0;height:3px}
+.tc .row{display:flex;gap:10px;align-items:flex-start}
+.tc .rk{font-size:11px;color:var(--t3);font-weight:500}
+.tc .tt{font-weight:500;font-size:13.5px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tc .meta{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:auto}
+/* Roadmap strip */
+.rstrip{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-left:3px solid var(--pur);border-radius:12px;padding:11px 16px;margin-bottom:22px;cursor:pointer}
+.rstrip:hover{border-color:var(--line2);border-left-color:var(--pur)}
+.rstrip>i{font-size:26px;color:var(--pur)}
+.rstrip b{font-weight:500;display:block}
+.rstrip .muted{font-size:13px}
+.rstrip .cnt{margin-left:auto;display:flex;gap:6px}
+/* Pills */
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:6px;padding:2px 7px;font-size:12px;white-space:nowrap}
+.s-received{background:var(--recbg);color:var(--rec)}.s-brainstorm{background:var(--accbg);color:var(--acc)}.s-planned{background:var(--warnbg);color:var(--warn)}
+.s-in_progress{background:var(--purbg);color:var(--pur)}.s-live{background:var(--okbg);color:var(--ok)}.s-declined{background:#EFEFEC;color:var(--t3)}
+.code{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;color:var(--t2);background:#F3F3F0;border:1px solid var(--line);border-radius:5px;padding:1px 5px;white-space:nowrap}
+.cat{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--t2);white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;flex:none;display:inline-block}
+/* Vote box */
+.vb{width:46px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px solid var(--line2);border-radius:9px;background:#fff;padding:3px 0 4px;font-weight:500;font-size:13px;cursor:pointer;color:var(--t1);line-height:1.1}
+.vb i{font-size:16px}
+.vb:hover{background:var(--bg)}
+.vb.on{border-color:var(--acc);background:var(--accbg);color:var(--acc)}
+.vb.off{cursor:default;color:var(--t3);border-style:dashed}
+.vb.off:hover{background:#fff}
+.vb.big{width:56px;padding:6px 0;font-size:15px}
+/* List (same look as components/list/data-list.tsx) */
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+.search{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px 7px 32px;width:280px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A8984' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 10px center no-repeat}
+.right{margin-left:auto;display:flex;gap:8px;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-height:28px;margin-bottom:8px}
+.fchip{display:inline-flex;align-items:center;gap:6px;background:var(--accbg);color:var(--acc);border-radius:7px;padding:4px 6px 4px 10px;font-size:12.5px}
+.fchip b{font-weight:500}.fchip i{cursor:pointer;font-size:14px;opacity:.75}
+.clear{font-size:12.5px;color:var(--t3);cursor:pointer;margin-left:4px}
+.clear:hover{color:var(--t1);text-decoration:underline}
+.hint{font-size:12.5px;color:var(--t3)}
+.wrap{background:#fff;border:1px solid var(--line);border-radius:14px}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:100%}
+th,td{border-bottom:1px solid var(--line);text-align:left}
+tbody tr:last-child td{border-bottom:0}
+thead th{position:relative;font-weight:400;color:var(--t3);font-size:12px;padding:0 12px;height:40px;white-space:nowrap;user-select:none}
+thead th:first-child{padding-left:20px}
+.hd{display:inline-flex;align-items:center;gap:4px}
+.lbl{cursor:pointer;display:inline-flex;align-items:center;gap:3px;border-radius:6px;padding:4px 6px;margin-left:-6px}
+.lbl:hover{background:var(--bg);color:var(--t1)}
+.lbl .ar{font-size:13px;opacity:0}.lbl:hover .ar{opacity:.5}
+.lbl.on{color:var(--t1);font-weight:500}.lbl.on .ar{opacity:1;color:var(--acc)}
+.fb{border:0;background:none;cursor:pointer;color:var(--t3);border-radius:6px;padding:3px 4px;display:inline-flex;align-items:center;gap:2px;font-size:11px;opacity:.55}
+th:hover .fb{opacity:1}.fb:hover{background:var(--bg);color:var(--t1)}
+.fb.on{opacity:1;color:#fff;background:var(--acc)}
+td{padding:10px 12px;vertical-align:middle}
+td:first-child{padding-left:20px}
+tbody tr:hover td{background:#FAFAF8}
+tr.click{cursor:pointer}
+.it{min-width:0;max-width:560px}
+.it .tt{font-weight:500;color:var(--t1)}
+.it .dd{color:var(--t2);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.it .mm{color:var(--t3);font-size:12px;margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.it .why{color:var(--t2);font-size:12.5px;margin-top:4px;background:#F6F6F3;border-radius:6px;padding:4px 8px;white-space:normal}
+.mine{color:var(--acc)}
+.muted{color:var(--t2)}
+.num{text-align:right}
+.empty{text-align:center;color:var(--t3);padding:30px}
+.foot{margin-top:9px;font-size:12px;color:var(--t3)}
+.dots{border:0;background:none;color:var(--t3);cursor:pointer;border-radius:6px;padding:3px 5px;font-size:18px;position:relative}
+.dots:hover{background:var(--bg);color:var(--t1)}
+.menu{position:absolute;right:0;top:30px;z-index:30;background:#fff;border:1px solid var(--line2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:5px;width:210px;text-align:left;font-size:13px;color:var(--t1)}
+.menu div{display:flex;gap:8px;align-items:center;padding:7px 9px;border-radius:7px;cursor:pointer}
+.menu div:hover{background:var(--bg)}
+.menu div.dng{color:var(--bad)}
+.menu i{font-size:16px}
+.pop{position:absolute;top:38px;left:4px;z-index:20;background:#fff;border:1px solid var(--line2);border-radius:11px;box-shadow:0 10px 30px rgba(0,0,0,.12);width:250px;padding:8px;font-size:13px;color:var(--t1);font-weight:400;white-space:normal;cursor:default}
+.pop .ps{display:flex;gap:4px;padding-bottom:8px;margin-bottom:6px;border-bottom:1px solid var(--line)}
+.pop .ps span{flex:1;text-align:center;border:1px solid var(--line2);border-radius:7px;padding:5px 0;font-size:12px;cursor:pointer;color:var(--t2)}
+.pop .ps span.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.pop label{display:flex;align-items:center;gap:8px;padding:6px;border-radius:7px;cursor:pointer}
+.pop label:hover{background:var(--bg)}
+.pop label input{accent-color:var(--acc);width:15px;height:15px;margin:0}
+.pop label .n{margin-left:auto;color:var(--t3);font-size:12px}
+.pop .pf{display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:6px;padding:8px 6px 2px;font-size:12px}
+.pop .pf a{cursor:pointer;color:var(--acc)}.pop .pf a.g{color:var(--t3)}
+.pop .box{position:relative;margin-bottom:6px}
+.pop .box input{width:100%;font:inherit;font-size:12.5px;border:1px solid var(--line2);border-radius:7px;padding:6px 8px 6px 28px}
+.pop .box i{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--t3);font-size:14px}
+.pop .vals{max-height:230px;overflow:auto}
+.pop .none{color:var(--t3);font-size:12px;padding:8px 6px}
+/* Roadmap view */
+.rm-note{background:var(--warnbg);color:var(--warn);border-radius:10px;padding:9px 14px;font-size:12.5px;margin-bottom:14px;line-height:1.5}
+.rmcols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.rmc{background:#EFEEEA;border-radius:14px;padding:12px}
+.rmh{display:flex;align-items:center;gap:8px;font-weight:500;padding:2px 4px}
+.rmh .n{color:var(--t3);font-weight:400;font-size:12.5px}
+.rmd{font-size:12.5px;color:var(--t2);padding:2px 4px 10px;min-height:38px}
+.rcard{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;cursor:pointer;display:flex;gap:10px;align-items:flex-start}
+.rcard:hover{border-color:var(--line2)}
+.rcard .tt{font-weight:500;font-size:13px;line-height:1.35}
+.rcard .mm{display:flex;gap:8px;align-items:center;margin-top:6px;font-size:12px;color:var(--t3);flex-wrap:wrap}
+.rcard.hid{border-style:dashed;background:#FBFBF9}
+.rcard.hid .tt,.rcard.hid .mm{opacity:.55}
+.rctl{display:flex;flex-direction:column;gap:2px;margin-left:auto;flex:none}
+.ib{border:0;background:none;cursor:pointer;color:var(--t3);border-radius:6px;padding:2px 4px;font-size:16px;line-height:1}
+.ib:hover{background:var(--bg);color:var(--t1)}
+.ib.eye-on{color:var(--acc)}
+.ib[disabled]{opacity:.25;cursor:default;background:none}
+.rmempty{font-size:12.5px;color:var(--t3);padding:6px 4px 10px}
+.rmfoot{font-size:12px;color:var(--t3);margin-top:10px}
+/* Windows */
+.ov{position:fixed;inset:0;background:rgba(20,20,18,.38);display:none;align-items:flex-start;justify-content:center;padding:40px 20px;z-index:50;overflow:auto}
+.ov.show{display:flex}
+.win{background:#fff;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.2);width:100%;max-width:560px}
+.win.wide{max-width:920px}
+.win.mid{max-width:720px}
+.wh{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.wh .t{font-weight:500;font-size:16px}
+.wh .tools{margin-left:auto;display:flex;gap:2px;align-items:center}
+.wb{padding:18px}
+.wf{display:flex;gap:8px;justify-content:flex-end;align-items:center;padding:12px 18px;border-top:1px solid var(--line)}
+.wf .l{margin-right:auto;font-size:12px;color:var(--t3);display:flex;gap:6px;align-items:center}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) 260px}
+.grid2 .lft{padding:18px 20px;min-width:0}
+.grid2 .rgt{padding:18px;background:#FAFAF8;border-left:1px solid var(--line);border-radius:0 0 14px 0}
+.ttl{display:flex;gap:14px;align-items:flex-start}
+.ttl h3{font-size:18px;font-weight:500;margin:0 0 6px;line-height:1.3}
+.ttl p{margin:0;color:var(--t1);line-height:1.55;white-space:pre-line}
+.small{font-size:12px;color:var(--t3);margin-top:8px}
+.lock{font-size:12.5px;color:var(--t2);background:#F6F6F3;border-radius:8px;padding:7px 10px;margin-top:10px;display:flex;gap:6px}
+.resp{border:1px solid #B5D4F4;background:var(--accbg);border-radius:10px;padding:10px 12px;margin:16px 0}
+.resp .h{display:flex;align-items:center;gap:6px;font-weight:500;color:var(--acc);font-size:13px}
+.resp .h small{color:var(--t3);font-weight:400;margin-left:4px}
+.resp p{margin:5px 0 0;line-height:1.5}
+.decl{background:#F3F3F0;border-radius:10px;padding:10px 12px;margin:14px 0 0;font-size:13px}
+.decl b{font-weight:500}
+.cmts h4,.rgt h4{font-size:13px;font-weight:500;margin:0 0 8px}
+.cmt{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.cmt:first-of-type{border-top:0}
+.av{width:28px;height:28px;border-radius:50%;flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;background:#EFEFEC;color:var(--t3)}
+.av.team{background:var(--accbg);color:var(--acc)}
+.av.me{background:var(--okbg);color:var(--ok)}
+.cmt .who{font-size:12.5px}.cmt .who b{font-weight:500}.cmt .who span{color:var(--t3);margin-left:6px}
+.cmt p{margin:3px 0 0;line-height:1.5}
+.cmt.team .bd{background:var(--accbg);border-radius:8px;padding:6px 9px;margin-top:4px}
+.cmt.team .bd p{margin:0}
+textarea,input.in,select{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;width:100%;background:#fff;color:var(--t1)}
+textarea{resize:vertical}
+.addc{margin-top:10px;display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+.kv{margin-bottom:14px}
+.kv .k{font-size:12px;color:var(--t3);margin-bottom:4px}
+.kv .v{font-size:13px}
+.sw{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}
+.sw input{accent-color:var(--acc);width:15px;height:15px;margin:0}
+.bars div{display:flex;align-items:center;gap:8px;font-size:12.5px;margin-bottom:4px}
+.bars span.b{height:7px;border-radius:4px;background:var(--acc);opacity:.7}
+.bars em{font-style:normal;width:78px;color:var(--t2)}
+.hist{font-size:12.5px;color:var(--t2)}
+.hist div{padding:5px 0;border-top:1px solid var(--line)}
+.hist div:first-child{border-top:0}
+.hist b{font-weight:500;color:var(--t1)}
+.hist span{display:block;font-size:11.5px;color:var(--t3)}
+.fld{margin-bottom:14px}
+.fld label{display:block;font-size:13px;font-weight:500;margin-bottom:5px}
+.fld .req{color:var(--bad);margin-left:2px}
+.fld .help{font-size:12px;color:var(--t3);margin-top:5px;display:flex;gap:6px;align-items:flex-start}
+.fld .help.warn{color:var(--warn)}
+.sim{border:1px solid var(--line);border-radius:10px;margin:-4px 0 14px;background:#FAFAF8}
+.sim .sh{font-size:12.5px;color:var(--t2);padding:8px 12px;border-bottom:1px solid var(--line);display:flex;gap:6px;align-items:center}
+.sim .sr{display:flex;gap:10px;align-items:center;padding:8px 12px;border-top:1px solid var(--line)}
+.sim .sr:first-of-type{border-top:0}
+.sim .sr .tt{font-size:13px;font-weight:500}
+.sim .sr .mm{font-size:12px;color:var(--t3);display:flex;gap:6px;align-items:center;margin-top:2px}
+.warnline{color:var(--warn);font-size:12.5px;margin-top:10px;line-height:1.5}
+.dngline{color:var(--bad);font-size:12.5px;margin-top:10px;line-height:1.5}
+.pick{border:1px solid var(--line2);border-radius:9px;max-height:200px;overflow:auto;margin-top:8px}
+.pick div{padding:8px 10px;display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);cursor:pointer;font-size:13px}
+.pick div:first-child{border-top:0}
+.pick div.on{background:var(--accbg)}
+.pick div:hover{background:var(--bg)}
+.spl{border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
+.spl.new{border-left:3px solid #E74B8C}
+.spl h5{margin:0 0 10px;font-size:13px;font-weight:500}
+.swatch{width:16px;height:16px;border-radius:5px;display:inline-block;vertical-align:middle}
+/* "Mark what changes" */
+body.chg [data-chg]{outline:2px dashed #E0B000;outline-offset:3px;position:relative}
+body.chg [data-chg]::after{content:attr(data-chg);position:absolute;top:-11px;right:6px;background:#E0B000;color:#fff;font-size:10.5px;font-weight:500;padding:1px 7px;border-radius:5px;white-space:nowrap;z-index:5;pointer-events:none}
+body.chg [data-below]::after{top:auto;bottom:-13px}
+</style>
+</head>
+<body class="chg">
+<div class="app">
+  <aside class="side">
+    <div class="brand" id="brand"></div>
+    <div class="navs" id="navs"></div>
+    <div class="comm">
+      <div class="cm" title="Noticeboard"><i class="ti ti-news"></i>News</div>
+      <div class="cm" title="Chats"><i class="ti ti-messages"></i>Chats</div>
+      <div class="cm" title="Helpdesk"><i class="ti ti-headset"></i>Help</div>
+      <div class="cm on" title="Got a Good Idea?"><i class="ti ti-bulb"></i>Ideas</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="note"><b>Mockup (Option), 05/12/2026 — Communications › Ideas.</b>
+      It works <b>the same as before</b> in riskcare: one board for the whole platform, anonymous authors, one vote per person, Top 4, statuses, the Roadmap chosen and ordered by the NQSphere team, the team's response, comments, Merge, Split and categories with a code.
+      What looks different or is new carries a <b style="background:#E0B000;color:#fff;padding:0 5px;border-radius:4px">yellow label</b>. The same screen for every role; Irene (Master Admin) only gets more controls.
+    </div>
+    <div class="parts">
+      <label><input type="checkbox" id="chgbox" checked onchange="document.body.classList.toggle('chg',this.checked)">Mark what changes</label>
+      <span class="hint">Educator:</span>
+      <a href="#ideas">#ideas</a><a href="#roadmap">#roadmap</a><a href="#idea">#idea</a><a href="#mine">#mine</a><a href="#new">#new</a><a href="#archived">#archived</a>
+      <span class="hint" style="margin-left:8px">Irene:</span>
+      <a href="#master">#master</a><a href="#roadmap-master">#roadmap-master</a><a href="#idea-master">#idea-master</a><a href="#decline">#decline</a><a href="#merge">#merge</a><a href="#split">#split</a><a href="#categories">#categories</a>
+    </div>
+
+    <div class="head">
+      <div>
+        <h1>Got a Good Idea? <i class="ti ti-info-circle" title="Ideas and suggestions for NQSphere, shared by everybody who uses it. Vote for the ones you want first. Errors do not go here: use Report an error."></i></h1>
+        <p class="sub" id="sub"></p>
+      </div>
+      <div class="hbtns" id="hbtns"></div>
+    </div>
+    <div class="views"><span class="seg" id="viewseg" data-chg="Changed: Roadmap is a view, not a window"></span></div>
+    <div id="view"></div>
+  </main>
+</div>
+<div class="ov" id="ov" onclick="if(event.target===this)closeWin()"><div class="win" id="win"></div></div>
+
+<script>
+// ---------------------------------------------------------------- data (made up; no real data)
+const CATS = {
+  CO:{name:"Connectivity",c:"#33a346"}, MD:{name:"Master Data",c:"#1fad79"}, FO:{name:"Forms",c:"#377ceb"}, ME:{name:"Menus",c:"#8c5ae2"},
+  RA:{name:"Risk Assessments",c:"#ec5f3c"}, SU:{name:"Surveys",c:"#9a9a9a",archived:true}, DO:{name:"Documents",c:"#d9a400"}, TR:{name:"Training",c:"#14a4cc"},
+  HC:{name:"Helpdesk and Chats",c:"#e74b8c"}, AN:{name:"Analytics",c:"#5c63e0"}, OT:{name:"Other",c:"#8a8984"},
+};
+const ST = {received:"Received",brainstorm:"Brainstorm",planned:"Planned",in_progress:"In Progress",live:"Live",declined:"Declined"};
+const OPEN = ["received","brainstorm","planned","in_progress"];
+const RM = ["in_progress","planned","brainstorm"];
+const RM_TXT = {in_progress:"We're working on it now.",planned:"We'll do it next.",brainstorm:"Ideas we're thinking about. There is no promise yet that they will be built."};
+const I = (n,cat,t,d,s,v,voted,c,at,by,extra={}) => ({n,cat,t,d,s,v,voted,c,at,by,...extra});
+const IDEAS = [
+  I(3,"FO","Save a form as a draft and finish it later","Sometimes I start an incident or a risk assessment and get interrupted by the children. I'd like to save it and come back later without losing anything.","in_progress",31,true,6,"2026-08-14","Bright Start FDC (Tom Hale)",{rv:true,ro:1,resp:"Coming with the new forms engine. Drafts are kept for 30 days."}),
+  I(7,"CO","Work offline when the internet drops","Our internet at home is not great. It would help if the daily checklist could be filled offline and sent when the connection comes back.","planned",27,false,9,"2026-08-30","Koolanga (Hana Kelly)",{rv:true,ro:1}),
+  I(12,"RA","Copy last year's risk assessment for the same home","Every year I redo the same home risk assessment and 90% is the same. Let me copy last year's one and only change what is different.","brainstorm",24,true,4,"2026-10-28","Bright Start FDC (Tom Hale)",{rv:true,ro:1,merged:true}),
+  I(15,"HC","Read receipts in Chats","Show me when the coordinator or a parent has read my message.","brainstorm",19,false,3,"2026-09-12","Sunny Hills FDC (Priya Patel)",{rv:false,ro:2}),
+  I(21,"DO","Remind me 30 days before a document expires","My first aid certificate expired and I only saw it on the day.","live",22,true,5,"2026-07-02","Koolanga (Adriana Wood)"),
+  I(9,"MD","Show allergies on the child's photo card","When a relief educator comes, the allergies should be the first thing they see.","planned",15,true,2,"2026-08-21","Sunny Hills FDC (Mia Torres)",{rv:true,ro:2}),
+  I(18,"AN","Export the attendance report to Excel","The coordinator asks for it every month and I copy it by hand.","in_progress",12,false,1,"2026-09-25","Koolanga (Jade Lee)",{rv:true,ro:2}),
+  I(19,"FO","Sign forms with a finger on the tablet","Parents could sign the authority forms on my tablet when they pick up.","planned",11,false,2,"2026-09-29","Bright Start FDC (Grace Jones)",{rv:false,ro:3}),
+  I(11,"TR","All course certificates in one place","I'd like to see every certificate from every course on one page to show at the compliance visit.","received",9,false,0,"2026-11-30","Sunny Hills FDC (Rosa Silva)"),
+  I(25,"OT","Dark mode","Easier on the eyes at night when I write the daily routine.","brainstorm",8,false,1,"2026-11-03","Koolanga (Ruby Ford)",{rv:false,ro:3}),
+  I(14,"MD","Bulk upload children from a spreadsheet","For services that move from paper.","live",7,false,0,"2026-07-20","Bright Start FDC (Service admin)"),
+  I(28,"HC","Show when a parent has read my message","So I know if I need to call them.","received",5,false,0,"2026-12-01","Koolanga (Megan Reid)"),
+  I(22,"HC","Translate messages to parents","Some of our families speak Vietnamese or Arabic at home.","received",4,true,1,"2026-11-18","Sunny Hills FDC (Dana Khan)"),
+  I(26,"AN","See how many educators opened an update","As a coordinator I want to know if the news reached everybody.","received",2,false,0,"2026-12-03","Koolanga (Anna Lee)"),
+  I(24,"ME","Print the weekly menu for the fridge","A one-page version of the weekly menu, big enough to stick on the fridge for the parents.","received",1,true,0,"2026-12-04","Koolanga (Sarah Jones)",{mine:true}),
+  I(4,"CO","Log in with a 4-digit PIN on my own phone","Typing the password every day is slow.","declined",14,true,3,"2026-07-11","Koolanga (Chloe Smith)",{why:"A PIN alone is not safe enough for children's records. We're adding \"Remember this device\" instead."}),
+  I(20,"RA","Photos in risk assessments","Add a photo of each hazard.","declined",3,false,1,"2026-10-02","Sunny Hills FDC (Ivy Byrne)",{why:"Already possible: add photos in the Hazards step."}),
+];
+const code = (x) => `${x.cat ?? "--"}-${String(x.n).padStart(5,"0")}`;
+const fmt = (s) => { const [y,m,d] = s.split("-"); return `${d}/${m}/${y}`; };
+const month = (s) => new Date(s).toLocaleDateString("en-AU",{month:"long",year:"numeric"});
+const esc = (s) => String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const byN = (n) => IDEAS.find((x) => x.n === n);
+const isOpen = (x) => OPEN.includes(x.s);
+const canEdit = (x) => x.mine && (x.s === "received" || x.s === "brainstorm") && x.v <= 1 && x.c === 0;
+const byVotes = (a,b) => b.v - a.v || a.at.localeCompare(b.at);
+
+let master = false, view = "ideas", archived = false;
+
+// ---------------------------------------------------------------- pieces
+const pill = (s) => `<span class="pill s-${s}">${ST[s]}</span>`;
+const catTag = (k) => k ? `<span class="cat"><span class="dot" style="background:${CATS[k].c}"></span>${CATS[k].name}</span>` : '<span class="muted">—</span>';
+function voteBox(x, big) {
+  if (!isOpen(x)) return `<span class="vb off${big ? " big" : ""}" title="${x.v} votes · closed to votes" onclick="event.stopPropagation()"><i class="ti ti-chevron-up"></i>${x.v}</span>`;
+  return `<button class="vb${x.voted ? " on" : ""}${big ? " big" : ""}" title="${x.voted ? "Remove your vote" : "Vote for this idea"}" onclick="event.stopPropagation();vote(${x.n})"><i class="ti ti-chevron-up"></i>${x.v}</button>`;
+}
+function vote(n) { const x = byN(n); x.voted = !x.voted; x.v += x.voted ? 1 : -1; refresh(); }
+
+// ---------------------------------------------------------------- the common list (same behaviour as components/list/data-list.tsx)
+const LIST = {};
+function makeList(id, cfg) { LIST[id] = { cfg, sort: null, filters: {}, open: null, q: "" }; }
+const lcols = (L) => L.cfg.cols().filter((c) => c.values);
+function colPasses(c, r, f) {
+  if (!f) return true;
+  const vals = c.values(r);
+  if (f.text && !vals.some((v) => v.toLowerCase().includes(f.text.toLowerCase()))) return false;
+  if (f.picked.size && !vals.some((v) => f.picked.has(v))) return false;
+  return true;
+}
+function passes(L, r, skip) {
+  const q = L.q.trim().toLowerCase();
+  if (q && !lcols(L).some((c) => [...c.values(r), c.extra ? c.extra(r) : ""].join(" ").toLowerCase().includes(q))) return false;
+  return lcols(L).every((c) => c.k === skip || colPasses(c, r, L.filters[c.k]));
+}
+function shownRows(L) {
+  const rows = L.cfg.rows().filter((r) => passes(L, r));
+  if (!L.sort) return rows.sort(L.cfg.usual);
+  const col = L.cfg.cols().find((c) => c.k === L.sort.k);
+  return rows.sort((a, b) => { const x = col.sort(a), y = col.sort(b); return (typeof x === "number" ? x - y : String(x).localeCompare(String(y))) * L.sort.dir; });
+}
+const F = (L, k) => (L.filters[k] ??= { text: "", picked: new Set() });
+const isActive = (L, k) => { const f = L.filters[k]; return !!f && (f.text || f.picked.size); };
+function valueList(id, c) {
+  const L = LIST[id], f = L.filters[c.k], text = (f?.text ?? "").toLowerCase();
+  const counts = new Map(), when = new Map();
+  L.cfg.rows().forEach((r) => c.values(r).forEach((v) => { counts.has(v) || counts.set(v, 0); if (c.date) when.set(v, c.date(r)); }));
+  L.cfg.rows().filter((r) => passes(L, r, c.k)).forEach((r) => c.values(r).forEach((v) => counts.set(v, counts.get(v) + 1)));
+  let vals = [...counts].filter(([v]) => !text || v.toLowerCase().includes(text));
+  vals.sort(c.date ? (a, b) => when.get(b[0]).localeCompare(when.get(a[0])) : c.num ? (a, b) => +a[0] - +b[0] : (a, b) => a[0].localeCompare(b[0]));
+  if (!vals.length) return '<div class="none">No value contains that.</div>';
+  return vals.map(([v, n]) => `<label><input type="checkbox" ${f?.picked.has(v) ? "checked" : ""} onchange="lToggle('${id}','${c.k}','${esc(v).replace(/'/g, "\\'")}')">${esc(v)}<span class="n">${n}</span></label>`).join("");
+}
+function popover(id, c) {
+  const L = LIST[id], f = L.filters[c.k], sorted = L.sort && L.sort.k === c.k ? L.sort.dir : 0;
+  const [up, down] = c.date ? ["Oldest first", "Newest first"] : c.num ? ["Low → High", "High → Low"] : ["A → Z", "Z → A"];
+  return `<div class="pop" onclick="event.stopPropagation()">
+    <div class="ps"><span class="${sorted === 1 ? "on" : ""}" onclick="lSort('${id}','${c.k}',1)">${up}</span><span class="${sorted === -1 ? "on" : ""}" onclick="lSort('${id}','${c.k}',-1)">${down}</span></div>
+    <div class="box"><i class="ti ti-search"></i><input id="pq" placeholder="Type part of a ${c.label.toLowerCase()}" value="${esc(f?.text ?? "")}" oninput="lType('${id}','${c.k}',this.value)"></div>
+    <div class="vals" id="vals">${valueList(id, c)}</div>
+    <div class="pf"><a class="g" onclick="lClear('${id}','${c.k}')">Clear</a><a onclick="lClose('${id}')">Done</a></div></div>`;
+}
+function listHtml(id) {
+  return `<div class="bar"><input id="${id}-q" class="search" placeholder="Search in every column" value="${esc(LIST[id].q)}" oninput="LIST['${id}'].q=this.value;lBody('${id}')"><div class="right">${LIST[id].cfg.actions()}</div></div>
+    <div class="chips" id="${id}-chips"></div><div class="wrap"><table id="${id}-t"></table></div><div class="foot" id="${id}-foot"></div>`;
+}
+function lRender(id) {
+  const L = LIST[id], cols = L.cfg.cols();
+  let h = "<thead><tr>";
+  cols.forEach((c) => {
+    if (!c.values) { h += "<th></th>"; return; }
+    const on = L.sort && L.sort.k === c.k, ar = on ? (L.sort.dir === 1 ? "ti-arrow-up" : "ti-arrow-down") : "ti-arrows-sort";
+    h += `<th class="${c.num ? "num" : ""}"><span class="hd"><span class="lbl ${on ? "on" : ""}" onclick="lCycle('${id}','${c.k}')" title="Sort">${c.label}<i class="ti ${ar} ar"></i></span><button class="fb" data-k="${c.k}" onclick="event.stopPropagation();lOpen('${id}','${c.k}')" title="Filter"></button></span>${L.open === c.k ? popover(id, c) : ""}</th>`;
+  });
+  document.getElementById(id + "-t").innerHTML = h + `</tr></thead><tbody id="${id}-tb"></tbody>`;
+  lBody(id);
+}
+function lBody(id) {
+  const L = LIST[id], cols = L.cfg.cols(), rows = shownRows(L);
+  let h = "";
+  rows.forEach((r) => {
+    const show = (c) => (c.usualOnly && L.sort ? "" : c.cell(r));
+    h += `<tr class="${L.cfg.open ? "click" : ""}" ${L.cfg.open ? `onclick="${L.cfg.open(r)}"` : ""}>` + cols.map((c) => `<td class="${c.num ? "num" : ""}">${show(c)}</td>`).join("") + "</tr>";
+  });
+  if (!rows.length) h += `<tr><td class="empty" colspan="${cols.length}">${L.cfg.rows().length ? `Nothing matches. <span class="clear" onclick="lClearAll('${id}')">Clear filters and search</span>` : L.cfg.empty()}</td></tr>`;
+  document.getElementById(id + "-tb").innerHTML = h;
+  let chips = "";
+  lcols(L).forEach((c) => {
+    if (!isActive(L, c.k)) return;
+    const f = L.filters[c.k], t = [f.text && `contains "${esc(f.text)}"`, f.picked.size && [...f.picked].map(esc).join(", ")].filter(Boolean).join(" and ");
+    chips += `<span class="fchip">${c.label}: <b>${t}</b><i class="ti ti-x" onclick="lClear('${id}','${c.k}')"></i></span>`;
+  });
+  if (L.q.trim()) chips += `<span class="fchip">Search: <b>${esc(L.q.trim())}</b><i class="ti ti-x" onclick="LIST['${id}'].q='';refresh()"></i></span>`;
+  document.getElementById(id + "-chips").innerHTML = chips ? chips + `<span class="clear" onclick="lClearAll('${id}')">Clear all</span>` : '<span class="hint">Click a column name to sort it, or <i class="ti ti-filter"></i> to filter it.</span>';
+  const total = L.cfg.rows().length, noun = L.cfg.noun;
+  document.getElementById(id + "-foot").textContent = total ? `${rows.length} of ${total} ${total === 1 ? noun[0] : noun[1]}` + (L.sort ? ` · sorted by ${cols.find((c) => c.k === L.sort.k).label}` : "") : "";
+  document.querySelectorAll(`#${id}-t thead .fb`).forEach((b) => {
+    const k = b.dataset.k, f = L.filters[k];
+    b.classList.toggle("on", !!isActive(L, k));
+    b.innerHTML = '<i class="ti ti-filter"></i>' + (f && f.picked.size ? f.picked.size : "");
+  });
+}
+function lCycle(id, k) { const L = LIST[id]; L.sort = !L.sort || L.sort.k !== k ? { k, dir: 1 } : L.sort.dir === 1 ? { k, dir: -1 } : null; lRender(id); }
+function lSort(id, k, dir) { LIST[id].sort = { k, dir }; lRender(id); }
+function lOpen(id, k) { const L = LIST[id]; L.open = L.open === k ? null : k; lRender(id); const i = document.getElementById("pq"); if (i) i.focus(); }
+function lClose(id) { LIST[id].open = null; lRender(id); }
+function lType(id, k, v) { F(LIST[id], k).text = v; document.getElementById("vals").innerHTML = valueList(id, LIST[id].cfg.cols().find((c) => c.k === k)); lBody(id); }
+function lToggle(id, k, v) { const p = F(LIST[id], k).picked; p.has(v) ? p.delete(v) : p.add(v); document.getElementById("vals").innerHTML = valueList(id, LIST[id].cfg.cols().find((c) => c.k === k)); lBody(id); }
+function lClear(id, k) { delete LIST[id].filters[k]; lRender(id); }
+function lClearAll(id) { const L = LIST[id]; L.filters = {}; L.q = ""; L.open = null; refresh(); }
+document.addEventListener("click", () => {
+  let again = false;
+  for (const id in LIST) if (LIST[id].open) { LIST[id].open = null; again = true; }
+  if (openMenu !== null) { openMenu = null; again = true; }
+  if (again) refresh();
+});
+
+// ---------------------------------------------------------------- the ideas list
+let openMenu = null;
+function dotsMenu(x) {
+  const items = [`<div onclick="openIdea(${x.n})"><i class="ti ti-eye"></i>View</div>`];
+  if (master) {
+    items.push(`<div onclick="win('merge',${x.n})"><i class="ti ti-git-merge"></i>Merge into another idea</div>`);
+    if (x.s !== "declined") items.push(`<div onclick="win('split',${x.n})"><i class="ti ti-arrows-split"></i>Split into a new idea</div>`);
+    items.push(`<div class="dng" onclick="win('delete',${x.n})"><i class="ti ti-trash"></i>Delete</div>`);
+  } else if (canEdit(x)) items.push(`<div onclick="openIdea(${x.n},true)"><i class="ti ti-pencil"></i>Edit</div>`, `<div class="dng" onclick="win('delete',${x.n})"><i class="ti ti-trash"></i>Delete</div>`);
+  return `<button class="dots" onclick="event.stopPropagation();openMenu=openMenu===${x.n}?null:${x.n};refresh()"><i class="ti ti-dots"></i>${openMenu === x.n ? `<div class="menu" onclick="event.stopPropagation()">${items.join("")}</div>` : ""}</button>`;
+}
+makeList("ideas", {
+  noun: ["idea", "ideas"],
+  rows: () => IDEAS.filter((x) => (archived ? x.s === "declined" : x.s !== "declined")),
+  // The usual order of the board (as before): open ideas first, then Live; more votes first; the older one first when they tie.
+  usual: (a, b) => (isOpen(a) ? 0 : 1) - (isOpen(b) ? 0 : 1) || byVotes(a, b),
+  empty: () => (archived ? "No declined ideas." : "No ideas yet. Be the first: New idea."),
+  open: (x) => `openIdea(${x.n})`,
+  actions: () => `<span class="seg"><span class="${archived ? "" : "on"}" onclick="event.stopPropagation();setArchived(false)">Active <small>${IDEAS.filter((x) => x.s !== "declined").length}</small></span><span class="${archived ? "on" : ""}" onclick="event.stopPropagation();setArchived(true)">Archived <small>${IDEAS.filter((x) => x.s === "declined").length}</small></span></span>`,
+  cols: () => [
+    { k: "votes", label: "Votes", num: true, values: (x) => [String(x.v)], sort: (x) => x.v, cell: (x) => voteBox(x) },
+    { k: "idea", label: "Idea", values: (x) => [x.t], extra: (x) => `${x.d} ${code(x)} ${master ? x.by : ""}`, sort: (x) => x.t,
+      cell: (x) => `<div class="it"><div class="tt">${esc(x.t)}</div><div class="dd">${esc(x.d)}</div><div class="mm"><span class="code">${code(x)}</span>${x.mine ? '<span class="mine">Written by you</span>' : ""}${master ? `<span>${esc(x.by)}</span>` : ""}</div>${x.why ? `<div class="why"><b>Reason:</b> ${esc(x.why)}</div>` : ""}</div>` },
+    { k: "status", label: "Status", values: (x) => [ST[x.s]], sort: (x) => Object.keys(ST).indexOf(x.s), cell: (x) => pill(x.s) },
+    { k: "category", label: "Category", values: (x) => [x.cat ? CATS[x.cat].name : "No category"], sort: (x) => (x.cat ? CATS[x.cat].name : "~"), cell: (x) => catTag(x.cat) },
+    { k: "comments", label: "Comments", num: true, values: (x) => [String(x.c)], sort: (x) => x.c, cell: (x) => `<span class="muted">${x.c}</span>` },
+    { k: "created", label: "Created", date: (x) => x.at, values: (x) => [month(x.at)], extra: (x) => fmt(x.at), sort: (x) => x.at, cell: (x) => `<span class="muted">${fmt(x.at)}</span>` },
+    { k: "act", label: "", cell: (x) => dotsMenu(x) },
+  ],
+});
+function setArchived(a) { archived = a; const L = LIST.ideas; L.filters = {}; L.sort = null; L.open = null; refresh(); }
+
+// ---------------------------------------------------------------- views
+function topFour() {
+  return IDEAS.filter(isOpen).sort(byVotes).slice(0, 4);
+}
+function rmSections(all) {
+  const out = {};
+  RM.forEach((s) => (out[s] = IDEAS.filter((x) => x.s === s && (all || x.rv)).sort((a, b) => (a.ro ?? 99) - (b.ro ?? 99) || byVotes(a, b))));
+  return out;
+}
+function ideasView() {
+  if (archived) return `<div id="ideas-l">${listHtml("ideas")}</div>`;
+  const t4 = topFour(), road = rmSections(false);
+  return `<h2>Top 4 <small>The open ideas with most votes. They are also in the list.</small></h2>
+    <div class="top4" data-chg="Changed: white cards with the category colour (were 4 strong colours)">${t4.map((x, i) => `
+      <div class="tc" onclick="openIdea(${x.n})"><span class="stripe" style="background:${CATS[x.cat].c}"></span>
+        <div class="row">${voteBox(x)}<div style="min-width:0"><div class="rk">#${i + 1}</div><div class="tt">${esc(x.t)}</div></div></div>
+        <div class="meta"><span class="code">${code(x)}</span>${pill(x.s)}</div></div>`).join("")}</div>
+    <div class="rstrip" onclick="go('roadmap')"><i class="ti ti-route"></i><div><b>Roadmap</b><span class="muted">See what we are working on and what comes next.</span></div>
+      <span class="cnt">${RM.map((s) => `<span class="pill s-${s}">${road[s].length} ${ST[s]}</span>`).join("")}</span><i class="ti ti-chevron-right" style="font-size:18px;color:var(--t3)"></i></div>
+    <div id="ideas-l">${listHtml("ideas")}</div>`;
+}
+function roadmapView() {
+  const road = rmSections(master), hidden = master ? RM.reduce((n, s) => n + road[s].filter((x) => !x.rv).length, 0) : 0;
+  return `${master ? `<div class="rm-note"><b>Only you see this.</b> People see only the ideas with the eye open (${hidden} hidden now). An idea arrives here when you set its status to In Progress, Planned or Brainstorm, and leaves when its status changes to another one.</div>` : ""}
+    <div class="rmcols">${RM.map((s) => `
+      <div class="rmc"><div class="rmh">${pill(s)}<span class="n">${road[s].length}</span></div><div class="rmd">${RM_TXT[s]}</div>
+      ${road[s].length ? road[s].map((x, i) => `
+        <div class="rcard ${x.rv ? "" : "hid"}" onclick="openIdea(${x.n})">
+          <div style="min-width:0;flex:1"><div class="tt">${esc(x.t)}</div>
+            <div class="mm"><span class="code">${code(x)}</span>${catTag(x.cat)}<span><i class="ti ti-chevron-up"></i>${x.v}</span>${master && !x.rv ? "<span>Hidden</span>" : ""}</div></div>
+          ${master ? `<div class="rctl" onclick="event.stopPropagation()">
+            <button class="ib ${x.rv ? "eye-on" : ""}" title="${x.rv ? "Visible to users: click to hide" : "Hidden: click to show to users"}" onclick="x=byN(${x.n});x.rv=!x.rv;refresh()"><i class="ti ${x.rv ? "ti-eye" : "ti-eye-off"}"></i></button>
+            <button class="ib" title="Move up" ${i === 0 ? "disabled" : ""} onclick="rmMove('${s}',${i},-1)"><i class="ti ti-arrow-up"></i></button>
+            <button class="ib" title="Move down" ${i === road[s].length - 1 ? "disabled" : ""} onclick="rmMove('${s}',${i},1)"><i class="ti ti-arrow-down"></i></button></div>` : ""}
+        </div>`).join("") : `<div class="rmempty">Nothing here yet.</div>`}
+      </div>`).join("")}</div>
+    <div class="rmfoot">The NQSphere team chooses the order. There are no dates for now. Click an idea to read it, vote or comment.</div>`;
+}
+function rmMove(s, i, d) {
+  const list = rmSections(master)[s];
+  [list[i], list[i + d]] = [list[i + d], list[i]];
+  list.forEach((x, k) => (x.ro = k + 1));
+  refresh();
+}
+
+function refresh() {
+  document.getElementById("brand").innerHTML = master ? '<span class="logo"><i class="ti ti-sphere"></i></span>NQSphere' : '<span class="logo">K</span>Koolanga';
+  document.getElementById("navs").innerHTML = master
+    ? '<div class="nv"><i class="ti ti-home"></i>Home</div><div class="sec">Platform</div><div class="nv"><i class="ti ti-building"></i>Services</div><div class="nv"><i class="ti ti-users"></i>Users</div><div class="nv"><i class="ti ti-shield-lock"></i>Roles and Authorizations</div><div class="nv"><i class="ti ti-forms"></i>Forms</div>'
+    : '<div class="nv"><i class="ti ti-home"></i>Home</div><div class="nv"><i class="ti ti-calendar"></i>Calendar</div><div class="sec">Care</div><div class="nv"><i class="ti ti-heartbeat"></i>Medical Conditions</div><div class="nv"><i class="ti ti-pill"></i>Medication</div><div class="sec">Safety</div><div class="nv"><i class="ti ti-list-check"></i>Daily Checklist</div><div class="nv"><i class="ti ti-alert-triangle"></i>Risk Assessments</div><div class="sec">Master Data</div><div class="nv"><i class="ti ti-mood-kid"></i>Children</div><div class="nv"><i class="ti ti-users-group"></i>Parents</div>';
+  document.getElementById("sub").textContent = master
+    ? "Ideas from every service. You see who wrote each one; nobody else does."
+    : "Ideas and suggestions for NQSphere, shared by everybody who uses it. Vote for the ones you want first.";
+  document.getElementById("hbtns").innerHTML = (master
+    ? `<span class="btn" onclick="win('categories')" data-chg="Changed: here, was in Master Data" data-below><i class="ti ti-tags"></i>Categories</span>`
+    : `<span class="btn" title="Opens a new Helpdesk ticket about an error of the app"><i class="ti ti-bug"></i>Report an error</span>`)
+    + `<span class="btn dark" onclick="win('new')" data-chg="Changed: button + window, was a fixed panel"><i class="ti ti-plus"></i>New idea</span>`;
+  document.getElementById("viewseg").innerHTML = `<span class="${view === "ideas" ? "on" : ""}" onclick="go('ideas')"><i class="ti ti-bulb"></i>Ideas</span><span class="${view === "roadmap" ? "on" : ""}" onclick="go('roadmap')"><i class="ti ti-route"></i>Roadmap</span>`;
+  document.getElementById("view").innerHTML = view === "roadmap" ? roadmapView() : ideasView();
+  if (view === "ideas") lRender("ideas");
+  if (curWin) win(curWin.kind, curWin.n, true);
+}
+function go(v) { view = v; refresh(); }
+
+// ---------------------------------------------------------------- windows
+let curWin = null;
+function closeWin() { curWin = null; document.getElementById("ov").classList.remove("show"); }
+function shell(cls, title, tools, body, foot) {
+  const w = document.getElementById("win");
+  w.className = "win " + cls;
+  w.innerHTML = `<div class="wh">${title}<div class="tools">${tools}<button class="ib" title="Help"><i class="ti ti-info-circle"></i></button><button class="ib" onclick="closeWin()" title="Close"><i class="ti ti-x"></i></button></div></div>${body}${foot ? `<div class="wf">${foot}</div>` : ""}`;
+  document.getElementById("ov").classList.add("show");
+}
+function openIdea(n, edit) { openMenu = null; win(edit ? "edit" : "idea", n); }
+
+const RA_COMMENTS = [
+  { who: "anon", by: "Sunny Hills FDC (Rosa Silva)", at: "12/11/2026", t: "Yes please! We redo the same home every year and almost everything is the same." },
+  { who: "team", at: "20/11/2026", t: "Thanks for all the votes. We're thinking about copying last year's assessment and only asking what changed." },
+  { who: "me", by: "Koolanga (Sarah Jones)", at: "21/11/2026", t: "Could it also keep the photos of the hazards?" },
+  { who: "anon", by: "Bright Start FDC (Grace Jones)", at: "02/12/2026", t: "Same for the pool and the dog sections, please." },
+];
+function commentsOf(x) {
+  if (x.n === 12) return RA_COMMENTS;
+  return Array.from({ length: Math.min(x.c, 2) }, (_, i) => ({ who: "anon", by: "Koolanga (Leanne Hart)", at: fmt(x.at), t: i ? "+1, we need this too." : "This would save me a lot of time." }));
+}
+function comment(c) {
+  const name = c.who === "team" ? "NQSphere" : master ? c.by : c.who === "me" ? "You" : "Anonymous";
+  const ini = c.who === "team" ? '<i class="ti ti-sphere"></i>' : master ? c.by.split("(")[1].split(" ").map((s) => s[0]).join("").slice(0, 2) : c.who === "me" ? "Y" : '<i class="ti ti-user"></i>';
+  return `<div class="cmt ${c.who === "team" ? "team" : ""}"><span class="av ${c.who === "team" ? "team" : c.who === "me" && !master ? "me" : ""}">${ini}</span><div style="flex:1;min-width:0"><div class="who"><b>${esc(name)}</b><span>${c.at}</span></div><div class="bd"><p>${esc(c.t)}</p></div></div></div>`;
+}
+function historyOf(x) {
+  const all = [
+    ["Created", fmt(x.at), master ? x.by : null],
+    x.s !== "received" ? [`Status: Received to ${ST[x.s]}`, "03/11/2026", "NQSphere"] : null,
+    x.merged ? ['"Duplicate the RA from the previous year" was merged in (5 votes and 2 comments added)', "10/11/2026", "NQSphere", true] : null,
+    x.resp || x.n === 12 ? ["Edited: NQSphere response", "20/11/2026", "NQSphere"] : null,
+  ].filter(Boolean);
+  // Everybody but the team sees only merges and splits (as before).
+  return master ? all : all.filter((e) => e[3]);
+}
+function ideaWin(x, editing) {
+  const cmts = commentsOf(x), hist = historyOf(x), rmStatus = RM.includes(x.s);
+  const resp = x.n === 12 ? "We like this one a lot. We're designing it with the new forms engine: you'll copy last year's assessment for the same home and only check what changed. No date yet." : x.resp;
+  const tools = (canEdit(x) && !editing ? `<button class="ib" title="Edit" onclick="win('edit',${x.n})"><i class="ti ti-pencil"></i></button><button class="ib" title="Delete" onclick="win('delete',${x.n})"><i class="ti ti-trash"></i></button>` : "")
+    + (master ? `<button class="ib" title="Merge into another idea" onclick="win('merge',${x.n})"><i class="ti ti-git-merge"></i></button>${x.s !== "declined" ? `<button class="ib" title="Split into a new idea" onclick="win('split',${x.n})"><i class="ti ti-arrows-split"></i></button>` : ""}<button class="ib" title="Delete" onclick="win('delete',${x.n})"><i class="ti ti-trash"></i></button>` : "");
+  const left = editing
+    ? `<div class="fld"><label>Title<span class="req">*</span></label><input class="in" value="${esc(x.t)}"></div>
+       <div class="fld"><label>Details<span class="req">*</span></label><textarea rows="5">${esc(x.d)}</textarea></div>
+       <div class="fld"><label>Category</label><select>${catOptions(x.cat)}</select></div>
+       <div style="display:flex;gap:8px;justify-content:flex-end"><span class="btn" onclick="win('idea',${x.n})">Cancel</span><span class="btn dark">Save</span></div>`
+    : `<div class="ttl">${voteBox(x, true)}<div style="min-width:0"><h3>${esc(x.t)}</h3><p>${esc(x.d)}</p>
+        ${x.mine ? '<div class="small mine">Written by you</div>' : ""}</div></div>
+       ${x.mine && canEdit(x) ? '<div class="lock"><i class="ti ti-pencil"></i>You can edit or delete it while it is Received or in Brainstorm and nobody else has voted or commented.</div>' : ""}
+       ${x.mine && !canEdit(x) && (x.s === "received" || x.s === "brainstorm") ? '<div class="lock"><i class="ti ti-lock"></i>Other people have voted or commented, so you can no longer edit or delete this idea.</div>' : ""}
+       ${x.s === "declined" ? `<div class="decl"><b>Declined.</b> ${esc(x.why ?? "No reason given.")}</div>` : ""}`;
+  const respBox = `<div class="resp"><div class="h"><i class="ti ti-sphere"></i>NQSphere response${resp ? '<small>20/11/2026</small>' : '<small>No response yet.</small>'}${master ? '<button class="ib" style="margin-left:auto" title="Write the response"><i class="ti ti-pencil"></i></button>' : ""}</div>${resp ? `<p>${esc(resp)}</p>` : ""}</div>`;
+  const comments = `<div class="cmts"><h4>Comments (${x.c})</h4>${cmts.map(comment).join("") || '<div class="hint">No comments yet.</div>'}
+    ${x.c > cmts.length ? `<div class="hint" style="padding:6px 0">Show all ${x.c} comments</div>` : ""}
+    <div class="addc"><textarea rows="2" placeholder="Add a comment"></textarea><span class="btn dark">Comment</span></div></div>`;
+  const total = x.v, roles = [["Educator", Math.round(total * .6)], ["Coordinator", Math.round(total * .2)], ["Assistant", Math.round(total * .1)]];
+  roles.push(["FDC admin", Math.max(0, total - roles.reduce((s, r) => s + r[1], 0) - 1)], ["Parent", total ? 1 : 0]);
+  const right = master
+    ? `<div class="kv"><div class="k">Status</div><select onchange="if(this.value==='declined')win('decline',${x.n})">${Object.keys(ST).map((s) => `<option value="${s}" ${s === x.s ? "selected" : ""}>${ST[s]}</option>`).join("")}</select></div>
+       <div class="kv"><div class="k">Category</div><select>${catOptions(x.cat)}</select></div>
+       ${rmStatus ? `<div class="kv"><label class="sw"><input type="checkbox" ${x.rv ? "checked" : ""} onchange="byN(${x.n}).rv=this.checked;refresh()">Visible on the Roadmap</label></div>` : ""}
+       <div class="kv"><div class="k">Written by</div><div class="v" style="display:flex;gap:8px;align-items:center"><span class="av">${x.by.split("(")[1].split(" ").map((s) => s[0]).join("").slice(0, 2)}</span>${esc(x.by)}</div></div>
+       <div class="kv"><div class="k">Votes by role (${x.v})</div><div class="bars">${roles.filter((r) => r[1] > 0).map((r) => `<div><em>${r[0]}</em><span class="b" style="width:${r[1] * 5}px"></span>${r[1]}</div>`).join("")}</div></div>
+       <div class="kv"><div class="k">Created</div><div class="v">${fmt(x.at)}</div></div>`
+    : `<div class="kv"><div class="k">Status</div>${pill(x.s)}</div>
+       <div class="kv"><div class="k">Category</div>${catTag(x.cat)}</div>
+       <div class="kv"><div class="k">Votes</div><div class="v">${x.v}${x.voted ? ' <span class="hint">· you voted</span>' : ""}${!isOpen(x) ? ' <span class="hint">· closed to votes</span>' : ""}</div></div>
+       <div class="kv"><div class="k">Created</div><div class="v">${fmt(x.at)}</div></div>`;
+  const histHtml = hist.length ? `<h4 style="margin-top:18px">History</h4><div class="hist">${hist.map((e) => `<div><b>${esc(e[0])}</b><span>${e[1]}${e[2] ? " · by " + esc(e[2]) : ""}</span></div>`).join("")}</div>` : "";
+  shell("wide", `<span class="code">${code(x)}</span>${pill(x.s)}${catTag(x.cat)}`, tools,
+    `<div class="grid2" data-chg="Changed: two columns; Irene's controls on the right"><div class="lft">${left}${editing ? "" : respBox + comments}</div><div class="rgt">${right}${histHtml}</div></div>`);
+}
+function catOptions(sel) {
+  return `<option value="">No category</option>` + Object.entries(CATS).filter(([k, c]) => !c.archived || k === sel).map(([k, c]) => `<option ${k === sel ? "selected" : ""}>${c.name}${c.archived ? " (archived)" : ""}</option>`).join("");
+}
+function similar(title) {
+  const words = title.toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 3);
+  if (!words.length) return "";
+  const hits = IDEAS.filter((x) => x.s !== "declined").map((x) => ({ x, sc: words.filter((w) => (x.t + " " + x.d).toLowerCase().includes(w)).length })).filter((h) => h.sc > 1).sort((a, b) => b.sc - a.sc).slice(0, 3);
+  if (!hits.length) return "";
+  return `<div class="sim" data-chg="New: similar ideas"><div class="sh"><i class="ti ti-bulb"></i>Similar ideas already exist. Vote for one instead of writing a new one?</div>${hits.map(({ x }) => `<div class="sr">${voteBox(x)}<div style="min-width:0"><div class="tt">${esc(x.t)}</div><div class="mm"><span class="code">${code(x)}</span>${pill(x.s)}</div></div></div>`).join("")}</div>`;
+}
+let newTitle = "";
+function newWin() {
+  shell("mid", '<span class="t">Help us build a better NQSphere</span>', "",
+    `<div class="wb"><p class="muted" style="margin:0 0 14px">NQSphere gets better with what you tell us. Errors don't go here: use Report an error.</p>
+      <div class="fld"><label>Title<span class="req">*</span></label><input class="in" id="nt" maxlength="120" placeholder="Short title for your idea" value="${esc(newTitle)}" oninput="newTitle=this.value;document.getElementById('simw').innerHTML=similar(this.value)"></div>
+      <div id="simw">${similar(newTitle)}</div>
+      <div class="fld"><label>Details<span class="req">*</span></label><textarea rows="5" maxlength="2000" placeholder="Tell us more"></textarea>
+        <div class="help warn" data-chg="New: warning, the board is shared by every service"><i class="ti ti-alert-circle"></i>Everybody in NQSphere can read this. Please don't write names of children, families or staff.</div></div>
+      <div class="fld"><label>Category</label><select>${catOptions(null)}</select></div></div>`,
+    `<span class="l"><i class="ti ti-eye-off"></i>Only the NQSphere team sees who wrote it.</span><span class="btn" onclick="closeWin()">Cancel</span><span class="btn dark">Send idea</span>`);
+}
+function declineWin(x) {
+  shell("", '<span class="t">Decline this idea</span>', "",
+    `<div class="wb"><div style="font-weight:500">${esc(x.t)} <span class="code">${code(x)}</span></div>
+      <div class="fld" style="margin-top:14px"><label>Reason (optional)</label><textarea rows="3" maxlength="300" placeholder="Why it won't be built">We don't plan a dark mode for now: the app follows the accessibility colours of the service.</textarea><div class="help" style="justify-content:flex-end">96 / 300</div></div>
+      <div class="warnline">The idea moves to Archived and the reason is shown to everybody. Nobody can vote for it any more. You can restore it by changing its status.</div></div>`,
+    `<span class="btn" onclick="closeWin()">Cancel</span><span class="btn dark">Decline</span>`);
+}
+function mergeWin(x) {
+  const target = byN(15);
+  const cands = IDEAS.filter((y) => y.n !== x.n && y.s !== "declined" && /read/i.test(y.t));
+  shell("", '<span class="t">Merge into another idea</span>', "",
+    `<div class="wb"><div style="font-weight:500">${esc(x.t)} <span class="code">${code(x)}</span></div>
+      <div class="fld" style="margin-top:14px;margin-bottom:0"><label>Merge into</label><input class="in" value="read" placeholder="Search by title or code"></div>
+      <div class="pick">${cands.map((y) => `<div class="${y === target ? "on" : ""}"><span class="code">${code(y)}</span>${esc(y.t)}<span style="margin-left:auto">${pill(y.s)}</span></div>`).join("")}</div>
+      <div class="dngline">The votes and comments of this idea move to "${esc(target.t)}" and this idea disappears from the board. The idea that stays keeps the older code of the two. This cannot be undone.</div></div>`,
+    `<span class="btn" onclick="closeWin()">Cancel</span><span class="btn red">Merge</span>`);
+}
+function splitWin(x) {
+  const part = (cls, title, t, d, cat) => `<div class="spl ${cls}"><h5>${title}</h5><div class="fld"><label>Title<span class="req">*</span></label><input class="in" value="${esc(t)}"></div><div class="fld"><label>Details<span class="req">*</span></label><textarea rows="3">${esc(d)}</textarea></div><div class="fld" style="margin:0"><label>Category</label><select>${catOptions(cat)}</select></div></div>`;
+  shell("mid", '<span class="t">Split this idea</span>', "",
+    `<div class="wb">${part("", `This idea <span class="code">${code(x)}</span>`, x.t, x.d, x.cat)}${part("new", "New idea", "Save forms automatically while I type", "Comments asked for the form to save itself every few seconds, not only with a button.", "FO")}
+      <div class="warnline">This idea keeps its votes and comments. The new one starts as Received, with no votes and no comments. Both show the split in their History, for everybody.</div></div>`,
+    `<span class="btn" onclick="closeWin()">Cancel</span><span class="btn dark">Split</span>`);
+}
+function deleteWin(x) {
+  shell("", '<span class="t">Delete this idea?</span>', "",
+    `<div class="wb"><div style="font-weight:500">${esc(x.t)} <span class="code">${code(x)}</span></div>
+      <div class="dngline">${master ? `This idea, its ${x.v} votes, its ${x.c} comments and any idea merged into it will be deleted for everybody. This cannot be undone.` : "This idea will be deleted. This cannot be undone."}</div></div>`,
+    `<span class="btn" onclick="closeWin()">Cancel</span><span class="btn red">Delete</span>`);
+}
+makeList("cats", {
+  noun: ["category", "categories"],
+  rows: () => Object.entries(CATS).map(([k, c], i) => ({ k, ...c, i, ideas: IDEAS.filter((x) => x.cat === k).length + (k === "SU" ? 2 : 0) })),
+  usual: (a, b) => (a.archived ? 1 : 0) - (b.archived ? 1 : 0) || a.i - b.i,
+  empty: () => "No categories yet.",
+  actions: () => `<span class="btn"><i class="ti ti-sort-ascending-letters"></i>Sort A–Z</span><span class="btn dark"><i class="ti ti-plus"></i>Add category</span>`,
+  cols: () => [
+    { k: "ord", label: "", usualOnly: true, cell: (r) => (r.archived ? "" : `<span style="white-space:nowrap"><button class="ib"><i class="ti ti-arrow-up"></i></button><button class="ib"><i class="ti ti-arrow-down"></i></button></span>`) },
+    { k: "code", label: "Code", values: (r) => [r.k], sort: (r) => r.k, cell: (r) => `<span class="code">${r.k}</span>` },
+    { k: "name", label: "Name", values: (r) => [r.name], sort: (r) => r.name, cell: (r) => r.name },
+    { k: "colour", label: "Colour", values: (r) => [r.c.toUpperCase()], sort: (r) => r.c, cell: (r) => `<span class="swatch" style="background:${r.c}"></span> <span class="muted" style="font-size:12px">${r.c.toUpperCase()}</span>` },
+    { k: "ideas", label: "Ideas", num: true, values: (r) => [String(r.ideas)], sort: (r) => r.ideas, cell: (r) => `<span class="muted">${r.ideas}</span>` },
+    { k: "status", label: "Status", values: (r) => [r.archived ? "Archived" : "Active"], sort: (r) => (r.archived ? 1 : 0), cell: (r) => `<span class="pill ${r.archived ? "s-declined" : "s-live"}">${r.archived ? "Archived" : "Active"}</span>` },
+    { k: "act", label: "", cell: (r) => `<button class="dots" title="Edit, ${r.archived ? "Restore" : "Archive"}${r.ideas ? "" : ", Delete"}"><i class="ti ti-dots"></i></button>` },
+  ],
+});
+function catsWin() {
+  shell("mid", '<span class="t">Categories</span>', "",
+    `<div class="wb" style="overflow:visible"><p class="muted" style="margin:0 0 12px;font-size:13px">The two letters start the code of each idea (FO-00003). A category with ideas can't be deleted: archive it and nobody can choose it for a new idea.</p><div id="cats-l">${listHtml("cats")}</div></div>`, "");
+  lRender("cats");
+}
+function win(kind, n, silent) {
+  curWin = { kind, n };
+  const x = n ? byN(n) : null;
+  ({ idea: () => ideaWin(x), edit: () => ideaWin(x, true), new: newWin, decline: () => declineWin(x), merge: () => mergeWin(x), split: () => splitWin(x), delete: () => deleteWin(x), categories: catsWin })[kind]();
+}
+
+// ---------------------------------------------------------------- parts (#)
+function fromHash() {
+  const h = location.hash.slice(1) || "ideas";
+  master = ["master", "roadmap-master", "idea-master", "decline", "merge", "split", "categories"].includes(h);
+  view = h.startsWith("roadmap") ? "roadmap" : "ideas";
+  archived = h === "archived";
+  for (const id in LIST) Object.assign(LIST[id], { sort: null, filters: {}, open: null, q: "" });
+  curWin = null; openMenu = null; newTitle = "";
+  closeWin();
+  refresh();
+  if (h === "idea" || h === "idea-master") win("idea", 12);
+  if (h === "mine") win("idea", 24);
+  if (h === "new") { newTitle = "Copy the risk assessment from last year"; win("new"); }
+  if (h === "decline") win("decline", 25);
+  if (h === "merge") win("merge", 28);
+  if (h === "split") win("split", 3);
+  if (h === "categories") win("categories");
+}
+window.addEventListener("hashchange", fromHash);
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeWin(); });
+fromHash();
+</script>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koolanga – Coordinator home and menu (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--okline:#C0DD97;--okfill:#639922;
+--warn:#854F0B;--warnbg:#FAEEDA;--warnfill:#EF9F27;--bad:#A32D2D;--badbg:#FCEBEB;--badline:#F7C1C1;--badfill:#E24B4A}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.side .brand{padding:20px 22px 14px}
+.navs{flex:1;overflow-y:auto;padding:0 14px 14px;scrollbar-width:thin}
+.bh{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--t3);margin:14px 0 3px;padding:4px 10px;border-radius:6px;cursor:pointer;user-select:none}
+.bh:hover{background:#F6F6F3;color:var(--t2)}
+.bh .cv{margin-left:auto;font-size:14px;transition:transform .15s}
+.bk.shut .bh .cv{transform:rotate(-90deg)}
+.bk.shut .bi{display:none}
+.bh .n{display:none}
+.bk.shut .bh .n{display:flex}
+.nv.add{color:var(--t3);font-size:13px}.nv.add i{font-size:16px}
+.divl{border-top:1px solid var(--line);margin:16px 10px 2px}
+.comm{border-top:1px solid var(--line);padding:10px 14px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.cm{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border-radius:8px;color:var(--t2);cursor:pointer;font-size:11px}
+.cm:hover{background:#F1F0EC}
+.cm i{font-size:20px}
+.cm b{position:absolute;top:2px;right:12px;background:var(--badfill);color:#fff;font-size:10px;font-weight:500;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.src{font-size:11px;color:var(--t3);display:inline-flex;align-items:center;gap:3px;margin-top:3px}
+.src i{font-size:13px}
+.up{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line);align-items:flex-start}
+.up:first-child{border-top:0;padding-top:2px}
+.up .dt{width:40px;flex:none;text-align:center;border:1px solid var(--line);border-radius:8px;padding:3px 0;line-height:1.15}
+.up .dt b{display:block;font-size:15px;font-weight:500}
+.up .dt span{font-size:10px;color:var(--t3);text-transform:uppercase}
+.up p{margin:0}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);white-space:nowrap;cursor:pointer}
+.nv:hover{background:#F1F0EC}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.n.r{background:var(--badbg);color:var(--bad)}
+.n.o{background:var(--warnbg);color:var(--warn)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 32px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:0 28px;align-items:start;max-width:1290px}
+.top{grid-column:1/3;display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:26px}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 0}
+.icons{display:flex;gap:18px;align-items:center;color:var(--t2);font-size:22px}
+.bell{position:relative}
+.bell b{position:absolute;top:-6px;right:-9px;background:var(--badfill);color:#fff;font-size:10px;font-weight:500;min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.me{width:34px;height:34px;border-radius:50%;background:#EDECE7;font-size:13px;display:flex;align-items:center;justify-content:center;color:var(--t1)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.lb{font-size:13px;color:var(--t2);margin:0 0 12px;display:flex;justify-content:space-between}
+.ch{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid var(--line2);cursor:pointer;color:var(--t2);background:#fff;font-size:14px;user-select:none}
+.ch .av{width:28px;height:28px;border-radius:50%;background:#EDECE7;display:flex;align-items:center;justify-content:center;font-size:12px}
+.ch.on{background:var(--okbg);color:var(--ok);border-color:var(--okline)}
+.ch.on .av{background:var(--okfill);color:#fff}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:14px}
+.task{display:flex;align-items:center;gap:12px;padding:16px}
+.task i{font-size:26px}
+.task .t{flex:1;min-width:0}
+.task p{margin:0}
+.btn{font:inherit;text-decoration:none;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap}
+.btn:hover{background:#F1F0EC}
+.med{border-color:var(--badline);padding:16px}
+.rw{display:grid;grid-template-columns:100px 1fr auto;align-items:center;gap:16px;padding:13px 0;border-top:1px solid var(--line)}
+.rw:first-of-type{border-top:0}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;text-align:center}
+.muted{color:var(--t3);font-size:13px}
+.todo{position:sticky;top:20px}
+.td{display:flex;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.td:first-of-type{border-top:0;padding-top:4px}
+.dot{width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none}
+.td .t{flex:1;min-width:0}
+.td p{margin:0}
+.link{color:var(--acc);font-size:13px;cursor:pointer}
+.ok{text-align:center;color:var(--t2);padding:18px 0}
+</style>
+<style>
+.main{grid-template-columns:minmax(0,1fr) 340px}
+.nv.xtra{background:transparent}
+.dif .nv.xtra{background:#FFF6D6;box-shadow:inset 3px 0 0 #E0B000}
+.nv .nw{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--acc);flex:none}
+.ap{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.ap:first-child{border-top:0;padding-top:2px}
+.ap .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+.ap p{margin:0}
+.etb{width:100%;border-collapse:collapse;font-size:13px}
+.etb td{padding:10px 4px;border-top:1px solid var(--line)}
+.etb tr:first-child td{border-top:0}
+.etb .av{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#fff;vertical-align:middle;margin-right:8px}
+.pl.r{background:var(--badbg);color:var(--bad)}.pl.o{background:var(--warnbg);color:var(--warn)}.pl.g{background:var(--okbg);color:var(--ok)}
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- The coordinator's menu (lib/menus/definition.ts, coordinator) with what was decided for everybody on 04/12/2026: Home and Calendar loose, My Workspace = shortcuts,
+       no Compliance Calendar. New here: Approvals (proposal), Child Safety Concern and Digital Devices (the list of every educator's devices). #diff marks what the educator doesn't have. -->
+  <aside class="side">
+    <div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>
+    <div class="navs" id="navs"></div>
+    <div class="comm">
+      <div class="cm" title="Noticeboard"><i class="ti ti-news"></i>News<b>1</b></div>
+      <div class="cm" title="Chats"><i class="ti ti-messages"></i>Chats<b>6</b></div>
+      <div class="cm" title="Helpdesk"><i class="ti ti-headset"></i>Help<b>2</b></div>
+      <div class="cm" title="Got a Good Idea?"><i class="ti ti-bulb"></i>Ideas</div>
+    </div>
+  </aside>
+  <main class="main">
+    <div class="top">
+      <div><h1>Good morning, Anna</h1><p class="sub">Thursday 3 December · Coordinator · 12 educators</p></div>
+      <div class="icons"><span class="bell"><i class="ti ti-bell"></i><b>9</b></span><div class="me">AL</div></div>
+    </div>
+    <div>
+      <p class="lb"><span>Waiting for your approval</span><span class="muted">5</span></p>
+      <div class="card" id="aps"></div>
+      <p class="lb" style="margin-top:24px"><span>Your educators</span><span class="link">The Team <i class="ti ti-arrow-right"></i></span></p>
+      <div class="card"><table class="etb" id="eds"></table></div>
+    </div>
+    <div class="todo">
+      <p class="lb"><span>To do</span><span class="muted">4 pending</span></p>
+      <div class="card" id="todo"></div>
+      <p class="lb" style="margin-top:22px"><span>Coming up</span><span class="muted">next 10 days</span></p>
+      <div class="card" id="upc"></div>
+    </div>
+  </main>
+</div>
+<script>
+// [block, open by default, [[icon, label, count, tone, flag]]]; flag: 'x' = only the coordinator has it, 'n' = new menu, 'a' = "Add a shortcut"
+var NAV=[['My Workspace',1,[['shield-check','Risk Assessments'],['users-group','The Team'],['alert-triangle','Incident'],['plus','Add a shortcut',0,'','a']]],
+ ['Child Learning',0,[['refresh','Planning Cycle'],['message-circle-2','The Voice of the Child'],['chart-bar','Reporting'],['bookmarks','Resources Library']]],
+ ['Care',0,[['heart-rate-monitor','Medical Conditions',1,'o'],['heart-handshake','Support Plans'],['clipboard-list','Parent Requirements'],['gavel','Court Order'],['pill','Medication'],['sun','Daily Routine'],['tools-kitchen-2','Weekly Menu']]],
+ ['Safety',0,[['calendar-user','Roster',0,'','x'],['list-check','Daily Checklist'],['id-badge-2','Visitor Records'],['shield-check','Risk Assessments',2,'o'],['route','Emergency'],['alert-triangle','Incident',1,'r'],['shield-heart','Child Safety Concern',0,'','n'],['layout-board','Display'],['home-edit','Change at the Residence'],['home-check','Home Assessments'],['eye','Compliance Visits'],['file-alert','Non-compliance']]],
+ ['Knowledge Base',0,[['folder','Shared Files'],['book','Guidelines'],['help-circle','FAQs'],['users-group','Community']]],
+ ['Master Data',0,[['users-group','The Team',0,'','x'],['users','Parents'],['mood-kid','Children'],['device-mobile','Digital Devices',1,'o','n']]],
+ '-',
+ ['Governance',0,[['file-text','Policies'],['list-numbers','Procedures'],['users','Meetings and Decisions',0,'','x'],['message-report','Complaints',0,'','x'],['user-cog','Roles and Responsibilities'],['telescope','Reflective Practice'],['id','Worker Register',0,'','x'],['clipboard-x','Care Exceptions',0,'','x']]],
+ ['Quality',0,[['bulb','Vision'],['clipboard-check','Self-Assessment',0,'','x'],['checklist','QIP'],['list-check','Actions',0,'','x']]],
+ ['Reconciliation',0,[['bulb','Vision'],['clipboard-check','Self-Assessment',0,'','x'],['checklist','RAP'],['list-check','Actions',0,'','x']]],
+ ['People',0,[['user-plus','Onboarding',0,'','x'],['friends','Staffing Arrangements',0,'','x'],['book-2','Courses'],['school','Training',1,'o','x'],['file-description','Documents',0,'','x'],['target','Growth Plans',0,'','x'],['arrows-exchange','Collaboration'],['star','Strengths']]]];
+function drawNav(){var h=location.hash,all=h==='#all'||h==='#diff',out='<div class="nv on"><i class="ti ti-home"></i>Home</div><div class="nv"><i class="ti ti-calendar"></i>Calendar</div><div class="nv xtra"><i class="ti ti-checkbox"></i>Approvals<span class="n r">5</span></div>';
+ NAV.forEach(function(b){if(b==='-'){out+='<div class="divl"></div>';return}
+  var c=0,red=0;b[2].forEach(function(e){if(e[2]){c+=e[2];if(e[3]==='r')red=1}});
+  out+='<div class="bk'+(b[1]||all?'':' shut')+'"><div class="bh">'+b[0]+(c?'<span class="n '+(red?'r':'o')+'" style="margin-left:6px;font-size:11px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;align-items:center;justify-content:center;font-weight:500">'+c+'</span>':'')+'<i class="ti ti-chevron-down cv"></i></div><div class="bi">';
+  b[2].forEach(function(e){var f=e[4]||'';out+='<div class="nv'+(f==='a'?' add':'')+(f==='x'?' xtra':'')+'"><i class="ti ti-'+e[0]+'"></i>'+e[1]+(e[2]?'<span class="n '+e[3]+'">'+e[2]+'</span>':'')+(f==='n'&&!e[2]?'<span class="nw" title="New menu"></span>':'')+'</div>'});
+  out+='</div></div>'});
+ out+='<div class="divl"></div><div class="nv xtra"><i class="ti ti-chart-bar"></i>Analytics</div>';
+ var n=document.getElementById('navs');n.innerHTML=out;document.body.classList.toggle('dif',h==='#diff');
+ n.onclick=function(e){var bh=e.target.closest('.bh');if(bh)bh.parentElement.classList.toggle('shut')}}
+// Waiting for approval: the single approval inbox (proposal; Irene is thinking about the authorisations)
+var AP=[['shield-check','Risk assessment · Perth Zoo','Sarah Jones · trip on 12/12 · personalised 71%','warn','Review'],
+ ['shield-check','Risk assessment · Landsdale Farm','Sarah Jones · trip on 19/12 · personalised 71%','warn','Review'],
+ ['device-tablet','Digital device · Samsung Galaxy Tab A8','Sarah Jones · no photos · her partner uses it','acc','Review'],
+ ['alert-triangle','Incident · Mia fell in the garden','Priya Patel · signed by the family on 02/12','bad','Review'],
+ ['friends','New assistant · Lucy Nguyen','Kate Wilson · WWCC and first aid uploaded','acc','Review']];
+document.getElementById('aps').innerHTML=AP.map(function(a){return '<div class="ap"><span class="ic" style="background:var(--'+a[3]+'bg);color:var(--'+a[3]+')"><i class="ti ti-'+a[0]+'"></i></span><div style="flex:1;min-width:0"><p style="font-weight:500">'+a[1]+'</p><p class="muted">'+a[2]+'</p></div><button class="btn">'+a[4]+'</button></div>'}).join('');
+var ED=[['SJ','Sarah Jones','4 of 6 here','#C98B6B',[['r','1 RA expired'],['o','4 to do']]],['PP','Priya Patel','5 of 7 here','#7E9BB8',[['o','2 to do']]],['KW','Kate Wilson','3 of 4 here','#8DA67E',[['g','All up to date']]],['TB','Tom Baker','Closed today','#B79A6A',[['o','First aid expires in 6 days']]]];
+document.getElementById('eds').innerHTML=ED.map(function(e){return '<tr><td><span class="av" style="background:'+e[3]+'">'+e[0]+'</span>'+e[1]+'</td><td class="muted">'+e[2]+'</td><td style="text-align:right">'+e[4].map(function(p){return '<span class="pl '+p[0]+'" style="margin-left:6px">'+p[1]+'</span>'}).join('')+'</td></tr>'}).join('')+'<tr><td colspan="3" class="link">View all 12 <i class="ti ti-arrow-right"></i></td></tr>';
+var TD=[['r','Child safety concern to read','From Priya Patel · today 7:50','Open','shield-heart','Child Safety Concern'],['o','Compliance visit report to write','Sarah Jones · visit on 08/12','Write','eye','Compliance Visits'],['o','Training to validate','3 certificates uploaded','Review','school','Training'],['o','Medical plan to check','Oliver (Sarah Jones) · new child','Open','heart-rate-monitor','Medical Conditions']];
+document.getElementById('todo').innerHTML=TD.map(function(x){return '<div class="td"><span class="dot" style="background:var('+(x[0]==='r'?'--badfill':'--warnfill')+')"></span><div class="t"><p style="font-weight:500">'+x[1]+'</p><p class="muted">'+x[2]+'</p><span class="src"><i class="ti ti-'+x[4]+'"></i>'+x[5]+'</span></div><button class="btn" style="align-self:center">'+x[3]+'</button></div>'}).join('');
+var UP=[['Mon','7','Growth plan check-in','13:30 · Sarah Jones, at her home','target','Growth Plans'],['Tue','8','Compliance visit','9:30 · Sarah Jones','eye','Compliance Visits'],['Fri','11','Educator network meeting','18:30 · Koolanga office · 9 of 14 accepted','users','Meeting']];
+document.getElementById('upc').innerHTML=UP.map(function(u){return '<div class="up"><div class="dt"><span>'+u[0]+'</span><b>'+u[1]+'</b></div><div style="flex:1;min-width:0"><p style="font-weight:500">'+u[2]+'</p><p class="muted">'+u[3]+'</p><span class="src"><i class="ti ti-'+u[4]+'"></i>'+u[5]+'</span></div></div>'}).join('');
+drawNav();window.onhashchange=drawNav;
+</script>
+</body>
+</html>

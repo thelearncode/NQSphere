@@ -1,0 +1,111 @@
+// The forms engine (Irene, 04/12/2026: "no quiero nada fijo"; docs/base-formularios.md, "NQSphere: un solo motor de
+// campos por servicio"). ONE engine for every master: a design (sections and questions) per kind of record and per
+// service, one sheet that draws it, one check of the answers on the server. The answers live in the table of each
+// master (`answers`, a JSON object by question key), so each master keeps its own security and module.
+// Pure data: used by the server, the designer and the sheet.
+
+export const FIELD_TYPES = [
+  "short_text",
+  "long_text",
+  "number",
+  "date",
+  "yes_no",
+  "choice",
+  "choices",
+  "phone",
+  "email",
+  "address",
+  "files",
+  "photos",
+  "agree",
+  "info",
+] as const;
+export type FieldType = (typeof FIELD_TYPES)[number];
+
+/** How each type is called in the designer, and its icon (components/forms/field-icons.ts). */
+export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
+  short_text: "Short text",
+  long_text: "Long text",
+  number: "Number",
+  date: "Date",
+  yes_no: "Yes / No",
+  choice: "One choice",
+  choices: "Several choices",
+  phone: "Phone",
+  email: "Email",
+  address: "Address",
+  files: "Files (PDF or image)",
+  photos: "Photos",
+  // A sentence to tick (a declaration). Required = it must be ticked to save (Irene, 05/12/2026; docs/base-digital-devices.md).
+  agree: "Tick to agree",
+  info: "Text to read",
+};
+
+/** Types whose answer is a list of files in the bucket (FileAnswer[]). Photos: only images, shown as pictures
+ *  (Irene, 05/12/2026: "con fotos"; docs/base-animals.md). */
+export const isFileType = (t: FieldType) => t === "files" || t === "photos";
+
+/** Types with a list of options. */
+export const hasOptions = (t: FieldType) => t === "choice" || t === "choices";
+/** Types a "Show only if" can look at. A date: by the age it gives ("18 or older"; Irene, 05/12/2026,
+ *  docs/base-other-adults.md). */
+export const canBeCondition = (t: FieldType) => t === "yes_no" || t === "choice" || t === "date";
+
+export type FieldOption = { key: string; label: string };
+
+/** Show a question only when another question has one answer ("yes"/"no" for Yes / No, an option key for a choice,
+ *  an age for a date: lib/forms/dates.ts, AGE_CONDITIONS). */
+export type ShowIf = { field: string; equals: string };
+
+/**
+ * A date question that expires ("Does it expire?", docs/base-transport.md point 4; Irene, 05/12/2026, in
+ * docs/base-other-adults.md): no `after` = it expires on the date answered (a WWC, a registration); `after` = a time
+ * after the date answered (last service + 12 months). The list, the sheet, the paper and To do show it.
+ */
+export type Expiry = { after?: { n: number; unit: "months" | "years" } };
+
+export type FieldDef = {
+  /** Never changes, also when the question is renamed: the answers are saved under it. */
+  key: string;
+  label: string;
+  type: FieldType;
+  help?: string;
+  required?: boolean;
+  /** A column of the list of records of this kind. */
+  inList?: boolean;
+  options?: FieldOption[];
+  showIf?: ShowIf;
+  /** Only dates: it expires (lib/forms/dates.ts). */
+  expires?: Expiry;
+};
+
+export type SectionDef = {
+  key: string;
+  title: string;
+  /** Only for people with one of these role codes (kinds about a person of the team). Empty or missing = everybody. */
+  roles?: string[];
+  fields: FieldDef[];
+};
+
+export type FormContent = { v: 1; sections: SectionDef[] };
+
+/** An answer to an "address" question. */
+export type AddressAnswer = { line1: string; suburb: string; state: string; postcode: string; source: string; sourceId: string };
+
+/** One file of a "files" question: where it is kept (bucket form-files) and how it was called. */
+export type FileAnswer = { path: string; name: string; size: number; type: string };
+
+export type AnswerValue = string | number | string[] | AddressAnswer | FileAnswer[];
+export type Answers = Record<string, AnswerValue>;
+
+/** What decides which sections and questions show, besides the answers: the role codes of the person, and today
+ *  (YYYY-MM-DD, for "18 or older"; missing = today on this computer). */
+export type FormContext = { roles?: string[]; today?: string };
+
+/** The private bucket and the size limit are the common ones of lib/files (kept here too for the forms). */
+export { FILES_BUCKET, MAX_FILE_BYTES } from "@/lib/files/bucket";
+export const MAX_FILES_PER_FIELD = 10;
+export const FILE_ACCEPT = "application/pdf,image/jpeg,image/png,image/webp,image/heic,image/heif";
+/** Photos: only what every browser can show (an iPhone gives a JPEG when HEIC is not asked for). */
+export const PHOTO_ACCEPT = "image/jpeg,image/png,image/webp";
+export const PHOTO_TYPES = PHOTO_ACCEPT.split(",");

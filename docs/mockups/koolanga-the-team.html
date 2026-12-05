@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koolanga – The Team (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--okline:#C0DD97;--okfill:#639922;
+--warn:#854F0B;--warnbg:#FAEEDA;--warnfill:#EF9F27;--bad:#A32D2D;--badbg:#FCEBEB;--badline:#F7C1C1;--badfill:#E24B4A;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);white-space:nowrap;cursor:pointer}
+.nv:hover{background:#F1F0EC}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--warnbg);color:var(--warn)}
+.nv .n.r{background:var(--badbg);color:var(--bad)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 32px;max-width:1240px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;gap:20px}
+h1{font-size:24px;font-weight:500;margin:0;display:flex;align-items:center;gap:10px}
+.sub{color:var(--t2);margin:4px 0 0}
+.icons{display:flex;gap:18px;align-items:center;color:var(--t2);font-size:22px}
+.me{width:34px;height:34px;border-radius:50%;background:#EDECE7;font-size:13px;display:flex;align-items:center;justify-content:center;color:var(--t1)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.lb{font-size:13px;color:var(--t2);margin:22px 0 10px;display:flex;justify-content:space-between;align-items:center}
+.lb:first-child{margin-top:0}
+.muted{color:var(--t3);font-size:13px}
+.link{color:var(--acc);font-size:13px;cursor:pointer;text-decoration:none}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.pl i{font-size:14px}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+.av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:500;flex:none}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:9px 12px;border-bottom:1px solid var(--line2);background:#FAFAF8}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.cl{cursor:pointer}tr.cl:hover td{background:#FAFAF8}
+.tablecard{padding:0;overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;margin:22px 0 12px;flex-wrap:wrap}
+.search{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px 7px 32px;width:240px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A8984' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 10px center no-repeat}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;background:#fff;user-select:none}
+.chip.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.tog{margin-left:auto;display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px}
+.tog span{padding:6px 12px;cursor:pointer}.tog .on{background:var(--t1);color:#fff}
+.need{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.need:first-child{border-top:0;padding-top:0}.need:last-child{padding-bottom:0}
+.need .ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+/* profile */
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--t2);font-size:13px;margin-bottom:14px;cursor:pointer;text-decoration:none}
+.cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;align-items:start}
+.kv{display:grid;grid-template-columns:190px 1fr;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:13px;align-items:center}
+.kv:first-of-type{border-top:0;padding-top:0}
+.kv>span:first-child{color:var(--t2)}
+.ch{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.ch h3{margin:0;font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px}
+.ch h3 i{font-size:18px;color:var(--t2)}
+.hd{margin-bottom:14px}
+.person{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.person:first-of-type{border-top:0}
+.person .t{flex:1;min-width:0}
+.person p{margin:0}
+.help{background:#FAFAF8;border-radius:8px;padding:9px 12px;font-size:12.5px;color:var(--t2);margin-top:12px;display:flex;gap:8px}
+.help i{font-size:16px;color:var(--t3)}
+.recs{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.rec{border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:6px;cursor:pointer;background:#fff}
+.rec:hover{border-color:var(--line2);background:#FAFAF8}
+.rec i{font-size:22px;color:var(--t2)}
+.rec b{font-size:20px;font-weight:500}
+.rec.off{opacity:.45;cursor:default}
+.doc{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.doc:first-of-type{border-top:0;padding-top:0}
+.doc .t{flex:1;min-width:0}
+.days{display:flex;gap:4px}
+.day{width:30px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;background:#F1F0EC;color:var(--t3)}
+.day.on{background:var(--okbg);color:var(--ok);font-weight:500}
+.new{font-size:10.5px;color:var(--acc);border:1px solid var(--accbg);background:var(--accbg);border-radius:6px;padding:1px 6px;margin-left:6px}
+/* sheet */
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:none;align-items:flex-start;justify-content:center;padding:36px 20px;overflow:auto;z-index:5}
+.ov.show{display:flex}
+.sheetw{background:#fff;border-radius:16px;width:840px;box-shadow:0 20px 60px rgba(0,0,0,.18);overflow:hidden}
+.sheetbar{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:#FAFAF8}
+.sheet{padding:30px 44px 34px}
+.band{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:26px 0 10px}
+.band .no{width:24px;height:24px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.sr{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sr>span:first-child{color:var(--t2)}
+.sr .req:after{content:" *";color:var(--bad)}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:100%;background:#fff}
+.in[readonly]{background:#FAFAF8;color:var(--t2)}
+.sheetfoot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);background:#FAFAF8}
+/* mockup view switcher */
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.08);display:flex;gap:4px;flex-wrap:wrap;max-width:560px;z-index:9;align-items:center}
+.views b{font-weight:500;color:var(--t3);margin-right:4px}
+.views a{color:var(--t2);text-decoration:none;padding:3px 8px;border-radius:6px}
+.views a.on{background:var(--accbg);color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="ov" id="ov"></div>
+<div class="views" id="views"></div>
+
+<script>
+// ---------- sidebars ----------
+// Service admin (Helen Clark): simplified menu, only to place The Team and Documents. Educator (Sarah Jones): her menu, simplified.
+function adminSide(on){
+  var e=function(i,l,k,n){return '<div class="nv'+(on===k?' on':'')+'"><i class="ti ti-'+i+'"></i>'+l+(n?'<span class="n">'+n+'</span>':'')+'</div>'};
+  return '<div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>'
+   +e('home','Home')+e('calendar','Calendar')+e('checkbox','Approvals')
+   +'<div class="sec">Master Data</div>'+e('users-group','The Team','team',3)+e('users','Parents')+e('mood-kid','Children')+e('device-mobile','Digital Devices')
+   +'<div class="sec">People</div>'+e('file-description','Documents','docs',2);
+}
+function educatorSide(on){
+  var e=function(i,l,k,n){return '<div class="nv'+(on===k?' on':'')+'"><i class="ti ti-'+i+'"></i>'+l+(n?'<span class="n">'+n+'</span>':'')+'</div>'};
+  return '<div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>'
+   +e('home','Home')+e('calendar','Calendar')
+   +'<div class="sec">Master Data</div>'+e('users','Parents')+e('mood-kid','Children')+e('paw','Animals')+e('car','Transport')+e('device-mobile','Digital Devices')+e('user-plus','Other Adults')
+   +'<div class="sec">People</div>'+e('handshake','My Team')+e('file-text','My Documents','mydocs',1)+e('school','My Training')+e('target','Growth Plan');
+}
+function topRight(me){return '<div class="icons"><i class="ti ti-bell"></i><div class="me">'+me+'</div></div>'}
+function av(p,s){s=s||32;return '<span class="av" style="width:'+s+'px;height:'+s+'px;font-size:'+Math.round(s*.36)+'px;background:'+p.c+'">'+p.i+'</span>'}
+function pill(t,x,ic){return '<span class="pl p-'+t+'">'+(ic?'<i class="ti ti-'+ic+'"></i>':'')+x+'</span>'}
+
+// ---------- people of Koolanga ----------
+var P={
+ helen:{n:'Helen Clark',i:'HC',c:'#6F8F8A',role:'Service Admin',email:'helen@koolanga.org.au'},
+ anna:{n:'Anna Lee',i:'AL',c:'#7E9BB8',role:'Coordinator',email:'anna@koolanga.org.au'},
+ ben:{n:'Ben Ortiz',i:'BO',c:'#B79A6A',role:'Coordinator',email:'ben@koolanga.org.au'},
+ sarah:{n:'Sarah Jones',i:'SJ',c:'#C98B6B',role:'Educator',email:'sarah.jones@example.com'},
+ priya:{n:'Priya Patel',i:'PP',c:'#8DA67E',role:'Educator',email:'priya.patel@example.com'},
+ kate:{n:'Kate Wilson',i:'KW',c:'#A889B5',role:'Educator',email:'kate.wilson@example.com'},
+ tom:{n:'Tom Baker',i:'TB',c:'#9A8F7A',role:'Educator',email:'tom.baker@example.com'},
+ maria:{n:'Maria Rossi',i:'MR',c:'#C27A8E',role:'Educator',email:'maria.rossi@example.com'},
+ emma:{n:'Emma Hall',i:'EH',c:'#8AA0A8',role:'Educator',email:'emma.hall@example.com'},
+ lucy:{n:'Lucy Nguyen',i:'LN',c:'#D0A35C',role:'Assistant',email:'lucy.nguyen@example.com'}
+};
+// list rows: id, works-with text, works-with tone, documents [tone,text], status, view it opens
+var ROWS=[
+ ['helen','—','', ['ok','2 of 2'],'Active','educator'],
+ ['anna','3 educators','', ['ok','4 of 4'],'Active','coordinator'],
+ ['ben','2 educators','', ['ok','4 of 4'],'Active','coordinator'],
+ ['sarah','Coordinator Anna Lee · assistant Lucy Nguyen','', ['warn','CPR expires in 20 days'],'Active','educator'],
+ ['priya','Coordinator Anna Lee','', ['bad','First aid missing'],'Active','educator'],
+ ['kate','Coordinator Ben Ortiz','', ['ok','6 of 6'],'Active','educator'],
+ ['maria','Coordinator Anna Lee','', ['ok','5 of 5'],'Active','relief'],
+ ['tom','No coordinator','bad', ['ok','6 of 6'],'Active','educator'],
+ ['emma','Coordinator Ben Ortiz','', ['mute','Not started'],'Invited','educator'],
+ ['lucy','Works with Sarah Jones','', ['ok','3 of 3'],'Active','assistant']
+];
+
+// ---------- views ----------
+function viewList(){
+  side.innerHTML=adminSide('team');
+  var h='<div class="top"><div><h1>The Team</h1><p class="sub">Everyone who works in Koolanga. Parents are in Parents.</p></div>'+topRight('HC')+'</div>';
+  h+='<p class="lb"><span>Needs you</span><span class="muted">3</span></p><div class="card">'
+   +need('bad','user-question','<b style="font-weight:500">Tom Baker</b> has no coordinator','Nobody approves what he sends or follows his children.','Assign','#educator')
+   +need('bad','file-alert','<b style="font-weight:500">Priya Patel</b>: First aid certificate missing','Koolanga asks every educator for it.','Open','#documents')
+   +need('warn','mail','<b style="font-weight:500">Emma Hall</b> has not accepted the invitation','Invited 9 days ago.','Resend','#list')
+   +'</div>';
+  h+='<div class="bar"><input class="search" placeholder="Search by name or email"><div class="chips"><span class="chip on">All 10</span><span class="chip">Coordinators 2</span><span class="chip">Educators 6</span><span class="chip">Assistants 1</span><span class="chip">Admins 1</span></div>'
+   +'<span class="tog"><span class="on">Active</span><span>Archived (2)</span></span><button class="btn pri"><i class="ti ti-plus"></i> Add person</button></div>';
+  h+='<div class="card tablecard"><table><tr><th>Name</th><th>Role</th><th>Works with</th><th>Documents</th><th>Status</th></tr>';
+  ROWS.forEach(function(r){var p=P[r[0]];
+    var role=p.role+(r[0]==='maria'?' <span class="muted">· no home</span>':'');
+    h+='<tr class="cl" onclick="location.hash=\'#'+r[5]+'\'"><td><div style="display:flex;gap:10px;align-items:center">'+av(p)+'<div><div style="font-weight:500">'+p.n+'</div><div class="muted">'+p.email+'</div></div></div></td>'
+     +'<td>'+role+'</td><td>'+(r[2]?pill(r[2],r[1],'alert-triangle'):'<span style="color:var(--t2)">'+r[1]+'</span>')+'</td>'
+     +'<td>'+pill(r[3][0],r[3][1],r[3][0]==='ok'?'circle-check':r[3][0]==='mute'?'minus':'clock')+'</td>'
+     +'<td>'+pill(r[4]==='Active'?'ok':'acc',r[4])+'</td></tr>'});
+  h+='</table></div>';
+  main.innerHTML=h;
+}
+function need(t,ic,title,sub,btn,href){return '<div class="need"><span class="ic" style="background:var(--'+t+'bg);color:var(--'+t+')"><i class="ti ti-'+ic+'"></i></span><div style="flex:1"><div>'+title+'</div><div class="muted">'+sub+'</div></div><a class="btn" href="'+href+'">'+btn+'</a></div>'}
+
+// one file for everybody: the sections depend on the role
+function header(p,extra){
+  return '<a class="back" href="#list"><i class="ti ti-arrow-left"></i>The Team</a>'
+   +'<div class="top"><div style="display:flex;gap:16px;align-items:center">'+av(p,56)+'<div><h1>'+p.n+' '+pill('ok','Active')+'</h1><p class="sub">'+p.role+(extra||'')+' · '+p.email+' · 0412 345 678</p><p class="muted" style="margin:3px 0 0">In Koolanga since 14/02/2022 · last login today 7:42</p></div></div>'
+   +'<div style="display:flex;gap:8px"><button class="btn"><i class="ti ti-printer"></i> Print / Download PDF</button><a class="btn pri" href="#edit"><i class="ti ti-pencil"></i> Edit</a></div></div>';
+}
+function cardHead(ic,t,right){return '<div class="ch hd"><h3><i class="ti ti-'+ic+'"></i>'+t+'</h3>'+(right||'')+'</div>'}
+function professional(o){
+  return '<div class="card">'+cardHead('id-badge-2','Professional details','<a class="link" href="#edit">Edit</a>')
+   +'<div class="kv"><span>Date of birth</span><span>'+o.dob+'</span></div>'
+   +'<div class="kv"><span>Qualification</span><span>'+o.q+'</span></div>'
+   +'<div class="kv"><span>Responsibilities</span><span>'+(o.resp||'<span class="muted">None</span>')+'</span></div>'
+   +'<div class="kv"><span>Emergency contact<span class="new">new</span></span><span>'+o.ec+'</span></div>'
+   +'</div>';
+}
+function homeCard(){
+  return '<div class="card" style="margin-top:22px">'+cardHead('home','Home and care','<a class="link" href="#edit">Edit</a>')
+   +'<div class="kv"><span>Cares for children at her home</span><span>Yes</span></div>'
+   +'<div class="kv"><span>Address</span><span>12 Banksia Way, Wanneroo WA 6065</span></div>'
+   +'<div class="kv"><span>Days of care<span class="new">new</span></span><span class="days"><span class="day on">Mon</span><span class="day on">Tue</span><span class="day on">Wed</span><span class="day on">Thu</span><span class="day">Fri</span><span class="day">Sat</span><span class="day">Sun</span></span></div>'
+   +'<div class="kv"><span>Hours<span class="new">new</span></span><span>7:30 – 17:30</span></div>'
+   +'</div>';
+}
+function noHomeCard(){
+  return '<div class="card" style="margin-top:22px">'+cardHead('home-off','Home and care','<a class="link" href="#edit">Edit</a>')
+   +'<div class="kv"><span>Cares for children at her home</span><span>No · she works at other educators\' homes</span></div>'
+   +'<div class="help"><i class="ti ti-info-circle"></i>Without a home of her own there is no address, no days of care and no home records (Animals, Other Adults, home risk assessments). Everything else is the same as any educator.</div>'
+   +'</div>';
+}
+function records(home){
+  var R=[['mood-kid','Children',home?6:0],['paw','Animals',home?2:null],['car','Transport',home?'1':'1'],['device-mobile','Digital Devices',home?2:1],['user-plus','Other Adults',home?4:null]];
+  return '<div class="card" style="margin-top:22px">'+cardHead('folders','Her records','<span class="muted">Open one to see it as she sees it</span>')
+   +'<div class="recs">'+R.map(function(r){var off=r[2]===null;return '<div class="rec'+(off?' off':'')+'"><i class="ti ti-'+r[0]+'"></i><b>'+(off?'—':r[2])+'</b><span class="muted">'+r[1]+'</span></div>'}).join('')+'</div></div>';
+}
+function docsCard(rows,sum){
+  return '<div class="card" style="margin-top:22px">'+cardHead('file-description','Documents','<a class="link" href="#documents">Open in Documents</a>')
+   +rows.map(function(d){return '<div class="doc"><i class="ti ti-file" style="color:var(--t3);font-size:18px"></i><div class="t">'+d[0]+'</div>'+pill(d[1],d[2],d[1]==='ok'?'circle-check':d[1]==='bad'?'alert-triangle':'clock')+'</div>'}).join('')
+   +(sum?'<div class="help"><i class="ti ti-info-circle"></i>'+sum+'</div>':'')+'</div>';
+}
+function rolesCard(role){
+  return '<div class="card" style="margin-top:22px">'+cardHead('key','Role','')
+   +'<div class="chips"><span class="chip'+(role==='Service Admin'?' on':'')+'">Service Admin</span><span class="chip'+(role==='Coordinator'?' on':'')+'">Coordinator</span><span class="chip'+(role==='Educator'?' on':'')+'">Educator</span><span class="chip'+(role==='Assistant'?' on':'')+'">Assistant</span></div>'
+   +'<div style="border-top:1px solid var(--line);margin-top:16px;padding-top:14px;display:flex;justify-content:space-between;align-items:center"><span class="muted">Archive: she can no longer log in. Nothing is deleted.</span><button class="btn">Archive</button></div></div>';
+}
+function personRow(p,sub,btn){return '<div class="person">'+av(p,34)+'<div class="t"><p style="font-weight:500">'+p.n+'</p><p class="muted">'+sub+'</p></div>'+(btn?'<button class="btn sm">'+btn+'</button>':'')+'</div>'}
+
+function viewEducator(){
+  side.innerHTML=adminSide('team');var p=P.sarah;
+  main.innerHTML=header(p)+'<div class="cols"><div>'
+   +professional({dob:'08/05/1986 · 40 years',q:'Diploma of Early Childhood Education and Care',ec:'David Jones · partner · 0423 555 012'})
+   +homeCard()+records(true)
+   +'</div><div>'
+   +'<div class="card">'+cardHead('users-group','Her team','')
+   +'<p class="muted" style="margin:0 0 4px">Coordinator</p>'+personRow(P.anna,'Since 01/03/2024','Change')
+   +'<p class="muted" style="margin:14px 0 4px">Assistant</p>'+personRow(P.lucy,'Since 01/09/2026','Remove')
+   +'<a class="link" style="display:inline-flex;gap:4px;align-items:center;margin-top:8px"><i class="ti ti-plus"></i>Add an assistant</a>'
+   +'<div class="help"><i class="ti ti-info-circle"></i><span><b style="font-weight:500">Anna</b> sees Sarah\'s children and records and approves what Sarah sends (risk assessments, devices). <b style="font-weight:500">Lucy</b> helps at Sarah\'s home and sees Sarah\'s children.</span></div></div>'
+   +docsCard([['Working with Children check','ok','Until 05/2029'],['First aid certificate','ok','Until 03/2027'],['CPR','warn','Expires in 20 days'],['Anaphylaxis and asthma training','ok','Until 11/2027'],['Public liability insurance','ok','Until 06/2027'],['Qualification certificate','ok','Checked']],'Koolanga asks educators for these 6. Sarah uploads them in My Documents.')
+   +rolesCard('Educator')
+   +'</div></div>';
+}
+function viewRelief(){
+  side.innerHTML=adminSide('team');var p=P.maria;
+  main.innerHTML=header(p,' · no home of her own')+'<div class="cols"><div>'
+   +professional({dob:'21/10/1979 · 47 years',q:'Certificate III in Early Childhood Education and Care',ec:'Marco Rossi · brother · 0433 210 998'})
+   +noHomeCard()+records(false)
+   +'</div><div>'
+   +'<div class="card">'+cardHead('users-group','Her team','')
+   +'<p class="muted" style="margin:0 0 4px">Coordinator</p>'+personRow(P.anna,'Since 10/06/2025','Change')
+   +'<p class="muted" style="margin:14px 0 4px">Assistant</p><p class="muted" style="margin:4px 0">None</p>'
+   +'<a class="link" style="display:inline-flex;gap:4px;align-items:center;margin-top:6px"><i class="ti ti-plus"></i>Add an assistant</a></div>'
+   +docsCard([['Working with Children check','ok','Until 02/2028'],['First aid certificate','ok','Until 08/2027'],['CPR','ok','Until 08/2027'],['Anaphylaxis and asthma training','ok','Until 08/2027'],['Qualification certificate','ok','Checked']],'Public liability insurance is not asked: she has no home of her own.')
+   +rolesCard('Educator')
+   +'</div></div>';
+}
+function viewCoordinator(){
+  side.innerHTML=adminSide('team');var p=P.anna;
+  main.innerHTML=header(p).replace('In Koolanga since 14/02/2022','In Koolanga since 01/03/2020')+'<div class="cols"><div>'
+   +professional({dob:'02/02/1975 · 51 years',q:'Bachelor of Education (Early Childhood)',resp:pill('acc','Nominated Supervisor')+' '+pill('acc','Educational Leader'),ec:'Mark Lee · husband · 0400 111 222'})
+   +docsCard([['Working with Children check','ok','Until 09/2028'],['First aid certificate','ok','Until 01/2027'],['CPR','ok','Until 01/2027'],['Qualification certificate','ok','Checked']])
+   +'</div><div>'
+   +'<div class="card">'+cardHead('users-group','Her educators','<span class="muted">3</span>')
+   +personRow(P.sarah,'6 children · assistant Lucy Nguyen','')+personRow(P.priya,'7 children','')+personRow(P.maria,'No home of her own','')
+   +'<a class="link" style="display:inline-flex;gap:4px;align-items:center;margin-top:8px"><i class="ti ti-plus"></i>Add an educator</a>'
+   +'<div class="help"><i class="ti ti-info-circle"></i>Anna sees the children and records of these educators and approves what they send. Each educator has one coordinator: adding one here moves her from her current coordinator.</div></div>'
+   +rolesCard('Coordinator')
+   +'</div></div>';
+}
+function viewAssistant(){
+  side.innerHTML=adminSide('team');var p=P.lucy;
+  main.innerHTML=header(p).replace('In Koolanga since 14/02/2022','In Koolanga since 01/09/2026')+'<div class="cols"><div>'
+   +professional({dob:'30/07/1998 · 28 years',q:'Working towards Certificate III',ec:'Hoa Nguyen · mother · 0455 777 101'})
+   +docsCard([['Working with Children check','ok','Until 07/2031'],['First aid certificate','ok','Until 08/2029'],['CPR','ok','Until 08/2027']])
+   +'</div><div>'
+   +'<div class="card">'+cardHead('users-group','Works with','')
+   +personRow(P.sarah,'At 12 Banksia Way, Wanneroo · since 01/09/2026','Remove')
+   +'<a class="link" style="display:inline-flex;gap:4px;align-items:center;margin-top:8px"><i class="ti ti-plus"></i>Add an educator</a>'
+   +'<div class="help"><i class="ti ti-info-circle"></i>Lucy sees the children of the educators she works with, and only those.</div></div>'
+   +rolesCard('Assistant')
+   +'</div></div>';
+}
+
+// edit: one sheet for everybody; "Home and care" only for educators
+function sheet(){
+  return '<div class="sheetw"><div class="sheetbar"><span style="font-weight:500">Sarah Jones</span><span style="display:flex;gap:8px"><button class="btn"><i class="ti ti-printer"></i> Print / Download PDF</button><a class="btn" href="#educator"><i class="ti ti-x"></i></a></span></div>'
+  +'<div class="sheet"><div style="font-size:20px;font-weight:500">Team Member Registration Form</div><div class="muted" style="margin-top:4px">Koolanga Family Day Care · Educator</div>'
+  +'<div class="band"><span class="no">1</span>The person</div>'
+  +'<div class="sr"><span class="req">Full name</span><input class="in" value="Sarah Jones"></div>'
+  +'<div class="sr"><span>Email (her login)</span><input class="in" value="sarah.jones@example.com" readonly></div>'
+  +'<div class="sr"><span>Mobile</span><input class="in" value="0412 345 678" style="width:200px"></div>'
+  +'<div class="sr"><span class="req">Date of birth</span><span style="display:flex;gap:10px;align-items:center"><input class="in" value="08/05/1986" style="width:160px"><span class="muted">40 years</span></span></div>'
+  +'<div class="band"><span class="no">2</span>Work</div>'
+  +'<div class="sr"><span class="req">Start date in Koolanga</span><input class="in" value="14/02/2022" style="width:160px"></div>'
+  +'<div class="sr"><span class="req">Qualification</span><span class="chips"><span class="chip">Working towards Cert III</span><span class="chip">Certificate III</span><span class="chip on">Diploma</span><span class="chip">Bachelor or higher</span></span></div>'
+  +'<div class="sr"><span>Responsibilities</span><span class="chips"><span class="chip">Nominated Supervisor</span><span class="chip">Educational Leader</span></span></div>'
+  +'<div class="band"><span class="no">3</span>Emergency contact</div>'
+  +'<div class="sr"><span class="req">Name · relationship</span><span style="display:flex;gap:8px"><input class="in" value="David Jones"><input class="in" value="Partner" style="width:180px"></span></div>'
+  +'<div class="sr"><span class="req">Phone</span><input class="in" value="0423 555 012" style="width:200px"></div>'
+  +'<div class="band"><span class="no">4</span>Home and care</div>'
+  +'<div class="sr"><span class="req">Does she care for children at her home?</span><span class="chips"><span class="chip on">Yes</span><span class="chip">No, she works at other homes</span></span></div>'
+  +'<div class="sr"><span class="req">Address</span><input class="in" value="12 Banksia Way, Wanneroo WA 6065"></div>'
+  +'<div class="sr"><span>Days of care</span><span class="days"><span class="day on">Mon</span><span class="day on">Tue</span><span class="day on">Wed</span><span class="day on">Thu</span><span class="day">Fri</span><span class="day">Sat</span><span class="day">Sun</span></span></div>'
+  +'<div class="sr" style="border-bottom:0"><span>Hours</span><span style="display:flex;gap:8px;align-items:center"><input class="in" value="7:30" style="width:90px">to<input class="in" value="17:30" style="width:90px"></span></div>'
+  +'</div><div class="sheetfoot"><a class="btn" href="#educator">Cancel</a><a class="btn pri" href="#educator">Save</a></div></div>';
+}
+
+// Documents (service): what Koolanga asks for, and from whom
+function viewDocuments(){
+  side.innerHTML=adminSide('docs');
+  var D=[['Working with Children check','Everyone','Yes','On the card'],['First aid certificate (HLTAID012)','Educators, Assistants, Coordinators','Yes','Every 3 years'],['CPR (HLTAID009)','Educators, Assistants, Coordinators','Yes','Every year'],['Anaphylaxis and asthma training','Educators','Yes','Every 3 years'],['Public liability insurance','Educators with a home','Yes','Every year'],['Qualification certificate','Educators, Coordinators','Yes','Never'],['Police check','Everyone','No','Never']];
+  var h='<div class="top"><div><h1>Documents</h1><p class="sub">What Koolanga asks each person of the team to keep up to date.</p></div>'+topRight('HC')+'</div>';
+  h+='<div class="bar" style="margin-top:0"><div class="chips"><span class="chip">To check 2</span><span class="chip">By person</span><span class="chip on">What we ask for 7</span></div><button class="btn pri" style="margin-left:auto"><i class="ti ti-plus"></i> Ask for a document</button></div>';
+  h+='<div class="card tablecard"><table><tr><th>Document</th><th>Who has to give it</th><th>Required</th><th>Expires</th><th>Missing or expired</th><th></th></tr>';
+  D.forEach(function(d,i){h+='<tr><td style="font-weight:500">'+d[0]+'</td><td>'+d[1]+'</td><td>'+d[2]+'</td><td>'+d[3]+'</td><td>'+(i===1?pill('bad','1 · Priya Patel'):i===2?pill('warn','1 expires soon'):'<span class="muted">—</span>')+'</td><td style="text-align:right"><button class="btn sm">Edit</button></td></tr>'});
+  h+='</table></div>';
+  h+='<div class="help" style="margin-top:14px"><i class="ti ti-info-circle"></i>Any document can be added, for any role. A new one shows at once in each person\'s My Documents as "To upload".</div>';
+  main.innerHTML=h;
+}
+// My Documents (educator)
+function viewMyDocuments(){
+  side.innerHTML=educatorSide('mydocs');
+  var D=[['CPR (HLTAID009)','warn','Expires 23/12/2026 · in 20 days','Upload the new one'],['Working with Children check','ok','Until 05/2029','Replace'],['First aid certificate (HLTAID012)','ok','Until 03/2027','Replace'],['Anaphylaxis and asthma training','ok','Until 11/2027','Replace'],['Public liability insurance','acc','Uploaded today · Koolanga is checking it','Replace'],['Qualification certificate','ok','Checked by Koolanga','Replace']];
+  var h='<div class="top"><div><h1>My Documents</h1><p class="sub">What Koolanga asks you to keep up to date. Upload a photo or a PDF.</p></div>'+topRight('SJ')+'</div>';
+  h+='<div class="card tablecard"><table><tr><th>Document</th><th>Status</th><th>File</th><th></th></tr>';
+  D.forEach(function(d){var ic=d[1]==='ok'?'circle-check':d[1]==='acc'?'hourglass':'clock';h+='<tr><td style="font-weight:500">'+d[0]+'</td><td>'+pill(d[1],d[2],ic)+'</td><td class="muted"><i class="ti ti-file-type-pdf"></i> '+d[0].split(' ')[0].toLowerCase()+'.pdf</td><td style="text-align:right"><button class="btn sm'+(d[1]==='warn'?' pri':'')+'">'+d[3]+'</button></td></tr>'});
+  h+='</table></div>';
+  h+='<p class="lb"><span>Other documents</span></p><div class="card"><div style="display:flex;justify-content:space-between;align-items:center"><span class="muted">Something else you want Koolanga to have, for example a new course certificate.</span><button class="btn"><i class="ti ti-upload"></i> Upload a document</button></div></div>';
+  main.innerHTML=h;
+}
+
+var VIEWS={list:['The Team',viewList],educator:['Educator',viewEducator],relief:['Educator, no home',viewRelief],coordinator:['Coordinator',viewCoordinator],assistant:['Assistant',viewAssistant],edit:['Edit (sheet)',function(){viewEducator()}],documents:['Documents',viewDocuments],'my-documents':['My Documents (educator)',viewMyDocuments]};
+var side=document.getElementById('side'),main=document.getElementById('main'),ov=document.getElementById('ov');
+function draw(){
+  var k=(location.hash||'#list').slice(1);if(!VIEWS[k])k='list';
+  VIEWS[k][1]();
+  if(k==='edit'){ov.innerHTML=sheet();ov.classList.add('show')}else{ov.classList.remove('show');ov.innerHTML=''}
+  document.getElementById('views').innerHTML='<b>Mockup views</b>'+Object.keys(VIEWS).map(function(v){return '<a href="#'+v+'"'+(v===k?' class="on"':'')+'>'+VIEWS[v][0]+'</a>'}).join('');
+  window.scrollTo(0,0);
+}
+draw();window.onhashchange=draw;
+</script>
+</body>
+</html>

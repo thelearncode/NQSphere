@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NQSphere – Reports (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:18px 12px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 16px;font-weight:500;font-size:15px}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:14px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);cursor:pointer;font-size:14px}
+.nv:hover{background:#F1F0EC}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;background:var(--badbg);color:var(--bad);border-radius:9px;padding:1px 7px}
+.blk{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--t3);padding:9px 10px 5px}
+.hr{border-top:1px solid var(--line);margin:10px 10px}
+.new{font-size:10px;background:var(--hl);color:var(--warn);border:1px solid #F0DC9A;border-radius:6px;padding:0 5px;margin-left:auto}
+.main{padding:28px 32px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 22px}
+.back{font-size:13px;color:var(--t3);display:inline-flex;align-items:center;gap:4px;margin-bottom:8px;cursor:pointer}
+.who{display:flex;gap:4px;background:#fff;border:1px solid var(--line2);border-radius:9px;padding:3px}
+.who span{padding:5px 11px;border-radius:7px;font-size:12.5px;cursor:pointer;color:var(--t2)}
+.who span.on{background:var(--t1);color:#fff}
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.search{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px 7px 32px;width:280px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A8984' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 10px center no-repeat}
+.btn{border:1px solid var(--line2);border-radius:8px;padding:7px 12px;font-size:13px;background:#fff;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.btn.dark{background:var(--t1);color:#fff;border-color:var(--t1)}
+.right{margin-left:auto;display:flex;gap:8px}
+.wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:100%}
+th,td{border-bottom:1px solid var(--line);text-align:left}
+tbody tr:last-child td{border-bottom:0}
+thead th{font-weight:400;color:var(--t3);font-size:12px;padding:0 12px;height:40px;white-space:nowrap}
+thead th:first-child,td:first-child{padding-left:20px}
+thead th .f{font-size:13px;opacity:.5;margin-left:4px}
+td{padding:11px 12px;vertical-align:middle}
+#vReport th,#vReport td{padding-left:8px;padding-right:8px}#vReport table{font-size:12.5px}
+tbody tr:hover td{background:#FAFAF8}
+tbody tr.open{cursor:pointer}
+.rn{display:flex;gap:12px;align-items:flex-start}
+.ic{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.rn b{font-weight:500;display:block}
+.rn small{display:block;color:var(--t3);font-size:12px;margin-top:2px;max-width:560px}
+.pill{display:inline-block;border-radius:20px;padding:2px 8px;font-size:12px;background:#F1F0EC;color:var(--t2);white-space:nowrap}
+.pill.acc{background:var(--accbg);color:var(--acc)}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.warn{background:var(--warnbg);color:var(--warn)}
+.pill.bad{background:var(--badbg);color:var(--bad)}
+.muted{color:var(--t2)}
+.small{font-size:12px;color:var(--t3)}
+.chev{color:var(--t3);text-align:right}
+.foot{margin-top:9px;font-size:12px;color:var(--t3)}
+.note{background:var(--hl);border:1px solid #F0DC9A;border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--t2);margin-bottom:14px;max-width:1100px;line-height:1.5}
+.note b{color:var(--t1);font-weight:500}
+.parts{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.parts a{font-size:12px;color:var(--t2);border:1px dashed var(--line2);border-radius:7px;padding:3px 9px;text-decoration:none}
+.parts a:hover{color:var(--t1);border-color:var(--t2)}
+.scope{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--t2);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.kpis{display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;min-width:150px}
+.kpi b{display:block;font-size:20px;font-weight:500}
+.kpi span{font-size:12px;color:var(--t3)}
+.hide{display:none}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--accbg);color:var(--acc);border-radius:7px;padding:4px 8px 4px 10px;font-size:12.5px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo">K</span>Koolanga</div>
+    <div class="nv"><i class="ti ti-home"></i>Home</div>
+    <div class="nv"><i class="ti ti-calendar"></i>Calendar</div>
+    <div class="nv"><i class="ti ti-inbox"></i>Approvals<span class="n">2</span></div>
+    <div class="blk">Child Learning <i class="ti ti-chevron-right"></i></div>
+    <div class="blk">Care <i class="ti ti-chevron-right"></i></div>
+    <div class="blk">Safety <i class="ti ti-chevron-right"></i></div>
+    <div class="blk">Knowledge Base <i class="ti ti-chevron-right"></i></div>
+    <div class="blk">Master Data <i class="ti ti-chevron-right"></i></div>
+    <div class="hr"></div>
+    <div class="blk">Governance <i class="ti ti-chevron-right"></i></div>
+    <div class="blk">Quality <i class="ti ti-chevron-right"></i></div>
+    <div class="blk">Reconciliation <i class="ti ti-chevron-right"></i></div>
+    <div class="blk">People <i class="ti ti-chevron-right"></i></div>
+    <div class="hr"></div>
+    <div class="nv" id="navReports" onclick="go('list')"><i class="ti ti-file-analytics"></i>Reports<span class="new">new</span></div>
+    <div class="nv"><i class="ti ti-chart-bar"></i>Analytics</div>
+  </aside>
+
+  <main class="main">
+    <div class="note"><b>Mockup (Option).</b> <b>Reports</b> sits at the bottom of the menu, next to Analytics: both look across every menu, so they do not belong to one block. Reports = ready-made lists to look at, filter, export and print. Analytics = charts. Each report has its own code: Roles and Authorizations decides who sees it (coordinators and FDC admin, or only the admin), and a report of a module that is not contracted does not show. The same report shows the coordinator only her educators, and the admin the whole service.</div>
+    <div class="parts">
+      <a href="#list">#list (FDC admin)</a><a href="#coordinator">#coordinator (her list)</a><a href="#report">#report (Digital devices, admin)</a><a href="#report-coordinator">#report-coordinator</a>
+    </div>
+
+    <!-- ============ LIST OF REPORTS ============ -->
+    <section id="vList">
+      <div class="top">
+        <div><h1>Reports</h1><p class="sub">Lists across the whole service, ready to filter, export and print.</p></div>
+        <div class="who"><span data-role="admin" class="on">As FDC admin</span><span data-role="coord">As coordinator</span></div>
+      </div>
+      <div class="bar">
+        <input class="search" placeholder="Search in every column">
+        <span class="small" id="listHint"></span>
+      </div>
+      <div class="wrap"><table>
+        <thead><tr><th>Report<i class="ti ti-filter f"></i></th><th>Area<i class="ti ti-filter f"></i></th><th id="thFor">Who can see it<i class="ti ti-filter f"></i></th><th></th></tr></thead>
+        <tbody id="reports"></tbody>
+      </table></div>
+      <div class="foot" id="listFoot"></div>
+    </section>
+
+    <!-- ============ ONE REPORT ============ -->
+    <section id="vReport" class="hide">
+      <span class="back" onclick="go(role==='coord'?'coordinator':'list')"><i class="ti ti-chevron-left"></i>Reports</span>
+      <div class="top">
+        <div><h1>Digital devices</h1><p class="sub">Every device registered as supplied or authorised by the service, active or archived, with its approval.</p></div>
+        <div class="who"><span data-role="admin">As FDC admin</span><span data-role="coord">As coordinator</span></div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="bar">
+        <input class="search" placeholder="Search in every column">
+        <span class="scope" id="scope"></span>
+        <div class="right">
+          <span class="btn"><i class="ti ti-file-spreadsheet"></i>Export (Excel)</span>
+          <span class="btn"><i class="ti ti-printer"></i>Print</span>
+        </div>
+      </div>
+      <div class="small" style="margin-bottom:10px">Archived devices are in the list too: filter <b style="font-weight:500">Active</b> from its header to hide them. "Approved by" and "Approved on" are the last approval: a device waiting after a change still shows when it was approved before.</div>
+      <div class="wrap"><table>
+        <thead><tr><th>Person<i class="ti ti-filter f"></i></th><th>Roles<i class="ti ti-filter f"></i></th><th>Device<i class="ti ti-filter f"></i></th><th>Type<i class="ti ti-filter f"></i></th><th>Supplied or authorised?<i class="ti ti-filter f"></i></th><th>Photos or videos of the children<i class="ti ti-filter f"></i></th><th>Approval<i class="ti ti-filter f"></i></th><th>Approved by<i class="ti ti-filter f"></i></th><th>Approved on<i class="ti ti-filter f"></i></th><th>Sent on<i class="ti ti-filter f"></i></th><th>Active<i class="ti ti-filter f"></i></th></tr></thead>
+        <tbody id="devices"></tbody>
+      </table></div>
+      <div class="foot" id="devFoot"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+const ALL = "Coordinators and FDC admin", ADMIN = "FDC admin only";
+const REPORTS = [
+  ["ti-device-mobile", "Digital devices", "Every device supplied or authorised by the service, with its approval: who approved it and when.", "Master Data", ALL, true],
+  ["ti-paw", "Animals in the homes", "The animals at each educator's home, with vaccinations and the last risk assessment.", "Master Data", ALL],
+  ["ti-car", "Vehicles and car seats", "Cars used to take children, registration and insurance dates, and the seats.", "Master Data", ALL],
+  ["ti-user-plus", "Other adults in the homes", "Adults living at or visiting each home, and their Working with Children Check.", "Master Data", ALL],
+  ["ti-baby-carriage", "Children by educator", "Which children each educator cares for, with their days.", "Master Data", ALL],
+  ["ti-file-certificate", "Team documents expiring", "Documents of the team that are missing or expire in the next 60 days.", "Master Data", ALL],
+  ["ti-heart-rate-monitor", "Children with medical needs", "Medical conditions, medication and plans, by educator.", "Care", ALL],
+  ["ti-shield-check", "Risk assessments due", "Risk assessments to renew in the next 30 days, by educator.", "Safety", ALL],
+  ["ti-alert-triangle", "Incidents", "Every incident, by month, type and educator.", "Safety", ADMIN],
+  ["ti-home-check", "Home assessments this year", "Which homes were assessed this year and which are still to do.", "Safety", ALL],
+  ["ti-school", "Training and first aid", "Courses of the team and when first aid, CPR and anaphylaxis expire.", "People", ADMIN],
+  ["ti-id-badge-2", "Staff record", "The whole team with their role, contact and checks, as the regulator asks to see it.", "Governance", ADMIN],
+];
+const people = { "Adriana Wood": "Helen Clark", "Bella Nguyen": "Helen Clark", "Chloe Smith": "Louella Ray", "Dana Khan": "Louella Ray", "Ella Brown": "Helen Clark", "Fatima Patel": "Louella Ray", "Grace Jones": "Helen Clark" };
+// Updated 05/12/2026 to docs/base-digital-devices.md, point 11 (Irene: "todos los digital devices que se han dado de alta,
+// con los datos básicos, el estado y cuándo se aprobó"). Only devices supplied or authorised by the service (WA law from
+// 01/11/2026). The "basic data" columns are the questions marked "Show in the list" in the service's design.
+// person, roles, device, type, source, photos, approval, approved by, approved on, sent on, active (or archived: reason · date)
+const AUTH = "Authorised (hers)", SUPP = "Supplied by Koolanga", APP = "Only the Koolanga app";
+const DEVICES = [
+  ["Adriana Wood", "Educator", "Koolanga iPad", "Tablet", SUPP, APP, "Approved", "Helen Clark", "12/11/2026", "11/11/2026", "Active"],
+  ["Adriana Wood", "Educator", "Work iPhone", "Phone", AUTH, APP, "Waiting", "Helen Clark", "12/11/2026", "03/12/2026", "Active"],
+  ["Bella Nguyen", "Educator", "Work phone", "Phone", AUTH, APP, "Changes requested", "", "", "20/11/2026", "Active"],
+  ["Chloe Smith", "Educator", "Work laptop", "Laptop or computer", AUTH, "Another of my approved devices", "Approved", "Louella Ray", "02/11/2026", "01/11/2026", "Active"],
+  ["Chloe Smith", "Educator", "Camera", "Camera", AUTH, "A memory card approved by Koolanga", "Approved", "Louella Ray", "14/02/2025", "10/02/2025", "Archived: Replaced · 20/11/2026"],
+  ["Dana Khan", "Educator", "Koolanga iPhone", "Phone", SUPP, APP, "Approved", "Sam Taylor", "28/10/2026", "27/10/2026", "Active"],
+  ["Ella Brown", "Educator, relief", "Work tablet", "Tablet", AUTH, APP, "Waiting", "", "", "04/12/2026", "Active"],
+  ["Fatima Patel", "Educator", "Doorbell camera", "Security camera (CCTV or doorbell)", AUTH, "Other", "Approved", "Louella Ray", "15/10/2026", "14/10/2026", "Active"],
+  ["Grace Jones", "Educator", "Old phone", "Phone", AUTH, "Other", "Rejected", "", "", "29/11/2026", "Active"],
+];
+const TONE = { Approved: "ok", Waiting: "acc", "Changes requested": "warn", Rejected: "bad" };
+let role = "admin";
+
+function renderList() {
+  const rows = REPORTS.filter((r) => role === "admin" || r[4] === ALL);
+  document.getElementById("reports").innerHTML = rows.map((r) => `
+    <tr class="open" onclick="${r[5] ? "go(role==='coord'?'report-coordinator':'report')" : ""}">
+      <td><div class="rn"><span class="ic"><i class="ti ${r[0]}"></i></span><div><b>${r[1]}</b><small>${r[2]}</small></div></div></td>
+      <td><span class="pill">${r[3]}</span></td>
+      <td class="${role === "coord" ? "hide" : ""}"><span class="pill ${r[4] === ADMIN ? "warn" : "acc"}">${r[4]}</span></td>
+      <td class="chev"><i class="ti ti-chevron-right"></i></td>
+    </tr>`).join("");
+  document.getElementById("thFor").classList.toggle("hide", role === "coord");
+  document.getElementById("listFoot").textContent = `${rows.length} reports` + (role === "coord" ? " · the ones your roles give you" : " · only the ones your roles give you; the service's modules decide the rest");
+  document.getElementById("listHint").textContent = "Only \"Digital devices\" opens in this mockup.";
+}
+function renderReport() {
+  const rows = DEVICES.filter((d) => role === "admin" || people[d[0]] === "Helen Clark");
+  const eds = new Set(rows.map((d) => d[0])).size;
+  const count = (s) => rows.filter((d) => d[6] === s).length;
+  document.getElementById("kpis").innerHTML = `
+    <div class="kpi"><b>${rows.length}</b><span>devices · ${eds} people</span></div>
+    <div class="kpi"><b>${count("Approved")}</b><span>approved</span></div>
+    <div class="kpi"><b>${count("Waiting")}</b><span>waiting</span></div>
+    <div class="kpi"><b style="color:var(--warn)">${count("Changes requested")}</b><span>changes requested</span></div>
+    <div class="kpi"><b style="color:var(--bad)">${count("Rejected")}</b><span>rejected</span></div>`;
+  document.getElementById("scope").innerHTML = role === "admin"
+    ? '<i class="ti ti-building"></i>The whole service'
+    : '<i class="ti ti-users"></i>Your educators only (Helen Clark)';
+  const dash = (x) => x || '<span class="small">—</span>';
+  document.getElementById("devices").innerHTML = rows.map((d) => `
+    <tr><td><span style="color:var(--acc)">${d[0]}</span></td><td class="muted">${d[1]}</td><td><b style="font-weight:500">${d[2]}</b></td><td class="muted">${d[3]}</td>
+    <td class="muted">${d[4]}</td><td class="muted">${d[5]}</td><td><span class="pill ${TONE[d[6]]}">${d[6]}</span></td>
+    <td class="muted">${dash(d[7])}</td><td class="muted">${dash(d[8])}</td><td class="muted">${d[9]}</td>
+    <td>${d[10] === "Active" ? '<span class="muted">Active</span>' : `<span class="pill">Archived</span><div class="small" style="margin-top:3px">${d[10].replace("Archived: ", "")}</div>`}</td></tr>`).join("");
+  document.getElementById("devFoot").textContent = `${rows.length} devices · the person's name opens her file; the row opens the device in her Digital Devices`;
+}
+function setRole(r) {
+  role = r;
+  document.querySelectorAll(".who span").forEach((s) => s.classList.toggle("on", s.dataset.role === r));
+  renderList(); renderReport();
+}
+function go(part) { location.hash = part; }
+function fromHash() {
+  const h = location.hash.slice(1) || "list";
+  const report = h.startsWith("report");
+  setRole(h === "coordinator" || h === "report-coordinator" ? "coord" : "admin");
+  document.getElementById("vList").classList.toggle("hide", report);
+  document.getElementById("vReport").classList.toggle("hide", !report);
+  document.getElementById("navReports").classList.add("on");
+}
+document.querySelectorAll(".who span").forEach((s) => s.addEventListener("click", () => {
+  const report = !document.getElementById("vReport").classList.contains("hide");
+  go(s.dataset.role === "coord" ? (report ? "report-coordinator" : "coordinator") : (report ? "report" : "list"));
+}));
+window.addEventListener("hashchange", fromHash);
+fromHash();
+</script>
+</body>
+</html>

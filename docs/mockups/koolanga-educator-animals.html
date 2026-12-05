@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koolanga – Educator Animals (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--warnfill:#EF9F27;
+--bad:#A32D2D;--badbg:#FCEBEB;--badline:#F7C1C1;--badfill:#E24B4A;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);padding:20px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--warnbg);color:var(--warn)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 36px;max-width:1240px}
+h1{font-size:24px;font-weight:500;margin:0}
+h2{font-size:19px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 0}
+.lb{font-size:13px;color:var(--t2);margin:26px 0 12px;display:flex;justify-content:space-between;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.btn{font:inherit;text-decoration:none;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.ic{padding:7px 9px}
+.av{width:38px;height:38px;border-radius:50%;background:#EDECE7;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.need{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line)}
+.need:first-child{border-top:0}
+.muted{color:var(--t3);font-size:13px}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#EDECE7;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.tog{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px;background:#fff}
+.tog span{padding:6px 12px;cursor:pointer;color:var(--t2)}
+.tog span.on{background:var(--t1);color:#fff}
+.srch{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:8px;padding:6px 11px;background:#fff;color:var(--t3);font-size:13px;width:240px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:22px 0 12px;gap:12px}
+.kv{font-size:13px;color:var(--t2);margin:0;display:flex;gap:8px;align-items:center}
+.kv b{font-weight:500;color:var(--t1)}
+.lk{color:var(--acc);font-size:13px;cursor:pointer;text-decoration:none}
+.foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;margin-top:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:9px 12px;border-bottom:1px solid var(--line2);background:#FAFAF8}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+/* sheet in a window */
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:none;align-items:flex-start;justify-content:center;padding:36px 20px;overflow:auto;z-index:5}
+.modal{background:#fff;border-radius:16px;width:560px;padding:26px 28px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.sheetw{width:820px;padding:0;overflow:hidden}
+.sheetbar{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:#FAFAF8}
+.sheet{padding:30px 44px 34px}
+.band{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:26px 0 10px}
+.band .no{width:24px;height:24px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.sr{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sr>span:first-child{color:var(--t2)}
+.sr .req:after{content:" *";color:var(--bad)}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:100%;background:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;background:#fff}
+.chip.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.drop{border:1px dashed var(--line2);border-radius:10px;padding:12px;text-align:center;color:var(--t3);font-size:13px}
+.sheetfoot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);background:#FAFAF8}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--t1);color:#fff;border-radius:10px;padding:11px 18px;font-size:13px;display:none;z-index:9}
+.photo{border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:500;flex:none}
+.pic{border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+</style>
+<style>.an{display:flex;align-items:center;gap:12px}.an>span:last-child{display:flex;flex-direction:column;align-items:flex-start;gap:2px}.an b{font-weight:500;font-size:14px}</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>
+    <div class="nv"><i class="ti ti-home"></i>Home</div>
+    <div class="sec">Care</div>
+    <div class="nv"><i class="ti ti-heart-rate-monitor"></i>Medical Conditions</div>
+    <div class="nv"><i class="ti ti-heart-handshake"></i>Support Plans</div>
+    <div class="nv"><i class="ti ti-clipboard-list"></i>Parent Requirements</div>
+    <div class="nv"><i class="ti ti-gavel"></i>Court Order</div>
+    <div class="nv"><i class="ti ti-pill"></i>Medication</div>
+    <div class="nv"><i class="ti ti-sun"></i>Daily Routine</div>
+    <div class="nv"><i class="ti ti-tools-kitchen-2"></i>Weekly Menu</div>
+    <div class="sec">Safety</div>
+    <div class="nv"><i class="ti ti-list-check"></i>Daily Checklist</div>
+    <div class="nv"><i class="ti ti-shield-check"></i>Risk Assessment</div>
+    <div class="nv"><i class="ti ti-route"></i>Emergency</div>
+    <div class="nv"><i class="ti ti-alert-triangle"></i>Incident</div>
+    <div class="sec">Master Data</div>
+    <div class="nv"><i class="ti ti-mood-kid"></i>Children</div>
+    <div class="nv"><i class="ti ti-users"></i>Parents<span class="n">2</span></div>
+    <div class="nv on"><i class="ti ti-paw"></i>Animals</div>
+    <div class="nv"><i class="ti ti-car"></i>Transport<span class="n">1</span></div>
+    <div class="nv"><i class="ti ti-user-plus"></i>Other Adults<span class="n">2</span></div>
+  </aside>
+  <main class="main">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end">
+      <div><h1>Animals</h1><p class="sub">The animals at your home. They are included in your risk assessments.</p></div>
+      <button class="btn pri" onclick="openOv('edit')"><i class="ti ti-plus"></i> Add animal</button>
+    </div>
+
+    <p class="lb"><span>Needs you</span><span class="muted">1</span></p>
+    <div class="card">
+      <div class="need"><div class="pic" style="width:38px;height:38px;background:#E9DCCB;color:#8A6A43"><i class="ti ti-cat" style="font-size:20px"></i></div><div style="flex:1"><div><span style="font-weight:500">Mittens</span> · Cat</div><div class="muted">Her last vet check was 11 months ago. Book one and add the date.</div></div><span class="pl p-warn">Vet check due</span><button class="btn" onclick="openOv('edit')">Update</button></div>
+    </div>
+
+    <div class="bar">
+      <span class="srch"><i class="ti ti-search"></i>Search</span>
+      <span class="tog"><span class="on">Active</span><span>Archived (1)</span></span>
+    </div>
+    <div class="card" style="overflow:hidden">
+      <table>
+        <tr><th style="width:240px">Animal</th><th>Type</th><th>Breed or species</th><th>Age</th><th>Last vet check</th><th>Vaccinations</th><th>Files</th><th></th></tr>
+        <tr onclick="openOv('edit')" style="cursor:pointer"><td><span class="an"><span class="pic" style="width:46px;height:46px;background:#E3D6C3;color:#7A5A33"><i class="ti ti-dog" style="font-size:24px"></i></span><span><b>Rex</b><span class="pl p-ok" style="padding:1px 8px;margin-top:3px">Calm, good with children</span></span></span></td><td>Dog</td><td>Labrador</td><td>6 years</td><td>10/02/2026</td><td><span class="pl p-ok"><i class="ti ti-check"></i> Up to date</span></td><td><i class="ti ti-paperclip"></i> 2</td><td style="text-align:right"><i class="ti ti-dots" style="color:var(--t3)"></i></td></tr>
+        <tr onclick="openOv('edit')" style="cursor:pointer"><td><span class="an"><span class="pic" style="width:46px;height:46px;background:#E9DCCB;color:#8A6A43"><i class="ti ti-cat" style="font-size:24px"></i></span><span><b>Mittens</b><span class="pl p-bad" style="padding:1px 8px;margin-top:3px"><i class="ti ti-alert-triangle"></i> Has scratched</span></span></span></td><td>Cat</td><td>Domestic shorthair</td><td>3 years</td><td><span style="color:var(--warn)">04/01/2026</span></td><td><span class="pl p-ok"><i class="ti ti-check"></i> Up to date</span></td><td><i class="ti ti-paperclip"></i> 1</td><td style="text-align:right"><i class="ti ti-dots" style="color:var(--t3)"></i></td></tr>
+        <tr onclick="openOv('edit')" style="cursor:pointer"><td><span class="an"><span class="pic" style="width:46px;height:46px;background:#DCE8EE;color:#3F6E86"><i class="ti ti-fish" style="font-size:24px"></i></span><span><b>Goldie</b><span class="muted" style="font-size:12px">In the living room tank</span></span></span></td><td>Fish</td><td>Goldfish</td><td>1 year</td><td class="muted">—</td><td><span class="pl p-mute">Not applicable</span></td><td class="muted">0</td><td style="text-align:right"><i class="ti ti-dots" style="color:var(--t3)"></i></td></tr>
+      </table>
+    </div>
+  </main>
+</div>
+
+<!-- ANIMAL REGISTRATION FORM -->
+<div class="ov" id="edit"><div class="modal sheetw">
+  <div class="sheetbar"><span style="font-weight:500">Mittens</span><span style="display:flex;gap:8px"><button class="btn"><i class="ti ti-printer"></i> Print / Download PDF</button><button class="btn ic" onclick="closeOv()"><i class="ti ti-x"></i></button></span></div>
+  <div class="sheet">
+    <div style="font-size:20px;font-weight:500">Animal Registration Form</div><div class="muted" style="margin-top:4px">Koolanga Family Day Care · Educator: Sarah Jones</div>
+    <div class="band"><span class="no">1</span>The animal</div>
+    <div class="sr"><span class="req">Photos</span><span style="display:flex;gap:10px;align-items:center"><span class="pic" style="width:64px;height:64px;background:#E9DCCB;color:#8A6A43"><i class="ti ti-cat" style="font-size:30px"></i></span><span class="pic" style="width:64px;height:64px;background:#EFE6DA;color:#8A6A43"><i class="ti ti-photo" style="font-size:24px"></i></span><span class="drop" style="width:64px;height:64px;display:flex;align-items:center;justify-content:center"><i class="ti ti-plus" style="font-size:20px"></i></span></span></div>
+    <div class="sr"><span class="req">Name</span><input class="in" value="Mittens" style="width:260px"></div>
+    <div class="band"><span class="no">2</span>Details</div>
+    <div class="sr"><span class="req">Type of animal</span><span class="chips"><span class="chip">Dog</span><span class="chip on">Cat</span><span class="chip">Bird</span><span class="chip">Reptile</span><span class="chip">Fish</span><span class="chip">Small mammal</span><span class="chip">Other</span></span></div>
+    <div class="sr"><span>Breed or species</span><input class="in" value="Domestic shorthair"></div>
+    <div class="sr"><span>Age</span><input class="in" value="3 years" style="width:160px"></div>
+    <div class="sr" style="background:var(--hl);margin:0 -10px;padding:8px 10px;border-radius:6px"><span>Last vet check</span><span style="display:flex;gap:10px;align-items:center"><input class="in" value="04/01/2026" style="width:160px"><span class="muted">11 months ago</span></span></div>
+    <div class="sr"><span>Vaccinations up to date?</span><span class="chips"><span class="chip on">Yes</span><span class="chip">No</span><span class="chip">Not applicable</span></span></div>
+    <div class="sr"><span>Temperament</span><input class="in" value="Shy with new people, hides under the bed"></div>
+    <div class="sr"><span>Has it bitten, scratched or been aggressive?</span><span class="chips" id="bit"><span class="chip on">Yes</span><span class="chip">No</span></span></div>
+    <div class="sr" id="bitwhy"><span>If yes: what happened?</span><textarea class="in" rows="2">Scratched a child who pulled her tail (March 2026). She now stays in the laundry during care hours.</textarea></div>
+    <div class="band"><span class="no">3</span>Files</div>
+    <div class="sr" style="border-bottom:0"><span>Vet records</span><span><a class="lk"><i class="ti ti-file-type-pdf"></i> Vaccination certificate 2026.pdf</a><div class="drop" style="margin-top:8px">Drop a PDF or a photo, or click to add</div></span></div>
+  </div>
+  <div class="sheetfoot"><button class="btn" onclick="closeOv()">Cancel</button><button class="btn pri" onclick="closeOv();toast('Saved.')">Save</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+function openOv(id){document.getElementById(id).style.display='flex'}
+function closeOv(){document.querySelectorAll('.ov').forEach(function(o){o.style.display='none'})}
+function toast(t){var e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(function(){e.style.display='none'},2400)}
+document.querySelectorAll('.chips').forEach(function(g){g.addEventListener('click',function(e){var c=e.target.closest('.chip');if(!c)return;[].forEach.call(g.children,function(x){x.classList.remove('on')});c.classList.add('on');if(g.id==='bit')document.getElementById('bitwhy').style.display=c.textContent==='Yes'?'grid':'none'})});
+if(location.hash==='#edit')openOv('edit');
+</script>
+</body>
+</html>

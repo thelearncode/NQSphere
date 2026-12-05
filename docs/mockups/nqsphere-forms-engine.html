@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NQSphere – Forms engine (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nw{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 32px;max-width:1280px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:20px}
+h1{font-size:24px;font-weight:500;margin:0;display:flex;align-items:center;gap:10px}
+.sub{color:var(--t2);margin:4px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.tablecard{padding:0;overflow:hidden}
+.muted{color:var(--t3);font-size:13px}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:9px 14px;border-bottom:1px solid var(--line2);background:#FAFAF8}
+td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.sub td{background:#FCFCFA;padding-top:8px;padding-bottom:8px}
+tr.sub td:first-child{padding-left:40px}
+.help{background:#FAFAF8;border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--t2);display:flex;gap:8px}
+.help i{font-size:16px;color:var(--t3)}
+.banner{background:var(--hl);border-radius:10px;padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:center;margin-bottom:16px}
+/* designer */
+.des{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
+.secthd{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:18px 0 6px}
+.secthd:first-child{margin-top:0}
+.secthd .no{width:24px;height:24px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.secthd .r{margin-left:auto;font-weight:400;font-size:12px;color:var(--t2);display:flex;gap:10px}
+.fld{display:grid;grid-template-columns:22px minmax(0,1fr) 150px 82px 64px 26px;gap:10px;align-items:center;padding:9px 10px;border:1px solid transparent;border-radius:8px;font-size:13px;cursor:pointer}
+.fld:hover{background:#FAFAF8}
+.fld.sel{border-color:var(--acc);background:var(--accbg)}
+.fld .h{color:var(--t3);cursor:grab}
+.fld .lbl{display:flex;align-items:center;gap:6px;min-width:0}
+.fld .lbl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fld .cond{font-size:11.5px;color:var(--acc);display:block;margin-top:2px}
+.fhead{display:grid;grid-template-columns:22px minmax(0,1fr) 150px 82px 64px 26px;gap:10px;padding:0 10px 6px;font-size:11.5px;color:var(--t3)}
+.tg{width:30px;height:17px;border-radius:9px;background:#D6D4CC;position:relative;display:inline-block}
+.tg:after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.tg.on{background:var(--ok)}.tg.on:after{left:15px}
+.tick{width:16px;height:16px;border:1.5px solid var(--line2);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+.tick.on{background:var(--t1);border-color:var(--t1)}
+.lock{color:var(--t3);font-size:15px}
+.add{display:flex;gap:8px;margin:10px 0 0 32px}
+.panel .row{margin-top:14px}
+.panel label{display:block;font-size:12px;color:var(--t2);margin-bottom:5px}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:100%;background:#fff}
+.in[disabled]{background:#FAFAF8;color:var(--t3)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font-size:13px;background:#fff}
+.chip.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.types{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.types span{border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:12.5px;display:flex;gap:6px;align-items:center;color:var(--t2)}
+.types span.on{border-color:var(--acc);color:var(--acc);background:var(--accbg)}
+.types i{font-size:15px}
+/* sheet */
+.sheetw{background:#fff;border:1px solid var(--line);border-radius:16px;max-width:840px;overflow:hidden}
+.sheetbar{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:#FAFAF8}
+.sheet{padding:30px 44px 34px}
+.band{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:26px 0 10px}
+.band .no{width:24px;height:24px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.sr{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sr>span:first-child{color:var(--t2)}
+.sr .req:after{content:" *";color:var(--bad)}
+.drop{border:1px dashed var(--line2);border-radius:10px;padding:7px 12px;text-align:center;color:var(--t3);font-size:13px;display:inline-block}
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.08);display:flex;gap:4px;align-items:center;z-index:9}
+.views b{font-weight:500;color:var(--t3);margin-right:4px}
+.views a{color:var(--t2);text-decoration:none;padding:3px 8px;border-radius:6px}
+.views a.on{background:var(--accbg);color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">N</div><span style="font-size:16px;font-weight:500">NQSphere</span></div>
+    <div class="nv"><i class="ti ti-home"></i>Home</div>
+    <div class="sec">Platform</div>
+    <div class="nv"><i class="ti ti-building"></i>Services</div>
+    <div class="nv"><i class="ti ti-users"></i>Users</div>
+    <div class="nv"><i class="ti ti-key"></i>Roles and Authorizations</div>
+    <div class="nv on"><i class="ti ti-forms"></i>Forms<span class="nw" title="New menu"></span></div>
+  </aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="views" id="views"></div>
+<script>
+function pill(t,x,ic){return '<span class="pl p-'+t+'">'+(ic?'<i class="ti ti-'+ic+'"></i>':'')+x+'</span>'}
+var main=document.getElementById('main');
+
+// ---------- 1. the list of forms (Irene) ----------
+// One row per kind of record that has a form. Under it, the copies of each service.
+var K=[
+ ['The Team · team member','Professional details of each person of the team',['ok','Published · v3'],[['Koolanga','ok','Published · own copy'],['Sunshine FDC','mute','Uses the base']]],
+ ['My Home','The educator\'s home',['ok','Published · v1'],[['Koolanga','warn','Assigned · you are adapting it']]],
+ ['Animals','One animal of the educator',['mute','Draft'],[]],
+ ['Transport · vehicle','One vehicle',['mute','Not started'],[]],
+ ['Transport · car seat','One car seat',['mute','Not started'],[]],
+ ['Other Adults','One adult at the home',['mute','Not started'],[]],
+ ['Digital Devices','One device',['mute','Not started'],[]],
+ ['Children','One child',['mute','Later'],[]],
+ ['Parents','One parent',['mute','Later'],[]]];
+function viewList(){
+  var h='<div class="top"><div><h1>Forms</h1><p class="sub">The questions each screen asks. You design the base; each service gets its own copy and adapts it.</p></div></div>';
+  h+='<div class="card tablecard"><table><tr><th>Form</th><th>What it describes</th><th>Status</th><th>Services</th><th></th></tr>';
+  K.forEach(function(k,i){
+    h+='<tr><td style="font-weight:500">'+k[0]+'</td><td class="muted">'+k[1]+'</td><td>'+pill(k[2][0],k[2][1])+'</td><td class="muted">'+(k[3].length?k[3].length+' with a copy':'—')+'</td>'
+     +'<td style="text-align:right;white-space:nowrap"><a class="btn sm" href="#design">Edit</a> <button class="btn sm">Duplicate for a service</button></td></tr>';
+    k[3].forEach(function(c){h+='<tr class="sub"><td colspan="2"><i class="ti ti-corner-down-right" style="color:var(--t3)"></i> '+c[0]+'</td><td>'+pill(c[1],c[2])+'</td><td></td><td style="text-align:right">'+(c[1]==='warn'?'<a class="btn sm" href="#design">Edit</a> <button class="btn sm pri">Publish</button>':c[1]==='ok'?'<span class="muted">The service edits it</span>':'')+'</td></tr>'});
+  });
+  h+='</table></div>';
+  h+='<div class="help" style="margin-top:14px"><i class="ti ti-info-circle"></i><span>A service without its own copy uses the base. You never see what a service fills in: only the questions.</span></div>';
+  main.innerHTML=h;
+}
+
+// ---------- 2. the designer ----------
+// [label, type, required, in list, system (locked), condition]
+var S=[
+ ['The home',[['Address','Address',1,1,1],['Type of home','One choice',0,1,0],['Rooms used for care','Long text',0,0,0]]],
+ ['Emergency',[['Lockdown room','Short text',1,0,0],['First aid kit','Short text',1,0,0],['Fire blanket','Short text',0,0,0],['Fire extinguisher','Short text',1,0,0],['Smoke alarms tested on','Date',0,0,0],['Evacuation meeting point','Short text',1,0,0],['Floor plan','Files',1,0,0]]],
+ ['Water and outdoors',[['Pool or spa','Yes / No',1,1,0],['Pool fence certificate','Files',1,0,0,'Only if "Pool or spa" is Yes'],['Outdoor play area','Long text',0,0,0]]]];
+var TYPES=[['Short text','letter-case'],['Long text','align-left'],['Number','123'],['Date','calendar'],['Yes / No','toggle-left'],['One choice','circle-dot'],['Several choices','checkbox'],['Phone','phone'],['Email','mail'],['Address','map-pin'],['Files','paperclip'],['Photo','photo'],['Text to read','info-square']];
+function viewDesign(){
+  var h='<div class="top"><div><a class="muted" href="#list" style="text-decoration:none"><i class="ti ti-arrow-left"></i> Forms</a><h1 style="margin-top:8px">My Home '+pill('warn','Koolanga · Assigned')+'</h1><p class="sub">Koolanga\'s copy. Koolanga keeps using the base until you publish it.</p></div>'
+   +'<div style="display:flex;gap:8px"><a class="btn" href="#preview"><i class="ti ti-eye"></i> Preview</a><button class="btn">Save draft</button><button class="btn pri">Publish</button></div></div>';
+  h+='<div class="des"><div class="card">';
+  h+='<div class="fhead"><span></span><span>Question</span><span>Type</span><span>Required</span><span>In list</span><span></span></div>';
+  S.forEach(function(s,si){
+    h+='<div class="secthd"><span class="no">'+(si+1)+'</span>'+s[0]+'<span class="r"><span><i class="ti ti-pencil"></i> Rename</span><span><i class="ti ti-arrows-sort"></i> Move</span></span></div>';
+    s[1].forEach(function(f,fi){var sel=si===2&&fi===1;
+      h+='<div class="fld'+(sel?' sel':'')+'"><i class="ti ti-grip-vertical h"></i><span class="lbl"><span>'+f[0]+(f[5]?'<span class="cond"><i class="ti ti-git-branch"></i> '+f[5]+'</span>':'')+'</span>'+(f[4]?'<i class="ti ti-lock lock" title="The app needs this question: it can be renamed and moved, not removed"></i>':'')+'</span>'
+       +'<span class="muted">'+f[1]+'</span><span><span class="tg'+(f[2]?' on':'')+'"></span></span><span><span class="tick'+(f[3]?' on':'')+'">'+(f[3]?'<i class="ti ti-check"></i>':'')+'</span></span><i class="ti ti-dots" style="color:var(--t3)"></i></div>'});
+    h+='<div class="add"><button class="btn sm"><i class="ti ti-plus"></i> Add a question</button></div>';
+  });
+  h+='<div style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px"><button class="btn"><i class="ti ti-plus"></i> Add a section</button></div></div>';
+  // right panel: the selected question
+  h+='<div class="card panel" style="position:sticky;top:20px"><div style="font-weight:500">Question</div>'
+   +'<div class="row"><label>Question</label><input class="in" value="Pool fence certificate"></div>'
+   +'<div class="row"><label>Help text (optional)</label><input class="in" value="A photo or PDF of the current certificate"></div>'
+   +'<div class="row"><label>Type</label><div class="types">'+TYPES.map(function(t){return '<span'+(t[0]==='Files'?' class="on"':'')+'><i class="ti ti-'+t[1]+'"></i>'+t[0]+'</span>'}).join('')+'</div></div>'
+   +'<div class="row" style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">Required</span><span class="tg on"></span></div>'
+   +'<div class="row" style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">Show in the list</span><span class="tick"></span></div>'
+   +'<div class="row"><label>Show only if</label><div style="display:flex;gap:6px"><select class="in"><option>Pool or spa</option></select><select class="in" style="width:110px"><option>is Yes</option></select></div></div>'
+   +'<div class="help" style="margin-top:16px"><i class="ti ti-info-circle"></i><span>Removing a question never deletes answers: they stay saved and stop showing. A question that already has answers can\'t change its type.</span></div>'
+   +'</div></div>';
+  main.innerHTML=h;
+}
+
+// ---------- 3. what the educator sees: the sheet, drawn from the design ----------
+function viewPreview(){
+  var h='<div class="top"><div><a class="muted" href="#design" style="text-decoration:none"><i class="ti ti-arrow-left"></i> Back to the design</a><h1 style="margin-top:8px">Preview</h1><p class="sub">The same sheet the educator fills in My Home. Every screen with a form is drawn this way.</p></div></div>';
+  h+='<div class="sheetw"><div class="sheetbar"><span style="font-weight:500">Sarah Jones</span><button class="btn"><i class="ti ti-printer"></i> Print / Download PDF</button></div><div class="sheet">'
+   +'<div style="font-size:20px;font-weight:500">Home Registration Form</div><div class="muted" style="margin-top:4px">Koolanga Family Day Care · Educator: Sarah Jones</div>'
+   +'<div class="band"><span class="no">1</span>The home</div>'
+   +'<div class="sr"><span class="req">Address</span><input class="in" value="12 Banksia Way, Wanneroo WA 6065"></div>'
+   +'<div class="sr"><span>Type of home</span><span class="chips"><span class="chip on">House</span><span class="chip">Townhouse</span><span class="chip">Unit</span><span class="chip">Other</span></span></div>'
+   +'<div class="sr"><span>Rooms used for care</span><textarea class="in" rows="2">Lounge, playroom and the back bedroom for sleep</textarea></div>'
+   +'<div class="band"><span class="no">2</span>Emergency</div>'
+   +'<div class="sr"><span class="req">Lockdown room</span><input class="in" value="Main bathroom (lock on the inside)"></div>'
+   +'<div class="sr"><span class="req">First aid kit</span><input class="in" value="Kitchen, top cupboard left of the fridge"></div>'
+   +'<div class="sr"><span>Fire blanket</span><input class="in" value="Kitchen wall, next to the oven"></div>'
+   +'<div class="sr"><span class="req">Fire extinguisher</span><input class="in" value="Laundry, behind the door"></div>'
+   +'<div class="sr"><span>Smoke alarms tested on</span><input class="in" value="01/11/2026" style="width:160px"></div>'
+   +'<div class="sr"><span class="req">Evacuation meeting point</span><input class="in" value="Letterbox at the front gate"></div>'
+   +'<div class="sr"><span class="req">Floor plan</span><span><span class="drop"><i class="ti ti-file-type-pdf"></i> floor-plan.pdf</span></span></div>'
+   +'<div class="band"><span class="no">3</span>Water and outdoors</div>'
+   +'<div class="sr"><span class="req">Pool or spa</span><span class="chips"><span class="chip">Yes</span><span class="chip on">No</span></span></div>'
+   +'<div class="sr" style="border-bottom:0"><span>Outdoor play area</span><textarea class="in" rows="2">Fenced back yard with sandpit and cubby house</textarea></div>'
+   +'<p class="muted" style="margin-top:14px"><i class="ti ti-git-branch"></i> "Pool fence certificate" is hidden because the answer to "Pool or spa" is No.</p>'
+   +'</div></div>';
+  main.innerHTML=h;
+}
+
+var VIEWS={list:['Forms list',viewList],design:['Designer',viewDesign],preview:['Preview (sheet)',viewPreview]};
+function draw(){var k=(location.hash||'#list').slice(1);if(!VIEWS[k])k='list';VIEWS[k][1]();
+ document.getElementById('views').innerHTML='<b>Mockup views</b>'+Object.keys(VIEWS).map(function(v){return '<a href="#'+v+'"'+(v===k?' class="on"':'')+'>'+VIEWS[v][0]+'</a>'}).join('');window.scrollTo(0,0)}
+draw();window.onhashchange=draw;
+</script>
+</body>
+</html>

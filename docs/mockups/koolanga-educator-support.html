@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koolanga – Educator Support Plans (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--warnfill:#EF9F27;
+--bad:#A32D2D;--badbg:#FCEBEB;--badline:#F7C1C1;--badfill:#E24B4A;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);padding:20px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--badbg);color:var(--bad)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 36px;max-width:1240px}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 0}
+.lb{font-size:13px;color:var(--t2);margin:26px 0 12px;display:flex;justify-content:space-between;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.btn{font:inherit;text-decoration:none;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.av{width:38px;height:38px;border-radius:50%;background:#EDECE7;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.need{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line)}
+.need:first-child{border-top:0}
+.muted{color:var(--t3);font-size:13px}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kid{padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.kid .hd{display:flex;align-items:center;gap:12px}
+.kv{font-size:13px;color:var(--t2);margin:0}
+.kv b{font-weight:500;color:var(--t1)}
+.tog{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px}
+.tog span{padding:6px 12px;cursor:pointer;color:var(--t2)}
+.tog span.on{background:var(--t1);color:#fff}
+.doc{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:start}
+.toc{position:sticky;top:20px;font-size:13px}
+.toc a{display:block;padding:7px 10px;border-radius:8px;color:var(--t2);text-decoration:none}
+.toc a.on{background:#EDECE7;color:var(--t1)}
+.toc .dt{width:7px;height:7px;border-radius:50%;background:var(--warnfill);display:inline-block;margin-left:6px;vertical-align:middle}
+.paper{background:#fff;border:1px solid var(--line);border-radius:6px;padding:40px 48px;max-width:860px}
+.band{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:30px 0 12px}
+.band .no{width:24px;height:24px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:8px 10px;border-bottom:1px solid var(--line2);background:#FAFAF8}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.q{color:var(--t2);width:38%}
+tr.new td{background:var(--hl)}
+td[contenteditable]{outline:none;cursor:text}
+td[contenteditable]:hover{box-shadow:inset 0 0 0 1px var(--line2)}
+td[contenteditable]:focus{box-shadow:inset 0 0 0 2px var(--acc);background:#fff}
+tr.chg td.ed{background:#E6F1FB}
+.lvl{display:inline-flex;align-items:center;gap:6px;font-size:12px}
+.lvl i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.emer{border:1px solid #CFE0EE;background:#F5F9FC;border-radius:8px;padding:14px 16px;margin:18px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px 24px;font-size:13px}
+.banner{display:flex;gap:12px;align-items:flex-start;background:var(--warnbg);color:var(--warn);border-radius:10px;padding:12px 16px;margin:18px 0 22px;font-size:13px}
+.sig{border:1px dashed var(--line2);border-radius:8px;height:110px;display:flex;align-items:center;justify-content:center;color:var(--t3);margin:10px 0}
+.save{display:none;position:sticky;bottom:16px;background:var(--t1);color:#fff;border-radius:10px;padding:12px 16px;align-items:center;gap:14px;margin-top:16px;max-width:860px}
+.save .btn{background:#fff}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>
+    <div class="nv"><i class="ti ti-home"></i>Home</div>
+    <div class="sec">Care</div>
+    <div class="nv"><i class="ti ti-heart-rate-monitor"></i>Medical Conditions</div>
+    <div class="nv on"><i class="ti ti-heart-handshake"></i>Support Plans<span class="n">2</span></div>
+    <div class="nv"><i class="ti ti-clipboard-list"></i>Parent Requirements</div>
+    <div class="nv"><i class="ti ti-gavel"></i>Court Order</div>
+    <div class="nv"><i class="ti ti-pill"></i>Medication</div>
+    <div class="nv"><i class="ti ti-sun"></i>Daily Routine</div>
+    <div class="nv"><i class="ti ti-tools-kitchen-2"></i>Weekly Menu</div>
+    <div class="sec">Safety</div>
+    <div class="nv"><i class="ti ti-list-check"></i>Daily Checklist</div>
+    <div class="nv"><i class="ti ti-shield-check"></i>Risk Assessment</div>
+    <div class="nv"><i class="ti ti-route"></i>Emergency</div>
+    <div class="nv"><i class="ti ti-alert-triangle"></i>Incident</div>
+    <div class="sec">Master Data</div>
+    <div class="nv"><i class="ti ti-mood-kid"></i>Children</div>
+    <div class="nv"><i class="ti ti-users"></i>Parents</div>
+    <div class="nv"><i class="ti ti-paw"></i>Animals</div>
+    <div class="nv"><i class="ti ti-car"></i>Transport</div>
+    <div class="nv"><i class="ti ti-user-plus"></i>Other Adults</div>
+  </aside>
+
+  <main class="main" id="list">
+    <h1>Support Plans</h1>
+    <p class="sub">The children in your care who need individual support, and what helps each one.</p>
+
+    <p class="lb"><span>Needs you</span><span class="muted">2</span></p>
+    <div class="card">
+      <div class="need"><div class="av">EW</div><div style="flex:1"><div><span style="font-weight:500">Ethan Walker</span> · Autism</div><div class="muted">The coordinator updated 2 strategies after the therapist's report. Read the plan and sign.</div></div><span class="pl" style="background:var(--warnbg);color:var(--warn)">Your signature</span><button class="btn pri" onclick="openPlan()">Read and sign</button></div>
+      <div class="need"><div class="av">LP</div><div style="flex:1"><div><span style="font-weight:500">Lily Park</span> · ADHD</div><div class="muted">The plan needs its yearly review in 12 days. Check the strategies and sign.</div></div><span class="pl" style="background:var(--warnbg);color:var(--warn)">Review</span><button class="btn">Review</button></div>
+    </div>
+
+    <p class="lb"><span>All children</span><span class="tog"><span class="on" onclick="tog(this,0)">All</span><span onclick="tog(this,1)">Here today</span></span></p>
+    <div class="grid" id="kids"></div>
+    <p class="muted" style="margin-top:22px">A new support plan is prepared by the coordinator. You will get it here when it is your turn to read and sign it.</p>
+  </main>
+
+  <main class="main" id="plan" style="display:none">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;max-width:1088px">
+      <div>
+        <a onclick="closePlan()" style="color:var(--acc);font-size:13px;cursor:pointer"><i class="ti ti-arrow-left"></i> Support Plans</a>
+        <h1 style="margin-top:8px">Ethan Walker · Autism</h1>
+        <p class="sub">Individual support plan · revision 2</p>
+      </div>
+      <div style="display:flex;gap:10px"><button class="btn"><i class="ti ti-message"></i> Write to the coordinator</button><button class="btn"><i class="ti ti-printer"></i> Print / Download PDF</button></div>
+    </div>
+    <div class="banner" style="max-width:1088px"><i class="ti ti-pencil" style="font-size:18px"></i><div><b style="font-weight:500">What changed:</b> the coordinator updated 2 strategies after the therapist's report (highlighted in yellow). Read the plan and sign at the end. If a strategy is not right, click its text to suggest a change.</div></div>
+    <div class="doc">
+      <nav class="toc">
+        <a class="on" href="#s0">Quick guide</a>
+        <a href="#s1">1. General information</a>
+        <a href="#s2">2. About the support need</a>
+        <a href="#s3">3. Communication plan</a>
+        <a href="#s4">4. Strategies<span class="dt"></span></a>
+        <a href="#s5">5. Signatures<span class="dt"></span></a>
+      </nav>
+      <div>
+        <div class="paper">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div><div style="font-size:20px;font-weight:500">Individual Support Plan</div><div class="muted" style="margin-top:4px">Koolanga Family Day Care</div></div>
+            <div style="text-align:right;font-size:13px;color:var(--t2)">Ethan Walker · born 02/07/2021<br>Educator: Sarah Jones<br>Next check: 03/12/2027</div>
+          </div>
+          <div class="emer" id="s0">
+            <div style="grid-column:1/3;font-weight:500;color:var(--acc)"><i class="ti ti-compass"></i> Quick guide</div>
+            <div><span class="muted">Hard situations</span><br>Loud noise, changes to the routine, waiting</div>
+            <div><span class="muted">Signs he needs support</span><br>Covers his ears, hums, moves away from the group</div>
+            <div><span class="muted">What helps</span><br>Warn him before a change, offer the quiet corner, use the picture timetable</div>
+            <div><span class="muted">Calming tools</span><br>Headphones, weighted blanket, dinosaur cards</div>
+          </div>
+
+          <div class="band" id="s1"><span class="no">1</span>General information</div>
+          <table><tr><th>Name</th><th>Relationship</th><th>Phone</th></tr>
+          <tr><td>Claire Walker</td><td>Mother · gets the plan</td><td>0412 111 222</td></tr>
+          <tr><td>Mark Walker</td><td>Father</td><td>0498 333 444</td></tr>
+          <tr><td>Kate Moore, Bright Steps</td><td>Occupational therapist</td><td>02 9300 5678</td></tr></table>
+
+          <div class="band" id="s2"><span class="no">2</span>About the condition</div>
+          <table>
+          <tr><td class="q">Support need</td><td>Autism (level 1)</td></tr><tr><td class="q">Strengths and interests</td><td>Dinosaurs, puzzles, counting; very good memory for routines</td></tr>
+          <tr><td class="q">Report from the specialist</td><td><a style="color:var(--acc)"><i class="ti ti-file-type-pdf"></i> OT report November 2026.pdf</a></td></tr>
+          <tr><td class="q">Can he use his calming tools on his own?</td><td>Sometimes; he needs a reminder</td></tr></table>
+
+          <div class="band" id="s3"><span class="no">3</span>Communication plan</div>
+          <table>
+          <tr><td class="q">All educators and relief staff</td><td>Know Ethan's hard situations and what helps him</td></tr>
+          <tr><td class="q">Parents</td><td>Tell the educator about changes at home or in therapy</td></tr></table>
+
+          <div class="band" id="s4"><span class="no">4</span>Strategies</div>
+          <table id="min"><tr><th style="width:30%">Risk</th><th>Strategy</th><th style="width:16%">Who</th><th style="width:12%">Level</th></tr>
+          <tr><td>Leaves the group when overwhelmed</td><td class="ed" contenteditable>Keep the gate closed. Show him the quiet corner before it happens.</td><td>Educator</td><td><span class="lvl"><i style="background:var(--badfill)"></i>High</span></td></tr>
+          <tr><td>Distress on outings with crowds</td><td class="ed" contenteditable>Take his headphones and plan quiet times; avoid busy hours.</td><td>Educator</td><td><span class="lvl"><i style="background:var(--warnfill)"></i>Medium</span></td></tr>
+          <tr class="new"><td>Changes to the routine without warning</td><td class="ed" contenteditable>Use the picture timetable every morning and warn him 5 minutes before each change.</td><td>Educator</td><td><span class="lvl"><i style="background:var(--warnfill)"></i>Medium</span></td></tr>
+          <tr class="new"><td>Relief educator does not know what helps</td><td class="ed" contenteditable>Read the quick guide with every relief educator before they start.</td><td>Educator</td><td><span class="lvl"><i style="background:var(--warnfill)"></i>Medium</span></td></tr></table>
+
+          <div class="band" id="s5"><span class="no">5</span>Signatures</div>
+          <table><tr><th>Who</th><th>Status</th><th>Date</th></tr>
+          <tr><td>Claire Walker (mother)</td><td style="color:var(--ok)"><i class="ti ti-check"></i> Signed</td><td>01/12/2026</td></tr>
+          <tr><td>Sarah Jones (educator)</td><td style="color:var(--warn)">Your turn</td><td></td></tr>
+          <tr><td>Coordinator</td><td class="muted">After you</td><td></td></tr></table>
+          <p style="margin:22px 0 4px;font-weight:500">I have read the whole plan above and I agree to it</p>
+          <div class="sig">Sign here with your finger or mouse</div>
+          <div style="display:flex;justify-content:flex-end;gap:10px"><button class="btn">Clear</button><button class="btn pri">Sign the plan</button></div>
+        </div>
+        <div class="save" id="save"><i class="ti ti-pencil"></i><span style="flex:1">You suggested a change to a strategy. It goes to the coordinator; the plan stays as it is until she accepts it.</span><button class="btn" onclick="undo()">Undo</button><button class="btn">Send suggestion</button></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+var KIDS=[
+ {n:'Ethan Walker',i:'EW',c:'Autism',lv:'High',t:'Loud noise, changes to the routine',d:'Warn before changes; quiet corner',s:'Waiting for your signature',sc:'warn',h:1},
+ {n:'Lily Park',i:'LP',c:'ADHD',lv:'Medium',t:'Long waits, sitting for long',d:'Short tasks; movement breaks',s:'Review due in 12 days',sc:'warn',h:1},
+ {n:'Sam Nguyen',i:'SN',c:'Speech delay',lv:'Low',t:'Not being understood',d:'Picture cards; give him time to answer',s:'Active · next check Aug 2027',sc:'ok',h:1},
+ {n:'Zoe King',i:'ZK',c:'Sensory needs',lv:'Medium',t:'Messy play, labels on clothes',d:'Offer gloves; let her watch first',s:'Active · next check Apr 2027',sc:'ok',h:0},
+ {n:'Max Hill',i:'MH',c:'Autism',lv:'Medium',t:'—',d:'—',s:'Plan being prepared by the coordinator',sc:'muted',h:0}];
+var LV={High:'var(--badfill)',Medium:'var(--warnfill)',Low:'#97C459'};
+function drawKids(today){var h='';KIDS.filter(function(k){return !today||k.h}).forEach(function(k){
+ var st=k.sc==='warn'?'color:var(--warn)':k.sc==='ok'?'color:var(--ok)':'color:var(--t3)';
+ h+='<div class="card kid"><div class="hd"><div class="av">'+k.i+'</div><div style="flex:1"><div style="font-weight:500">'+k.n+'</div><div class="lvl" style="color:var(--t2)"><i style="background:'+LV[k.lv]+'"></i>'+k.c+'</div></div></div>'+
+ '<p class="kv"><b>Hard situations</b> '+k.t+'</p><p class="kv"><b>What helps</b> '+k.d+'</p>'+
+ '<div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px"><span style="font-size:12px;'+st+'">'+k.s+'</span><button class="btn" '+(k.sc==='muted'?'disabled style="opacity:.5"':'onclick="openPlan()"')+'>Open plan</button></div></div>'});
+ document.getElementById('kids').innerHTML=h}
+function tog(el,today){[].forEach.call(el.parentNode.children,function(x){x.classList.remove('on')});el.classList.add('on');drawKids(today)}
+function openPlan(){document.getElementById('list').style.display='none';document.getElementById('plan').style.display='block';scrollTo(0,0)}
+function closePlan(){document.getElementById('plan').style.display='none';document.getElementById('list').style.display='block';scrollTo(0,0)}
+var orig={};document.querySelectorAll('#min td.ed').forEach(function(td,i){orig[i]=td.textContent;td.addEventListener('input',check)});
+function check(){var any=false;document.querySelectorAll('#min td.ed').forEach(function(td,i){var c=td.textContent!==orig[i];td.parentNode.classList.toggle('chg',c);any=any||c});document.getElementById('save').style.display=any?'flex':'none'}
+function undo(){document.querySelectorAll('#min td.ed').forEach(function(td,i){td.textContent=orig[i]});check()}
+drawKids(0);
+if(location.hash==='#plan')openPlan();
+</script>
+</body>
+</html>

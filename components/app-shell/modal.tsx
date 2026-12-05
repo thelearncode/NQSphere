@@ -1,0 +1,53 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { X } from "lucide-react";
+
+/**
+ * A window over the page (the browser's own <dialog>: Esc closes it, the page behind can't be clicked).
+ * The content is only drawn while it is open, so a form inside starts empty every time.
+ */
+export function Modal({
+  open,
+  onClose,
+  title,
+  wide,
+  children,
+}: {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  /** A big window (e.g. a file next to its data). */
+  wide?: boolean;
+  children: React.ReactNode;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) return;
+    if (open && !dialog.open) dialog.showModal();
+    if (!open && dialog.open) dialog.close();
+  }, [open]);
+
+  return (
+    <dialog
+      ref={ref}
+      onClose={onClose}
+      className={`w-full ${wide ? "max-w-5xl" : "max-w-md"} rounded-[14px] border border-nq-line bg-white p-0 text-nq-ink shadow-xl backdrop:bg-black/30`}
+    >
+      <div className="flex items-center justify-between border-b border-nq-line px-5 py-3.5">
+        <h2 className="text-base font-medium">{title}</h2>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close"
+          className="rounded-md p-1 text-nq-ink3 hover:bg-nq-hover hover:text-nq-ink2"
+        >
+          <X className="size-4" strokeWidth={1.75} />
+        </button>
+      </div>
+      <div className="px-5 py-4">{open && children}</div>
+    </dialog>
+  );
+}
