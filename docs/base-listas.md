@@ -72,6 +72,8 @@ Irene: "me parece bien la excepción de las cuadrículas, pero todo lo que parez
 - Una lista vacía ya no pone "0 …" debajo: el mensaje de dentro ya lo dice.
 - **Export y Print** (05/12/2026, con Reports, ver `base-reports.md`): la lista común los enseña si la pantalla le pasa `output` (título, líneas de cabecera y nombre del fichero). Sacan lo que la lista enseña en ese momento. Cada celda puede decir con `text` cómo se lee en papel (por ejemplo, la fecha en el formato de la persona). Hoy solo los usan los informes. Una columna puede venir **oculta** (`exportOnly`, 05/12/2026): no se ve ni se imprime, pero Export la saca (Irene: "en el Excel pon todos"). Con `output.columns`, la lista enseña el botón **Columns** para que cada persona elija qué columnas se ven (y se imprimen) y en qué orden (flechas; el orden vale también para Export); se guarda en su usuario (`base-reports.md`).
 
+- **Casilla por fila** (07/12/2026, hilo "People – Growth Plan", Irene: "me gusta la A"): la lista común admite `selection` para elegir filas (los padres a los que se pregunta en una ronda de Growth Plan). Cada fila lleva una casilla; la de la cabecera marca o desmarca **las filas que se ven** (después de filtros y búsqueda), con estado a medias si solo algunas; las filas `disabled` salen en gris y no se marcan; el contador de abajo añade "N ticked". La lista solo avisa: la pantalla guarda lo marcado. Las demás listas no cambian. Un uso: `components/growth/family-parents.tsx`.
+
 ## Pendiente
 
 - **Documents**: la lista de tipos ("What we ask for" y Platform → Documents) y "To check" ya usan la lista común (hilo "Master Data – Documents", 05/12/2026). También los documentos de una persona (My Documents y la ficha de The Team). By person es una cuadrícula y se queda fuera.

@@ -1,7 +1,8 @@
 import "server-only";
 import { AUTH } from "@/lib/auth/codes";
-import { peopleICheck, readDocumentsOf, readExceptions, readPeople, readTypes } from "@/lib/documents/read";
-import { CHECK_RED_DAYS, daysBetween } from "@/lib/documents/types";
+import { peopleICheck, readDocumentsOf, readExceptions, readPeople, readTypes, readWaiting } from "@/lib/documents/read";
+import { CHECK_RED_DAYS, daysBetween, type Area } from "@/lib/documents/types";
+import { linesOf, readTraining } from "@/lib/training/read";
 import { itemUrgency, personItems, type DocItem } from "@/lib/documents/view";
 import type { TodoProvider } from "@/lib/todo/provider";
 import type { TodoItem } from "@/lib/todo/types";
@@ -59,83 +60,95 @@ export const myDocumentsTodo: TodoProvider = {
   },
 };
 
-export const documentsTodo: TodoProvider = {
-  key: "documents",
-  entryKey: "documents",
-  async load({ user, supabase, today }) {
-    if (!user.service) return [];
-    const [types, people, waiting] = await Promise.all([
-      readTypes(user.service.id),
-      peopleICheck(user),
-      supabase
-        .from("team_documents")
-        .select("person_id, created_at")
-        .eq("service_id", user.service.id)
-        .eq("status", "to_check")
-        .order("created_at"),
-    ]);
-    if (waiting.error) throw new Error(waiting.error.message);
-    const mine = new Set(people.map((p) => p.id));
-    const rows: TodoItem[] = [];
+// Training is the same engine (docs/base-training.md): the same rows for who checks it, with its own words and pages.
+const AREAS = {
+  document: { key: "documents", one: "document", many: "documents", page: "/master-data/documents" },
+  training: { key: "training", one: "certificate", many: "certificates", page: "/people/training" },
+} as const;
 
-    const toCheck = (waiting.data ?? []).filter((d) => mine.has(d.person_id as string));
-    if (toCheck.length) {
-      const oldest = (toCheck[0].created_at as string).slice(0, 10);
-      const days = daysBetween(oldest, today);
-      rows.push({
-        id: "documents:to-check",
-        urgency: days >= CHECK_RED_DAYS ? "red" : "orange",
-        title: toCheck.length === 1 ? "1 document to check" : `${toCheck.length} documents to check`,
-        detail: days > 0 ? `The oldest, ${days} ${days === 1 ? "day" : "days"} ago` : "Uploaded today",
-        action: "Check",
-        href: "/master-data/documents",
-        due: oldest,
-        count: toCheck.length,
-      });
-    }
+function teamTodo(area: Area): TodoProvider {
+  const words = AREAS[area];
+  return {
+    key: words.key,
+    entryKey: words.key,
+    async load({ user, today }) {
+      if (!user.service) return [];
+      const [people, waiting] = await Promise.all([peopleICheck(user), readWaiting(user.service.id, area)]);
+      const mine = new Set(people.map((p) => p.id));
+      const rows: TodoItem[] = [];
 
-    // Missing or expired (required), without a new one waiting.
-    const ids = people.map((p) => p.id);
-    const [docs, exceptions] = await Promise.all([readDocumentsOf(ids), readExceptions(ids)]);
-    const problems = people.flatMap((p) =>
-      personItems(
-        types,
-        docs.filter((d) => d.personId === p.id),
-        p.roles,
-        exceptions.filter((e) => e.personId === p.id),
-        today,
-      )
-        .filter((i) => !i.other && i.rule.required && !i.standing.waiting && (i.standing.state === "missing" || i.standing.state === "expired"))
-        .map((i) => ({ person: p, item: i })),
-    );
-    if (problems.length === 0) return rows;
-    if (user.authorizations.has(AUTH.SERVICE_ALL_DATA)) {
-      const names = [...new Set(problems.map((p) => p.person.name))];
-      rows.push({
-        id: "documents:team",
-        urgency: "red",
-        title:
-          names.length === 1
-            ? "1 person with missing or expired documents"
-            : `${names.length} people with missing or expired documents`,
-        detail: names.slice(0, 3).join(", ") + (names.length > 3 ? "…" : ""),
-        action: "Open",
-        href: "/master-data/documents?tab=people",
-        count: names.length,
-      });
-    } else {
-      for (const { person, item } of problems) {
+      const toCheck = waiting.filter((d) => mine.has(d.personId));
+      if (toCheck.length) {
+        const oldest = toCheck[0].createdAt.slice(0, 10);
+        const days = daysBetween(oldest, today);
         rows.push({
-          id: `documents:${person.id}:${item.key}`,
-          urgency: "red",
-          title: `${person.name}: ${item.rule.name} ${item.standing.state === "expired" ? "expired" : "missing"}`,
-          detail: "Your educator · required",
-          action: "Open",
-          href: `/master-data/the-team/${person.id}`,
-          due: item.standing.current?.expiresOn ?? undefined,
+          id: `${words.key}:to-check`,
+          urgency: days >= CHECK_RED_DAYS ? "red" : "orange",
+          title: toCheck.length === 1 ? `1 ${words.one} to check` : `${toCheck.length} ${words.many} to check`,
+          detail: days > 0 ? `The oldest, ${days} ${days === 1 ? "day" : "days"} ago` : "Uploaded today",
+          action: "Check",
+          href: words.page,
+          due: oldest,
+          count: toCheck.length,
         });
       }
-    }
-    return rows;
-  },
-};
+
+      // Missing or expired (required), without a new one waiting.
+      const ids = people.map((p) => p.id);
+      let itemsOf: (p: (typeof people)[number]) => DocItem[];
+      if (area === "training") {
+        // Our courses completed count too.
+        const data = await readTraining(user.service.id, ids);
+        itemsOf = (p) => linesOf(data, p, today).flatMap((l) => (l.item ? [l.item] : []));
+      } else {
+        const [types, docs, exceptions] = await Promise.all([readTypes(user.service.id), readDocumentsOf(ids), readExceptions(ids)]);
+        itemsOf = (p) =>
+          personItems(
+            types,
+            docs.filter((d) => d.personId === p.id),
+            p.roles,
+            exceptions.filter((e) => e.personId === p.id),
+            today,
+          );
+      }
+      const problems = people.flatMap((p) =>
+        itemsOf(p)
+          .filter((i) => !i.other && i.rule.required && !i.standing.waiting && (i.standing.state === "missing" || i.standing.state === "expired"))
+          .map((i) => ({ person: p, item: i })),
+      );
+      if (problems.length === 0) return rows;
+      if (user.authorizations.has(AUTH.SERVICE_ALL_DATA)) {
+        const names = [...new Set(problems.map((p) => p.person.name))];
+        const what = area === "training" ? "training" : "documents";
+        rows.push({
+          id: `${words.key}:team`,
+          urgency: "red",
+          title:
+            names.length === 1
+              ? `1 person with missing or expired ${what}`
+              : `${names.length} people with missing or expired ${what}`,
+          detail: names.slice(0, 3).join(", ") + (names.length > 3 ? "…" : ""),
+          action: "Open",
+          href: `${words.page}?tab=people`,
+          count: names.length,
+        });
+      } else {
+        for (const { person, item } of problems) {
+          rows.push({
+            id: `${words.key}:${person.id}:${item.key}`,
+            urgency: "red",
+            title: `${person.name}: ${item.rule.name} ${item.standing.state === "expired" ? "expired" : "missing"}`,
+            detail: "Your educator · required",
+            action: "Open",
+            href: area === "training" ? `${words.page}?tab=people` : `/master-data/the-team/${person.id}`,
+            due: item.standing.current?.expiresOn ?? undefined,
+          });
+        }
+      }
+      return rows;
+    },
+  };
+}
+
+export const documentsTodo = teamTodo("document");
+export const trainingTodo = teamTodo("training");

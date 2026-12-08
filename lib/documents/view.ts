@@ -6,6 +6,8 @@ import {
   isRequiredOf,
   standingOf,
   urgencyOf,
+  WARN_DAYS,
+  type Area,
   type DocException,
   type DocStanding,
   type DocumentType,
@@ -17,6 +19,11 @@ import {
 /** The rule of a document, as the upload and check windows need it. Other documents: no rule, number allowed. */
 export type DocRule = {
   typeId: string | null;
+  area: Area;
+  courseId: string | null;
+  acceptsCertificate: boolean;
+  /** Days before the expiry when it counts as about to expire. */
+  warnDays: number;
   name: string;
   help: string;
   required: boolean;
@@ -29,6 +36,10 @@ export type DocRule = {
 /** The rule of a type for one person: required or optional depends on her roles (or on how she was asked). */
 export const ruleOfType = (t: DocumentType, required: boolean): DocRule => ({
   typeId: t.id,
+  area: t.area,
+  courseId: t.courseId,
+  acceptsCertificate: !t.courseId || t.acceptsCertificate,
+  warnDays: t.area === "training" ? t.askDaysBefore : WARN_DAYS,
   name: t.name,
   help: t.help,
   required,
@@ -38,8 +49,12 @@ export const ruleOfType = (t: DocumentType, required: boolean): DocRule => ({
   askNumber: t.askNumber,
 });
 
-export const ruleOfOther = (name: string): DocRule => ({
+export const ruleOfOther = (name: string, area: Area = "document"): DocRule => ({
   typeId: null,
+  area,
+  courseId: null,
+  acceptsCertificate: true,
+  warnDays: WARN_DAYS,
   name,
   help: "",
   required: false,
@@ -77,13 +92,15 @@ export function personItems(
       standing: standingOf(
         docs.filter((d) => d.typeId === t.id),
         today,
+        ruleOfType(t, false).warnDays,
+        t.area === "training",
       ),
       other: false,
     }));
   const others = otherGroups(docs).map((group) => {
     const standing = standingOf(group, today);
     const name = (standing.current ?? standing.history[0]).name ?? "Document";
-    return { key: group[0].id, rule: ruleOfOther(name), standing, other: true };
+    return { key: group[0].id, rule: ruleOfOther(name, group[0].area), standing, other: true };
   });
   return [...asked, ...others];
 }

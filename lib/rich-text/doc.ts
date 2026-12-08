@@ -11,7 +11,12 @@ export type RichNode =
   | { type: "doc"; content: RichNode[] }
   | { type: "paragraph"; content?: RichNode[] }
   | { type: "bulletList"; content: RichNode[] }
-  | { type: "orderedList"; attrs?: { start: number }; content: RichNode[] }
+  | { type: "orderedList"; attrs?: { start?: number; type?: "a" | "i" }; content: RichNode[] }
+  // Only in documents (Policies; docs/base-policies.md): a subheading and tables.
+  | { type: "heading"; attrs: { level: 3 }; content?: RichNode[] }
+  | { type: "table"; content: RichNode[] }
+  | { type: "tableRow"; content: RichNode[] }
+  | { type: "tableCell" | "tableHeader"; attrs?: { colspan?: number; rowspan?: number }; content: RichNode[] }
   | { type: "listItem"; content: RichNode[] }
   | { type: "text"; text: string; marks?: RichMark[] }
   | { type: "hardBreak" }
@@ -25,6 +30,8 @@ export const EMPTY_DOC: RichDoc = { type: "doc", content: [] };
 /** At most this many characters of text and pictures in one text. */
 export const RICH_TEXT_MAX = 20000;
 export const RICH_IMAGES_MAX = 10;
+/** A long document (a section of a policy) holds more than a message. */
+export const RICH_DOCUMENT_MAX = 100000;
 
 const SAFE_LINK = /^(https?:\/\/|mailto:)/i;
 
@@ -43,7 +50,8 @@ type Clean = { doc: RichDoc; text: string; images: string[] };
  * The text as it may be saved: only the known nodes and marks, links only http/https/mailto, pictures only from
  * `imagePrefix` (the folder of the service). Also gives the plain text (to search, and for the email) and the pictures.
  */
-export function cleanDoc(raw: unknown, imagePrefix: string): Clean {
+export function cleanDoc(raw: unknown, imagePrefix: string, options: { document?: boolean } = {}): Clean {
+  const max = options.document ? RICH_DOCUMENT_MAX : RICH_TEXT_MAX;
   const images: string[] = [];
   const lines: string[] = [];
   let line = "";
@@ -72,7 +80,7 @@ export function cleanDoc(raw: unknown, imagePrefix: string): Clean {
     for (const n of Array.isArray(list) ? list : []) {
       const node = n as { type?: unknown; text?: unknown; marks?: unknown; attrs?: { path?: unknown; alt?: unknown } };
       if (node.type === "text" && typeof node.text === "string" && node.text) {
-        const text = node.text.slice(0, RICH_TEXT_MAX);
+        const text = node.text.slice(0, max);
         const marks = marksOf(node.marks);
         out.push(marks ? { type: "text", text, marks } : { type: "text", text });
         line += text;
@@ -100,8 +108,19 @@ export function cleanDoc(raw: unknown, imagePrefix: string): Clean {
     const out: RichNode[] = [];
     if (depth > 6) return out;
     for (const n of Array.isArray(list) ? list : []) {
-      const node = n as { type?: unknown; content?: unknown; attrs?: { start?: unknown; path?: unknown; alt?: unknown } };
-      if (node.type === "paragraph") {
+      const node = n as {
+        type?: unknown;
+        content?: unknown;
+        attrs?: { start?: unknown; type?: unknown; path?: unknown; alt?: unknown };
+      };
+      if (options.document && node.type === "heading") {
+        const content = inline(node.content);
+        if (content.length) out.push({ type: "heading", attrs: { level: 3 }, content });
+        flush();
+      } else if (options.document && node.type === "table") {
+        const table = tableOf(node.content, depth);
+        if (table) out.push(table);
+      } else if (node.type === "paragraph") {
         const content = inline(node.content);
         out.push(content.length ? { type: "paragraph", content } : { type: "paragraph" });
         flush();
@@ -119,10 +138,11 @@ export function cleanDoc(raw: unknown, imagePrefix: string): Clean {
         if (node.type === "bulletList") out.push({ type: "bulletList", content: items });
         else {
           const start = Number(node.attrs?.start);
+          const attrs: { start?: number; type?: "a" | "i" } = {};
+          if (Number.isInteger(start) && start > 1 && start < 10000) attrs.start = start;
+          if (options.document && (node.attrs?.type === "a" || node.attrs?.type === "i")) attrs.type = node.attrs.type;
           out.push(
-            Number.isInteger(start) && start > 1 && start < 10000
-              ? { type: "orderedList", attrs: { start }, content: items }
-              : { type: "orderedList", content: items },
+            Object.keys(attrs).length ? { type: "orderedList", attrs, content: items } : { type: "orderedList", content: items },
           );
         }
       }
@@ -130,12 +150,42 @@ export function cleanDoc(raw: unknown, imagePrefix: string): Clean {
     return out;
   };
 
+  const span = (v: unknown) => {
+    const n = Number(v);
+    return Number.isInteger(n) && n > 1 && n <= 50 ? n : undefined;
+  };
+  function tableOf(list: unknown, depth: number): RichNode | null {
+    const rows: RichNode[] = [];
+    for (const r of Array.isArray(list) ? list : []) {
+      const row = r as { type?: unknown; content?: unknown };
+      if (row?.type !== "tableRow") continue;
+      const cells: RichNode[] = [];
+      for (const c of Array.isArray(row.content) ? row.content : []) {
+        const cell = c as { type?: unknown; content?: unknown; attrs?: { colspan?: unknown; rowspan?: unknown } };
+        if (cell?.type !== "tableCell" && cell?.type !== "tableHeader") continue;
+        const inside = blocks(cell.content, depth + 1);
+        const attrs: { colspan?: number; rowspan?: number } = {};
+        const colspan = span(cell.attrs?.colspan);
+        const rowspan = span(cell.attrs?.rowspan);
+        if (colspan) attrs.colspan = colspan;
+        if (rowspan) attrs.rowspan = rowspan;
+        cells.push({
+          type: cell.type,
+          ...(Object.keys(attrs).length ? { attrs } : {}),
+          content: inside.length ? inside : [{ type: "paragraph" }],
+        });
+      }
+      if (cells.length) rows.push({ type: "tableRow", content: cells });
+    }
+    return rows.length ? { type: "table", content: rows } : null;
+  }
+
   const content = blocks((raw as { content?: unknown } | null)?.content, 0);
   flush();
   // Empty paragraphs at the end are not kept.
   while (content.length && content[content.length - 1].type === "paragraph" && !("content" in content[content.length - 1]))
     content.pop();
-  return { doc: { type: "doc", content }, text: lines.join("\n").slice(0, RICH_TEXT_MAX), images };
+  return { doc: { type: "doc", content }, text: lines.join("\n").slice(0, max), images };
 }
 
 /** The pictures of a text that was already saved (for the links to see them). */

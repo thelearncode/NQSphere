@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { hasEnvVars } from "@/lib/utils";
 import { PageLoading, PageTitle, Panel, SectionLabel } from "@/components/app-shell/page-parts";
 import { TodoCard, TodoCardLoading } from "@/components/todo/todo-card";
+import { ComingUp, ComingUpLoading } from "@/components/calendar/coming-up";
 
 // Home, the same page for every role (docs/base-menu-basico.md): in the middle what is for TODAY (each module adds its
 // part when it is built), on the right To do and Coming up. Today the middle only has the Platform summary of the master.
@@ -103,11 +104,13 @@ async function HomeContent() {
           <Suspense fallback={<TodoCardLoading />}>
             <TodoCard />
           </Suspense>
-          {/* Coming up: what has a date in the next 10 days, from Calendar. Empty until Calendar exists. */}
-          <SectionLabel label="Coming up" note="next 10 days" className="mt-[22px]" />
-          <Panel>
-            <p className="py-[18px] text-center text-nq-ink2">Nothing in the next 10 days</p>
-          </Panel>
+          {/* Coming up: what has a date in the next 10 days, from Calendar (docs/base-calendario.md). Only for who
+              has the calendar. */}
+          {hasAuth(user, AUTH.CALENDAR) && (
+            <Suspense fallback={<ComingUpLoading />}>
+              <ComingUp />
+            </Suspense>
+          )}
         </aside>
       </div>
     </>

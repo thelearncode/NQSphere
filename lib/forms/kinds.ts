@@ -33,6 +33,8 @@ export type FormKind = {
   sheetTitle: string;
   /** Sections can be limited to some roles (records about a person of the team). */
   sectionsByRole?: boolean;
+  /** The types of question the designer offers, when not all (Family feedback: it is answered on a public page with no login). */
+  fieldTypes?: readonly FieldType[];
   system: SystemField[];
   seed: FormContent;
 };
@@ -54,7 +56,11 @@ const TEAM_MEMBER: FormKind = {
     // who works at other educators' homes and has no My Home (Irene, 04/12/2026: "relief no es más que una educadora
     // sin casa"; "las educadoras cuidan niños por defecto en su casa, lo raro es una relief educator"). Not answered or
     // No = she has a home.
-    { key: "relief_only", type: "yes_no", label: "Relief educator (no home of their own)" },
+    {
+      key: "relief_only",
+      type: "yes_no",
+      label: "Relief educator (no home of their own)",
+    },
   ],
   seed: {
     v: 1,
@@ -63,14 +69,22 @@ const TEAM_MEMBER: FormKind = {
         key: "work",
         title: "Work",
         fields: [
-          { key: "start_date", label: "Start date in the service", type: "date", required: true },
+          {
+            key: "start_date",
+            label: "Start date in the service",
+            type: "date",
+            required: true,
+          },
           {
             key: "qualification",
             label: "Qualification",
             type: "choice",
             required: true,
             options: [
-              { key: "towards_cert3", label: "Working towards Certificate III" },
+              {
+                key: "towards_cert3",
+                label: "Working towards Certificate III",
+              },
               { key: "cert3", label: "Certificate III" },
               { key: "diploma", label: "Diploma" },
               { key: "bachelor", label: "Bachelor or higher" },
@@ -90,7 +104,14 @@ const TEAM_MEMBER: FormKind = {
       {
         key: "person",
         title: "The person",
-        fields: [{ key: "date_of_birth", label: "Date of birth", type: "date", required: true }],
+        fields: [
+          {
+            key: "date_of_birth",
+            label: "Date of birth",
+            type: "date",
+            required: true,
+          },
+        ],
       },
       {
         key: "emergency_contact",
@@ -131,7 +152,12 @@ const TEAM_MEMBER: FormKind = {
               { key: "sun", label: "Sun" },
             ],
           },
-          { key: "hours_of_care", label: "Hours of care", type: "short_text", help: "For example 7:30 to 17:30" },
+          {
+            key: "hours_of_care",
+            label: "Hours of care",
+            type: "short_text",
+            help: "For example 7:30 to 17:30",
+          },
         ],
       },
     ],
@@ -152,7 +178,13 @@ const HOME: FormKind = {
         key: "the_home",
         title: "The home",
         fields: [
-          { key: "address", label: "Address", type: "address", required: true, inList: true },
+          {
+            key: "address",
+            label: "Address",
+            type: "address",
+            required: true,
+            inList: true,
+          },
           {
             key: "home_type",
             label: "Type of home",
@@ -164,20 +196,53 @@ const HOME: FormKind = {
               { key: "other", label: "Other" },
             ],
           },
-          { key: "care_rooms", label: "Rooms used for care", type: "long_text" },
+          {
+            key: "care_rooms",
+            label: "Rooms used for care",
+            type: "long_text",
+          },
         ],
       },
       {
         key: "emergency",
         title: "Emergency",
         fields: [
-          { key: "lockdown_room", label: "Lockdown room", type: "short_text", required: true },
-          { key: "first_aid_kit", label: "First aid kit", type: "short_text", required: true },
+          {
+            key: "lockdown_room",
+            label: "Lockdown room",
+            type: "short_text",
+            required: true,
+          },
+          {
+            key: "first_aid_kit",
+            label: "First aid kit",
+            type: "short_text",
+            required: true,
+          },
           { key: "fire_blanket", label: "Fire blanket", type: "short_text" },
-          { key: "fire_extinguisher", label: "Fire extinguisher", type: "short_text", required: true },
-          { key: "smoke_alarms_tested", label: "Smoke alarms tested on", type: "date" },
-          { key: "meeting_point", label: "Evacuation meeting point", type: "short_text", required: true },
-          { key: "floor_plan", label: "Floor plan", type: "files", required: true },
+          {
+            key: "fire_extinguisher",
+            label: "Fire extinguisher",
+            type: "short_text",
+            required: true,
+          },
+          {
+            key: "smoke_alarms_tested",
+            label: "Smoke alarms tested on",
+            type: "date",
+          },
+          {
+            key: "meeting_point",
+            label: "Evacuation meeting point",
+            type: "short_text",
+            required: true,
+          },
+          {
+            key: "floor_plan",
+            label: "Floor plan",
+            type: "files",
+            required: true,
+          },
         ],
       },
       {
@@ -193,7 +258,11 @@ const HOME: FormKind = {
             help: "A photo or PDF of the current certificate",
             showIf: { field: "pool", equals: YES },
           },
-          { key: "outdoor_area", label: "Outdoor play area", type: "long_text" },
+          {
+            key: "outdoor_area",
+            label: "Outdoor play area",
+            type: "long_text",
+          },
         ],
       },
     ],
@@ -239,15 +308,30 @@ const ANIMALS: FormKind = {
             ],
           },
           { key: "photos", label: "Photos", type: "photos", required: true },
-          { key: "breed", label: "Breed or species", type: "short_text", inList: true },
-          { key: "age", label: "Age", type: "short_text", help: "For example 3 years" },
+          {
+            key: "breed",
+            label: "Breed or species",
+            type: "short_text",
+            inList: true,
+          },
+          {
+            key: "age",
+            label: "Age",
+            type: "short_text",
+            help: "For example 3 years",
+          },
         ],
       },
       {
         key: "health",
         title: "Health",
         fields: [
-          { key: "last_vet_check", label: "Last vet check", type: "date", inList: true },
+          {
+            key: "last_vet_check",
+            label: "Last vet check",
+            type: "date",
+            inList: true,
+          },
           {
             key: "vaccinations",
             label: "Vaccinations up to date?",
@@ -267,14 +351,22 @@ const ANIMALS: FormKind = {
         title: "Behaviour and care hours",
         fields: [
           { key: "temperament", label: "Temperament", type: "short_text" },
-          { key: "has_bitten", label: "Has it bitten, scratched or been aggressive?", type: "yes_no" },
+          {
+            key: "has_bitten",
+            label: "Has it bitten, scratched or been aggressive?",
+            type: "yes_no",
+          },
           {
             key: "bite_details",
             label: "What happened?",
             type: "long_text",
             showIf: { field: "has_bitten", equals: YES },
           },
-          { key: "during_care", label: "Where is the animal during care hours?", type: "long_text" },
+          {
+            key: "during_care",
+            label: "Where is the animal during care hours?",
+            type: "long_text",
+          },
         ],
       },
     ],
@@ -314,13 +406,31 @@ const DIGITAL_DEVICES: FormKind = {
               { key: "camera", label: "Camera" },
               { key: "watch", label: "Smart watch" },
               { key: "storage", label: "Memory card, USB or hard drive" },
-              { key: "security_camera", label: "Security camera (CCTV or doorbell)" },
+              {
+                key: "security_camera",
+                label: "Security camera (CCTV or doorbell)",
+              },
               { key: "other", label: "Other" },
             ],
           },
-          { key: "brand_model", label: "Brand and model", type: "short_text", required: true },
-          { key: "serial", label: "Serial number or IMEI", type: "short_text", required: true },
-          { key: "phone_number", label: "Phone number", type: "phone", showIf: { field: "device_type", equals: "phone" } },
+          {
+            key: "brand_model",
+            label: "Brand and model",
+            type: "short_text",
+            required: true,
+          },
+          {
+            key: "serial",
+            label: "Serial number or IMEI",
+            type: "short_text",
+            required: true,
+          },
+          {
+            key: "phone_number",
+            label: "Phone number",
+            type: "phone",
+            showIf: { field: "device_type", equals: "phone" },
+          },
           {
             key: "supplied",
             label: "Supplied or authorised?",
@@ -328,7 +438,10 @@ const DIGITAL_DEVICES: FormKind = {
             required: true,
             inList: true,
             options: [
-              { key: "authorised", label: "Mine, authorised for the service's use only" },
+              {
+                key: "authorised",
+                label: "Mine, authorised for the service's use only",
+              },
               { key: "supplied", label: "Supplied by the service" },
             ],
           },
@@ -354,8 +467,14 @@ const DIGITAL_DEVICES: FormKind = {
             showIf: { field: "takes_photos", equals: YES },
             options: [
               { key: "service_app", label: "Only the service's app" },
-              { key: "approved_device", label: "Another of my approved devices" },
-              { key: "approved_card", label: "A memory card approved by the service" },
+              {
+                key: "approved_device",
+                label: "Another of my approved devices",
+              },
+              {
+                key: "approved_card",
+                label: "A memory card approved by the service",
+              },
               { key: "other", label: "Other" },
             ],
           },
@@ -366,19 +485,53 @@ const DIGITAL_DEVICES: FormKind = {
         key: "security",
         title: "Security",
         fields: [
-          { key: "passcode", label: "Passcode, fingerprint or Face ID?", type: "yes_no", required: true },
-          { key: "auto_lock", label: "Locks by itself after", type: "short_text", help: "For example 1 minute" },
-          { key: "tell_apart", label: "How do you tell it apart from the family's devices?", type: "short_text", help: "For example a cover or a label" },
-          { key: "kept_where", label: "Where is it kept when you are not using it?", type: "short_text", required: true },
+          {
+            key: "passcode",
+            label: "Passcode, fingerprint or Face ID?",
+            type: "yes_no",
+            required: true,
+          },
+          {
+            key: "auto_lock",
+            label: "Locks by itself after",
+            type: "short_text",
+            help: "For example 1 minute",
+          },
+          {
+            key: "tell_apart",
+            label: "How do you tell it apart from the family's devices?",
+            type: "short_text",
+            help: "For example a cover or a label",
+          },
+          {
+            key: "kept_where",
+            label: "Where is it kept when you are not using it?",
+            type: "short_text",
+            required: true,
+          },
         ],
       },
       {
         key: "children_use",
         title: "Use by the children",
         fields: [
-          { key: "children_use", label: "Do the children in care use it?", type: "yes_no" },
-          { key: "children_use_how", label: "What for, for how long and how is it supervised?", type: "long_text", showIf: { field: "children_use", equals: YES } },
-          { key: "parental_controls", label: "Does it have parental controls?", type: "yes_no", showIf: { field: "children_use", equals: YES } },
+          {
+            key: "children_use",
+            label: "Do the children in care use it?",
+            type: "yes_no",
+          },
+          {
+            key: "children_use_how",
+            label: "What for, for how long and how is it supervised?",
+            type: "long_text",
+            showIf: { field: "children_use", equals: YES },
+          },
+          {
+            key: "parental_controls",
+            label: "Does it have parental controls?",
+            type: "yes_no",
+            showIf: { field: "children_use", equals: YES },
+          },
         ],
       },
       {
@@ -393,7 +546,12 @@ const DIGITAL_DEVICES: FormKind = {
             type: "agree",
             required: true,
           },
-          { key: "true_info", label: "The information is true.", type: "agree", required: true },
+          {
+            key: "true_info",
+            label: "The information is true.",
+            type: "agree",
+            required: true,
+          },
         ],
       },
     ],
@@ -415,9 +573,24 @@ const OTHER_ADULTS: FormKind = {
   describes: "Each person who lives at or regularly visits the home of an educator",
   sheetTitle: "Adult Registration Form",
   system: [
-    { key: "first_name", type: "short_text", label: "First name", alwaysRequired: true },
-    { key: "last_name", type: "short_text", label: "Last name", alwaysRequired: true },
-    { key: "date_of_birth", type: "date", label: "Date of birth", alwaysRequired: true },
+    {
+      key: "first_name",
+      type: "short_text",
+      label: "First name",
+      alwaysRequired: true,
+    },
+    {
+      key: "last_name",
+      type: "short_text",
+      label: "Last name",
+      alwaysRequired: true,
+    },
+    {
+      key: "date_of_birth",
+      type: "date",
+      label: "Date of birth",
+      alwaysRequired: true,
+    },
     { key: "wwc_expiry", type: "date", label: "WWC expiry date" },
   ],
   seed: {
@@ -427,8 +600,18 @@ const OTHER_ADULTS: FormKind = {
         key: "the_person",
         title: "The person",
         fields: [
-          { key: "first_name", label: "First name", type: "short_text", required: true },
-          { key: "last_name", label: "Last name", type: "short_text", required: true },
+          {
+            key: "first_name",
+            label: "First name",
+            type: "short_text",
+            required: true,
+          },
+          {
+            key: "last_name",
+            label: "Last name",
+            type: "short_text",
+            required: true,
+          },
           {
             key: "relationship",
             label: "Relationship to you",
@@ -476,16 +659,40 @@ const OTHER_ADULTS: FormKind = {
             help: "For example Tuesday and Thursday mornings",
             showIf: { field: "at_home", equals: "visits" },
           },
-          { key: "during_care", label: "At the home while children are in care?", type: "yes_no" },
+          {
+            key: "during_care",
+            label: "At the home while children are in care?",
+            type: "yes_no",
+          },
         ],
       },
       {
         key: "wwc",
         title: "Working with Children Check",
         fields: [
-          { key: "wwc_number", label: "WWC number", type: "short_text", required: true, showIf: ADULT },
-          { key: "wwc_expiry", label: "WWC expiry date", type: "date", required: true, inList: true, expires: {}, showIf: ADULT },
-          { key: "wwc_card", label: "The card", type: "files", help: "A photo or PDF of both sides", showIf: ADULT },
+          {
+            key: "wwc_number",
+            label: "WWC number",
+            type: "short_text",
+            required: true,
+            showIf: ADULT,
+          },
+          {
+            key: "wwc_expiry",
+            label: "WWC expiry date",
+            type: "date",
+            required: true,
+            inList: true,
+            expires: {},
+            showIf: ADULT,
+          },
+          {
+            key: "wwc_card",
+            label: "The card",
+            type: "files",
+            help: "A photo or PDF of both sides",
+            showIf: ADULT,
+          },
         ],
       },
       {
@@ -512,8 +719,18 @@ const VEHICLES: FormKind = {
   describes: "Each vehicle an educator uses to take children",
   sheetTitle: "Vehicle Registration Form",
   system: [
-    { key: "make_model", type: "short_text", label: "Make and model", alwaysRequired: true },
-    { key: "registration_number", type: "short_text", label: "Registration number", alwaysRequired: true },
+    {
+      key: "make_model",
+      type: "short_text",
+      label: "Make and model",
+      alwaysRequired: true,
+    },
+    {
+      key: "registration_number",
+      type: "short_text",
+      label: "Registration number",
+      alwaysRequired: true,
+    },
   ],
   seed: {
     v: 1,
@@ -525,15 +742,30 @@ const VEHICLES: FormKind = {
           { key: "make_model", label: "Make and model", type: "short_text", required: true, help: "For example Toyota Kluger" },
           { key: "registration_number", label: "Registration number", type: "short_text", required: true, inList: true },
           { key: "year", label: "Year", type: "number" },
-          { key: "seats", label: "Number of seats (with the driver)", type: "number" },
+          {
+            key: "seats",
+            label: "Number of seats (with the driver)",
+            type: "number",
+          },
         ],
       },
       {
         key: "registration",
         title: "Registration",
         fields: [
-          { key: "registration_expires", label: "Registration expires", type: "date", required: true, inList: true, expires: {} },
-          { key: "registration_certificate", label: "Registration certificate", type: "files" },
+          {
+            key: "registration_expires",
+            label: "Registration expires",
+            type: "date",
+            required: true,
+            inList: true,
+            expires: {},
+          },
+          {
+            key: "registration_certificate",
+            label: "Registration certificate",
+            type: "files",
+          },
         ],
       },
       {
@@ -557,8 +789,19 @@ const VEHICLES: FormKind = {
             type: "yes_no",
             help: "Some policies do not cover a car used for work. Ask your insurer.",
           },
-          { key: "insurance_expires", label: "Insurance expires", type: "date", required: true, inList: true, expires: {} },
-          { key: "certificate_of_currency", label: "Certificate of currency", type: "files" },
+          {
+            key: "insurance_expires",
+            label: "Insurance expires",
+            type: "date",
+            required: true,
+            inList: true,
+            expires: {},
+          },
+          {
+            key: "certificate_of_currency",
+            label: "Certificate of currency",
+            type: "files",
+          },
         ],
       },
       {
@@ -574,9 +817,21 @@ const VEHICLES: FormKind = {
             help: "A service is due 12 months after the last one.",
           },
           { key: "service_record", label: "Service record", type: "files" },
-          { key: "first_aid_kit", label: "First aid kit in the vehicle?", type: "yes_no" },
-          { key: "air_conditioning", label: "Air conditioning that works?", type: "yes_no" },
-          { key: "child_locks", label: "Child safety locks on the rear doors?", type: "yes_no" },
+          {
+            key: "first_aid_kit",
+            label: "First aid kit in the vehicle?",
+            type: "yes_no",
+          },
+          {
+            key: "air_conditioning",
+            label: "Air conditioning that works?",
+            type: "yes_no",
+          },
+          {
+            key: "child_locks",
+            label: "Child safety locks on the rear doors?",
+            type: "yes_no",
+          },
         ],
       },
     ],
@@ -589,7 +844,12 @@ const CAR_SEATS: FormKind = {
   describes: "Each car seat or booster of an educator",
   sheetTitle: "Child Restraint Form",
   system: [
-    { key: "brand_model", type: "short_text", label: "Brand and model", alwaysRequired: true },
+    {
+      key: "brand_model",
+      type: "short_text",
+      label: "Brand and model",
+      alwaysRequired: true,
+    },
     { key: "used_in", type: "choices", label: "Used in", linked: "vehicles" },
   ],
   seed: {
@@ -599,7 +859,12 @@ const CAR_SEATS: FormKind = {
         key: "the_car_seat",
         title: "The car seat",
         fields: [
-          { key: "brand_model", label: "Brand and model", type: "short_text", required: true },
+          {
+            key: "brand_model",
+            label: "Brand and model",
+            type: "short_text",
+            required: true,
+          },
           {
             key: "seat_type",
             label: "Type",
@@ -609,7 +874,10 @@ const CAR_SEATS: FormKind = {
             help: "Australian road rules: rearward-facing under 6 months; rearward or forward-facing with a harness from 6 months to 4 years; forward-facing with a harness or a booster from 4 to 7 years; a booster or an adult seatbelt from 7.",
             options: [
               { key: "rearward_facing", label: "Rearward-facing" },
-              { key: "forward_facing_harness", label: "Forward-facing (harness)" },
+              {
+                key: "forward_facing_harness",
+                label: "Forward-facing (harness)",
+              },
               { key: "convertible", label: "Convertible" },
               { key: "booster", label: "Booster seat" },
             ],
@@ -630,7 +898,12 @@ const CAR_SEATS: FormKind = {
             expires: { after: { n: 10, unit: "years" } },
             help: "On the label under or behind the seat. Most makers say a seat lasts 10 years from this date.",
           },
-          { key: "photos", label: "Photos of the date label and the seat", type: "photos", required: true },
+          {
+            key: "photos",
+            label: "Photos of the date label and the seat",
+            type: "photos",
+            required: true,
+          },
         ],
       },
       {
@@ -645,7 +918,12 @@ const CAR_SEATS: FormKind = {
             options: [],
             help: "Tick every vehicle it moves between. Only your active vehicles are offered.",
           },
-          { key: "fitted_by_fitter", label: "Fitted by an authorised restraint fitter?", type: "yes_no", inList: true },
+          {
+            key: "fitted_by_fitter",
+            label: "Fitted by an authorised restraint fitter?",
+            type: "yes_no",
+            inList: true,
+          },
           {
             key: "fitting_certificate",
             label: "Fitting certificate",
@@ -666,8 +944,9 @@ const CAR_SEATS: FormKind = {
 
 /**
  * The Child Registration Form (table child_forms; docs/base-ninos-padres.md, Irene, 05/12/2026). System questions: the
- * name and the date of birth (the database copies them to the child, for the lists), the address, and dietary
- * requirements, which shows in "What you need to know" (an assistant reads only that answer).
+ * name and the date of birth (the database copies them to the child, for the lists) and the address. Medicare number,
+ * the immunisation statement and dietary requirements are not in it: they are separate documents. Nor are the sections
+ * Health and All about me (Irene, 06/12/2026).
  */
 const CHILD: FormKind = {
   key: "child",
@@ -675,11 +954,25 @@ const CHILD: FormKind = {
   describes: "The details of each child",
   sheetTitle: "Child Registration Form",
   system: [
-    { key: "first_name", type: "short_text", label: "First name", alwaysRequired: true },
-    { key: "last_name", type: "short_text", label: "Last name", alwaysRequired: true },
-    { key: "date_of_birth", type: "date", label: "Date of birth", alwaysRequired: true },
+    {
+      key: "first_name",
+      type: "short_text",
+      label: "First name",
+      alwaysRequired: true,
+    },
+    {
+      key: "last_name",
+      type: "short_text",
+      label: "Last name",
+      alwaysRequired: true,
+    },
+    {
+      key: "date_of_birth",
+      type: "date",
+      label: "Date of birth",
+      alwaysRequired: true,
+    },
     { key: "address", type: "address", label: "Address" },
-    { key: "dietary_requirements", type: "long_text", label: "Dietary requirements" },
   ],
   seed: {
     v: 1,
@@ -688,9 +981,24 @@ const CHILD: FormKind = {
         key: "the_child",
         title: "The child",
         fields: [
-          { key: "first_name", label: "First name", type: "short_text", required: true },
-          { key: "last_name", label: "Last name", type: "short_text", required: true },
-          { key: "date_of_birth", label: "Date of birth", type: "date", required: true },
+          {
+            key: "first_name",
+            label: "First name",
+            type: "short_text",
+            required: true,
+          },
+          {
+            key: "last_name",
+            label: "Last name",
+            type: "short_text",
+            required: true,
+          },
+          {
+            key: "date_of_birth",
+            label: "Date of birth",
+            type: "date",
+            required: true,
+          },
           {
             key: "gender",
             label: "Gender",
@@ -712,31 +1020,11 @@ const CHILD: FormKind = {
               { key: "not_say", label: "Prefer not to say" },
             ],
           },
-          { key: "language_at_home", label: "Language spoken at home", type: "short_text" },
-        ],
-      },
-      {
-        key: "health",
-        title: "Health",
-        fields: [
-          { key: "doctor", label: "Doctor or medical service", type: "short_text" },
-          { key: "doctor_phone", label: "Doctor's phone", type: "phone" },
-          { key: "medicare_number", label: "Medicare number", type: "short_text" },
           {
-            key: "dietary_requirements",
-            label: "Dietary requirements",
-            type: "long_text",
-            help: "Leave it empty if there are none. What you write here shows in \"What you need to know\".",
+            key: "language_at_home",
+            label: "Language spoken at home",
+            type: "short_text",
           },
-          { key: "immunisation", label: "Immunisation history statement", type: "files" },
-        ],
-      },
-      {
-        key: "all_about_me",
-        title: "All about me",
-        fields: [
-          { key: "likes", label: "What they like", type: "long_text" },
-          { key: "settles", label: "How they settle", type: "long_text" },
         ],
       },
     ],
@@ -753,8 +1041,18 @@ const CONTACT: FormKind = {
   describes: "The details of each parent, guardian or contact of the children",
   sheetTitle: "Parent Registration Form",
   system: [
-    { key: "first_name", type: "short_text", label: "First name", alwaysRequired: true },
-    { key: "last_name", type: "short_text", label: "Last name", alwaysRequired: true },
+    {
+      key: "first_name",
+      type: "short_text",
+      label: "First name",
+      alwaysRequired: true,
+    },
+    {
+      key: "last_name",
+      type: "short_text",
+      label: "Last name",
+      alwaysRequired: true,
+    },
     { key: "phone", type: "phone", label: "Phone" },
     { key: "email", type: "email", label: "Email" },
   ],
@@ -765,10 +1063,25 @@ const CONTACT: FormKind = {
         key: "the_person",
         title: "The person",
         fields: [
-          { key: "first_name", label: "First name", type: "short_text", required: true },
-          { key: "last_name", label: "Last name", type: "short_text", required: true },
+          {
+            key: "first_name",
+            label: "First name",
+            type: "short_text",
+            required: true,
+          },
+          {
+            key: "last_name",
+            label: "Last name",
+            type: "short_text",
+            required: true,
+          },
           { key: "phone", label: "Phone", type: "phone" },
-          { key: "email", label: "Email", type: "email", help: "Needed to invite a parent or guardian to the app." },
+          {
+            key: "email",
+            label: "Email",
+            type: "email",
+            help: "Needed to invite a parent or guardian to the app.",
+          },
           { key: "address", label: "Address", type: "address" },
           { key: "language", label: "Language", type: "short_text" },
         ],
@@ -785,7 +1098,335 @@ const CONTACT: FormKind = {
       {
         key: "centrelink",
         title: "Child Care Subsidy",
-        fields: [{ key: "crn", label: "Customer Reference Number (CRN)", type: "short_text" }],
+        fields: [
+          {
+            key: "crn",
+            label: "Customer Reference Number (CRN)",
+            type: "short_text",
+          },
+        ],
+      },
+    ],
+  },
+};
+
+/**
+ * The Self-assessment of the Growth Plan (docs/base-growth-plan.md, Irene, 06/12/2026): written by the educator at the
+ * start of a plan. Its answers live in growth_plans.self_assessment, and each plan keeps a copy of the form it was made
+ * with (growth_plans.self_form). The questions are the ones of the old Growth Plan of riskcare, as Irene pasted them
+ * (06/12/2026), plus "What support do you need from your coordinator?". Nothing here is required by the app: the
+ * service decides (Irene, 04/12/2026: "no quiero nada fijo").
+ */
+const GROWTH_SELF: FormKind = {
+  key: "growth_self",
+  label: "Growth Plan · self-assessment",
+  describes: "What an educator writes about their own practice at the start of a Growth Plan",
+  sheetTitle: "Self-assessment",
+  system: [],
+  seed: {
+    v: 1,
+    sections: [
+      {
+        key: "about_me",
+        title: "About my work",
+        fields: [
+          {
+            key: "proud",
+            label: "What achievements are you most proud of recently?",
+            type: "long_text",
+          },
+          {
+            key: "goals",
+            label: "What are your short and long term goals?",
+            type: "long_text",
+            inPlan: true,
+          },
+          {
+            key: "challenge",
+            label: "What has been the most challenging aspect of your work recently? Why?",
+            type: "long_text",
+            inPlan: true,
+          },
+          {
+            key: "enjoy",
+            label: "Which parts of your work do you enjoy the most and the least? Why?",
+            type: "long_text",
+          },
+          {
+            key: "beyond",
+            label: "Have you done anything beyond your regular responsibilities?",
+            type: "yes_no",
+          },
+          {
+            key: "beyond_comment",
+            label: "Comment (optional)",
+            type: "long_text",
+            showIf: { field: "beyond", equals: "yes" },
+          },
+          {
+            key: "conditions",
+            label: "What are your ideal working conditions for maximum productivity?",
+            type: "long_text",
+          },
+          {
+            key: "skills",
+            label: "What skills do you have that we could use more effectively?",
+            type: "long_text",
+          },
+          {
+            key: "training",
+            label: "What professional training or activities have been helpful to you since your last review?",
+            type: "long_text",
+          },
+          {
+            key: "other",
+            label: "Is there anything else you would like to comment on?",
+            type: "long_text",
+          },
+          {
+            key: "support",
+            label: "What support do you need from your coordinator?",
+            type: "long_text",
+          },
+        ],
+      },
+      {
+        key: "quality_areas",
+        title: "Quality areas",
+        fields: [
+          {
+            key: "qa_info",
+            label: "Rate each area of the National Quality Standard as you see your practice today.",
+            type: "info",
+          },
+          {
+            key: "qa1",
+            label: "1 Educational program and practice",
+            type: "rating",
+            required: true,
+            qa: "QA1",
+            offerGoal: true,
+          },
+          {
+            key: "qa2",
+            label: "2 Children's health and safety",
+            type: "rating",
+            required: true,
+            qa: "QA2",
+            offerGoal: true,
+          },
+          {
+            key: "qa3",
+            label: "3 Physical environment",
+            type: "rating",
+            required: true,
+            qa: "QA3",
+            offerGoal: true,
+          },
+          {
+            key: "qa4",
+            label: "4 Staffing arrangements",
+            type: "rating",
+            required: true,
+            qa: "QA4",
+            offerGoal: true,
+          },
+          {
+            key: "qa5",
+            label: "5 Relationships with children",
+            type: "rating",
+            required: true,
+            qa: "QA5",
+            offerGoal: true,
+          },
+          {
+            key: "qa6",
+            label: "6 Collaborative partnerships with families and communities",
+            type: "rating",
+            required: true,
+            qa: "QA6",
+            offerGoal: true,
+          },
+          {
+            key: "qa7",
+            label: "7 Governance and leadership",
+            type: "rating",
+            required: true,
+            qa: "QA7",
+            offerGoal: true,
+          },
+        ],
+      },
+    ],
+  },
+};
+
+/**
+ * The Closing review of the Growth Plan (docs/base-growth-plan.md, point 4; Irene, 06/12/2026: the educator values the 7
+ * areas again and the coordinator writes their review). One form with two parts: the educator's and the coordinator's;
+ * each one writes their own part
+ * (Irene, 08/12/2026; lib/forms/records.ts), it is signed by both at the end. Its answers live in growth_plans.closing_review and the plan keeps
+ * a copy of the form (growth_plans.closing_form) from the day the closing review starts. The questions are Opción de
+ * Claude (06/12/2026), to be reviewed by Irene and Helen.
+ */
+const GROWTH_CLOSING: FormKind = {
+  key: "growth_closing",
+  label: "Growth Plan · closing review",
+  describes: "What an educator and their coordinator write when a Growth Plan is closed",
+  sheetTitle: "Closing review",
+  system: [],
+  seed: {
+    v: 1,
+    sections: [
+      {
+        key: "educator",
+        title: "The educator",
+        fields: [
+          {
+            key: "achieved",
+            label: "What did I achieve in this plan?",
+            type: "long_text",
+          },
+          {
+            key: "got_in_way",
+            label: "What got in the way?",
+            type: "long_text",
+          },
+          {
+            key: "next_plan",
+            label: "What do I want to take into my next plan?",
+            type: "long_text",
+          },
+        ],
+      },
+      {
+        key: "quality_areas",
+        title: "Quality areas",
+        fields: [
+          {
+            key: "qa_info",
+            label:
+              "Rate each area of the National Quality Standard as you see the practice today. The rating from the start of the plan is shown next to each one.",
+            type: "info",
+          },
+          {
+            key: "qa1",
+            label: "1 Educational program and practice",
+            type: "rating",
+            required: true,
+            qa: "QA1",
+          },
+          {
+            key: "qa2",
+            label: "2 Children's health and safety",
+            type: "rating",
+            required: true,
+            qa: "QA2",
+          },
+          {
+            key: "qa3",
+            label: "3 Physical environment",
+            type: "rating",
+            required: true,
+            qa: "QA3",
+          },
+          {
+            key: "qa4",
+            label: "4 Staffing arrangements",
+            type: "rating",
+            required: true,
+            qa: "QA4",
+          },
+          {
+            key: "qa5",
+            label: "5 Relationships with children",
+            type: "rating",
+            required: true,
+            qa: "QA5",
+          },
+          {
+            key: "qa6",
+            label: "6 Collaborative partnerships with families and communities",
+            type: "rating",
+            required: true,
+            qa: "QA6",
+          },
+          {
+            key: "qa7",
+            label: "7 Governance and leadership",
+            type: "rating",
+            required: true,
+            qa: "QA7",
+          },
+        ],
+      },
+      {
+        key: "coordinator",
+        title: "The coordinator",
+        fields: [
+          {
+            key: "strengths",
+            label: "What strengths have I seen?",
+            type: "long_text",
+          },
+          {
+            key: "keep_working",
+            label: "What should we keep working on?",
+            type: "long_text",
+          },
+          {
+            key: "recommend",
+            label: "Do I recommend a new plan?",
+            type: "yes_no",
+          },
+          {
+            key: "recommend_comment",
+            label: "Comment (optional)",
+            type: "long_text",
+            showIf: { field: "recommend", equals: "yes" },
+          },
+        ],
+      },
+    ],
+  },
+};
+
+/**
+ * The Family feedback form of the Growth Plan (docs/base-growth-plan.md, point 5; Irene, 06/12/2026: a form sent by email to
+ * the parents of an educator, answered with no login). Each round keeps a copy of the form (growth_feedback_rounds.form).
+ * The question about the name ("The educator may also see my name") is not here: the page always asks it and it cannot be
+ * removed. Only the types the public page draws. The questions are Opción de Claude (06/12/2026), to be reviewed by Irene
+ * and Helen. A scale question has the answers s1 to s5 (the average of the round is calculated from them).
+ */
+export const SCALE = [
+  { key: "s1", label: "1 Disagree" },
+  { key: "s2", label: "2" },
+  { key: "s3", label: "3" },
+  { key: "s4", label: "4" },
+  { key: "s5", label: "5 Agree" },
+];
+
+const GROWTH_FAMILY: FormKind = {
+  key: "growth_family",
+  label: "Growth Plan · family feedback",
+  describes: "What a parent answers about an educator, sent by email from the Growth Plan",
+  sheetTitle: "Family feedback",
+  fieldTypes: ["choice", "short_text", "long_text", "yes_no", "info"],
+  system: [],
+  seed: {
+    v: 1,
+    sections: [
+      {
+        key: "about_the_educator",
+        title: "About the educator",
+        fields: [
+          { key: "welcome", label: "I feel welcome and well informed", type: "choice", options: SCALE },
+          { key: "happy_safe", label: "My child is happy and safe", type: "choice", options: SCALE },
+          { key: "listens", label: "The educator listens to my ideas", type: "choice", options: SCALE },
+          { key: "learning", label: "I know what my child is learning", type: "choice", options: SCALE },
+          { key: "does_well", label: "What does the educator do really well?", type: "long_text" },
+          { key: "could_be_better", label: "Is there anything that could be better?", type: "long_text" },
+        ],
       },
     ],
   },
@@ -801,6 +1442,9 @@ export const FORM_KINDS: readonly FormKind[] = [
   CAR_SEATS,
   CHILD,
   CONTACT,
+  GROWTH_SELF,
+  GROWTH_CLOSING,
+  GROWTH_FAMILY,
 ];
 
 export function formKind(key: string): FormKind | undefined {

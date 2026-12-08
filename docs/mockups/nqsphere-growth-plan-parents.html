@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NQSphere – Growth Plan: choosing the parents (sketch)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px;padding:28px 36px;max-width:1100px}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 0}
+h2{font-size:16px;font-weight:500;margin:34px 0 4px}
+.muted{color:var(--t2);font-size:13px}
+.pl{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--hl);vertical-align:middle;font-weight:400}
+.box{background:var(--card);border:2px dashed var(--line2);border-radius:14px;padding:18px 20px;margin-top:10px}
+.box.rec{border-color:var(--acc)}
+.btn{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap}
+.btn:hover{background:#F1F0EC}
+.btn.on{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.link{background:none;border:0;color:var(--acc);font:inherit;font-size:13px;cursor:pointer;padding:0}
+input[type=text]{font:inherit;font-size:13px;padding:6px 10px;border:1px solid var(--line2);border-radius:8px;width:230px}
+input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.count{font-size:13px;color:var(--t2);margin-left:auto}
+.count b{font-weight:500;color:var(--t1)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:7px 10px;border-bottom:1px solid var(--line2);background:#FAFAF8;position:sticky;top:0;cursor:pointer;white-space:nowrap}
+td{padding:6px 10px;border-bottom:1px solid var(--line)}
+tr.off td{color:var(--t3)}
+.scroll{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.kid{border:1px solid var(--line);border-radius:10px;margin:8px 0;overflow:hidden}
+.kid>.h{display:flex;gap:10px;align-items:center;background:#FAFAF8;padding:7px 12px;font-weight:500}
+.kid .p{display:flex;gap:10px;align-items:center;padding:6px 12px 6px 34px;border-top:1px solid var(--line);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--accbg);color:var(--acc);border-radius:999px;padding:3px 6px 3px 10px;font-size:13px}
+.chip button{border:0;background:none;color:var(--acc);cursor:pointer;font-size:15px;line-height:1;padding:0 2px}
+.pros{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:8px;font-size:13px}
+.pros div{border-radius:10px;padding:10px 14px}
+.pros .g{background:var(--okbg)}.pros .b{background:var(--warnbg)}
+.note{border-radius:10px;padding:12px 16px;font-size:13px;margin-top:14px;background:var(--hl);max-width:900px}
+</style></head><body>
+<h1>Growth Plan · choosing the parents <span class="pl">Sketch for Irene</span></h1>
+<p class="sub">Adriana has 25 parents. Three ways to pick who gets the email. Nothing here is built; the names are made up. All three work: click around.</p>
+
+<h2>A · A list with a tick column (recommended)</h2>
+<p class="muted">The same list as the rest of the app (search, sort and filter from each column header) with a tick on each row.</p>
+<div class="box rec">
+  <div class="bar">
+    <input type="text" id="a-q" placeholder="Search a parent or a child">
+    <button class="btn" onclick="A.set('all')">All with email</button>
+    <button class="btn" onclick="A.set('none')">None</button>
+    <button class="btn" id="a-only" onclick="A.toggleOnly()">Show only the ticked</button>
+    <span class="count" id="a-count"></span>
+  </div>
+  <div class="scroll"><table><thead><tr><th style="width:34px"><input type="checkbox" id="a-head" title="Tick or untick the ones shown" onchange="A.head(this.checked)"></th><th onclick="A.sort('name')">Parent ⇅</th><th onclick="A.sort('kids')">Children ⇅</th><th onclick="A.sort('email')">Email ⇅</th></tr></thead><tbody id="a-body"></tbody></table></div>
+  <p class="muted" style="margin:8px 0 0">The tick in the header ticks <b style="font-weight:500">the rows you see</b>: search “Garcia” and tick it, and only the Garcias are ticked. Parents with no email are greyed out and can't be ticked.</p>
+</div>
+<div class="pros"><div class="g"><b style="font-weight:500">+</b> Best for 25 (or 60). Same look and rules as every list. Search and header tick make “all except three” easy. Shows the email.</div><div class="b"><b style="font-weight:500">−</b> The common list has no ticks yet: I would add them once, and every other list could use them.</div></div>
+
+<h2>B · Grouped by child</h2>
+<p class="muted">The way an educator thinks: “I'll ask Alicia's family, and Mia's, but not Leo's”.</p>
+<div class="box">
+  <div class="bar"><label><input type="checkbox" id="b-all" onchange="B.all(this.checked)"> <b style="font-weight:500">All parents</b></label><span class="count" id="b-count"></span></div>
+  <div id="b-body" class="scroll" style="padding:0 10px 4px"></div>
+</div>
+<div class="pros"><div class="g"><b style="font-weight:500">+</b> Natural: tick a child and their parents are in. Quick for “only some children”.</div><div class="b"><b style="font-weight:500">−</b> Long scroll with 25 families. A parent of two children shows twice. It would not be the common list.</div></div>
+
+<h2>C · Quick buttons and chips</h2>
+<p class="muted">Almost nothing on screen; you see only who is in.</p>
+<div class="box">
+  <div class="bar">
+    <button class="btn" onclick="C.set('all')">All with email</button>
+    <button class="btn" onclick="C.set('none')">None</button>
+    <input type="text" id="c-q" placeholder="Add a parent by name…" oninput="C.find(this.value)" style="width:260px">
+    <span class="count" id="c-count"></span>
+  </div>
+  <div id="c-found" class="muted"></div>
+  <div class="chips" id="c-chips"></div>
+</div>
+<div class="pros"><div class="g"><b style="font-weight:500">+</b> Very compact. Good when almost always you send to everyone.</div><div class="b"><b style="font-weight:500">−</b> You can't see who is <i>not</i> in. Hard to remove “just three” out of 25. Not the common list.</div></div>
+
+<div class="note"><b style="font-weight:500">My view:</b> A. With 25 you need to search, sort and see who is out, and A gives that with the list you already know. On top of A: <b style="font-weight:500">everybody with an email starts ticked</b> (you untick the exceptions) and a line “23 of 25 will get the email · 2 have no email: ask in person”. Today nobody starts ticked.</div>
+
+<script>
+var names=["Adriana Lopez","Ben Carter","Chloe Nguyen","Daniel Garcia","Elena Garcia","Farid Khan","Grace Murphy","Hannah Smith","Ivan Petrov","Julia Rossi","Kai Wong","Laura Evans","Mohamed Ali","Nina Patel","Omar Haddad","Paula Silva","Quinn Baker","Rosa Diaz","Sam Taylor","Tara Singh","Uma Reddy","Victor Hall","Wendy Chen","Yusuf Demir","Zoe Brown"];
+var kids=["Alicia","Leo","Mia","Noah","Oscar","Ruby","Sofia","Theo","Eva","Max","Lily","Jack","Ella","Finn","Ivy","Luca","Maya","Nate","Olive","Zack","Amy","Ben","Cleo","Dev","Evie"];
+var P=names.map(function(n,i){return{id:i,name:n,kids:[kids[i]],email:(i==6||i==17)?null:n.toLowerCase().replace(/ /g,".")+"@example.com"}});
+P[3].kids.push("Hugo");P[4].kids=["Hugo"];P[10].kids.push("Pia");
+var esc=function(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;")};
+var withEmail=P.filter(function(p){return p.email});
+
+var A={sel:new Set(withEmail.map(function(p){return p.id})),q:"",only:false,key:"name",dir:1,
+ shown:function(){var q=this.q.toLowerCase(),me=this;return P.filter(function(p){return(!q||(p.name+" "+p.kids.join(" ")+" "+(p.email||"")).toLowerCase().indexOf(q)>=0)&&(!me.only||me.sel.has(p.id))}).sort(function(a,b){var x=me.key=="kids"?a.kids[0]:me.key=="email"?(a.email||"~"):a.name,y=me.key=="kids"?b.kids[0]:me.key=="email"?(b.email||"~"):b.name;return x<y?-me.dir:x>y?me.dir:0})},
+ draw:function(){var s=this.shown(),me=this;document.getElementById("a-body").innerHTML=s.map(function(p){return'<tr class="'+(p.email?"":"off")+'"><td><input type="checkbox" '+(p.email?"":"disabled ")+(me.sel.has(p.id)?"checked ":"")+'onchange="A.tog('+p.id+')"></td><td>'+esc(p.name)+'</td><td>'+esc(p.kids.join(", "))+'</td><td>'+(p.email?esc(p.email):"no email: ask in person")+'</td></tr>'}).join("");
+  var tickable=s.filter(function(p){return p.email}),on=tickable.filter(function(p){return me.sel.has(p.id)}).length;var h=document.getElementById("a-head");h.checked=tickable.length>0&&on==tickable.length;h.indeterminate=on>0&&on<tickable.length;
+  document.getElementById("a-count").innerHTML="<b>"+this.sel.size+"</b> of "+P.length+" will get the email · "+(P.length-withEmail.length)+" have no email";document.getElementById("a-only").className="btn"+(this.only?" on":"")},
+ tog:function(id){this.sel.has(id)?this.sel.delete(id):this.sel.add(id);this.draw()},
+ head:function(v){var me=this;this.shown().filter(function(p){return p.email}).forEach(function(p){v?me.sel.add(p.id):me.sel.delete(p.id)});this.draw()},
+ set:function(w){this.sel=new Set(w=="all"?withEmail.map(function(p){return p.id}):[]);this.draw()},
+ toggleOnly:function(){this.only=!this.only;this.draw()},
+ sort:function(k){this.dir=this.key==k?-this.dir:1;this.key=k;this.draw()}};
+document.getElementById("a-q").oninput=function(){A.q=this.value;A.draw()};A.draw();
+
+var B={sel:new Set(),
+ draw:function(){var me=this,by={};P.forEach(function(p){p.kids.forEach(function(k){(by[k]=by[k]||[]).push(p)})});
+  document.getElementById("b-body").innerHTML=Object.keys(by).sort().map(function(k){var ps=by[k],ok=ps.filter(function(p){return p.email}),all=ok.length&&ok.every(function(p){return me.sel.has(p.id)});
+   return'<div class="kid"><div class="h"><input type="checkbox" '+(all?"checked ":"")+(ok.length?"":"disabled ")+'onchange="B.kid(\''+k+'\',this.checked)">'+esc(k)+'</div>'+ps.map(function(p){return'<div class="p" style="'+(p.email?"":"color:#8A8984")+'"><input type="checkbox" '+(p.email?"":"disabled ")+(me.sel.has(p.id)?"checked ":"")+'onchange="B.tog('+p.id+')">'+esc(p.name)+(p.email?"":" · no email")+'</div>'}).join("")+'</div>'}).join("");
+  document.getElementById("b-all").checked=this.sel.size==withEmail.length;document.getElementById("b-count").innerHTML="<b>"+this.sel.size+"</b> of "+P.length+" will get the email"},
+ tog:function(id){this.sel.has(id)?this.sel.delete(id):this.sel.add(id);this.draw()},
+ kid:function(k,v){var me=this;P.filter(function(p){return p.email&&p.kids.indexOf(k)>=0}).forEach(function(p){v?me.sel.add(p.id):me.sel.delete(p.id)});this.draw()},
+ all:function(v){var me=this;this.sel=new Set(v?withEmail.map(function(p){return p.id}):[]);this.draw()}};B.draw();
+
+var C={sel:new Set(withEmail.slice(0,6).map(function(p){return p.id})),
+ draw:function(){var me=this;document.getElementById("c-chips").innerHTML=P.filter(function(p){return me.sel.has(p.id)}).map(function(p){return'<span class="chip">'+esc(p.name)+'<button onclick="C.rm('+p.id+')" aria-label="Remove">×</button></span>'}).join("")||'<span class="muted">Nobody yet.</span>';document.getElementById("c-count").innerHTML="<b>"+this.sel.size+"</b> of "+P.length+" will get the email"},
+ rm:function(id){this.sel.delete(id);this.draw()},
+ set:function(w){this.sel=new Set(w=="all"?withEmail.map(function(p){return p.id}):[]);this.draw()},
+ find:function(v){var me=this,q=v.toLowerCase(),el=document.getElementById("c-found");if(!q){el.innerHTML="";return}
+  el.innerHTML=withEmail.filter(function(p){return!me.sel.has(p.id)&&(p.name+" "+p.kids.join(" ")).toLowerCase().indexOf(q)>=0}).slice(0,5).map(function(p){return'<button class="btn" style="margin:2px 6px 2px 0" onclick="C.add('+p.id+')">+ '+esc(p.name)+' · '+esc(p.kids.join(", "))+'</button>'}).join("")||"No match."},
+ add:function(id){this.sel.add(id);document.getElementById("c-q").value="";this.find("");this.draw()}};C.draw();
+</script>
+</body></html>

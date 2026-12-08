@@ -8,7 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { storedAnswers } from "@/lib/forms/read";
 import { FILES_BUCKET, type FileAnswer } from "@/lib/forms/types";
-import { DAY_KEYS, RELATIONSHIPS, TICKS, type ChildLink } from "@/lib/children/types";
+import { DAY_KEYS, NEEDS, RELATIONSHIPS, TICKS, type ChildLink, type NeedKey } from "@/lib/children/types";
 
 // What changes children and their adults (docs/base-ninos-padres.md). The database checks who may do each thing
 // (RLS and the functions add_child, add_child_contact, child_leaving, link_contact_login): the checks here are only
@@ -154,6 +154,26 @@ export async function sayLeaving(childId: string, lastDay: string, reason: strin
   if (error) return dbProblem(error, "save");
   refresh();
   return ok(data === "applied" ? "Saved: the last day is in Cared for by." : "Sent to your coordinator for approval.");
+}
+
+/**
+ * Tick or untick a document the child needs (public.set_child_need). It never creates the document. Unticking needs a
+ * reason, which the database keeps with the date (Irene, 06/12/2026; the same rule as in riskcare, 23/11/2026).
+ */
+export async function setChildNeed(childId: string, need: NeedKey, on: boolean, reason: string): Promise<ActionResult> {
+  if (!UUID.test(childId)) return fail("Child not found.");
+  if (!NEEDS.some((n) => n.key === need)) return fail("This document does not exist.");
+  if (!on && !reason.trim()) return fail("Write why the child no longer needs it.");
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("set_child_need", {
+    p_child: childId,
+    p_need: need,
+    p_on: on,
+    p_reason: on ? null : reason.trim(),
+  });
+  if (error) return dbProblem(error, "save");
+  refresh();
+  return ok("Saved.");
 }
 
 // ---------------------------------------------------------------- The people of a child

@@ -173,6 +173,7 @@ export function DataList({
   noun = ["row", "rows"],
   actions,
   search = true,
+  selection,
   output,
 }: {
   id: string;
@@ -186,6 +187,16 @@ export function DataList({
   actions?: React.ReactNode;
   /** false only where a search box makes no sense; the header still sorts and filters. */
   search?: boolean;
+  /**
+   * A tick on every row, to choose some of them (Irene, 07/12/2026: the parents of a Growth Plan round). The tick in the
+   * header ticks or unticks the rows the list SHOWS (after the filters and the search), so "all except three" is a few
+   * clicks. The ones in `disabled` are greyed and are never ticked. The list only reports; the screen keeps the choice.
+   */
+  selection?: {
+    selected: Set<string>;
+    disabled?: Set<string>;
+    onChange: (next: Set<string>) => void;
+  };
   /**
    * Shows Export and Print: they take the rows as the list shows them (filters, search, sort). title and lines head the
    * paper; fileName names the file (Irene, 05/12/2026, docs/base-reports.md).
@@ -227,7 +238,9 @@ export function DataList({
   }
   const [open, setOpen] = useState<{ key: string; x: number; y: number } | null>(null);
   // The list as it is opened (from the menu: clean) is what the back link of a file returns to.
-  useEffect(() => remember(), [urlKey]);
+  // Any change of the address counts, also a view the screen keeps in it (Growth Plans: ?show=closed).
+  const address = params.toString();
+  useEffect(() => remember(), [address]);
 
   function update(next: State) {
     setState(next);
@@ -271,6 +284,8 @@ export function DataList({
     });
   }
 
+  const tickable = selection ? shown.filter((r) => !selection.disabled?.has(r.id)) : [];
+  const tickedShown = selection ? tickable.filter((r) => selection.selected.has(r.id)).length : 0;
   const isActive = (k: string) => Boolean((state.text[k] ?? "").trim() || (state.picked[k] ?? []).length);
   const anyFilter = dataColumns.some((c) => isActive(c.key));
   const usualOrder = !state.sort && !anyFilter && !q;
@@ -411,8 +426,31 @@ export function DataList({
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b border-nq-line text-left text-xs text-nq-ink3">
+              {selection && (
+                <th className="w-9 py-2.5 pl-5 pr-1">
+                  <input
+                    type="checkbox"
+                    aria-label="Tick or untick the rows shown"
+                    title="Tick or untick the rows shown"
+                    checked={tickable.length > 0 && tickedShown === tickable.length}
+                    ref={(el) => {
+                      if (el) el.indeterminate = tickedShown > 0 && tickedShown < tickable.length;
+                    }}
+                    disabled={tickable.length === 0}
+                    onChange={(e) => {
+                      const next = new Set(selection.selected);
+                      for (const r of tickable) {
+                        if (e.target.checked) next.add(r.id);
+                        else next.delete(r.id);
+                      }
+                      selection.onChange(next);
+                    }}
+                    className="size-4 accent-nq-acc"
+                  />
+                </th>
+              )}
               {columns.map((c, i) => {
-                const edge = i === 0 ? "pl-5 pr-3" : i === columns.length - 1 ? "pl-3 pr-5" : "px-3";
+                const edge = i === 0 && !selection ? "pl-5 pr-3" : i === columns.length - 1 ? "pl-3 pr-5" : "px-3";
                 if (!c.label) return <th key={c.key} className={cn(edge, "py-2.5", c.className)} />;
                 const sorted = state.sort?.key === c.key ? state.sort.dir : 0;
                 const SortIcon = sorted === 1 ? ArrowUp : sorted === -1 ? ArrowDown : ArrowUpDown;
@@ -470,8 +508,25 @@ export function DataList({
                   row.className,
                 )}
               >
+                {selection && (
+                  <td className="w-9 py-3 pl-5 pr-1">
+                    <input
+                      type="checkbox"
+                      aria-label="Tick this row"
+                      disabled={selection.disabled?.has(row.id)}
+                      checked={selection.selected.has(row.id)}
+                      onChange={() => {
+                        const next = new Set(selection.selected);
+                        if (next.has(row.id)) next.delete(row.id);
+                        else next.add(row.id);
+                        selection.onChange(next);
+                      }}
+                      className="size-4 accent-nq-acc"
+                    />
+                  </td>
+                )}
                 {columns.map((c, i) => {
-                  const edge = i === 0 ? "pl-5 pr-3" : i === columns.length - 1 ? "pl-3 pr-5" : "px-3";
+                  const edge = i === 0 && !selection ? "pl-5 pr-3" : i === columns.length - 1 ? "pl-3 pr-5" : "px-3";
                   const cell = row.cells[c.key];
                   const hidden = c.usualOrderOnly && !usualOrder;
                   return (
@@ -484,7 +539,7 @@ export function DataList({
             ))}
             {shown.length === 0 && (
               <tr>
-                <td colSpan={columns.length} className="px-5 py-8 text-center text-nq-ink3">
+                <td colSpan={columns.length + (selection ? 1 : 0)} className="px-5 py-8 text-center text-nq-ink3">
                   {total === 0 ? (
                     empty
                   ) : (
@@ -505,6 +560,7 @@ export function DataList({
         {total > 0 && (
           <>
             {shown.length === total ? `${total} ${word}` : `${shown.length} of ${total} ${word}`}
+            {selection && ` · ${selection.selected.size} ticked`}
             {state.sort && sortColumn && ` · sorted by ${sortColumn.label}`}
             {!usualOrder && columns.some((c) => c.usualOrderOnly) && " · clear the sort, filters and search to change the order"}
           </>

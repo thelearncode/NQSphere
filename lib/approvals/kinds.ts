@@ -42,6 +42,17 @@ export const APPROVAL_KINDS: Record<string, ApprovalKind> = {
     href: (id) => `/master-data/other-adults/open/${id}`,
     decidesOnRecord: true,
   },
+  // The agreement of a Growth Plan (docs/base-growth-plan.md, point 4; Irene, 06/12/2026: signature drawn). The record is the
+  // plan. Her coordinators (subject_id = the educator, public.works_with) or the Service Admin decide, but only from the
+  // plan, where the coordinator draws their signature: public.growth_decide_agreement does it in one step and a trigger on
+  // approval_requests refuses any other way to decide.
+  growth_agreement: {
+    label: "Growth Plan agreement",
+    entryKey: "growth-plans",
+    approverCode: AUTH.MASTER_DATA_THE_TEAM_MANAGE,
+    href: (id) => `/people/growth-plans/${id}`,
+    decidesOnRecord: true,
+  },
   // "Leo is leaving" (docs/base-ninos-padres.md, Irene, 05/12/2026): her educator sends the last day and why; her
   // coordinators (subject_id = the educator, public.works_with) or the Service Admin decide. public.child_leaving asks;
   // the trigger on approval_requests puts the last day in Cared for by. The record is the child.

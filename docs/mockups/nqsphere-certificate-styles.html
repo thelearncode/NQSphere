@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Course certificate: three finishes (mockup)</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Dancing+Script:wght@600&display=swap">
+<style>
+:root{--bg:#F6F6F3;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;--c:#2F6B4F}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+main{max-width:940px;margin:0 auto;padding:26px 20px 60px}
+h1{font-size:22px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:6px 0 16px}
+.sw{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:13px;color:var(--t2)}
+.sw button{width:26px;height:26px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line2);cursor:pointer}
+.sw button.on{box-shadow:0 0 0 2px var(--t1)}
+h2{font-size:16px;font-weight:500;margin:30px 0 4px}
+.note{font-size:13px;color:var(--t2);margin:0 0 12px}
+
+/* every certificate is a whole A4 landscape sheet; sizes follow its width (cqw) */
+.cert{container-type:inline-size;position:relative;aspect-ratio:297/210;background:#fff;overflow:hidden;box-shadow:0 8px 28px rgba(0,0,0,.09)}
+.cert svg.art{position:absolute;inset:0;width:100%;height:100%;color:var(--c)}
+.in{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:7.5cqw 9cqw 6cqw}
+.logo{display:flex;flex-direction:column;align-items:center}
+.logo svg{width:7.6cqw;height:7.6cqw}
+.logo b{font-size:1.5cqw;letter-spacing:.08em;color:#5A3A1E}
+.kind{margin-top:2cqw;font-size:1.35cqw;letter-spacing:.35em;text-transform:uppercase;color:var(--t3)}
+.pre{font-size:1.45cqw;color:var(--t2);margin-top:2cqw}
+.who{font-family:Georgia,"Times New Roman",serif;font-size:5cqw;margin-top:.8cqw;line-height:1.15}
+.course{font-size:2.5cqw;font-weight:500;color:var(--c);margin-top:.5cqw}
+.rule{display:flex;align-items:center;gap:1cqw;margin-top:1cqw;color:var(--c)}
+.rule i{width:11cqw;height:1px;background:currentColor;opacity:.45}
+.rule em{width:.8cqw;height:.8cqw;background:currentColor;transform:rotate(45deg)}
+.short{width:9cqw;height:.35cqw;background:var(--c);border-radius:1cqw;margin-top:1.2cqw}
+.bottom{margin-top:auto;width:100%;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:3cqw}
+.col{font-size:1.35cqw}
+.col .val{height:4.4cqw;display:flex;align-items:flex-end;justify-content:center;padding-bottom:.5cqw}
+.col .ln{border-top:1px solid var(--line2);padding-top:.7cqw;font-size:1.2cqw;color:var(--t2)}
+.ink{font-family:"Dancing Script",cursive;font-size:3cqw;color:#223A5E;line-height:1}
+.seal{width:11cqw;height:11cqw;color:var(--c)}
+.foot{margin-top:2cqw;font-size:1.05cqw;color:var(--t3)}
+</style>
+</head>
+<body>
+<main>
+  <h1>Certificate: three finishes</h1>
+  <p class="sub">Same data and same choices in the three. Tell me A, B or C (or a mix).</p>
+  <div class="sw" id="sw">Colour of the service </div>
+
+  <h2>A · Classic</h2>
+  <p class="note">Fine double frame with a small detail in each corner, a divider under the name and a seal at the bottom.</p>
+  <div class="cert" data-style="a"></div>
+
+  <h2>B · Soft corners</h2>
+  <p class="note">No frame: two soft shapes in the colour of the service. The most modern one.</p>
+  <div class="cert" data-style="b"></div>
+
+  <h2>C · Watermark and ribbon</h2>
+  <p class="note">One fine line, very faint rings behind the name and a ribbon seal at the top.</p>
+  <div class="cert" data-style="c"></div>
+</main>
+
+<script>
+var LOGO='<div class="logo"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="#2E5E86"/><path d="M5 60 Q30 38 55 56 T95 54 A46 46 0 0 1 5 60Z" fill="#C08A3E"/><circle cx="62" cy="32" r="11" fill="#F4E6C8"/></svg><b>KOOLANGA</b></div>';
+var FOOT='<div class="foot">Koolanga Family Day Care · Approval number SE-00000000 · 12 Example Street, Perth WA 6000</div>';
+
+function seal(top,ribbon){
+  var teeth='';
+  for(var i=0;i<36;i++){var a=i*10*Math.PI/180;teeth+='<circle cx="'+(50+38*Math.cos(a)).toFixed(1)+'" cy="'+(50+38*Math.sin(a)).toFixed(1)+'" r="4.2"/>'}
+  return '<svg class="seal" viewBox="0 0 100 '+(ribbon?128:100)+'" fill="currentColor">'+
+    (ribbon?'<path d="M30 72 L18 124 L34 114 L44 127 L52 78Z" opacity=".75"/><path d="M70 72 L82 124 L66 114 L56 127 L48 78Z" opacity=".75"/>':'')+
+    teeth+'<circle cx="50" cy="50" r="38"/><circle cx="50" cy="50" r="31" fill="none" stroke="#fff" stroke-width="1.2"/>'+
+    '<text x="50" y="49" fill="#fff" font-size="17" text-anchor="middle" font-family="Georgia,serif">'+top+'</text>'+
+    '<text x="50" y="64" fill="#fff" font-size="7.2" letter-spacing="1" text-anchor="middle">COMPLETED</text></svg>';
+}
+function date(){return '<div class="col"><div class="val">08/12/2026</div><div class="ln">Completed on · valid until 08/12/2027</div></div>'}
+function sign(){return '<div class="col"><div class="val"><span class="ink">Helen Carter</span></div><div class="ln">Helen Carter · Service Director</div></div>'}
+var number='<div class="foot" style="margin-top:.4cqw">Certificate 7F3A91C2</div>';
+function body(after){
+  return '<div class="kind">Certificate of completion</div><div class="pre">This certifies that</div><div class="who">Adriana Lopez</div>'+after+
+    '<div class="pre">has completed the course</div><div class="course">Safe sleep</div>';
+}
+
+var corner='<path d="M0 58 V0 H58" fill="none" stroke="currentColor" stroke-width="3"/><path d="M10 40 V10 H40" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="16" y="16" width="9" height="9" fill="currentColor"/>';
+var STYLES={
+  a:function(){
+    return '<svg class="art" viewBox="0 0 1188 840">'+
+      '<rect x="30" y="30" width="1128" height="780" fill="none" stroke="currentColor" stroke-width="3"/>'+
+      '<rect x="40" y="40" width="1108" height="760" fill="none" stroke="currentColor" stroke-width="1" opacity=".55"/>'+
+      '<g transform="translate(52 52)">'+corner+'</g><g transform="translate(1136 52) scale(-1 1)">'+corner+'</g>'+
+      '<g transform="translate(52 788) scale(1 -1)">'+corner+'</g><g transform="translate(1136 788) scale(-1 -1)">'+corner+'</g></svg>'+
+      '<div class="in">'+LOGO+body('<div class="rule"><i></i><em></em><i></i></div>')+
+      '<div class="bottom">'+date()+seal('2026')+sign()+'</div>'+FOOT+number+'</div>';
+  },
+  b:function(){
+    return '<svg class="art" viewBox="0 0 1188 840" fill="currentColor">'+
+      '<path d="M0 0 H420 C300 30 250 80 180 130 C110 180 50 170 0 260Z" opacity=".16"/>'+
+      '<path d="M0 0 H270 C200 20 160 60 110 90 C70 115 30 110 0 165Z" opacity=".9"/>'+
+      '<path d="M1188 840 H768 C888 810 938 760 1008 710 C1078 660 1138 670 1188 580Z" opacity=".16"/>'+
+      '<path d="M1188 840 H918 C988 820 1028 780 1078 750 C1118 725 1158 730 1188 675Z" opacity=".9"/></svg>'+
+      '<div class="in">'+LOGO+body('<div class="short"></div>')+
+      '<div class="bottom">'+date()+'<div style="width:8cqw"></div>'+sign()+'</div>'+FOOT+number+'</div>';
+  },
+  c:function(){
+    var rings='';
+    for(var r=90;r<=330;r+=40)rings+='<circle cx="594" cy="420" r="'+r+'" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".09"/>';
+    return '<svg class="art" viewBox="0 0 1188 840">'+rings+
+      '<rect x="32" y="32" width="1124" height="776" rx="18" fill="none" stroke="currentColor" stroke-width="2"/>'+
+      '<rect x="32" y="32" width="1124" height="14" fill="currentColor" opacity="0"/></svg>'+
+      '<div style="position:absolute;right:7cqw;top:2.7cqw">'+seal('2026',true)+'</div>'+
+      '<div class="in">'+LOGO+body('<div class="rule"><i></i><em></em><i></i></div>')+
+      '<div class="bottom">'+date()+'<div style="width:8cqw"></div>'+sign()+'</div>'+FOOT+number+'</div>';
+  }
+};
+[].forEach.call(document.querySelectorAll('.cert'),function(el){el.innerHTML=STYLES[el.dataset.style]()});
+
+var COLOURS=['#1F1F1D','#185FA5','#2F6B4F','#8A3B5C','#B4622A'],sw=document.getElementById('sw');
+COLOURS.forEach(function(c,i){
+  var b=document.createElement('button');b.style.background=c;b.title=c;if(i===2)b.className='on';
+  b.onclick=function(){document.documentElement.style.setProperty('--c',c);[].forEach.call(sw.querySelectorAll('button'),function(x){x.className=''});b.className='on'};
+  sw.appendChild(b);
+});
+</script>
+</body>
+</html>

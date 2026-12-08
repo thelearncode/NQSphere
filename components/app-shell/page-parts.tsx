@@ -7,10 +7,22 @@ export { BackLink } from "@/components/app-shell/back-link";
 // Small pieces every screen of the new design uses (the look of the mockups, docs/mockups).
 
 /** The title of a page, with a line under it. Leaves room on the right for the bell and the photo. */
-export function PageTitle({ title, subtitle }: { title: string; subtitle?: string }) {
+export function PageTitle({
+  title,
+  subtitle,
+  beside,
+}: {
+  title: string;
+  subtitle?: string;
+  /** Next to the title: the wheel of the settings of a screen (components/app-shell/settings-gear.tsx). */
+  beside?: React.ReactNode;
+}) {
   return (
     <div className="mb-[26px] pr-28">
-      <h1 className="text-2xl font-medium">{title}</h1>
+      <div className="flex items-center gap-3">
+        <h1 className="text-2xl font-medium">{title}</h1>
+        {beside}
+      </div>
       {subtitle && <p className="mt-1 text-nq-ink2">{subtitle}</p>}
     </div>
   );

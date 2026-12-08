@@ -76,6 +76,7 @@ export async function DesignPage({
           dateFormat={dateFormat}
           timeZone={timeZone}
           intro={intro}
+          fieldTypes={kind.fieldTypes ? [...kind.fieldTypes] : undefined}
         />
       ) : (
         <>

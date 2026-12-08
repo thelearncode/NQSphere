@@ -10,7 +10,7 @@ import { AddressFields, type AddressValue } from "@/components/address-fields";
 import { AU_TIME_ZONES } from "@/lib/time-zones";
 import { saveService, type ServiceInput } from "../actions";
 
-/** The data of a service: name, address, contact, time zone and status. */
+/** The data of a service: name, business for invoices, address, contact, time zone and status. */
 export function ServiceEditor({ id, initial }: { id: string; initial: ServiceInput }) {
   const [v, setV] = useState<ServiceInput>(initial);
   const [notice, setNotice] = useState<string | null>(null);
@@ -34,6 +34,16 @@ export function ServiceEditor({ id, initial }: { id: string; initial: ServiceInp
         <Field label="Name" htmlFor="service-name">
           <Input id="service-name" value={v.name} onChange={(e) => set("name", e.target.value)} />
         </Field>
+        {v.abn !== undefined && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Legal business name" htmlFor="service-legal" hint="On its invoices. Empty: the name above.">
+              <Input id="service-legal" maxLength={200} value={v.legalName ?? ""} onChange={(e) => set("legalName", e.target.value)} />
+            </Field>
+            <Field label="ABN" htmlFor="service-abn" hint="11 digits">
+              <Input id="service-abn" maxLength={20} value={v.abn} onChange={(e) => set("abn", e.target.value)} />
+            </Field>
+          </div>
+        )}
         <AddressFields
           idPrefix="service"
           value={address}

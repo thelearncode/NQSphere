@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Policies inside a NQSphere course (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;--acc:#185FA5;--accbg:#E6F1FB}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+main{max-width:760px;margin:0 auto;padding:26px 20px 60px}
+h1{font-size:22px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:6px 0 8px}
+h2{font-size:15px;font-weight:500;margin:28px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:100%;background:#fff;color:var(--t1)}
+.lab{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin-bottom:6px}
+.hint{font-size:12px;color:var(--t3);margin-top:7px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;font-size:12px;color:var(--t3);padding:0 8px 8px;border-bottom:1px solid var(--line)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.tag{font-size:11px;border-radius:20px;padding:2px 8px;background:var(--accbg);color:var(--acc);white-space:nowrap}
+.pol{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:11px 15px;background:#fff}
+.pol i{font-size:20px;color:var(--t3)}
+.pol b{display:block;font-weight:500}
+.pol small{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--t3)}
+.pol .go{margin-left:auto;font-size:16px}
+.none{border:1px dashed var(--line2);border-radius:12px;padding:11px 15px;color:var(--t2);font-size:13px;background:#fff}
+p.txt{margin:0 0 12px;line-height:1.6}
+</style>
+</head>
+<body>
+<main>
+  <h1>Policies inside a NQSphere course</h1>
+  <p class="sub">The course is the same for everybody. Each service opens <b>its own</b> policy.</p>
+
+  <h2>1 · You, writing the course: the block asks for a topic, not for a policy</h2>
+  <div class="card">
+    <div class="lab">Policy</div>
+    <select class="in">
+      <option>Sleep and Rest</option>
+      <option>Supervision</option>
+      <option>Water Safety</option>
+      <option>Sun Protection</option>
+      <option>Delivery and Collection of Children</option>
+    </select>
+    <div class="hint">Topics are one list of NQSphere, the same for every service.</div>
+  </div>
+
+  <h2>2 · You, once per service: which of its policies is each topic</h2>
+  <div class="card">
+    <table>
+      <tr><th>Policy of Koolanga</th><th style="width:44%">Topic</th><th></th></tr>
+      <tr><td>4.6 Sleep and Rest</td><td><select class="in"><option>Sleep and Rest</option></select></td><td><span class="tag">Matched by name</span></td></tr>
+      <tr><td>2.1 Supervision of Children</td><td><select class="in"><option>Supervision</option></select></td><td><span class="tag">Matched by name</span></td></tr>
+      <tr><td>3.4 Pools, ponds and baths</td><td><select class="in"><option>Water Safety</option><option>No topic</option></select></td><td></td></tr>
+      <tr><td>7.2 Complaints</td><td><select class="in"><option>No topic</option></select></td><td></td></tr>
+    </table>
+    <div class="hint">In Platform &gt; Services &gt; the service &gt; Policies. The ones with the same name come already filled in.</div>
+  </div>
+
+  <h2>3 · The educator of Koolanga, inside the course</h2>
+  <div class="card">
+    <p class="txt">Before every sleep, check the cot and the room, as your service's policy says.</p>
+    <a class="pol"><i class="ti ti-script"></i><span><small>Policy</small><b>4.6 Sleep and Rest</b></span><i class="ti ti-external-link go"></i></a>
+    <div class="hint">It opens the version in force. When Koolanga changes it, the course does not change.</div>
+  </div>
+
+  <h2>4 · A service that does not have that policy</h2>
+  <div class="card">
+    <div class="none">Ask your service for its Sleep and Rest policy.</div>
+  </div>
+</main>
+</body>
+</html>

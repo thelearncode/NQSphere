@@ -19,6 +19,7 @@ import { hasAuth } from "@/lib/auth/current-user";
 import { careOf, readChildren, readContacts, type AppLogin } from "@/lib/children/read";
 import {
   STATUS_LABEL as CHILD_STATUS,
+  NEEDS,
   TICKS,
   ageOf,
   childStatus,
@@ -492,7 +493,6 @@ async function childrenReport(ctx: ReportContext): Promise<ReportData> {
   ]);
   if (links?.error) throw new Error(`Could not read the people of the children: ${links.error.message}`);
   const linkRows = ((links?.data ?? []) as unknown as ChildLinkRow[]).filter((l) => l.contacts);
-  // Dietary requirements is a column of the list (it is in "What you need to know"); the rest only in Excel.
   const questions = formColumns(form.content, ["first_name", "last_name", "date_of_birth"]);
   const day = (d: string | null) => (d ? formatDate(d, ctx.dateFormat, ctx.timeZone) : "");
 
@@ -524,6 +524,7 @@ async function childrenReport(ctx: ReportContext): Promise<ReportData> {
       days: { value: daysText([...new Set(now.flatMap((r) => r.days))]) || null },
       parents: namesCell(c.parents),
       emergency: namesCell(emergency),
+      needs: namesCell(c.needs.map((n) => NEEDS.find((x) => x.key === n.need)?.label ?? n.need)),
       mustNotCollect: {
         ...namesCell(notCollect.map((l) => `${l.contacts!.first_name} ${l.contacts!.last_name}`.trim())),
         show: notCollect.length ? (
@@ -535,6 +536,12 @@ async function childrenReport(ctx: ReportContext): Promise<ReportData> {
         ),
       },
       // Only in Export to Excel, until the person shows them with Columns.
+      needsSince: {
+        value:
+          c.needs
+            .map((n) => `${NEEDS.find((x) => x.key === n.need)?.label ?? n.need}: ${day(n.since)}`)
+            .join(" · ") || null,
+      },
       canCollect: namesCell(names((l) => l.can_collect)),
       mustNotCollectNote: {
         value: notCollect.map((l) => l.must_not_collect_note).filter(Boolean).join(" · ") || null,
@@ -573,6 +580,7 @@ async function childrenReport(ctx: ReportContext): Promise<ReportData> {
       { label: "leaving", value: count.leaving, tone: "warn" },
       { label: "without an educator", value: count.none, tone: "bad" },
       { label: "without an emergency contact", value: count.noEmergency, tone: "bad" },
+      { label: "needing a document", value: children.filter((c) => c.needs.length > 0).length, tone: "warn" },
     ],
     columns: [
       { key: "child", label: "Child" },
@@ -584,17 +592,14 @@ async function childrenReport(ctx: ReportContext): Promise<ReportData> {
       { key: "parents", label: "Parents and guardians" },
       { key: "emergency", label: "Emergency contacts" },
       { key: "mustNotCollect", label: "Must not collect" },
-      ...questions
-        .filter((f) => f.key === "dietary_requirements")
-        .map((f): ListColumn => ({ key: `q_${f.key}`, label: f.label })),
+      { key: "needs", label: "Documents it needs" },
+      { key: "needsSince", label: "Needed since", exportOnly: true },
       { key: "canCollect", label: "Can collect", exportOnly: true },
       { key: "mustNotCollectNote", label: "Must not collect: why", exportOnly: true },
       { key: "care", label: "Cared for by", exportOnly: true },
       { key: "started", label: "Started", type: "date", exportOnly: true },
       { key: "lastDay", label: "Last day", type: "date", exportOnly: true },
-      ...questions
-        .filter((f) => f.key !== "dietary_requirements")
-        .map((f): ListColumn => ({ key: `q_${f.key}`, label: f.label, type: f.type === "date" ? "date" : undefined, exportOnly: true })),
+      ...questions.map((f): ListColumn => ({ key: `q_${f.key}`, label: f.label, type: f.type === "date" ? "date" : undefined, exportOnly: true })),
     ],
     rows,
     noun: ["child", "children"],

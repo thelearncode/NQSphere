@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NQSphere – Policies (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;font-size:16px;font-weight:500}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--warnbg);color:var(--warn)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 32px 90px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:20px;flex-wrap:wrap}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.muted{color:var(--t3);font-size:13px}
+.back{color:var(--acc);font-size:13px;text-decoration:none;display:inline-block;margin-bottom:10px}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line2);margin-bottom:18px}
+.tabs a{padding:9px 14px;color:var(--t2);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center}
+.tabs a.on{color:var(--t1);border-color:var(--t1);font-weight:500}
+.tabs .c{font-size:11px;background:var(--warnbg);color:var(--warn);border-radius:9px;padding:1px 7px}
+.bar{display:flex;justify-content:space-between;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+.search{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:260px;background:#fff}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;background:#fff}
+.seg span{padding:6px 12px;font-size:13px;color:var(--t2)}
+.seg span.on{background:var(--t1);color:#fff}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:9px 12px;border-bottom:1px solid var(--line2);background:#FAFAF8;white-space:nowrap}
+th i{font-size:13px;color:var(--t3);margin-left:5px}
+td{padding:11px 12px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+tr.cl{cursor:pointer}tr.cl:hover td{background:#FAFAF8}
+.tablecard{padding:0;overflow:auto}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.doc h2{font-size:12px;font-weight:500;color:var(--t3);text-transform:uppercase;letter-spacing:.04em;margin:22px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.doc h2:first-child{margin-top:0}
+.doc p{margin:0 0 8px;line-height:1.6}
+.doc h3{font-size:14px;font-weight:500;margin:12px 0 6px}
+.cla{margin:0;padding:0;list-style:none;line-height:1.6}
+.cla li{display:grid;grid-template-columns:42px 1fr;gap:4px;margin-bottom:4px}
+.cla li.l2{margin-left:42px;grid-template-columns:28px 1fr}
+.note{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:13px}
+.note .by{color:var(--t3);font-size:12px;margin-top:5px;display:flex;justify-content:space-between;gap:8px}
+.side2 h3{font-size:14px;font-weight:500;margin:0 0 10px}
+textarea,.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;width:100%;background:#fff}
+textarea{min-height:64px;resize:vertical}
+.tool{display:flex;gap:4px;border:1px solid var(--line2);border-radius:8px 8px 0 0;border-bottom:0;padding:5px;background:#FAFAF8;flex-wrap:wrap}
+.tool i{font-size:17px;color:var(--t2);padding:3px 6px}
+.edit{border:1px solid var(--line2);border-radius:0 0 8px 8px;padding:12px 14px;margin-bottom:6px}
+.box{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--line2);flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.box.on{background:var(--t1);border-color:var(--t1);color:#fff}
+.chk{display:flex;gap:9px;align-items:flex-start;margin-top:8px}
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:flex;align-items:flex-start;justify-content:center;padding:36px 20px;overflow:auto;z-index:5}
+.win{background:#fff;border-radius:16px;width:600px;max-width:100%;box-shadow:0 20px 60px rgba(0,0,0,.18);overflow:hidden}
+.winbar,.winfoot{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;background:#FAFAF8;gap:10px}
+.winbar{border-bottom:1px solid var(--line);font-weight:500}.winfoot{border-top:1px solid var(--line);justify-content:flex-end}
+.winbody{padding:18px 22px}
+.fr{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;align-items:start}
+.fr:last-child{border-bottom:0}.fr>span:first-child{color:var(--t2);padding-top:7px}
+.help{background:#FAFAF8;border-radius:8px;padding:9px 12px;font-size:12.5px;color:var(--t2);margin-top:14px;display:flex;gap:8px}
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.08);display:flex;gap:4px;flex-wrap:wrap;align-items:center;z-index:9;max-width:calc(100% - 32px)}
+.views b{font-weight:500;color:var(--t3);margin-right:4px}
+.views a{color:var(--t2);text-decoration:none;padding:3px 8px;border-radius:6px}
+.views a.on{background:var(--accbg);color:var(--acc)}
+@media (max-width:900px){.app{grid-template-columns:1fr}.side{display:none}.cols{grid-template-columns:1fr}.main{padding:18px 16px 110px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div id="ov"></div>
+<div class="views" id="views"></div>
+
+<script>
+// Proposal of 08/12/2026 (docs/base-policies.md). "Today" is Tuesday 08/12/2026. All the text is made up.
+
+function nav(i,l,on,n){return '<div class="nv'+(on?' on':'')+'"><i class="ti ti-'+i+'"></i>'+l+(n?'<span class="n">'+n+'</span>':'')+'</div>'}
+function side(role){
+  if(role==='platform') return '<div class="brand"><div class="logo">N</div>NQSphere</div><div class="sec">Platform</div>'+nav('building','Services',true)+nav('users','Users')+nav('shield-lock','Roles')+nav('clipboard-list','Forms')+nav('file-certificate','Documents')+nav('school','Courses')
+  return '<div class="brand"><div class="logo">K</div>Koolanga</div>'+nav('home','Home')+nav('calendar','Calendar')
+   +'<div class="sec">Governance</div>'+nav('file-text','Policies',true,role==='admin'?3:role==='educator'?1:0)+nav('list-numbers','Procedures')+nav('user-cog','Roles and Responsibilities')+nav('telescope','Reflective Practice')
+}
+function pill(t,x){return '<span class="pl p-'+t+'">'+x+'</span>'}
+function th(l){return '<th>'+l+'<i class="ti ti-filter"></i></th>'}
+function head(t,sub,acts){return '<div class="top"><div><h1>'+t+'</h1><p class="sub">'+sub+'</p></div><div class="acts">'+(acts||'')+'</div></div>'}
+function tabs(on){return '<div class="tabs"><a href="#list" class="'+(on==='p'?'on':'')+'">Policies</a><a href="#review" class="'+(on==='r'?'on':'')+'">To review <span class="c">3</span></a><a href="#opening" class="'+(on==='o'?'on':'')+'">Opening pages</a></div>'}
+
+// ---------- list ----------
+var ROWS=[
+ ['1.1','Providing a child safe environment',pill('ok','In force'),'4','12/03/2027','2'],
+ ['1.2','Sleep and rest',pill('ok','In force'),'3','15/12/2026','1'],
+ ['2.1','Sun protection',pill('bad','Review overdue'),'2','30/11/2026',''],
+ ['2.4','Administration of medication',pill('acc','New version from 22/12/2026'),'5','08/12/2027',''],
+ ['3.2','Excursions',pill('ok','In force'),'2','04/05/2027',''],
+ ['7.3','Safe use of digital technology',pill('mute','Draft'),'–','–','']];
+function list(){
+  return head('Policies','Koolanga policies and procedures','<a class="btn"><i class="ti ti-printer"></i>Print</a><a class="btn"><i class="ti ti-settings"></i>Sections</a><a class="btn pri" href="#edit"><i class="ti ti-plus"></i>New policy</a>')
+  +tabs('p')+'<div class="bar"><input class="search" placeholder="Search number, title, text…"><div class="seg"><span class="on">Active</span><span>Archived (2)</span></div></div>'
+  +'<div class="card tablecard"><table><tr>'+th('Number')+th('Title')+th('Status')+th('Version')+th('Next review')+th('Notes')+'</tr>'
+  +ROWS.map(function(r){return '<tr class="cl" onclick="location.hash=\'policy\'"><td>'+r[0]+'</td><td style="font-weight:500">'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td><td>'+r[4]+'</td><td>'+(r[5]?pill('warn',r[5]):'')+'</td></tr>'}).join('')
+  +'</table></div>'
+}
+
+// ---------- one policy ----------
+function body(){return '<div class="doc card">'
+ +'<h2>Required by</h2><p>National Regulations 168 and 170. Quality Area 2.</p>'
+ +'<h2>Purpose</h2><p>To make sure every child can sleep or rest safely, according to their own needs.</p>'
+ +'<h2>Policy</h2><p>Educators check sleeping children at regular intervals and record each check.</p>'
+ +'<h2>Procedures</h2><ul class="cla"><li><b>1.0</b><span><b>Before sleep</b></span></li><li><b>1.1</b><span>Check the room temperature and the bedding.</span></li><li><b>1.2</b><span>Remove anything loose from the cot.</span></li><li><b>2.0</b><span><b>During sleep</b></span></li><li><b>2.1</b><span>Check each child every 10 minutes:</span></li><li class="l2"><span>a)</span><span>breathing;</span></li><li class="l2"><span>b)</span><span>colour and position.</span></li></ul>'
+ +'<h2>Related policies and procedures</h2><p><a class="back">1.1 Providing a child safe environment</a></p></div>'}
+function note(t,by,extra){return '<div class="note">'+t+'<div class="by"><span>'+by+'</span>'+(extra||'')+'</div></div>'}
+function policy(){
+  return '<a class="back" href="#list">← Policies</a>'+head('1.2 Sleep and rest','Version 3 · in force since 15/12/2025 · next review 15/12/2026 '+pill('warn','in 7 days'),'<a class="btn">History</a><a class="btn"><i class="ti ti-printer"></i>Print</a><a class="btn">Reviewed, no changes</a><a class="btn pri" href="#edit">Edit</a>')
+  +'<div class="cols">'+body()+'<div class="card side2"><h3>Notes for the next review</h3>'
+  +note('The new safe sleep guide says to write the time of every check.','Helen Clark · 02/09/2026','<a class="back" style="margin:0">Dismiss</a>')
+  +note('Add what to do when a family asks for a different sleep position.','Sarah Jones, educator · 19/10/2026','<a class="back" style="margin:0">Dismiss</a>')
+  +'<textarea placeholder="Something to change next time…"></textarea><div style="margin-top:8px"><a class="btn sm">Add note</a></div></div></div>'
+}
+
+// ---------- educator ----------
+function read(){
+  return '<a class="back" href="#list">← Policies</a>'+head('1.2 Sleep and rest','Version 3 · in force since 15/12/2025','<a class="btn"><i class="ti ti-printer"></i>Print</a>')
+  +'<div class="cols">'+body()+'<div><div class="card" style="margin-bottom:14px"><div style="font-weight:500">Have you read it?</div><p class="muted" style="margin:6px 0 12px">Helen asked the team to confirm this version.</p><a class="btn pri"><i class="ti ti-check"></i>I have read it</a></div>'
+  +'<div class="card side2"><h3>Suggest a change</h3><textarea placeholder="What would you change, and why?"></textarea><div style="margin-top:8px"><a class="btn sm">Send</a></div><p class="muted" style="margin:14px 0 6px">Your suggestions</p>'
+  +note('Add what to do when a family asks for a different sleep position.','19/10/2026',pill('mute','Waiting for review'))+'</div></div></div>'
+}
+
+// ---------- edit ----------
+function sect(t,html){return '<div style="margin:16px 0 6px;font-weight:500">'+t+'</div><div class="tool"><i class="ti ti-bold"></i><i class="ti ti-italic"></i><i class="ti ti-underline"></i><i class="ti ti-heading"></i><i class="ti ti-list"></i><i class="ti ti-list-numbers"></i><i class="ti ti-table"></i><i class="ti ti-link"></i></div><div class="edit doc">'+html+'</div>'}
+function edit(){
+  return '<a class="back" href="#policy">← 1.2 Sleep and rest</a>'+head('Edit: 1.2 Sleep and rest','Draft of version 4 · the team keeps seeing version 3 until you publish','<a class="btn">Save draft</a><a class="btn pri" href="#publish">Publish…</a>')
+  +'<div class="cols"><div class="card">'+sect('Purpose','<p>To make sure every child can sleep or rest safely, according to their own needs.</p>')
+  +sect('Policy','<p>Educators check sleeping children at regular intervals and record the time of each check.</p>')
+  +sect('Procedures','<ul class="cla"><li><b>1.0</b><span><b>Before sleep</b></span></li><li><b>1.1</b><span>Check the room temperature and the bedding.</span></li></ul>')
+  +'</div><div class="card side2"><h3>Notes to include</h3><p class="muted" style="margin:0 0 10px">Tick the ones this version answers. They are closed when you publish.</p>'
+  +'<div class="note"><div class="chk"><span class="box on">✓</span><span>Write the time of every check.</span></div></div>'
+  +'<div class="note"><div class="chk"><span class="box"></span><span>Different sleep position asked by a family.</span></div></div></div></div>'
+}
+function publish(){
+  return '<div class="ov"><div class="win"><div class="winbar">Publish version 4<a class="btn sm" href="#edit">Close</a></div><div class="winbody">'
+  +'<div class="fr"><span>What changed *</span><textarea>Every sleep check is now written with its time.</textarea></div>'
+  +'<div class="fr"><span>In force from *</span><input class="in" value="22/12/2026"></div>'
+  +'<div class="fr"><span>Next review *</span><input class="in" value="22/12/2027"></div>'
+  +'<div class="fr"><span>Tell people</span><div><div class="chk" style="margin-top:6px"><span class="box on">✓</span><span>Ask the team to confirm they have read it</span></div><div class="chk"><span class="box on">✓</span><span>Tell the families<br><span class="muted">Needs 14 days notice: 22/12/2026 or later.</span></span></div></div></div>'
+  +'</div><div class="winfoot"><a class="btn" href="#edit">Cancel</a><a class="btn pri" href="#policy">Publish</a></div></div></div>'
+}
+
+// ---------- review ----------
+function review(){
+  function r(n,t,why,notes){return '<tr class="cl" onclick="location.hash=\'policy\'"><td>'+n+'</td><td style="font-weight:500">'+t+'</td><td>'+why+'</td><td>'+notes+'</td><td style="text-align:right"><a class="btn sm">Review</a></td></tr>'}
+  return head('Policies','What needs a review: the date is close, or someone left a note')+tabs('r')
+  +'<div class="card tablecard"><table><tr>'+th('Number')+th('Title')+th('Why')+th('Notes')+'<th></th></tr>'
+  +r('2.1','Sun protection',pill('bad','Overdue since 30/11/2026'),'0')
+  +r('1.2','Sleep and rest',pill('warn','Due 15/12/2026'),'2')
+  +r('1.1','Providing a child safe environment',pill('mute','Has notes · due 12/03/2027'),'2')
+  +'</table></div>'
+}
+function opening(){
+  return head('Policies','The pages that open the manual')+tabs('o')
+  +'<div class="card tablecard"><table><tr>'+th('Page')+th('Version')+th('Last change')+'</tr>'
+  +['Introduction','Vision','Philosophy','Code of ethics and conduct','Definitions'].map(function(p){return '<tr class="cl"><td style="font-weight:500">'+p+'</td><td>1</td><td class="muted">08/12/2026</td></tr>'}).join('')+'</table></div>'
+}
+
+// ---------- NQSphere team: prepare a service before they come in ----------
+function steps(on){return '<a class="back">← Koolanga (Platform → Services)</a>'+head('Policies of Koolanga','Prepared by NQSphere before the service comes in',on===1?'<a class="btn">Start from the usual sections</a><a class="btn pri" href="#load">Next: upload the Word</a>':'<a class="btn">Choose another file</a><a class="btn pri">Load 3 policies</a>')
+  +'<div class="tabs"><a href="#skeleton" class="'+(on===1?'on':'')+'">1. Skeleton</a><a href="#load" class="'+(on===2?'on':'')+'">2. Upload the Word</a></div>'}
+function skeleton(){
+  function tbl(title,rows){return '<div><div style="font-weight:500;margin:0 0 8px">'+title+'</div><div class="card tablecard"><table><tr>'+th('Order')+th('Name')+'<th></th></tr>'
+    +rows.map(function(n,i){return '<tr><td>'+(i+1)+'</td><td style="font-weight:500">'+n+'</td><td style="text-align:right;color:var(--t3);white-space:nowrap"><i class="ti ti-arrow-up"></i> <i class="ti ti-arrow-down"></i> <i class="ti ti-pencil"></i> <i class="ti ti-trash"></i></td></tr>'}).join('')
+    +'</table></div><a class="btn sm" style="margin-top:8px"><i class="ti ti-plus"></i>Add</a></div>'}
+  return steps(1)+'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;align-items:start">'
+  +tbl('Opening pages',['Introduction','Vision','Philosophy','Definitions'])
+  +tbl('Sections of every policy',['Required by','Purpose','Policy','Procedures','Related policies and procedures','Supporting documents'])+'</div>'
+}
+function load(){
+  function r(n,t,s,d,w){return '<tr><td><span class="box on">✓</span></td><td>'+n+'</td><td style="font-weight:500">'+t+'</td><td>'+s+'</td><td>'+d+'</td><td>'+(w?pill('warn',w):pill('ok','Ready'))+'</td></tr>'}
+  return steps(2)
+  +'<div class="card" style="margin-bottom:14px"><div style="font-weight:500">One heading is not in the skeleton</div><p class="muted" style="margin:6px 0 10px">“Responsibilities”, found in 2.1 Sun protection.</p><div class="acts"><a class="btn sm">Add it as a section</a><a class="btn sm">Put its text inside Procedures</a></div></div>'
+  +'<div class="card tablecard"><table><tr><th></th>'+th('Number')+th('Title')+th('Sections found')+th('Next review')+th('Check')+'</tr>'
+  +r('1.1','Providing a child safe environment','5 of 6','12/03/2027','')+r('1.2','Sleep and rest','5 of 6','15/12/2026','')+r('2.1','Sun protection','4 of 6','<input class="in" style="width:130px" placeholder="Add a date">','No review date')+'</table></div>'
+  +'<div class="help"><i class="ti ti-info-circle"></i><span>Nothing is saved until you press Load. The policies come in as version 1, already in force.</span></div>'
+}
+
+var VIEWS=[['list','Admin: list',list,'admin'],['policy','Policy + notes',policy,'admin'],['edit','Edit',edit,'admin'],['publish','Publish',edit,'admin'],['review','To review',review,'admin'],['opening','Opening pages',opening,'admin'],['read','Educator',read,'educator'],['skeleton','1. Skeleton (NQSphere)',skeleton,'platform'],['load','2. Upload (NQSphere)',load,'platform']];
+function show(){
+  var k=location.hash.slice(1)||'list',v=VIEWS.filter(function(x){return x[0]===k})[0]||VIEWS[0];
+  document.getElementById('side').innerHTML=side(v[3]);
+  document.getElementById('main').innerHTML=v[2]();
+  document.getElementById('ov').innerHTML=v[0]==='publish'?publish():'';
+  document.getElementById('views').innerHTML='<b>Mockup</b>'+VIEWS.map(function(x){return '<a href="#'+x[0]+'" class="'+(x===v?'on':'')+'">'+x[1]+'</a>'}).join('');
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',show);show();
+</script>
+</body>
+</html>

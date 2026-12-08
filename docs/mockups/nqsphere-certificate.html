@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Course certificate of a service (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Dancing+Script:wght@600&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;--acc:#185FA5;--accbg:#E6F1FB;--c:#1F1F1D}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);padding:20px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;font-size:16px;font-weight:500}
+.sec{font-size:12px;color:var(--t3);margin:14px 10px 5px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2)}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.main{padding:28px 32px;max-width:1180px}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 22px}
+.lb{font-size:13px;color:var(--t2);margin:0 0 10px}
+.cols{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+label{display:block;font-size:13px;color:var(--t2);margin:0 0 5px}
+.f{margin-bottom:14px}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:100%;background:#fff}
+textarea.in{min-height:56px;resize:vertical}
+.hint{font-size:12px;color:var(--t3);margin-top:5px}
+.sw{display:flex;gap:8px}
+.sw button{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line2);cursor:pointer}
+.sw button.on{box-shadow:0 0 0 2px var(--t1)}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.chk{display:flex;gap:8px;align-items:center;font-size:13px}
+/* the certificate, A4 landscape */
+.cert{aspect-ratio:297/210;background:#fff;border:6px double var(--c);border-radius:10px;padding:4% 7%;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 28px rgba(0,0,0,.08)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:500;font-size:20px;color:#2F6B4F}
+.logo i{font-size:30px}
+.kind{margin-top:12px;font-size:11px;letter-spacing:.25em;text-transform:uppercase;color:var(--t3)}
+.small{font-size:13px;color:var(--t2);margin-top:16px}
+.who{font-size:32px;font-weight:500;margin-top:4px}
+.course{font-size:22px;font-weight:500;margin-top:4px;color:var(--c)}
+.data{display:flex;gap:40px;margin-top:20px;font-size:13px}
+.data span{display:block;font-size:11px;color:var(--t3)}
+.sign{margin-top:18px;min-width:220px}
+.sign .ink{font-family:"Dancing Script",cursive;font-size:26px;color:#223A5E;height:34px}
+.sign .ln{border-top:1px solid var(--line2);padding-top:4px;font-size:12px}
+.foot{margin-top:14px;font-size:11px;color:var(--t3);max-width:80%;white-space:pre-line}
+.help{background:#FAFAF8;border-radius:8px;padding:9px 12px;font-size:12.5px;color:var(--t2);margin-top:14px;display:flex;gap:8px}
+.help i{font-size:16px;color:var(--t3)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span>NQSphere</span></div>
+    <div class="sec">Platform</div>
+    <div class="nv on"><i class="ti ti-building"></i>Services</div>
+    <div class="nv"><i class="ti ti-users"></i>Users</div>
+    <div class="nv"><i class="ti ti-book"></i>Courses</div>
+  </aside>
+  <main class="main">
+    <h1>Koolanga</h1>
+    <p class="sub">Platform &gt; Services &gt; Koolanga. Below the data and the logo of the service, a new section: Certificate.</p>
+    <p class="lb">Certificate</p>
+    <div class="cols">
+      <div class="card">
+        <div class="f">
+          <label>Colour of the frame and the course name</label>
+          <div class="sw" id="sw"></div>
+        </div>
+        <div class="f">
+          <label>Signed by (name)</label>
+          <input class="in" id="name" value="Helen Carter">
+        </div>
+        <div class="f">
+          <label>Position</label>
+          <input class="in" id="role" value="Service Director">
+        </div>
+        <div class="f">
+          <label>Signature</label>
+          <button class="btn" id="ink"><i class="ti ti-upload"></i> <span>Remove signature picture</span></button>
+          <div class="hint">A photo or scan of the signature, on white. Without it, a line to sign by hand.</div>
+        </div>
+        <div class="f">
+          <label>Text at the foot (optional)</label>
+          <textarea class="in" id="foot">Koolanga Family Day Care · Approval number SE-00000000
+12 Example Street, Perth WA 6000</textarea>
+        </div>
+        <button class="btn pri">Save</button>
+      </div>
+      <div>
+        <div class="cert" id="cert">
+          <div class="logo"><i class="ti ti-leaf"></i> koolanga</div>
+          <div class="kind">Certificate of completion</div>
+          <div class="small">This certifies that</div>
+          <div class="who">Adriana Lopez</div>
+          <div class="small">has completed the course</div>
+          <div class="course">Safe sleep</div>
+          <div class="data">
+            <div><span>Completed on</span>08/12/2026</div>
+            <div><span>Valid until</span>08/12/2027</div>
+            <div><span>Certificate</span>7F3A91C2</div>
+          </div>
+          <div class="sign">
+            <div class="ink" id="pink"></div>
+            <div class="ln" id="pwho"></div>
+          </div>
+          <div class="foot" id="pfoot"></div>
+        </div>
+        <div class="help"><i class="ti ti-info-circle"></i><span>This is a preview with an invented person. The logo is the one of the service. A certificate keeps who signed on the day the course was completed: a new director does not change old certificates.</span></div>
+      </div>
+    </div>
+  </main>
+</div>
+<script>
+var COLOURS=['#1F1F1D','#185FA5','#2F6B4F','#8A3B5C','#B4622A'];
+var sw=document.getElementById('sw'),cert=document.getElementById('cert'),signed=true;
+COLOURS.forEach(function(c,i){
+  var b=document.createElement('button');b.style.background=c;b.title=c;if(i===2)b.className='on';
+  b.onclick=function(){cert.style.setProperty('--c',c);[].forEach.call(sw.children,function(x){x.className=''});b.className='on'};
+  sw.appendChild(b);
+});
+cert.style.setProperty('--c',COLOURS[2]);
+function draw(){
+  var n=document.getElementById('name').value,r=document.getElementById('role').value;
+  document.getElementById('pwho').textContent=[n,r].filter(Boolean).join(' · ');
+  document.getElementById('pink').textContent=signed?n:'';
+  document.getElementById('pfoot').textContent=document.getElementById('foot').value;
+}
+['name','role','foot'].forEach(function(id){document.getElementById(id).oninput=draw});
+document.getElementById('ink').onclick=function(){signed=!signed;this.querySelector('span').textContent=signed?'Remove signature picture':'Upload signature';draw()};
+draw();
+</script>
+</body>
+</html>

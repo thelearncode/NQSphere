@@ -12,7 +12,7 @@ Boceto: `docs/mockups/nqsphere-children.html` (http://localhost:4317/nqsphere-ch
 - Niños y padres se duplicaban por educadora y luego se juntaron con un script. El padre no tenía servicio propio.
 - La unión padre–niño era solo una línea: sin quién recoge, sin contacto de emergencia y sin quién puede autorizar. La ley lo pide (Reg 160) y no existía.
 - Niño–educadora sin días, sin horas y sin fechas. "Days in care" era solo una idea.
-- Cuatro casillas en el niño ("tiene plan médico", "court order"…) que repetían lo que ya dicen los planes y se desajustaban.
+- Cuatro casillas en el niño ("tiene plan médico", "court order"…) que repetían lo que ya dicen los planes y se desajustaban. **Corregido** (Irene, 06/12/2026): las casillas sí hacen falta, porque sirven para perseguir los documentos que faltan; ver "Cuatro casillas: documentos que el niño necesita".
 - La ficha del niño era una barra de botones. La baja dependía de un tipo de ticket de Helpdesk que había que crear a mano.
 
 ## Propuesta (Opción, 05/12/2026)
@@ -47,7 +47,7 @@ Boceto: `docs/mockups/nqsphere-children.html` (http://localhost:4317/nqsphere-ch
 ### 4. La ficha del niño: un centro con un hueco para cada menú
 - **Arriba**: foto, edad, educadora y días.
 - **"What you need to know"**: un recuadro rojo con lo que hay que saber en una emergencia (alergia, dónde está el EpiPen, qué hacer). Lo escribe cada menú (Medical Conditions, Court Order) y la pregunta de dieta. No hay casillas a mano: si el plan existe, sale.
-- **Child Registration Form**: con el motor de Forms, cada servicio pone sus preguntas. Preguntas del sistema, con candado: fecha de nacimiento, dirección y dietary requirements. Dietary va aquí, no como menú propio, y si se contesta sale en "What you need to know" en naranja.
+- **Child Registration Form**: con el motor de Forms, cada servicio pone sus preguntas. Preguntas del sistema, con candado: nombre, fecha de nacimiento y dirección. ~~Dietary requirements~~: **quitado** (Irene, 06/12/2026: "eso es un documento aparte"), igual que Medicare number y el documento de inmunización.
 - **People**: la tabla del punto 2.
 - ~~"Leo's menus": una fila por menú del niño~~. Sustituido (Irene, 05/12/2026) por los botones de abajo.
 - **Los botones del niño** (Irene, 05/12/2026: "lo único que quiero que recuperes son todos los botones que el niño tenía en su maestro y que daban información de todo lo que tenía que ver con él"). **Opción** de cómo, con boceto (`#child`, `#child-medical`, `#child-today`):
@@ -108,8 +108,8 @@ Hilo "Master Data – Children and Parents". Antes de escribir el SQL, en palabr
 **Seis tablas:**
 - `children`: el niño. Servicio, nombre, apellido y fecha de nacimiento (para la lista y la edad), y quién lo creó.
 - `child_forms`: el **Child Registration Form** (respuestas del motor), una fila por niño, como `team_profiles`. Va aparte porque la assistant y la relief no lo ven: así la base de datos se lo cierra entero, sin trucos.
-  - Nombre, apellido, fecha de nacimiento, dirección y dietary son preguntas del sistema (con candado). Al guardar el formulario, la base de datos copia nombre y fecha de nacimiento a `children`. Se escriben en un solo sitio (el formulario); la copia es solo para las listas.
-  - Dietary llega a la assistant por una función que da solo esa respuesta (para "What you need to know").
+  - Nombre, apellido, fecha de nacimiento y dirección son preguntas del sistema (con candado; dietary se quitó el 06/12/2026). Al guardar el formulario, la base de datos copia nombre y fecha de nacimiento a `children`. Se escriben en un solo sitio (el formulario); la copia es solo para las listas.
+  - ~~Dietary llega a la assistant por una función que da solo esa respuesta~~: quitado el 06/12/2026 (la función `children_dietary` ya no se usa; hay SQL en el chat para borrarla).
 - `contacts`: los adultos. Servicio, nombre, apellido, teléfono, email y `user_id` cuando tiene app (rol PARENT). Uno por persona, aunque tenga varios niños.
 - `contact_forms`: el **Parent Registration Form** (dirección, trabajo, idioma…), aparte por la misma razón que `child_forms`.
 - `child_contacts`: una fila por niño y adulto: relación, vive con él, las seis casillas y "Must not collect" con una nota ("Kate asked on 03/03/2026"). Con "Must not collect" no se puede marcar Can collect.
@@ -144,7 +144,7 @@ Estado: construido en el código. SQL ejecutado por Irene en Supabase, sin error
 - Las seis tablas del apartado anterior, con guardas y RLS.
 - `children` lleva además el "is leaving" (último día, motivo y estado de la aprobación).
 - Funciones de acceso: `child_access`, `can_see_child`, `children_access` (varios niños de una vez), `contact_access` y `children_today` (el hoy del servicio).
-- Funciones de trabajo: `add_child`, `add_child_contact`, `find_contacts`, `children_dietary`, `child_leaving` (con su trigger en `approval_requests`) y `link_contact_login`.
+- Funciones de trabajo: `add_child`, `add_child_contact`, `find_contacts`, ~~`children_dietary`~~, `child_leaving` (con su trigger en `approval_requests`) y `link_contact_login`.
 - Tres lecturas con nombres, porque `app_users` no lo puede leer todo el mundo: `children_care`, `children_educators` y `contacts_login`.
 - La cadena `MASTER_DATA.CHILDREN.MANAGE` (Service Admin), y los menús: Children para Service Admin, coordinadora, educadora y assistant; Parents para Service Admin, coordinadora y educadora.
 - **Opción** (de Claude): el padre con app (`parent`) solo lee la fila del niño. Las personas, Cared for by y los formularios no los ve hasta que lo decida el hilo del portal: en familias separadas, el teléfono del otro padre puede ser delicado.
@@ -153,7 +153,7 @@ Estado: construido en el código. SQL ejecutado por Irene en Supabase, sin error
 - Children:
   - Lista con Current, Starting y Left, y la ventana "Add a child".
   - Ficha con la barra de botones del niño. Los botones están en `lib/children/buttons.ts`; todos menos la ficha salen como "Not built yet".
-  - En la ficha: "What you need to know" (dietary y "Must not collect"), el Child Registration Form (motor de Forms, tipo `child`) y People.
+  - En la ficha: "What you need to know" ("Must not collect"; dietary se quitó el 06/12/2026), el Child Registration Form (motor de Forms, tipo `child`) y People.
   - Columna derecha: Cared for by (añadir, cambiar, borrar), Brothers and sisters y Started and left (con "Delete this child" solo para el Service Admin).
   - Botón "<Nombre> is leaving".
 - People:
@@ -169,6 +169,16 @@ Estado: construido en el código. SQL ejecutado por Irene en Supabase, sin error
 - Cambio pequeño en lo que ya existía: el To do "Invitation not accepted" de The Team ya no muestra a los padres invitados.
 
 **Probado:** `npm run typecheck` y `npm run lint`, sin errores; el SQL se ejecutó sin errores (Irene, 05/12/2026). **No probado:** nada en pantalla todavía.
+
+## Cuatro casillas: documentos que el niño necesita (Irene, 06/12/2026)
+Pedido: "en riskcare en los niños teníamos unos checks para indicar si hay medical condition plan, individual support plan, parent requirement or court order. Esto nos permite perseguir que esos documentos se hagan. Aquí no veo nada de eso." Y: "bórrame de los forms el medicare number, immunisation document y dietary requirement (ya que eso es un documento aparte)".
+
+- **Decidido** (Irene, 06/12/2026): vuelven las cuatro casillas: Medical condition plan, Individual support plan, Parent requirements y Court order or parenting plan. Marcar una **no crea el documento**: dice que el niño lo necesita. Cada documento se hace en su menú, y el niño que lo necesita y no lo tiene es lo que se persigue. (Es lo mismo que decidía `riskcare`, 23/11/2026.)
+- **Decidido** (Irene, 06/12/2026): se quitan del Child Registration Form Medicare number, Immunisation history statement y Dietary requirements (y con ellos dietary sale de "What you need to know" y de la lista). Un servicio que ya tenga guardado su diseño con esas preguntas las sigue teniendo hasta que las borre en Forms.
+- **Construido** (SQL ejecutado por Irene el 06/12/2026; sin probar en pantalla): tabla `child_needs` (una fila abierta por niño y documento, con desde cuándo; al desmarcar se cierra con la fecha y el motivo, no se pierde nada), función `set_child_need`, el panel "Documents it needs" en la ficha, la columna "Documents it needs" en la lista de Children y, en el report Children, esa columna, "Needed since" (solo Excel) y la cifra "needing a document".
+- **Decidido** (Irene, 06/12/2026: "Sí, así"): quien las marca es quien cambia al niño (Service Admin y coordinadora). La educadora las ve, pero pide el cambio. Al desmarcar, el motivo es obligatorio, como en `riskcare`.
+- **Opción** (de Claude): **todavía no avisa en To do**. Para decir "lo necesita y no lo tiene" hace falta saber si el documento existe, y esos menús no están construidos. Cuando se construya cada menú (Medical Conditions, Individual Support, Parent Requirements, Court Order), engancha ahí "este niño tiene su documento" y entonces el niño que lo necesita y no lo tiene sale en rojo en To do. Mientras, se persigue con la columna de la lista y el report.
+- **Pendiente**: si hay que poder marcarlas al dar de alta al niño (hoy se marcan en su ficha, que se abre sola al añadirlo), y los avisos de Safe Control cuando exista.
 
 **Reports** (Irene, 05/12/2026: "uno para los padres y otro para los niños"): Children y Parents and contacts, en el menú Reports. Ver `base-reports.md`.
 

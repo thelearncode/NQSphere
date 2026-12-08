@@ -2,26 +2,18 @@ import { cookies } from "next/headers";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { visibleMenu } from "@/lib/menu/visible";
 import { OPEN_BLOCKS_COOKIE, parseOpenBlocks } from "@/lib/menu/open-blocks";
+import { Brand } from "@/components/app-shell/brand";
 import { SidebarNav } from "@/components/app-shell/sidebar-nav";
+import { readLogo } from "@/lib/services/logo";
 import { getMyTodos } from "@/lib/todo/engine";
 import { countByEntry, type TodoCounts } from "@/lib/todo/types";
 import { getCommCounts, type CommCounts } from "@/lib/menu/comm-counts";
 
-function Brand({ name }: { name: string }) {
-  return (
-    <div className="flex items-center gap-2.5 px-[22px] pb-3.5 pt-5">
-      <div className="flex size-[34px] items-center justify-center rounded-[9px] bg-nq-accbg text-[15px] font-medium text-nq-acc">
-        {name.trim().charAt(0).toUpperCase() || "N"}
-      </div>
-      <span className="truncate text-base font-medium">{name}</span>
-    </div>
-  );
-}
-
-/** The sidebar of a person: the name of their service (NQSphere for the platform) and their menu. */
+/** The sidebar of a person: the logo or name of their service (NQSphere for the platform) and their menu. */
 export async function Sidebar() {
   const [user, cookieStore] = await Promise.all([getCurrentUser(), cookies()]);
   const codes = user?.authorizations ?? new Set<string>();
+  const logo = user?.service ? (await readLogo(user.service.id)).logo : null;
   const menu = visibleMenu(codes, Boolean(user?.profile));
   const openBlocks = parseOpenBlocks(cookieStore.get(OPEN_BLOCKS_COOKIE)?.value);
   // The numbers of To do next to each entry: not awaited here, so the menu shows at once and the numbers arrive after.
@@ -33,7 +25,7 @@ export async function Sidebar() {
 
   return (
     <>
-      <Brand name={user?.service?.name ?? "NQSphere"} />
+      <Brand name={user?.service?.name ?? "NQSphere"} logo={logo} />
       <SidebarNav menu={menu} openBlocks={openBlocks} todoCounts={todoCounts} commCounts={commCounts} />
     </>
   );

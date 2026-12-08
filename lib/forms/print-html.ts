@@ -1,7 +1,7 @@
 import { formatDate, type DateFormat } from "@/lib/date-format";
 import { answerText, isEmpty, sectionShows, visibleKeys } from "@/lib/forms/answers";
 import { expiryOf, expiryState, localToday } from "@/lib/forms/dates";
-import type { AddressAnswer, AnswerValue, Answers, FieldDef, FileAnswer, FormContent, FormContext } from "@/lib/forms/types";
+import { RATING_OPTIONS, type AddressAnswer, type AnswerValue, type Answers, type FieldDef, type FileAnswer, type FormContent, type FormContext } from "@/lib/forms/types";
 
 // The printed sheet of a form (Print / Download PDF): a document of its own, made for paper, not a copy of the screen
 // (Irene, 04/12/2026: "la impresión es horrible, tiene que formatearse para un usuario"). Pure: builds the HTML; the
@@ -26,6 +26,10 @@ export type PrintInput = {
   timeZone: string;
   /** Instead of the questions, a table: a list on one page (Other Adults, docs/base-other-adults.md point 8). */
   table?: { headers: string[]; rows: string[][]; note?: string };
+  /** Ratings to compare with: each rating question also says how it was at the start (the closing review of a Growth Plan). */
+  compare?: Answers;
+  /** Signatures drawn on the sheet (the Growth Plan: agreement and closing review): under the questions or the table. */
+  signatures?: { title: string; name: string | null; when: string | null; image: string | null }[];
 };
 
 const esc = (s: string) =>
@@ -61,6 +65,8 @@ function answerHtml(
         ],
         typeof value === "string" ? [value] : [],
       );
+    case "rating":
+      return boxes(RATING_OPTIONS, typeof value === "string" ? [value] : []);
     case "choice":
     case "choices": {
       const options = field.options ?? [];
@@ -130,12 +136,29 @@ ${sheetHtml(p)}
 function tableHtml(t: NonNullable<PrintInput["table"]>): string {
   if (t.rows.length === 0) return `<p class="nqp-none">Nobody to list.</p>`;
   return `<table class="nqp-table"><thead><tr>${t.headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${t.rows
-    .map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`)
+    .map((r) => `<tr>${r.map((c) => `<td>${esc(c).split(String.fromCharCode(10)).join("<br>")}</td>`).join("")}</tr>`)
     .join("")}</tbody></table>${t.note ? `<p class="nqp-note">${esc(t.note)}</p>` : ""}`;
 }
 
+function beforeHtml(field: FieldDef, compare: Answers | undefined): string {
+  if (field.type !== "rating" || !compare) return "";
+  const before = RATING_OPTIONS.find((o) => o.key === compare[field.key])?.label ?? "not rated";
+  return `<span class="nqp-before">At the start: ${esc(before)}</span>`;
+}
+
+/** The drawn signatures, side by side: an empty box when not signed. Only PNG data URLs are drawn. */
+function signaturesHtml(p: PrintInput): string {
+  if (!p.signatures?.length) return "";
+  return `<section class="nqp-signs">${p.signatures
+    .map((s) => {
+      const image = s.image?.startsWith("data:image/png;base64,") ? `<img class="nqp-sign" src="${esc(s.image)}" alt="Signature of ${esc(s.name ?? s.title)}">` : `<span class="nqp-sign nqp-sign-empty">Not signed</span>`;
+      return `<div class="nqp-signbox"><p class="nqp-signtitle">${esc(s.title)}</p>${image}<p>${esc(s.name ?? "—")}${s.when ? ` · ${esc(s.when)}` : ""}</p></div>`;
+    })
+    .join("")}</section>`;
+}
+
 function sheetHtml(p: PrintInput): string {
-  if (p.table) return headHtml(p) + tableHtml(p.table);
+  if (p.table) return headHtml(p) + tableHtml(p.table) + signaturesHtml(p);
   const shown = visibleKeys(p.content, p.answers, p.ctx);
   const sections = p.content.sections
     .filter((s) => sectionShows(s, p.ctx))
@@ -148,7 +171,7 @@ function sheetHtml(p: PrintInput): string {
         .map((f) =>
           f.type === "info"
             ? `<tr class="nqp-row"><td colspan="2" class="nqp-info">${esc(f.label).replace(/\n/g, "<br>")}</td></tr>`
-            : `<tr class="nqp-row"><th>${esc(f.label)}</th><td>${answerHtml(f, p.answers[f.key], p.dateFormat, p.timeZone, p.links ?? {})}</td></tr>`,
+            : `<tr class="nqp-row"><th>${esc(f.label)}</th><td>${beforeHtml(f, p.compare)}${answerHtml(f, p.answers[f.key], p.dateFormat, p.timeZone, p.links ?? {})}</td></tr>`,
         )
         .join("");
       return `<section class="nqp-section"><h2 class="nqp-band"><span class="nqp-no">${i + 1}</span>${esc(s.title)}</h2><table class="nqp-rows">${rows}</table></section>`;
@@ -156,7 +179,7 @@ function sheetHtml(p: PrintInput): string {
     .join("");
 
   return `${headHtml(p)}
-${body || `<p class="nqp-none">This form has no questions to print.</p>`}`;
+${body || `<p class="nqp-none">This form has no questions to print.</p>`}${signaturesHtml(p)}`;
 }
 
 function headHtml(p: PrintInput): string {
@@ -198,6 +221,7 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 9.5pt; line
 .nqp-row th, .nqp-row td { padding: 6px 4px; border-bottom: 0.75px solid #D6D4CC; vertical-align: top; text-align: left; }
 .nqp-row th { width: 36%; padding-right: 14px; font-weight: 400; color: #5F5E5A; }
 .nqp-row td { min-height: 18px; }
+.nqp-before { display: block; margin-bottom: 2px; color: #5F5E5A; }
 .nqp-info { color: #5F5E5A; font-style: italic; }
 .nqp-blank { display: block; height: 13px; }
 .nqp-none { color: #8A8984; }
@@ -213,5 +237,11 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 9.5pt; line
 .nqp-table td { border-bottom: 0.75px solid #D6D4CC; padding: 5px 4px; vertical-align: top; }
 .nqp-table tr { break-inside: avoid; page-break-inside: avoid; }
 .nqp-note { margin-top: 10px; color: #5F5E5A; font-size: 8pt; }
+.nqp-signs { display: flex; flex-wrap: wrap; gap: 8mm; margin-top: 16px; break-inside: avoid; page-break-inside: avoid; }
+.nqp-signbox { min-width: 60mm; font-size: 8.5pt; }
+.nqp-signbox p { margin: 2px 0; }
+.nqp-signtitle { color: #5F5E5A; }
+.nqp-sign { display: block; width: 60mm; height: 18mm; object-fit: contain; border: 0.75px solid #D6D4CC; border-radius: 3px; }
+.nqp-sign-empty { display: flex; align-items: center; justify-content: center; color: #8A8984; }
 .nqp-photo { width: 34mm; height: 34mm; object-fit: cover; border-radius: 3px; border: 0.75px solid #D6D4CC; }
 `;

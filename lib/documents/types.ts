@@ -15,12 +15,25 @@ import type { FileAnswer } from "@/lib/forms/types";
  *   - period: it expires a fixed time after the issue date ("Set document expiration").
  */
 export const EXPIRY_MODES = ["none", "written", "period"] as const;
+
+/**
+ * Documents (module Basic) and Training (module People) are the same thing with two names: what the service asks each
+ * person for and what they upload (Irene, 08/12/2026; docs/base-training.md). One engine, one set of tables.
+ */
+export type Area = "document" | "training";
 export type ExpiryMode = (typeof EXPIRY_MODES)[number];
 export const PERIOD_UNITS = ["months", "years"] as const;
 export type PeriodUnit = (typeof PERIOD_UNITS)[number];
 
 export type DocumentType = {
   id: string;
+  area: Area;
+  /** Training: our course that covers it, if any. */
+  courseId: string | null;
+  /** Training with our course: does a certificate from outside count too. */
+  acceptsCertificate: boolean;
+  /** Training: how long before it expires it is asked again. Documents warn WARN_DAYS before. */
+  askDaysBefore: number;
   /** null = the NQSphere list. */
   serviceId: string | null;
   /** The type of the NQSphere list it was copied from. */
@@ -40,6 +53,11 @@ export type DocumentType = {
   askNumber: boolean;
   sortOrder: number;
   archived: boolean;
+  /**
+   * Archived only: something still uses it (an upload, a person asked one by one, a service's copy), so it can't be
+   * deleted (Irene, 06/12/2026). Unknown = true.
+   */
+  inUse?: boolean;
 };
 
 export const DOCUMENT_STATUSES = ["to_check", "confirmed", "sent_back"] as const;
@@ -48,6 +66,11 @@ export type DocumentStatus = (typeof DOCUMENT_STATUSES)[number];
 /** One upload. */
 export type TeamDocument = {
   id: string;
+  area: Area;
+  /** Training: who gave the course, if written. */
+  provider: string | null;
+  /** Not an upload: our course completed, which counts like a certificate (lib/training/lines.ts). */
+  course?: { courseId: string; enrolmentId: string };
   personId: string;
   /** null = an "other document", not asked by the service. */
   typeId: string | null;
@@ -96,13 +119,14 @@ export function expiryFrom(issuedOn: string, value: number, unit: PeriodUnit): s
 }
 
 /** What the expiry rule of a type says, in a few words. */
-export function expiryText(t: Pick<DocumentType, "expiry" | "periodValue" | "periodUnit">): string {
-  if (t.expiry === "written") return "The person writes the expiry date";
+export function expiryText(t: Pick<DocumentType, "expiry" | "periodValue" | "periodUnit">, area: Area = "document"): string {
+  const training = area === "training";
+  if (t.expiry === "written") return training ? "As the certificate says" : "The person writes the expiry date";
   if (t.expiry === "period" && t.periodValue && t.periodUnit) {
     const unit = t.periodValue === 1 ? t.periodUnit.slice(0, -1) : t.periodUnit;
-    return `${t.periodValue} ${unit} after the issue date`;
+    return training ? `${t.periodValue} ${unit}` : `${t.periodValue} ${unit} after the issue date`;
   }
-  return "Expiry date if it has one";
+  return training ? "Does not expire" : "Expiry date if it has one";
 }
 
 /**
@@ -163,10 +187,19 @@ export type DocStanding = {
   history: TeamDocument[];
 };
 
-/** The standing of one document from its uploads (any order). `today` is YYYY-MM-DD in the service's time zone. */
-export function standingOf(uploads: TeamDocument[], today: string): DocStanding {
+/**
+ * The standing of one document from its uploads (any order). `today` is YYYY-MM-DD in the service's time zone.
+ * `longest` (training): what counts is not the last one given but the one that lasts longest, because an old
+ * certificate may be uploaded after the course was done again here.
+ */
+export function standingOf(uploads: TeamDocument[], today: string, warnDays = WARN_DAYS, longest = false): DocStanding {
   const sorted = [...uploads].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-  const current = sorted.find((d) => d.status === "confirmed") ?? null;
+  const confirmed = sorted.filter((d) => d.status === "confirmed");
+  if (longest) {
+    const until = (d: TeamDocument) => d.expiresOn ?? "9999";
+    confirmed.sort((a, b) => until(b).localeCompare(until(a)) || (b.issuedOn ?? "").localeCompare(a.issuedOn ?? ""));
+  }
+  const current = confirmed[0] ?? null;
   const newer = current ? sorted.filter((d) => d.createdAt > current.createdAt) : sorted;
   const waiting = newer.find((d) => d.status === "to_check") ?? null;
   const lastNewer = newer[0] ?? null;
@@ -174,7 +207,7 @@ export function standingOf(uploads: TeamDocument[], today: string): DocStanding 
   let state: DocState = "missing";
   if (current) {
     if (current.expiresOn && current.expiresOn < today) state = "expired";
-    else if (current.expiresOn && current.expiresOn <= addDays(today, WARN_DAYS)) state = "soon";
+    else if (current.expiresOn && current.expiresOn <= addDays(today, warnDays)) state = "soon";
     else state = "valid";
   }
   return { state, current, waiting, sentBack, history: sorted };

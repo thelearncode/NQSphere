@@ -1,10 +1,11 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
+import { EditorContent, Extension, useEditor, useEditorState, type Editor } from "@tiptap/react";
+import { TableKit } from "@tiptap/extension-table";
 import StarterKit from "@tiptap/starter-kit";
 import Image from "@tiptap/extension-image";
-import { Bold, ImagePlus, Italic, Link2, List, ListOrdered, Underline } from "lucide-react";
+import { Bold, Heading, ImagePlus, Italic, Link2, List, IndentDecrease, IndentIncrease, ListOrdered, Table, Underline } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { safeHref, type RichDoc, type RichNode } from "@/lib/rich-text/doc";
 
@@ -24,6 +25,26 @@ const PathImage = Image.extend({
         renderHTML: (attrs: { path?: string | null }) => (attrs.path ? { "data-path": attrs.path } : {}),
       },
     };
+  },
+});
+
+// In a document, a numbered list tells the style where it goes on from (.nq-clauses in globals.css).
+const ListStart = Extension.create({
+  name: "nqListStart",
+  addGlobalAttributes() {
+    return [
+      {
+        types: ["orderedList"],
+        attributes: {
+          nqStart: {
+            default: null,
+            rendered: true,
+            renderHTML: (attrs: { start?: number }) =>
+              attrs.start && attrs.start > 1 ? { style: `--nq-start:${attrs.start - 1}` } : {},
+          },
+        },
+      },
+    ];
   },
 });
 
@@ -73,10 +94,12 @@ function Toolbar({
   editor,
   onImage,
   uploading,
+  document,
 }: {
   editor: Editor;
   onImage: (() => void) | null;
   uploading: boolean;
+  document: boolean;
 }) {
   const s = useEditorState({
     editor,
@@ -87,6 +110,9 @@ function Toolbar({
       bullet: e.isActive("bulletList"),
       ordered: e.isActive("orderedList"),
       link: e.isActive("link"),
+      heading: e.isActive("heading"),
+      table: e.isActive("table"),
+      inList: e.isActive("listItem"),
     }),
   });
   const [linking, setLinking] = useState<string | null>(null);
@@ -136,6 +162,27 @@ function Toolbar({
         <ToolButton label="Numbered list" active={s.ordered} onClick={() => editor.chain().focus().toggleOrderedList().run()}>
           <ListOrdered className="size-4" strokeWidth={2} />
         </ToolButton>
+        {document && (
+          <>
+            <ToolButton label="Move in (sub-item)" disabled={!s.inList} onClick={() => editor.chain().focus().sinkListItem("listItem").run()}>
+              <IndentIncrease className="size-4" strokeWidth={2} />
+            </ToolButton>
+            <ToolButton label="Move out" disabled={!s.inList} onClick={() => editor.chain().focus().liftListItem("listItem").run()}>
+              <IndentDecrease className="size-4" strokeWidth={2} />
+            </ToolButton>
+            <ToolButton label="Subheading" active={s.heading} onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}>
+              <Heading className="size-4" strokeWidth={2} />
+            </ToolButton>
+            <ToolButton
+              label="Table"
+              active={s.table}
+              disabled={s.table}
+              onClick={() => editor.chain().focus().insertTable({ rows: 3, cols: 2, withHeaderRow: true }).run()}
+            >
+              <Table className="size-4" strokeWidth={2} />
+            </ToolButton>
+          </>
+        )}
         <span className="mx-1 h-5 w-px bg-nq-line" />
         <ToolButton label="Link" active={s.link || linking !== null} onClick={openLink}>
           <Link2 className="size-4" strokeWidth={2} />
@@ -147,6 +194,24 @@ function Toolbar({
         )}
         {uploading && <span className="ml-1 text-xs text-nq-ink3">Uploading the picture...</span>}
       </div>
+      {s.table && (
+        <div className="flex flex-wrap items-center gap-1 border-t border-nq-line px-2.5 py-1 text-xs text-nq-ink2">
+          <span className="mr-1 text-nq-ink3">Table:</span>
+          {(
+            [
+              ["Add row", () => editor.chain().focus().addRowAfter().run()],
+              ["Add column", () => editor.chain().focus().addColumnAfter().run()],
+              ["Delete row", () => editor.chain().focus().deleteRow().run()],
+              ["Delete column", () => editor.chain().focus().deleteColumn().run()],
+              ["Delete table", () => editor.chain().focus().deleteTable().run()],
+            ] as const
+          ).map(([label, act]) => (
+            <button key={label} type="button" onMouseDown={(e) => e.preventDefault()} onClick={act} className="rounded px-2 py-0.5 hover:bg-nq-hover">
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       {linking !== null && (
         <div className="flex items-center gap-2 border-t border-nq-line px-2.5 py-1.5">
           <input
@@ -193,7 +258,10 @@ export function RichTextEditor({
   placeholder,
   minHeight = 180,
   label,
+  document: isDocument = false,
 }: {
+  /** A long document (Policies): also subheadings, tables and the 1.0 / 1.1 / a) numbering. */
+  document?: boolean;
   /** The saved text, when it is changed. */
   initial: RichDoc | null;
   /** Links to see its pictures (path -> url). */
@@ -212,7 +280,7 @@ export function RichTextEditor({
     immediatelyRender: false,
     extensions: [
       StarterKit.configure({
-        heading: false,
+        heading: isDocument ? { levels: [3] } : false,
         blockquote: false,
         code: false,
         codeBlock: false,
@@ -221,12 +289,13 @@ export function RichTextEditor({
         link: { openOnClick: false, autolink: true, defaultProtocol: "https", protocols: ["mailto"] },
       }),
       PathImage.configure({ inline: false, allowBase64: false }),
+      ...(isDocument ? [TableKit.configure({ table: { resizable: false } }), ListStart] : []),
     ],
     content: initial ? withSources(initial, links) : "",
     editorProps: {
       attributes: {
         "aria-label": label,
-        class: "nq-rich max-w-none px-3.5 py-3 text-sm leading-relaxed text-nq-ink outline-none",
+        class: cn("nq-rich max-w-none px-3.5 py-3 text-sm leading-relaxed text-nq-ink outline-none", isDocument && "nq-clauses"),
         style: `min-height:${minHeight}px`,
         "data-placeholder": placeholder ?? "",
       },
@@ -254,7 +323,14 @@ export function RichTextEditor({
   return (
     <div>
       <div className="overflow-hidden rounded-lg border border-nq-line2 bg-white focus-within:ring-1 focus-within:ring-ring">
-        {editor && <Toolbar editor={editor} onImage={uploadImage ? () => fileRef.current?.click() : null} uploading={uploading} />}
+        {editor && (
+          <Toolbar
+            editor={editor}
+            document={isDocument}
+            onImage={uploadImage ? () => fileRef.current?.click() : null}
+            uploading={uploading}
+          />
+        )}
         <EditorContent editor={editor} />
         {!editor && <div style={{ minHeight }} />}
       </div>

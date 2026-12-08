@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { teamAccess } from "@/lib/team/links";
 import type { TeamAccess } from "@/lib/team/types";
 import { effectiveForm, fileLinks, storedAnswers, type EffectiveForm } from "@/lib/forms/read";
+import { readContent } from "@/lib/forms/content";
 import type { ApprovalTexts, ApprovalView } from "@/lib/forms/approval-lines";
 import { recordName } from "@/lib/forms/answers";
 import { formKind } from "@/lib/forms/kinds";
@@ -20,7 +21,12 @@ import type { Answers, FieldOption, FormContent, FormContext } from "@/lib/forms
 //     a person (public.team_record_access). The table has archived_at; a record is deleted only once archived.
 
 /** access: what the person logged in may do with it (null = not theirs to see). */
-type Subject = { serviceId: string; ctx: FormContext; access: TeamAccess; ownerId: string };
+type Subject = {
+  serviceId: string;
+  ctx: FormContext;
+  access: TeamAccess;
+  ownerId: string;
+};
 
 /** A kind whose records are a list per educator. */
 export type ListShape = {
@@ -61,6 +67,18 @@ export type ListShape = {
 type RecordKind = {
   table: string;
   idColumn: string;
+  /** The column with the answers, when it is not "answers" (the Growth Plan keeps two forms in one row: self_assessment). */
+  answersColumn?: string;
+  /** The column with the copy of the form the record was made with: that copy is the design, not the service's today
+   *  (Growth Plan: changing the form later does not touch a plan already started). */
+  formColumn?: string;
+  /** The row exists before its form is first filled in (a plan is started, then its form saved): saving updates it. */
+  existing?: boolean;
+  /**
+   * The record is written by two people, each one a part (closing review: Irene, 08/12/2026): which sections the person
+   * logged in writes. isOwner = the record is about them. Missing = whoever changes the record writes all of it.
+   */
+  part?: (sectionKey: string, isOwner: boolean) => boolean;
   /** The service of the record, what decides its sections (roles) and who may see or change it. null = not found. */
   subject: (recordId: string) => Promise<Subject | null>;
   list?: ListShape;
@@ -94,7 +112,12 @@ async function person(userId: string): Promise<Subject | null> {
     .maybeSingle();
   if (!data?.service_id) return null;
   const roles = (data.user_roles as { role_code: string }[]).map((r) => r.role_code);
-  return { serviceId: data.service_id, ctx: { roles }, access: await teamAccess(userId), ownerId: userId };
+  return {
+    serviceId: data.service_id,
+    ctx: { roles },
+    access: await teamAccess(userId),
+    ownerId: userId,
+  };
 }
 
 /** A record of a list: its owner, read with RLS (null if it does not exist or can't be seen). */
@@ -125,13 +148,22 @@ function byAccessFn(table: string, fn: "child_access" | "contact_access", param:
     ]);
     if (!row.data?.service_id || access.error) return null;
     const a = access.data === "edit" || access.data === "view" ? access.data : null;
-    return { serviceId: row.data.service_id as string, ctx: {}, access: a, ownerId: recordId };
+    return {
+      serviceId: row.data.service_id as string,
+      ctx: {},
+      access: a,
+      ownerId: recordId,
+    };
   };
 }
 
 const RECORD_KINDS: Record<string, RecordKind> = {
   // The Child Registration Form, one per child (Master Data -> Children).
-  child: { table: "child_forms", idColumn: "child_id", subject: byAccessFn("children", "child_access", "p_child") },
+  child: {
+    table: "child_forms",
+    idColumn: "child_id",
+    subject: byAccessFn("children", "child_access", "p_child"),
+  },
   // The Parent Registration Form, one per adult (Master Data -> Parents).
   contact: { table: "contact_forms", idColumn: "contact_id", subject: byAccessFn("contacts", "contact_access", "p_contact") },
   // The professional details of a person of The Team.
@@ -144,6 +176,27 @@ const RECORD_KINDS: Record<string, RecordKind> = {
       const s = await person(id);
       return s && { ...s, ctx: {} };
     },
+  },
+  // The self-assessment of a Growth Plan (People -> Growth Plan; docs/base-growth-plan.md): one row of growth_plans per
+  // plan, who sees and changes it comes from its educator (the same rule as everything of a person).
+  growth_self: {
+    table: "growth_plans",
+    idColumn: "id",
+    answersColumn: "self_assessment",
+    formColumn: "self_form",
+    existing: true,
+    subject: listRecord("growth_plans", "educator_id"),
+  },
+  // The closing review of a Growth Plan: the same row of growth_plans, in its own columns (closing_review, closing_form).
+  growth_closing: {
+    table: "growth_plans",
+    idColumn: "id",
+    answersColumn: "closing_review",
+    formColumn: "closing_form",
+    existing: true,
+    // The educator writes everything but the section "coordinator"; whoever else changes the plan writes only that one.
+    part: (sectionKey, isOwner) => (sectionKey === "coordinator") !== isOwner,
+    subject: listRecord("growth_plans", "educator_id"),
   },
   // The animals at the home of an educator (Master Data -> Animals; docs/base-animals.md).
   animals: {
@@ -192,8 +245,15 @@ const RECORD_KINDS: Record<string, RecordKind> = {
       ageKey: "date_of_birth",
       homeOnly: true,
       noun: ["person", "people"],
-      approval: { kind: "other_adult", submitFn: "submit_other_adult", texts: { conditions: false } },
-      summary: { fn: "other_adults_summary", keys: ["first_name", "last_name", "relationship", "at_home", "wwc_expiry"] },
+      approval: {
+        kind: "other_adult",
+        submitFn: "submit_other_adult",
+        texts: { conditions: false },
+      },
+      summary: {
+        fn: "other_adults_summary",
+        keys: ["first_name", "last_name", "relationship", "at_home", "wwc_expiry"],
+      },
     },
   },
   // Transport of an educator, a relief too (docs/base-transport.md, Irene, 05/12/2026): her vehicles and her car seats,
@@ -246,7 +306,10 @@ export async function fillLinked(kindKey: string, content: FormContent, ownerId:
         const answers = storedAnswers(r.answers);
         const name = recordName(answers, shape.nameKey, shape.lastNameKey) || `(no name)`;
         const detail = shape.detailKey ? answers[shape.detailKey] : undefined;
-        return { key: r.id as string, label: typeof detail === "string" && detail ? `${name} (${detail})` : name };
+        return {
+          key: r.id as string,
+          label: typeof detail === "string" && detail ? `${name} (${detail})` : name,
+        };
       }),
     );
   }
@@ -272,6 +335,24 @@ export function keepLinkedPicks(content: FormContent, kindKey: string, raw: unkn
     out[s.key] = picked.filter((k) => typeof k === "string" && offered.has(k));
   }
   return out;
+}
+
+/** The column with the answers of a kind of record. */
+export const answersColumn = (rk: RecordKind) => rk.answersColumn ?? "answers";
+
+/** The design of a record: the copy it was made with (rk.formColumn), if it has one; else the one of the service. */
+export function withStoredForm(
+  rk: RecordKind,
+  read: EffectiveForm,
+  row: Record<string, unknown> | null,
+): EffectiveForm {
+  const stored = rk.formColumn ? row?.[rk.formColumn] : null;
+  return stored ? { ...read, content: readContent(read.kind, stored) } : read;
+}
+
+/** The design with only the sections the person writes: what is checked and saved (RecordKind.part). */
+export function writtenBy(rk: RecordKind, content: FormContent, isOwner: boolean): FormContent {
+  return rk.part ? { ...content, sections: content.sections.filter((s) => rk.part!(s.key, isOwner)) } : content;
 }
 
 export function recordKind(kindKey: string): RecordKind | undefined {
@@ -305,6 +386,8 @@ export type RecordView = {
   /** path -> link to see the file (1 hour). */
   links: Record<string, string>;
   canEdit: boolean;
+  /** With two people writing it (RecordKind.part): the sections the person logged in writes. */
+  editSections?: string[];
   /** The record has been saved at least once. */
   exists: boolean;
   updatedAt: string | null;
@@ -320,12 +403,18 @@ export async function readRecord(kindKey: string, recordId: string, me: CurrentU
   const subject = await rk.subject(recordId);
   if (!subject || subject.serviceId !== me.service.id || !subject.access) return null;
   const supabase = await createClient();
-  const [form, row] = await Promise.all([
+  const [read, row] = await Promise.all([
     effectiveForm(kindKey, subject.serviceId),
-    supabase.from(rk.table).select("answers, updated_at").eq(rk.idColumn, recordId).maybeSingle(),
+    supabase
+      .from(rk.table)
+      .select([answersColumn(rk), "updated_at", rk.formColumn].filter(Boolean).join(", "))
+      .eq(rk.idColumn, recordId)
+      .maybeSingle(),
   ]);
   if (row.error) throw new Error(`Could not read the record: ${row.error.message}`);
-  const answers = storedAnswers(row.data?.answers);
+  const data = row.data as unknown as Record<string, unknown> | null;
+  const answers = storedAnswers(data?.[answersColumn(rk)]);
+  const form = withStoredForm(rk, read, data);
   return {
     form,
     serviceId: subject.serviceId,
@@ -333,8 +422,9 @@ export async function readRecord(kindKey: string, recordId: string, me: CurrentU
     answers,
     links: await fileLinks(form.content, answers),
     canEdit: subject.access === "edit",
+    editSections: rk.part ? writtenBy(rk, form.content, me.id === subject.ownerId).sections.map((s) => s.key) : undefined,
     exists: Boolean(row.data),
-    updatedAt: row.data?.updated_at ?? null,
+    updatedAt: typeof data?.updated_at === "string" ? data.updated_at : null,
   };
 }
 
@@ -419,32 +509,33 @@ export async function readList(kindKey: string, ownerId: string, me: CurrentUser
     listOwner(kindKey, ownerId, me),
   ]);
   if (rows.error) throw new Error(`Could not read the list: ${rows.error.message}`);
-  const form = { ...read, content: await fillLinked(kindKey, read.content, ownerId) };
-  const items = (rows.data as unknown as Row[]).map(
-    (r): ListItem => ({
-      id: r.id,
-      answers: storedAnswers(r.answers),
-      archived: r.archived_at !== null,
-      updatedAt: r.updated_at,
-      archivedAt: r.archived_at,
-      archivedReason: r.archived_reason ?? null,
-      archivedBy: r.archived_by_name ?? null,
-      approval: rk.list?.approval
-        ? {
-            status: r.approval_status ?? null,
-            requestId: r.approval_request_id ?? null,
-            sentAt: r.sent_at ?? null,
-            decidedBy: r.decided_by_name ?? null,
-            decidedAt: r.decided_at ?? null,
-            comment: r.decision_comment ?? null,
-            approvedBy: r.approved_by_name ?? null,
-            approvedAt: r.approved_at ?? null,
-            conditions: r.conditions ?? null,
-            approvedAnswers: r.approved_answers ? storedAnswers(r.approved_answers) : null,
-          }
-        : null,
-    }),
-  );
+  const form = {
+    ...read,
+    content: await fillLinked(kindKey, read.content, ownerId),
+  };
+  const items = (rows.data as unknown as Row[]).map((r): ListItem => ({
+    id: r.id,
+    answers: storedAnswers(r.answers),
+    archived: r.archived_at !== null,
+    updatedAt: r.updated_at,
+    archivedAt: r.archived_at,
+    archivedReason: r.archived_reason ?? null,
+    archivedBy: r.archived_by_name ?? null,
+    approval: rk.list?.approval
+      ? {
+          status: r.approval_status ?? null,
+          requestId: r.approval_request_id ?? null,
+          sentAt: r.sent_at ?? null,
+          decidedBy: r.decided_by_name ?? null,
+          decidedAt: r.decided_at ?? null,
+          comment: r.decision_comment ?? null,
+          approvedBy: r.approved_by_name ?? null,
+          approvedAt: r.approved_at ?? null,
+          conditions: r.conditions ?? null,
+          approvedAnswers: r.approved_answers ? storedAnswers(r.approved_answers) : null,
+        }
+      : null,
+  }));
   const canEdit = s.access === "edit";
   return {
     form,

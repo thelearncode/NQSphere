@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NQSphere – Meetings and Decisions (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;font-size:16px;font-weight:500}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 32px 90px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:20px;flex-wrap:wrap}
+h1{font-size:24px;font-weight:500;margin:0}
+h3{font-size:14px;font-weight:500;margin:0 0 10px}
+.sub{color:var(--t2);margin:6px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.muted{color:var(--t3);font-size:13px}
+.back{color:var(--acc);font-size:13px;text-decoration:none;display:inline-block;margin-bottom:10px}
+.lk{color:var(--acc);text-decoration:none;font-size:13px;cursor:pointer}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line2);margin-bottom:18px}
+.tabs a{padding:9px 14px;color:var(--t2);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center}
+.tabs a.on{color:var(--t1);border-color:var(--t1);font-weight:500}
+.tabs .c{font-size:11px;background:var(--warnbg);color:var(--warn);border-radius:9px;padding:1px 7px}
+.search{font:inherit;font-size:14px;border:1px solid var(--line2);border-radius:10px;padding:10px 14px;width:520px;max-width:100%;background:#fff;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:9px 12px;border-bottom:1px solid var(--line2);background:#FAFAF8;white-space:nowrap}
+th i{font-size:13px;color:var(--t3);margin-left:5px}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tr.cl{cursor:pointer}tr.cl:hover td{background:#FAFAF8}
+.tablecard{padding:0;overflow:auto}
+.why{color:var(--t3);font-size:12.5px;margin-top:3px;max-width:520px}
+.how{display:inline-flex;gap:6px;align-items:center;white-space:nowrap}
+.how i{font-size:16px;color:var(--t2)}
+mark{background:#FFEFA8;border-radius:3px;padding:0 1px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.fact{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.fact:last-child{border-bottom:0}.fact>span:first-child{color:var(--t2);white-space:nowrap}.fact>span:last-child{text-align:right}
+.quote{border-left:3px solid var(--line2);padding:4px 0 4px 14px;color:var(--t2);line-height:1.6;font-size:13px}
+.file{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:12px}
+.file i{font-size:20px;color:var(--acc)}
+.tl{border-left:2px solid var(--line2);margin-left:6px;padding-left:16px}
+.tl div{position:relative;padding-bottom:12px;font-size:13px}
+.tl div:before{content:"";position:absolute;left:-22px;top:4px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--line2)}
+.tl div.now:before{background:var(--ok);border-color:var(--ok)}
+textarea,.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;width:100%;background:#fff}
+textarea{min-height:60px;resize:vertical}
+.box{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--line2);flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.box.on{background:var(--t1);border-color:var(--t1);color:#fff}
+.chk{display:flex;gap:9px;align-items:flex-start;margin-top:9px;font-size:13px}
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:flex;align-items:flex-start;justify-content:center;padding:24px 20px;overflow:auto;z-index:5}
+.win{background:#fff;border-radius:16px;width:700px;max-width:100%;box-shadow:0 20px 60px rgba(0,0,0,.18);overflow:hidden}
+.winbar,.winfoot{display:flex;justify-content:space-between;align-items:center;padding:13px 22px;background:#FAFAF8;gap:10px}
+.winbar{border-bottom:1px solid var(--line);font-weight:500}.winfoot{border-top:1px solid var(--line)}
+.winbody{padding:16px 22px}
+.pick{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:6px 0 14px}
+.pick a{border:1px solid var(--line2);border-radius:10px;padding:9px 4px;text-align:center;font-size:12.5px;color:var(--t2);text-decoration:none;cursor:pointer}
+.pick a i{display:block;font-size:20px;margin-bottom:3px}
+.pick a.on{border-color:var(--acc);background:var(--accbg);color:var(--acc);font-weight:500}
+.lab{font-size:12.5px;color:var(--t2);margin:0 0 5px;display:block}
+.f{margin-bottom:11px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chip{display:inline-flex;align-items:center;gap:5px;background:#F1F0EC;border-radius:14px;padding:3px 10px;font-size:12.5px;margin-right:5px}
+.drop{border:1.5px dashed var(--line2);border-radius:10px;padding:10px;text-align:center;color:var(--t3);font-size:12.5px;margin-top:6px}
+.help{background:#FAFAF8;border-radius:8px;padding:9px 12px;font-size:12.5px;color:var(--t2);display:flex;gap:8px;margin-bottom:14px}
+.item{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px}
+.num{width:24px;height:24px;border-radius:50%;background:#F1F0EC;font-size:12px;display:flex;align-items:center;justify-content:center;color:var(--t2)}
+.dec,.act{border-radius:10px;padding:8px 12px;font-size:13px;margin-top:8px;display:flex;gap:9px;align-items:flex-start}
+.dec{background:var(--okbg)}.dec i{color:var(--ok);font-size:17px}
+.act{background:var(--accbg)}.act i{color:var(--acc);font-size:17px}
+.stepbar{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.step{border:1px solid var(--line2);border-radius:10px;padding:7px 16px;font-size:13px;color:var(--t3);background:#fff}
+.step.on{border-color:var(--t1);color:var(--t1);font-weight:500}
+.step.done{background:var(--okbg);border-color:var(--okbg);color:var(--ok)}
+.person{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;font-size:13px}
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.08);display:flex;gap:4px;flex-wrap:wrap;align-items:center;z-index:9;max-width:calc(100% - 32px)}
+.views b{font-weight:500;color:var(--t3);margin-right:4px}
+.views a{color:var(--t2);text-decoration:none;padding:3px 8px;border-radius:6px}
+.views a.on{background:var(--accbg);color:var(--acc)}
+@media (max-width:900px){.app{grid-template-columns:1fr}.side{display:none}.cols,.two{grid-template-columns:1fr}.pick{grid-template-columns:repeat(3,1fr)}.main{padding:18px 16px 130px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div id="ov"></div>
+<div class="views" id="views"></div>
+
+<script>
+// Proposal of 08/12/2026 (docs/base-reuniones.md). "Today" is Tuesday 08/12/2026. All the text is made up.
+
+function nav(i,l,on){return '<div class="nv'+(on?' on':'')+'"><i class="ti ti-'+i+'"></i>'+l+'</div>'}
+function side(role){
+  var top='<div class="brand"><div class="logo">K</div>Koolanga</div>'+nav('home','Home')+nav('calendar','Calendar',role==='educator');
+  if(role==='educator') return top+'<div class="sec">Governance</div>'+nav('file-text','Policies')+nav('list-numbers','Procedures')+nav('user-cog','Roles and Responsibilities')+nav('telescope','Reflective Practice');
+  return top+'<div class="sec">Governance</div>'+nav('file-text','Policies')+nav('list-numbers','Procedures')+nav('users','Meetings and Decisions',true)+nav('message-report','Complaints')+nav('user-cog','Roles and Responsibilities')+nav('telescope','Reflective Practice');
+}
+function pill(t,x){return '<span class="pl p-'+t+'">'+x+'</span>'}
+function th(l){return '<th>'+l+'<i class="ti ti-filter"></i></th>'}
+function head(t,sub,acts){return '<div class="top"><div><h1>'+t+'</h1><p class="sub">'+sub+'</p></div><div class="acts">'+(acts||'')+'</div></div>'}
+function btn(l,href,icon,pri){return '<a class="btn'+(pri?' pri':'')+'"'+(href?' href="#'+href+'"':'')+'>'+(icon?'<i class="ti ti-'+icon+'"></i>':'')+l+'</a>'}
+function tabs(on){return '<div class="tabs"><a href="#decisions" class="'+(on==='d'?'on':'')+'">Decisions</a><a href="#meetings" class="'+(on==='m'?'on':'')+'">Meetings</a><a href="#actions" class="'+(on==='a'?'on':'')+'">Actions <span class="c">4</span></a></div>'}
+
+var HOW={meeting:['users','Meeting'],email:['mail','Email'],phone:['phone','Phone call'],person:['messages','In person'],message:['device-mobile-message','Text or chat']};
+function how(k){return '<span class="how"><i class="ti ti-'+HOW[k][0]+'"></i>'+HOW[k][1]+'</span>'}
+
+// ---------- decisions ----------
+var DEC=[
+ ['D-26-014','Sleep checks are written down with the time of each check','The new safe sleep guide asks for it, and two homes were writing only a tick.','Child safety','meeting','17/11/2026','Helen Clark',pill('ok','In place'),''],
+ ['D-26-013','Sarah Jones can take the 5-month-old only after the safe sleep refresher','She asked by phone. Her last refresher was in 2024.','Educators','phone','12/11/2026','Helen Clark',pill('ok','In place'),'sleep refresher'],
+ ['D-26-012','No excursions to Bathers Park while the car park works last','Priya sent photos: there is no safe walking path from the cars to the park.','Health and safety','email','03/11/2026','Helen Clark',pill('warn','Review 15/01/2027'),''],
+ ['D-26-011','The parent levy stays the same for 2027','Costs went up less than expected and four families asked about fees this year.','Fees and families','meeting','20/10/2026','Margaret Lee',pill('ok','In place'),''],
+ ['D-26-010','Assistants do not do school pick-ups alone','Our insurer answered that it is not covered without written consent from each family.','Health and safety','email','06/10/2026','Margaret Lee',pill('ok','In place'),''],
+ ['D-26-009','Monthly home visits move to the first fortnight','Report deadlines were being missed at the end of the month.','Operations','person','15/09/2026','Helen Clark',pill('ok','In place'),''],
+ ['D-25-031','Sleep checks every 15 minutes','Advice at that time.','Child safety','meeting','04/03/2025','Helen Clark',pill('mute','Replaced'),'']];
+function hl(t,q){return q?t.replace(new RegExp('('+q+')','ig'),'<mark>$1</mark>'):t}
+function rows(q){
+  var r=DEC.filter(function(d){return !q||(d.join(' ')).toLowerCase().indexOf(q.toLowerCase())>-1});
+  if(!r.length) return '<tr><td colspan="7" class="muted">Nothing matches.</td></tr>';
+  return r.map(function(d){
+    var inNotes=q&&(d[1]+d[2]).toLowerCase().indexOf(q.toLowerCase())<0&&d[8].toLowerCase().indexOf(q.toLowerCase())>-1;
+    return '<tr class="cl" onclick="location.hash=\'decision\'"><td class="muted" style="white-space:nowrap">'+d[0]+'</td><td><div style="font-weight:500">'+hl(d[1],q)+'</div><div class="why">'+hl(d[2],q)+'</div>'+(inNotes?'<div class="why">Found in the notes: '+hl(d[8],q)+'</div>':'')+'</td><td>'+d[3]+'</td><td>'+how(d[4])+'</td><td>'+d[5]+'</td><td style="white-space:nowrap">'+d[6]+'</td><td>'+d[7]+'</td></tr>'}).join('');
+}
+function find(v){document.getElementById('rows').innerHTML=rows(v.trim().replace(/[.*+?^${}()|[\]\\]/g,''))}
+function decisions(q){
+  return head('Meetings and Decisions','What was decided, why, and by whom',btn('New meeting','agenda','calendar-plus')+btn('Record a decision','record','plus',true))
+  +tabs('d')+'<input class="search" placeholder="Search what was decided, why, notes, emails… (try: sleep)" value="'+(q||'')+'" oninput="find(this.value)">'
+  +'<div class="card tablecard"><table><tr>'+th('No.')+th('Decision and why')+th('Topic')+th('How')+th('Date')+th('Decided by')+th('Status')+'</tr><tbody id="rows">'+rows(q)+'</tbody></table></div>'
+  +'<div class="muted">1 note started and not finished: <a class="lk" href="#record">“Fridge in Kate’s home”</a></div>';
+}
+
+// ---------- record ----------
+function evidence(k){
+  var lab=function(t){return '<span class="lab">'+t+'</span>'};
+  if(k==='email') return '<div class="f">'+lab('The email')+'<textarea>From: Priya Patel — 03/11/2026\nThere is no safe path from the car park to Bathers Park, photos attached…</textarea><div class="drop"><i class="ti ti-paperclip"></i> Drop the email file, a PDF or a screenshot here</div></div>';
+  if(k==='meeting') return '<div class="f">'+lab('Which meeting')+'<select class="in"><option>Educator meeting · 17/11/2026</option><option>Management meeting · 20/10/2026</option></select></div><div class="help"><i class="ti ti-info-circle"></i>While you write the minutes you do not need this window: add the decision under its agenda item.</div>';
+  var who=k==='phone'?'Who was on the call':k==='message'?'Who was in the conversation':'Who was there';
+  return '<div class="f">'+lab(who)+'<div><span class="chip">Sarah Jones ×</span><span class="chip">Helen Clark ×</span><a class="lk">+ Add</a></div></div>'
+   +'<div class="f">'+lab(k==='message'?'The messages':'What was said')+'<textarea>'+(k==='message'?'':'Sarah asked to take a 5-month-old from January. Her safe sleep refresher is from 2024.')+'</textarea>'
+   +(k==='message'?'<div class="drop"><i class="ti ti-paperclip"></i> Drop a screenshot here</div>':'')+'</div>'
+   +'<div class="chk" style="margin:-2px 0 12px"><span class="box on">✓</span><span>Email them what was agreed<br><span class="muted">A copy is kept here, so the call is also in writing.</span></span></div>';
+}
+var SAMPLE={phone:['Sarah Jones can take the 5-month-old only after the safe sleep refresher','She asked by phone. Her last refresher was in 2024.','12/11/2026','Educators'],
+ email:['No excursions to Bathers Park while the car park works last','There is no safe walking path from the cars to the park.','03/11/2026','Health and safety'],
+ person:['','','08/12/2026','Operations'],message:['','','08/12/2026','Operations'],meeting:['','','17/11/2026','Child safety']};
+function record(k){
+  var s=SAMPLE[k];
+  return '<div class="ov"><div class="win"><div class="winbar">Record a decision<a class="btn sm" href="#decisions">Close</a></div><div class="winbody">'
+  +'<span class="lab">How was it decided?</span><div class="pick">'+Object.keys(HOW).map(function(x){return '<a class="'+(x===k?'on':'')+'" onclick="pickHow(\''+x+'\')"><i class="ti ti-'+HOW[x][0]+'"></i>'+HOW[x][1]+'</a>'}).join('')+'</div>'
+  +'<div class="f"><span class="lab">What was decided *</span><input class="in" value="'+s[0]+'" placeholder="One sentence"></div>'
+  +'<div class="f"><span class="lab">Why *</span><textarea style="min-height:48px" placeholder="What made you decide this">'+s[1]+'</textarea></div>'
+  +'<div class="two"><div class="f"><span class="lab">Decided on *</span><input class="in" value="'+s[2]+'"></div><div class="f"><span class="lab">Decided by *</span><select class="in"><option>Helen Clark</option><option>Margaret Lee</option></select></div></div>'
+  +'<div class="f"><span class="lab">Topic *</span><select class="in"><option>'+s[3]+'</option></select></div>'
+  +evidence(k)
+  +'<div class="acts" style="margin-bottom:4px"><a class="btn sm"><i class="ti ti-checkbox"></i>Add an action</a><a class="btn sm"><i class="ti ti-user"></i>About a person</a><a class="btn sm"><i class="ti ti-file-text"></i>About a policy</a><a class="btn sm"><i class="ti ti-bell"></i>Review date</a><a class="btn sm"><i class="ti ti-lock"></i>Confidential</a></div>'
+  +'</div><div class="winfoot"><a class="btn" href="#decisions">Finish later</a><a class="btn pri" href="#decision">Save decision</a></div></div></div>';
+}
+function pickHow(k){document.getElementById('ov').innerHTML=record(k)}
+
+// ---------- one decision ----------
+function decision(){
+  var f=function(a,b){return '<div class="fact"><span>'+a+'</span><span>'+b+'</span></div>'};
+  return '<a class="back" href="#decisions">← Decisions</a>'
+  +head('Sarah Jones can take the 5-month-old only after the safe sleep refresher','D-26-013 · '+pill('ok','In place'),btn('Print','','printer')+btn('Correct a typo','')+btn('Replace with a new decision','record','replace'))
+  +'<div class="cols"><div>'
+  +'<div class="card"><h3>Why</h3><div style="line-height:1.6">She asked to take a 5-month-old from January. Her safe sleep refresher is from 2024, and the 2026 guide changed how sleeping babies are checked.</div></div>'
+  +'<div class="card"><h3>'+how('phone')+' · 12/11/2026</h3><div class="quote">Sarah said the family needs three days a week from 12 January. We talked about the cot, where it is and that she can see it from the kitchen. She agreed to do the refresher before the first day.</div>'
+  +'<div class="file"><i class="ti ti-mail-check"></i><div><div>Email sent to Sarah Jones with what was agreed</div><div class="muted">12/11/2026, 3:20 pm · <a class="lk">Open</a></div></div></div></div>'
+  +'<div class="card"><h3>Actions</h3>'
+  +'<div class="person"><span><span class="box on">✓</span>&nbsp; Send Sarah the refresher course</span><span class="muted">Helen · done 13/11/2026</span></div>'
+  +'<div class="person"><span><span class="box"></span>&nbsp; Complete the safe sleep refresher</span><span>Sarah · '+pill('warn','due 05/01/2027')+'</span></div></div>'
+  +'</div><div>'
+  +'<div class="card">'+f('Decided by','Helen Clark')+f('Decided on','12/11/2026')+f('Written here','12/11/2026 by Helen Clark')+f('Topic','Educators')+f('About','<a class="lk">Sarah Jones</a>')+f('Policy','<a class="lk">1.2 Sleep and rest</a>')+f('Review on','12/02/2027')+'</div>'
+  +'<div class="card"><h3>History</h3><div class="tl"><div class="now">This decision<br><span class="muted">12/11/2026</span></div><div>Nothing has replaced it.<br><span class="muted">When something does, it shows here with its reason.</span></div></div></div>'
+  +'</div></div>';
+}
+
+// ---------- meetings ----------
+function meetings(){
+  function r(d,t,k,s,dec,act,go){return '<tr class="cl" onclick="location.hash=\''+go+'\'"><td style="white-space:nowrap">'+d+'</td><td style="font-weight:500">'+t+'</td><td>'+k+'</td><td>'+s+'</td><td>'+dec+'</td><td>'+act+'</td></tr>'}
+  return head('Meetings and Decisions','Agendas and minutes',btn('Meeting types','','settings')+btn('New meeting','agenda','calendar-plus',true))
+  +tabs('m')+'<input class="search" placeholder="Search title, agenda, minutes…">'
+  +'<div class="card tablecard"><table><tr>'+th('Date')+th('Meeting')+th('Type')+th('Status')+th('Decisions')+th('Open actions')+'</tr>'
+  +r('17/12/2026','December educator meeting','Educators',pill('acc','Agenda'),'–','–','agenda')
+  +r('01/12/2026','Coordinators weekly','Coordination',pill('warn','Minutes to finish'),'1','2','minutes')
+  +r('17/11/2026','November educator meeting','Educators',pill('ok','Minutes shared'),'2','1','minutes')
+  +r('20/10/2026','Management meeting','Management',pill('ok','Minutes shared'),'1','0','minutes')
+  +'</table></div>';
+}
+function steps(n){return '<div class="stepbar">'+['1 · Agenda','2 · Minutes','3 · Shared'].map(function(s,i){return '<span class="step'+(i<n?' done':i===n?' on':'')+'">'+s+'</span>'}).join('')+'</div>'}
+function topic(n,t,sub,right){return '<div class="card item"><span class="num">'+n+'</span><div style="display:flex;justify-content:space-between;gap:12px"><div><div style="font-weight:500">'+t+'</div><div class="muted">'+sub+'</div></div><div style="white-space:nowrap">'+(right||'')+' <i class="ti ti-grip-vertical muted"></i></div></div></div>'}
+function agenda(){
+  function p(n,s){return '<div class="person"><span>'+n+'</span>'+s+'</div>'}
+  var st=pill('mute','Every time');
+  return '<a class="back" href="#meetings">← Meetings</a>'
+  +head('December educator meeting','Thursday 17/12/2026 · 6:00–7:30 pm · Koolanga office',btn('Print','','printer')+btn('Send the agenda','','send')+btn('Start the minutes','minutes','pencil',true))
+  +steps(0)+'<div class="cols"><div>'
+  +topic(1,'Actions from the last meeting','1 still open. It fills itself.',st)
+  +topic(2,'Child safety','Concerns, near misses and anything to learn from them',st)
+  +topic(3,'Incidents and complaints since 17/11','Without names of children or families',st)
+  +topic(4,'Policies to review or just published','1.2 Sleep and rest is due 15/12/2026',st)
+  +topic(5,'Christmas closure and relief cover','Helen · 15 min')
+  +topic(6,'Water play over summer','Suggested by Priya Patel · 10 min')
+  +'<a class="btn"><i class="ti ti-plus"></i>Add a topic</a></div><div>'
+  +'<div class="card"><h3>Invited</h3>'+p('Helen Clark',pill('ok','Going'))+p('Sarah Jones',pill('ok','Going'))+p('Priya Patel',pill('mute','No answer'))+p('Kate Wilson',pill('bad','Can’t go'))+'<a class="lk">+ Invite</a><p class="muted" style="margin:10px 0 0">It is in their Calendar. They answer there.</p></div>'
+  +'<div class="card"><h3>Topics waiting for a meeting</h3>'+p('New fire blanket rule','<a class="lk">Add</a>')+p('Photos of children on phones','<a class="lk">Add</a>')+'<input class="in" style="margin-top:8px" placeholder="Something to talk about later…"></div>'
+  +'</div></div>';
+}
+function item(n,t,notes,extra){return '<div class="card item"><span class="num">'+n+'</span><div><div style="font-weight:500;margin-bottom:8px">'+t+'</div><textarea placeholder="Notes">'+notes+'</textarea>'+(extra||'')+'<div class="acts" style="margin-top:10px"><a class="btn sm" href="#record-meeting"><i class="ti ti-gavel"></i>Decision</a><a class="btn sm"><i class="ti ti-checkbox"></i>Action</a></div></div></div>'}
+function dec(t,why){return '<div class="dec"><i class="ti ti-gavel"></i><div><b style="font-weight:500">'+t+'</b><div class="muted">'+why+'</div></div></div>'}
+function act(t){return '<div class="act"><i class="ti ti-checkbox"></i><div>'+t+'</div></div>'}
+function minutes(){
+  function p(n,on,off){return '<div class="person"><span>'+n+'</span><span>'+pill(on?'ok':'mute','Present')+' '+pill(off?'warn':'mute','Apologies')+'</span></div>'}
+  return '<a class="back" href="#meetings">← Meetings</a>'
+  +head('November educator meeting','Tuesday 17/11/2026 · 6:00–7:30 pm · minutes taken by Helen Clark · saved by itself',btn('Print','','printer')+btn('Close and share','meetings','send',true))
+  +steps(1)+'<div class="cols"><div>'
+  +item(1,'Actions from the last meeting','All done except the first aid kits.')
+  +item(2,'Safe sleep','Two homes were writing only a tick. We looked at the new guide together.',dec('Sleep checks are written down with the time of each check','Why: the new safe sleep guide asks for it. Replaces “Sleep checks every 15 minutes” (2025).')+act('Add the time column to the sleep record · Helen · 01/12/2026'))
+  +item(3,'Water play over summer','',act('Each educator updates their water safety risk assessment · All educators · 15/12/2026'))
+  +'</div><div><div class="card"><h3>Who came</h3>'+p('Helen Clark',1,0)+p('Sarah Jones',1,0)+p('Priya Patel',1,0)+p('Kate Wilson',0,1)+'</div>'
+  +'<div class="card"><h3>When you close</h3><p class="muted" style="margin:0">Decisions go to the Decisions list. Actions go to each person’s To do and Calendar. Those invited can read the minutes from their Calendar. After that the minutes are locked; a later change is added underneath with its date.</p></div></div></div>';
+}
+
+// ---------- actions ----------
+function actions(){
+  function r(a,who,due,from,go){return '<tr class="cl" onclick="location.hash=\''+go+'\'"><td><span class="box"></span></td><td style="font-weight:500">'+a+'</td><td style="white-space:nowrap">'+who+'</td><td>'+due+'</td><td><a class="lk">'+from+'</a></td></tr>'}
+  return head('Meetings and Decisions','What someone said they would do',btn('New action','','plus',true))+tabs('a')
+  +'<div class="card tablecard"><table><tr><th></th>'+th('Action')+th('Who')+th('Due')+th('Comes from')+'</tr>'
+  +r('Replace the two first aid kits','Kate Wilson',pill('bad','Overdue 01/12/2026'),'Educator meeting 20/10','minutes')
+  +r('Update the water safety risk assessment','All educators (1 of 4 done)',pill('warn','15/12/2026'),'Educator meeting 17/11','minutes')
+  +r('Complete the safe sleep refresher','Sarah Jones',pill('warn','05/01/2027'),'D-26-013 (phone call)','decision')
+  +r('Check the Bathers Park car park again','Priya Patel','15/01/2027','D-26-012 (email)','decision')
+  +'</table></div>';
+}
+
+// ---------- educator ----------
+function educator(){
+  return head('Calendar','December 2026')+'<div class="card muted" style="height:420px">Month view (as today)</div>';
+}
+function eduwin(){
+  return '<div class="ov"><div class="win" style="width:560px"><div class="winbar">November educator meeting<a class="btn sm" href="#decisions">Close</a></div><div class="winbody">'
+  +'<p class="muted" style="margin:0 0 14px">Meetings · Tuesday 17/11/2026 · 6:00–7:30 pm · Koolanga office</p>'
+  +'<h3>What was decided</h3>'+dec('Sleep checks are written down with the time of each check','Why: the new safe sleep guide asks for it.')
+  +'<h3 style="margin-top:16px">For you to do</h3>'+act('Update your water safety risk assessment · by 15/12/2026')
+  +'</div><div class="winfoot"><span></span><a class="btn pri"><i class="ti ti-file-text"></i>Read the minutes</a></div></div></div>';
+}
+
+var VIEWS=[['decisions','Decisions'],['search','Search'],['record','By phone'],['email','By email'],['decision','One decision'],['meetings','Meetings'],['agenda','Agenda'],['minutes','Minutes'],['actions','Actions'],['educator','Educator']];
+function show(){
+  var h=location.hash.slice(1)||'decisions';
+  var page={decisions:decisions,search:function(){return decisions('sleep')},record:decisions,email:decisions,'record-meeting':minutes,decision:decision,meetings:meetings,agenda:agenda,minutes:minutes,actions:actions,educator:educator}[h]||decisions;
+  document.getElementById('side').innerHTML=side(h==='educator'?'educator':'coordinator');
+  document.getElementById('main').innerHTML=page();
+  document.getElementById('ov').innerHTML=h==='record'?record('phone'):h==='email'?record('email'):h==='record-meeting'?record('meeting'):h==='educator'?eduwin():'';
+  document.getElementById('views').innerHTML='<b>Views</b>'+VIEWS.map(function(v){return '<a href="#'+v[0]+'" class="'+(v[0]===h?'on':'')+'">'+v[1]+'</a>'}).join('');
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',show);show();
+</script>
+</body>
+</html>

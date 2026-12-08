@@ -18,6 +18,7 @@ export const FIELD_TYPES = [
   "files",
   "photos",
   "agree",
+  "rating",
   "info",
 ] as const;
 export type FieldType = (typeof FIELD_TYPES)[number];
@@ -38,6 +39,8 @@ export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
   photos: "Photos",
   // A sentence to tick (a declaration). Required = it must be ticked to save (Irene, 05/12/2026; docs/base-digital-devices.md).
   agree: "Tick to agree",
+  // Improving / Satisfactory / Outstanding: the self-assessment of the Growth Plan (Irene, 06/12/2026; docs/base-growth-plan.md).
+  rating: "Rating (Improving / Satisfactory / Outstanding)",
   info: "Text to read",
 };
 
@@ -52,6 +55,24 @@ export const hasOptions = (t: FieldType) => t === "choice" || t === "choices";
 export const canBeCondition = (t: FieldType) => t === "yes_no" || t === "choice" || t === "date";
 
 export type FieldOption = { key: string; label: string };
+
+/** The three answers of a "rating" question: fixed, the same in every service (the old Growth Plan used them for the 7 NQS areas). */
+export const RATING_OPTIONS: FieldOption[] = [
+  { key: "improving", label: "Improving" },
+  { key: "satisfactory", label: "Satisfactory" },
+  { key: "outstanding", label: "Outstanding" },
+];
+
+/** The 7 quality areas of the NQS: a question can be tagged with one (FieldDef.qa). */
+export const QUALITY_AREAS: FieldOption[] = [
+  { key: "QA1", label: "1 Educational program and practice" },
+  { key: "QA2", label: "2 Children's health and safety" },
+  { key: "QA3", label: "3 Physical environment" },
+  { key: "QA4", label: "4 Staffing arrangements" },
+  { key: "QA5", label: "5 Relationships with children" },
+  { key: "QA6", label: "6 Collaborative partnerships with families and communities" },
+  { key: "QA7", label: "7 Governance and leadership" },
+];
 
 /** Show a question only when another question has one answer ("yes"/"no" for Yes / No, an option key for a choice,
  *  an age for a date: lib/forms/dates.ts, AGE_CONDITIONS). */
@@ -77,6 +98,12 @@ export type FieldDef = {
   showIf?: ShowIf;
   /** Only dates: it expires (lib/forms/dates.ts). */
   expires?: Expiry;
+  /** Only a rating: the quality area it is about (QA1 to QA7). */
+  qa?: string;
+  /** Only a rating: an "Improving" answer is offered as a goal of the plan (docs/base-growth-plan.md, point 2). */
+  offerGoal?: boolean;
+  /** Only a text question: the person can take the answer into the plan as a goal ("In my plan"). */
+  inPlan?: boolean;
 };
 
 export type SectionDef = {

@@ -2,9 +2,11 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasEnvVars } from "../utils";
 
-// Pages that open without a session: the login and the rest of /auth (forgot password, links from emails).
+// Pages that open without a session: the login and the rest of /auth (forgot password, links from emails), and the page a
+// parent opens from the email of a Growth Plan round (/feedback/<code>; docs/base-growth-plan.md, point 5). That page is
+// safe without login because the code is long, random and for one answer, and it shows no child.
 function isPublicPath(pathname: string) {
-  return pathname.startsWith("/auth");
+  return pathname.startsWith("/auth") || pathname.startsWith("/feedback/");
 }
 
 export async function updateSession(request: NextRequest) {

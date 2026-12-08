@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Koolanga – Training and My Training (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);white-space:nowrap;cursor:pointer}
+.nv:hover{background:#F1F0EC}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv.newe{box-shadow:inset 0 0 0 1px #E9C46A;background:var(--hl)}
+.nv.on.newe{background:var(--accbg)}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--warnbg);color:var(--warn)}
+.nv .n.r{background:var(--badbg);color:var(--bad)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 32px;max-width:1240px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px;gap:20px}
+h1{font-size:24px;font-weight:500;margin:0;display:flex;align-items:center;gap:10px}
+.sub{color:var(--t2);margin:4px 0 0}
+.icons{display:flex;gap:18px;align-items:center;color:var(--t2);font-size:22px}
+.me{width:34px;height:34px;border-radius:50%;background:#EDECE7;font-size:13px;display:flex;align-items:center;justify-content:center;color:var(--t1)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.lb{font-size:13px;color:var(--t2);margin:22px 0 10px;display:flex;justify-content:space-between;align-items:center}
+.muted{color:var(--t3);font-size:13px}
+.link{color:var(--acc);font-size:13px;cursor:pointer;text-decoration:none}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.danger{color:var(--bad)}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.pl i{font-size:14px}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+.av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:500;flex:none}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:9px 12px;border-bottom:1px solid var(--line2);background:#FAFAF8}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr.cl{cursor:pointer}tr.cl:hover td{background:#FAFAF8}
+.tablecard{padding:0;overflow:hidden}
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+.tabs{display:flex;gap:2px;border-bottom:1px solid var(--line2);margin-bottom:18px}
+.tabs a{padding:9px 14px;color:var(--t2);text-decoration:none;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center}
+.tabs a.on{color:var(--t1);border-color:var(--t1);font-weight:500}
+.tabs .c{font-size:11px;background:var(--accbg);color:var(--acc);border-radius:9px;padding:1px 7px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;background:#fff;user-select:none}
+.chip.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.search{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px 7px 32px;width:220px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A8984' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 10px center no-repeat}
+.help{background:#FAFAF8;border-radius:8px;padding:9px 12px;font-size:12.5px;color:var(--t2);margin-top:14px;display:flex;gap:8px}
+.help i{font-size:16px;color:var(--t3)}
+.pp{display:flex;gap:10px;align-items:center}
+/* matrix */
+.mx td,.mx th{text-align:center;padding:9px 6px}
+.mx td:first-child,.mx th:first-child{text-align:left;padding-left:14px}
+.mx th{font-size:11.5px;line-height:1.3;vertical-align:bottom}
+.mi{font-size:18px}
+.mi.ok{color:#639922}.mi.warn{color:#EF9F27}.mi.bad{color:#E24B4A}.mi.acc{color:var(--acc)}.mi.no{color:#D6D4CC}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--t2);margin-top:12px}
+.legend span{display:inline-flex;gap:5px;align-items:center}
+/* windows */
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:none;align-items:flex-start;justify-content:center;padding:36px 20px;overflow:auto;z-index:5}
+.ov.show{display:flex}
+.win{background:#fff;border-radius:16px;width:640px;box-shadow:0 20px 60px rgba(0,0,0,.18);overflow:hidden}
+.win.wide{width:980px}
+.winbar{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid var(--line);background:#FAFAF8}
+.winbody{padding:20px 24px}
+.winfoot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);background:#FAFAF8;align-items:center}
+.fr{display:grid;grid-template-columns:190px 1fr;gap:14px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}
+.fr:last-child{border-bottom:0}
+.fr>span:first-child{color:var(--t2);padding-top:7px}
+.req:after{content:" *";color:var(--bad)}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:100%;background:#fff}
+.in[readonly]{background:#FAFAF8;color:var(--t2)}
+textarea.in{min-height:64px;resize:vertical}
+.radio{display:flex;gap:9px;align-items:flex-start;padding:7px 10px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
+.radio.on{border-color:var(--acc);background:#F5F9FE}
+.dot{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line2);flex:none;margin-top:1px}
+.radio.on .dot{border:5px solid var(--acc)}
+.box{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--line2);flex:none;display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.box.on{background:var(--t1);border-color:var(--t1);color:#fff}
+.drop{border:1.5px dashed var(--line2);border-radius:12px;padding:18px;text-align:center;color:var(--t2)}
+.file{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin-top:8px}
+.file i{font-size:22px;color:var(--bad)}
+.paper{background:#EFEEEA;border-radius:12px;height:100%;min-height:440px;display:flex;align-items:center;justify-content:center}
+.paper .pg{background:#fff;width:300px;height:390px;border-radius:4px;box-shadow:0 2px 10px rgba(0,0,0,.1);padding:26px 24px;font-size:10px;color:var(--t3)}
+.paper .ln{height:7px;background:#ECEBE6;border-radius:3px;margin:9px 0}
+.cols2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.todo .row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.todo .row:first-of-type{border-top:0}
+.todo .ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.todo .t{flex:1;min-width:0}
+.todo p{margin:0}
+.who{font-size:12px;color:var(--t3);margin:0 0 10px;display:flex;gap:8px;align-items:center}
+/* mockup view switcher */
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.08);display:flex;gap:4px;flex-wrap:wrap;max-width:620px;z-index:9;align-items:center}
+.views b{font-weight:500;color:var(--t3);margin-right:4px}
+.views a{color:var(--t2);text-decoration:none;padding:3px 8px;border-radius:6px}
+.views a.on{background:var(--accbg);color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="ov" id="ov"></div>
+<div class="views" id="views"></div>
+
+<script>
+// Proposal of 08/12/2026 (docs/base-training.md). "Today" is Tuesday 08/12/2026. Same pieces as Documents.
+function nav(i,l,on,n){return '<div class="nv'+(on?' on':'')+'"><i class="ti ti-'+i+'"></i>'+l+(n?'<span class="n">'+n+'</span>':'')+'</div>'}
+function brand(){return '<div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>'}
+function adminSide(){return brand()+nav('home','Home')+nav('calendar','Calendar')+'<div class="sec">People</div>'+nav('plant','Growth Plans')+nav('school','Training',true,2)+nav('book','Courses')}
+function educatorSide(){return brand()+nav('home','Home')+nav('calendar','Calendar')+'<div class="sec">People</div>'+nav('plant','Growth Plan')+nav('school','My Training',true,2)+nav('book','Courses')}
+function head(title,sub,me){return '<div class="top"><div><h1>'+title+'</h1><p class="sub">'+sub+'</p></div><div class="icons"><i class="ti ti-bell"></i><div class="me">'+me+'</div></div></div>'}
+function pill(t,x,ic){return '<span class="pl p-'+t+'">'+(ic?'<i class="ti ti-'+ic+'"></i>':'')+x+'</span>'}
+var ours='<span class="muted"><i class="ti ti-book"></i> Our course</span>',outside='<span class="muted"><i class="ti ti-file-certificate"></i> Certificate</span>';
+function table(head,rows,click){return '<div class="card tablecard"><table><tr>'+head.map(function(h){return '<th>'+h+(h?' <i class="ti ti-filter" style="opacity:.45"></i>':'')+'</th>'}).join('')+'</tr>'+rows.map(function(r){return '<tr'+(click?' class="cl" onclick="location.hash=\''+click+'\'"':'')+'>'+r.map(function(c,i){return '<td'+(i===r.length-1?' style="text-align:right;white-space:nowrap"':'')+'>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</table></div>'}
+function b(t,href,pri){return '<a class="btn sm'+(pri?' pri':'')+'" href="'+(href||'#my')+'">'+t+'</a>'}
+var must=pill('warn','Compulsory','alert-circle'),opt='<span class="muted">Optional</span>';
+
+function viewMy(){
+  side.innerHTML=educatorSide();
+  var h=head('My Training','All the training you have done, here or anywhere else.','SJ');
+  h+='<div class="bar"><input class="search" placeholder="Search in every column"><span style="margin-left:auto"></span><a class="btn pri" href="#upload"><i class="ti ti-plus"></i> Add training</a></div>';
+  h+=table(['Training','Type','Status','Done on','Valid until','How',''],[
+    ['<b style="font-weight:500">Child protection</b>',must,pill('bad','Missing'),'—','—','—',b('Start course','#my',true)+' '+b('Upload certificate','#upload')],
+    ['<b style="font-weight:500">First aid (HLTAID012)</b>',must,pill('warn','Renew soon'),'20/01/2024','20/01/2027',outside,b('Upload the new one','#upload')],
+    ['<b style="font-weight:500">Active supervision</b>',must,pill('ok','Valid'),'14/03/2026','14/03/2028',outside,b('View')],
+    ['<b style="font-weight:500">Safe sleep</b>',must,pill('ok','Valid'),'02/12/2026','02/12/2027',ours,b('Certificate')],
+    ['<b style="font-weight:500">Partnering with families</b>',opt,pill('ok','Completed'),'30/11/2026','—',ours,b('Certificate')],
+    ['<b style="font-weight:500">Reflective practice workshop</b>',opt,pill('acc','To check','hourglass'),'05/09/2026','—',outside,b('View')]
+  ]);
+  h+='<div class="help"><i class="ti ti-info-circle"></i><span>Active supervision was done before joining: Sarah uploaded the certificate, so our course is not asked until 60 days before 14/03/2028.</span></div>';
+  main.innerHTML=h;
+}
+function uploadWin(){
+  return '<div class="win"><div class="winbar"><span style="font-weight:500">Add training</span><a class="btn sm" href="#my"><i class="ti ti-x"></i></a></div><div class="winbody">'
+  +'<div class="fr"><span class="req">Training</span><div><select class="in"><option>Active supervision</option><option>First aid (HLTAID012)</option><option>Child protection</option><option>Something else (write its name)</option></select></div></div>'
+  +'<div class="fr"><span class="req">Certificate</span><div class="drop"><i class="ti ti-upload" style="font-size:22px"></i><div>Drop a photo or a PDF here</div></div></div>'
+  +'<div class="fr"><span class="req">Done on</span><input class="in" value="14/03/2026" style="width:150px"></div>'
+  +'<div class="fr"><span class="req">Valid until</span><input class="in" value="14/03/2028" style="width:150px"></div>'
+  +'<div class="fr"><span>Provider</span><input class="in" placeholder="Optional"></div>'
+  +'<div class="help"><i class="ti ti-info-circle"></i>Koolanga checks it. Meanwhile it counts: our course is not asked of you.</div>'
+  +'</div><div class="winfoot"><a class="btn" href="#my">Cancel</a><a class="btn pri" href="#my">Send</a></div></div>';
+}
+
+function tabs(on){return '<div class="tabs">'+[['check','To check',2],['people','By person'],['all','All training'],['what','What we ask for']].map(function(x){return '<a href="#'+x[0]+'"'+(x[0]===on?' class="on"':'')+'>'+x[1]+(x[2]?'<span class="c">'+x[2]+'</span>':'')+'</a>'}).join('')+'</div>'}
+function teamTop(tab){side.innerHTML=adminSide();return head('Training','What your team has done and what is still missing.','HC')+tabs(tab)}
+function viewCheck(){
+  main.innerHTML=teamTop('check')+table(['Person','Training','Uploaded','Valid until',''],[
+    ['Sarah Jones','Reflective practice workshop','Today','—',b('Check','#check')],
+    ['Priya Patel','First aid (HLTAID012)','Yesterday','07/12/2029',b('Check','#check')]
+  ])+'<div class="help"><i class="ti ti-info-circle"></i>The same window as Documents: the file on the left, the dates on the right, Confirm or Send back.</div>';
+}
+function viewPeople(){
+  var I={o:'<i class="ti ti-circle-check-filled mi ok" title="Valid"></i>',w:'<i class="ti ti-clock-filled mi warn" title="Renew soon"></i>',b:'<i class="ti ti-alert-circle-filled mi bad" title="Missing or expired"></i>',a:'<i class="ti ti-hourglass mi acc" title="To check"></i>','-':'<i class="ti ti-minus mi no" title="Not asked"></i>'};
+  var rows=[['Sarah Jones','o','w','b','o'],['Priya Patel','o','a','o','o'],['Kate Wilson','b','o','o','w'],['Anna Lee (coordinator)','-','o','o','-']];
+  var h=teamTop('people')+'<div class="card tablecard mx"><table><tr><th>Person</th><th>Active supervision</th><th>First aid</th><th>Child protection</th><th>Safe sleep</th></tr>';
+  rows.forEach(function(r){h+='<tr class="cl"><td>'+r[0]+'</td>'+r.slice(1).map(function(x){return '<td>'+I[x]+'</td>'}).join('')+'</tr>'});
+  h+='</table></div><div class="legend"><span>'+I.o+'Valid</span><span>'+I.w+'Renew soon</span><span>'+I.b+'Missing or expired</span><span>'+I.a+'To check</span></div>';
+  h+='<div class="help"><i class="ti ti-info-circle"></i>When a service joins: press a red icon and upload the certificate she already has. It counts as checked.</div>';
+  main.innerHTML=h;
+}
+function viewAll(){
+  main.innerHTML=teamTop('all')+'<div class="bar"><input class="search" placeholder="Search in every column"><span style="margin-left:auto"></span><a class="btn pri" href="#all"><i class="ti ti-plus"></i> Assign a course</a></div>'
+  +table(['Person','Training','Type','Status','Done on','Valid until','How',''],[
+    ['Sarah Jones','Child protection','Compulsory (role)',pill('bad','Missing'),'—','—','—',b('Upload certificate','#all')],
+    ['Sarah Jones','Active supervision','Compulsory (role)',pill('ok','Valid'),'14/03/2026','14/03/2028',outside,b('View','#all')],
+    ['Kate Wilson','Safe sleep','Compulsory (role, assigned)',pill('acc','In progress'),'—','—',ours,b('Remove assignment','#all')],
+    ['Priya Patel','Partnering with families','Optional',pill('ok','Completed'),'12/11/2026','—',ours,b('Certificate','#all')]
+  ])+'<div class="help"><i class="ti ti-info-circle"></i>This is today\'s Team progress, with the certificates from outside added.</div>';
+}
+function viewWhat(){
+  main.innerHTML=teamTop('what')+'<div class="bar"><span class="muted">4 trainings</span><span style="margin-left:auto"></span><a class="btn pri" href="#ask"><i class="ti ti-plus"></i> Ask for a training</a></div>'
+  +table(['Training','Required for','Our course','Certificate from outside','Valid for',''],[
+    ['Active supervision','Educators','Active supervision','Accepted','2 years',b('Edit','#ask')],
+    ['First aid (HLTAID012)','Educators, Coordinators','—','Accepted','3 years',b('Edit','#ask')],
+    ['Child protection','Educators, Coordinators','Child protection','Accepted','1 year',b('Edit','#ask')],
+    ['Safe sleep','Educators','Safe sleep','Not accepted','1 year',b('Edit','#ask')]
+  ],'#ask');
+}
+function askWin(){
+  function role(n,v){return '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span>'+n+'</span><div class="chips">'+['Not asked','Required','Optional'].map(function(x){return '<span class="chip'+(x===v?' on':'')+'">'+x+'</span>'}).join('')+'</div></div>'}
+  return '<div class="win"><div class="winbar"><span style="font-weight:500">Ask for a training</span><a class="btn sm" href="#what"><i class="ti ti-x"></i></a></div><div class="winbody">'
+  +'<div class="fr"><span class="req">Name</span><input class="in" value="Active supervision"></div>'
+  +'<div class="fr"><span>Our course</span><div><select class="in"><option>Active supervision</option><option>None: only a certificate</option></select><div class="muted" style="margin-top:6px">Completing it counts. It is assigned again by itself.</div></div></div>'
+  +'<div class="fr"><span>From outside</span><div style="display:flex;gap:8px;padding-top:6px"><span class="box on"><i class="ti ti-check"></i></span>Also accept a certificate from outside</div></div>'
+  +'<div class="fr"><span>Who does it</span><div>'+role('Educator','Required')+role('Coordinator','Not asked')+role('Assistant','Optional')+'</div></div>'
+  +'<div class="fr"><span>Valid for</span><div style="display:flex;gap:8px"><input class="in" value="2" style="width:70px"><select class="in" style="width:120px"><option>years</option><option>months</option></select></div></div>'
+  +'<div class="fr"><span>Ask again</span><div style="display:flex;gap:8px;align-items:center"><input class="in" value="60" style="width:70px"><span class="muted">days before it expires</span></div></div>'
+  +'</div><div class="winfoot"><a class="btn" href="#what">Cancel</a><a class="btn pri" href="#what">Save</a></div></div>';
+}
+
+var VIEWS={my:['My Training',viewMy],upload:['Add training',viewMy],check:['To check',viewCheck],people:['By person',viewPeople],all:['All training',viewAll],what:['What we ask for',viewWhat],ask:['Ask for a training',viewWhat]};
+var WINS={upload:uploadWin,ask:askWin};
+var side=document.getElementById('side'),main=document.getElementById('main'),ov=document.getElementById('ov');
+function draw(){
+  var k=(location.hash||'#my').slice(1);if(!VIEWS[k])k='my';
+  VIEWS[k][1]();
+  if(WINS[k]){ov.innerHTML=WINS[k]();ov.classList.add('show')}else{ov.classList.remove('show');ov.innerHTML=''}
+  document.getElementById('views').innerHTML='<b>Mockup views</b>'+Object.keys(VIEWS).map(function(v){return '<a href="#'+v+'"'+(v===k?' class="on"':'')+'>'+VIEWS[v][0]+'</a>'}).join('');
+  window.scrollTo(0,0);
+}
+draw();window.onhashchange=draw;
+</script>
+</body>
+</html>

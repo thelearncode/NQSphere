@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useImperativeHandle, useState } from "react";
 import { Camera, FileText, Paperclip, Pencil, Printer, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,7 @@ import { AddressFields, emptyAddress, type AddressValue } from "@/components/add
 import { FormError, Notice, textareaClass } from "@/components/app-shell/form-parts";
 import { useAction } from "@/components/app-shell/use-action";
 import { cn } from "@/lib/utils";
+import { fail, type ActionResult } from "@/lib/action-result";
 import { formatDate, type DateFormat } from "@/lib/date-format";
 import { createClient } from "@/lib/supabase/client";
 import { createRecord, saveAnswers } from "@/lib/forms/answer-actions";
@@ -28,6 +29,7 @@ import {
   type FileAnswer,
   type FormContent,
   type FormContext,
+  RATING_OPTIONS,
 } from "@/lib/forms/types";
 
 // THE sheet of every form (docs/base-formularios.md): it draws any design, to read or to fill in. Used by every master
@@ -35,6 +37,15 @@ import {
 // (lib/forms/answer-actions.ts): this screen only helps.
 
 type Draft = Record<string, unknown>;
+
+/** What the screen around a sheet can ask of it. */
+export type SheetHandle = {
+  /**
+   * Saves what is being written, so one click can save and sign (the closing review of a Growth Plan; Irene, 08/12/2026:
+   * "que guarde"). null = the sheet is not being written: nothing to save.
+   */
+  saveIfEditing: () => Promise<ActionResult | null>;
+};
 
 export type FormSheetProps = {
   kindKey: string;
@@ -49,6 +60,10 @@ export type FormSheetProps = {
   ctx: FormContext;
   serviceId: string;
   canEdit: boolean;
+  /** Written by two people: only these sections open to write; the rest are read. Missing = all of them. */
+  editSections?: string[];
+  /** Next to the title of a section that is the other person's, while writing. */
+  lockedNote?: string;
   dateFormat: DateFormat;
   timeZone: string;
   /** The designer: fill it in to try it, nothing is saved or uploaded. */
@@ -67,10 +82,23 @@ export type FormSheetProps = {
   noPrint?: boolean;
   /** The Save button (lists with approval: "Save and send for approval" or "Save and approve"). */
   saveLabel?: string;
+  /** A line next to the Save button. */
+  saveNote?: string;
   /** Above the sheet: the approval strip of a list with approval (components/forms/record-approval.tsx). */
   top?: React.ReactNode;
   /** A new record of a list (an animal...): Save creates it for this person. */
   createFor?: string;
+  /**
+   * Something under the answer of a question, when the sheet is read (not edited): the Growth Plan puts "Add to my plan"
+   * under an answer (question key -> what to show).
+   */
+  extras?: Record<string, React.ReactNode>;
+  /**
+   * Ratings to compare with, read only: the rating questions are then drawn as a table, "At the start" next to "Now" (the
+   * closing review of a Growth Plan; Irene, 08/12/2026: "una columna no modificable… y una columna para poner lo nuevo").
+   */
+  compare?: Answers;
+  handle?: React.Ref<SheetHandle>;
   /** After a save that worked (a window closes). */
   onSaved?: (message: string) => void;
   /** Cancel while editing (a window of a new record closes). */
@@ -98,7 +126,23 @@ export function FormSheet(props: FormSheetProps) {
     .map((s) => ({ ...s, fields: s.fields.filter((f) => shown.has(f.key)) }))
     .filter((s) => s.fields.length > 0);
 
+  // Written by two: Save goes at the end of the part of who writes, not under the other one's (Irene, 08/12/2026: "el save
+  // está en la parte del coordinador… es confuso"). Otherwise, at the bottom of the sheet.
+  const saveAfter = props.editSections
+    ? sections.reduce((last, s, i) => (props.editSections!.includes(s.key) ? i : last), -1)
+    : -1;
+
   const set = (key: string, value: unknown) => setDraft((d) => ({ ...d, [key]: value }));
+
+  useImperativeHandle(props.handle, () => ({
+    async saveIfEditing() {
+      if (!editing || !props.recordId) return null;
+      if (uploading > 0) return fail("Wait for the files to finish uploading.");
+      const result = await saveAnswers(props.kindKey, props.recordId, draft);
+      if (result.error === undefined) setEditing(false);
+      return result;
+    },
+  }));
 
   function save() {
     if (preview) {
@@ -137,6 +181,7 @@ export function FormSheet(props: FormSheetProps) {
         ctx,
         dateFormat: props.dateFormat,
         timeZone: props.timeZone,
+        compare: props.compare,
       }),
     );
   }
@@ -183,6 +228,22 @@ export function FormSheet(props: FormSheetProps) {
     if (added.length) setDraft((d) => ({ ...d, [field.key]: [...current, ...added] }));
   }
 
+  const buttons = editing && (
+    <div className="space-y-3 border-t border-nq-line px-6 py-4">
+      <FormError message={error} />
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {uploading > 0 && <span className="mr-auto text-xs text-nq-ink3">Uploading...</span>}
+        {props.saveNote && <span className="text-xs text-nq-ink3">{props.saveNote}</span>}
+        <Button type="button" variant="outline" disabled={pending} onClick={cancel}>
+          Cancel
+        </Button>
+        <Button type="button" disabled={pending || uploading > 0} onClick={save}>
+          {pending ? "Saving..." : (props.saveLabel ?? "Save")}
+        </Button>
+      </div>
+    </div>
+  );
+
   return (
     <div>
       <Notice message={notice} onClose={() => setNotice(null)} />
@@ -211,14 +272,30 @@ export function FormSheet(props: FormSheetProps) {
         {sections.length === 0 && <p className="px-6 py-5 text-sm text-nq-ink3">This form has no questions for this person.</p>}
 
         {sections.map((section, index) => {
+          const writes = !props.editSections || props.editSections.includes(section.key);
+          const compared = props.compare ? section.fields.filter((f) => f.type === "rating") : [];
           return (
             <section key={section.key} className="break-inside-avoid-page">
               <h3 className="bg-nq-page px-6 py-2 text-[13px] font-medium text-nq-ink2">
                 {index + 1}. {section.title}
+                {editing && !writes && props.lockedNote && (
+                  <span className="font-normal text-nq-ink3"> · {props.lockedNote}</span>
+                )}
               </h3>
               <div className="grid gap-x-6 gap-y-4 px-6 py-4 sm:grid-cols-2">
                 {section.fields.map((field) =>
-                  editing ? (
+                  compared.includes(field) ? (
+                    // One table for all the ratings of the section, where the first one is.
+                    field === compared[0] ? (
+                      <RatingTable
+                        key={field.key}
+                        fields={compared}
+                        before={props.compare!}
+                        values={(editing && writes ? draft : answers) as Draft}
+                        onChange={editing && writes ? set : undefined}
+                      />
+                    ) : null
+                  ) : editing && writes ? (
                     <FieldInput
                       key={field.key}
                       field={field}
@@ -236,28 +313,17 @@ export function FormSheet(props: FormSheetProps) {
                       links={links}
                       dateFormat={props.dateFormat}
                       timeZone={props.timeZone}
+                      extra={props.extras?.[field.key]}
                     />
                   ),
                 )}
               </div>
+              {index === saveAfter && buttons}
             </section>
           );
         })}
 
-        {editing && (
-          <div className="space-y-3 border-t border-nq-line px-6 py-4">
-            <FormError message={error} />
-            <div className="flex items-center justify-end gap-2">
-              {uploading > 0 && <span className="mr-auto text-xs text-nq-ink3">Uploading...</span>}
-              <Button type="button" variant="outline" disabled={pending} onClick={cancel}>
-                Cancel
-              </Button>
-              <Button type="button" disabled={pending || uploading > 0} onClick={save}>
-                {pending ? "Saving..." : (props.saveLabel ?? "Save")}
-              </Button>
-            </div>
-          </div>
-        )}
+        {saveAfter === -1 && buttons}
       </div>
     </div>
   );
@@ -283,12 +349,14 @@ function FieldView({
   links,
   dateFormat,
   timeZone,
+  extra,
 }: {
   field: FieldDef;
   value: AnswerValue | undefined;
   links: Record<string, string>;
   dateFormat: DateFormat;
   timeZone: string;
+  extra?: React.ReactNode;
 }) {
   if (field.type === "info") {
     return <p className="whitespace-pre-line text-[13px] text-nq-ink2 sm:col-span-2">{field.label}</p>;
@@ -354,6 +422,7 @@ function FieldView({
     <div className={cn("min-w-0", wide(field) && "sm:col-span-2")}>
       <Label field={field} />
       <div className={cn("mt-1 break-words", field.type === "long_text" && "whitespace-pre-line")}>{shown}</div>
+      {extra}
     </div>
   );
 }
@@ -363,6 +432,88 @@ const pillClass = (on: boolean) =>
     "rounded-full border px-3 py-1 text-[13px] transition-colors",
     on ? "border-nq-acc bg-nq-accbg text-nq-acc" : "border-nq-line bg-white text-nq-ink2 hover:bg-nq-hover",
   );
+
+/** Pills to choose one. */
+function OnePills({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: readonly { key: string; label: string }[];
+  value: unknown;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={label}>
+      {options.map((o) => (
+        <button
+          key={o.key}
+          type="button"
+          role="radio"
+          aria-checked={value === o.key}
+          className={pillClass(value === o.key)}
+          // Click again to leave it unanswered.
+          onClick={() => onChange(value === o.key ? "" : o.key)}
+        >
+          {o.label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** Ratings against how they were before: what was is only read; what is now is read or chosen. */
+function RatingTable({
+  fields,
+  before,
+  values,
+  onChange,
+}: {
+  fields: FieldDef[];
+  before: Answers;
+  values: Draft;
+  onChange?: (key: string, value: string) => void;
+}) {
+  const named = (value: unknown) => RATING_OPTIONS.find((o) => o.key === value)?.label;
+  return (
+    <div className="overflow-x-auto sm:col-span-2">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="border-b border-nq-line text-left text-[13px] text-nq-ink3">
+            <th className="py-1.5 pr-3 font-normal">Area</th>
+            <th className="w-48 bg-nq-page px-3 py-1.5 font-normal">At the start of the plan</th>
+            <th className="w-[22rem] px-3 py-1.5 font-normal">Now</th>
+          </tr>
+        </thead>
+        <tbody>
+          {fields.map((field) => (
+            <tr key={field.key} className="border-b border-nq-line last:border-0">
+              <th scope="row" className="py-2 pr-3 text-left font-normal">
+                {field.label}
+                {field.required && onChange && <span className="text-nq-bad"> *</span>}
+              </th>
+              <td className="bg-nq-page px-3 py-2 text-nq-ink2">{named(before[field.key]) ?? "Not rated"}</td>
+              <td className="px-3 py-2">
+                {onChange ? (
+                  <OnePills
+                    label={field.label}
+                    options={RATING_OPTIONS}
+                    value={values[field.key]}
+                    onChange={(v) => onChange(field.key, v)}
+                  />
+                ) : (
+                  (named(values[field.key]) ?? <span className="text-nq-ink3">—</span>)
+                )}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
 
 function FieldInput({
   field,
@@ -408,25 +559,11 @@ function FieldInput({
       control = <textarea id={id} value={text} onChange={(e) => onChange(e.target.value)} className={textareaClass} />;
       break;
     case "yes_no":
+    case "rating":
     case "choice": {
-      const options = field.type === "yes_no" ? [{ key: "yes", label: "Yes" }, { key: "no", label: "No" }] : field.options ?? [];
-      control = (
-        <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={field.label}>
-          {options.map((o) => (
-            <button
-              key={o.key}
-              type="button"
-              role="radio"
-              aria-checked={value === o.key}
-              className={pillClass(value === o.key)}
-              // Click again to leave it unanswered.
-              onClick={() => onChange(value === o.key ? "" : o.key)}
-            >
-              {o.label}
-            </button>
-          ))}
-        </div>
-      );
+      const options =
+        field.type === "yes_no" ? [{ key: "yes", label: "Yes" }, { key: "no", label: "No" }] : field.type === "rating" ? RATING_OPTIONS : field.options ?? [];
+      control = <OnePills label={field.label} options={options} value={value} onChange={onChange} />;
       break;
     }
     case "choices": {
@@ -549,7 +686,7 @@ function FieldInput({
 
   return (
     <div className={cn("min-w-0 space-y-1.5", wide(field) && "sm:col-span-2")}>
-      <Label field={field} htmlFor={field.type === "yes_no" || field.type === "choice" || field.type === "choices" ? undefined : id} />
+      <Label field={field} htmlFor={field.type === "yes_no" || field.type === "rating" || field.type === "choice" || field.type === "choices" ? undefined : id} />
       {control}
       {field.help && <p className="text-xs text-nq-ink3">{field.help}</p>}
       {field.expires?.after && <p className="text-xs text-nq-ink3">Expires {expiryAfterText(field.expires)} after this date.</p>}

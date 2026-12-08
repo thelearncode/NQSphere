@@ -18,6 +18,7 @@ import {
   FIELD_TYPE_LABELS,
   canBeCondition,
   hasOptions,
+  QUALITY_AREAS,
   type FieldDef,
   type FieldType,
   type FormContent,
@@ -49,6 +50,7 @@ export function FormDesigner({
   dateFormat,
   timeZone,
   intro,
+  fieldTypes,
 }: {
   id: string;
   /** The draft if there is one, else what is published. */
@@ -70,6 +72,8 @@ export function FormDesigner({
   dateFormat: DateFormat;
   timeZone: string;
   intro: string;
+  /** The types the kind offers, when not all (Family feedback). A question that already has another type keeps it. */
+  fieldTypes?: FieldType[];
 }) {
   const [content, setContent] = useState<FormContent>(() => clone(initial));
   const [saved, setSaved] = useState(() => JSON.stringify(initial));
@@ -167,6 +171,11 @@ export function FormDesigner({
       }
       if (!hasOptions(type)) delete f.options;
       if (type !== "date") delete f.expires;
+      if (type !== "rating") {
+        delete f.qa;
+        delete f.offerGoal;
+      }
+      if (type !== "short_text" && type !== "long_text") delete f.inPlan;
       if (type === "info") {
         delete f.required;
         delete f.inList;
@@ -436,7 +445,7 @@ export function FormDesigner({
                   onChange={(e) => setType(e.target.value as FieldType)}
                   className={selectClass}
                 >
-                  {FIELD_TYPES.map((t) => (
+                  {FIELD_TYPES.filter((t) => !fieldTypes || fieldTypes.includes(t) || t === field.type).map((t) => (
                     <option key={t} value={t}>
                       {FIELD_TYPE_LABELS[t]}
                     </option>
@@ -460,6 +469,38 @@ export function FormDesigner({
                     onChange={(v) => changeField((f) => (v ? (f.inList = true) : delete f.inList))}
                   />
                 </>
+              )}
+              {field.type === "rating" && (
+                // Growth Plan (docs/base-growth-plan.md, point 2): the area, and "Improving" offers a goal.
+                <>
+                  <Row label="Quality area" htmlFor="d-qa">
+                    <select
+                      id="d-qa"
+                      value={field.qa ?? ""}
+                      onChange={(e) => changeField((f) => (e.target.value ? (f.qa = e.target.value) : delete f.qa))}
+                      className={selectClass}
+                    >
+                      <option value="">None</option>
+                      {QUALITY_AREAS.map((a) => (
+                        <option key={a.key} value={a.key}>
+                          {a.label}
+                        </option>
+                      ))}
+                    </select>
+                  </Row>
+                  <Toggle
+                    label="Offer a goal when the answer is Improving"
+                    on={Boolean(field.offerGoal)}
+                    onChange={(v) => changeField((f) => (v ? (f.offerGoal = true) : delete f.offerGoal))}
+                  />
+                </>
+              )}
+              {(field.type === "short_text" || field.type === "long_text") && (
+                <Toggle
+                  label="Let the person take the answer into their plan (In my plan)"
+                  on={Boolean(field.inPlan)}
+                  onChange={(v) => changeField((f) => (v ? (f.inPlan = true) : delete f.inPlan))}
+                />
               )}
               {field.type === "date" && (
                 // docs/base-transport.md point 4 (Irene, 05/12/2026): the list, the sheet, the paper and To do warn.

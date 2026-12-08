@@ -42,6 +42,8 @@ export function DocumentWindow({
   const doc = item?.doc;
   const exp = doc?.expiresOn ?? null;
   const days = exp ? daysBetween(dates.today, exp) : null;
+  const training = item?.rule.area === "training";
+  const warnDays = item?.rule.warnDays ?? 30;
   const status = !doc
     ? ""
     : item?.waiting
@@ -49,7 +51,7 @@ export function DocumentWindow({
       : exp && days !== null && days < 0
         ? `Expired ${fmt(exp)}`
         : exp && days !== null
-          ? `Valid until ${fmt(exp)}${days <= 30 ? ` · ${days === 0 ? "expires today" : `expires in ${days} day${days === 1 ? "" : "s"}`}` : ""}`
+          ? `Valid until ${fmt(exp)}${days <= warnDays ? ` · ${days === 0 ? "expires today" : `expires in ${days} day${days === 1 ? "" : "s"}`}` : ""}`
           : "Valid";
 
   return (
@@ -60,7 +62,11 @@ export function DocumentWindow({
           <div className="space-y-4">
             <div>
               <p className="text-[15px] font-medium">{status}</p>
-              {item.rule.typeId && <p className="text-xs text-nq-ink3">Expiry: {expiryText(item.rule)}</p>}
+              {item.rule.typeId && (
+                <p className="text-xs text-nq-ink3">
+                  {training ? "Valid for" : "Expiry"}: {expiryText(item.rule, item.rule.area)}
+                </p>
+              )}
             </div>
             <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-[13px]">
               {doc.number && (
@@ -69,10 +75,16 @@ export function DocumentWindow({
                   <dd>{doc.number}</dd>
                 </>
               )}
-              <dt className="text-nq-ink2">Issued on</dt>
+              <dt className="text-nq-ink2">{training ? "Done on" : "Issued on"}</dt>
               <dd>{doc.issuedOn ? fmt(doc.issuedOn) : "—"}</dd>
-              <dt className="text-nq-ink2">Expires on</dt>
+              <dt className="text-nq-ink2">{training ? "Valid until" : "Expires on"}</dt>
               <dd>{exp ? fmt(exp) : "—"}</dd>
+              {doc.provider && (
+                <>
+                  <dt className="text-nq-ink2">Provider</dt>
+                  <dd>{doc.provider}</dd>
+                </>
+              )}
               <dt className="text-nq-ink2">Uploaded</dt>
               <dd>
                 {doc.uploadedByName || "—"} · {formatDateTime(doc.createdAt, dates.dateFormat, dates.timeZone)}
@@ -97,7 +109,7 @@ export function DocumentWindow({
               )}
               {onUpload && (
                 <Button type="button" onClick={() => onUpload(item)}>
-                  {days !== null && days <= 30 ? "Upload the new one" : "Replace"}
+                  {days !== null && days <= warnDays ? "Upload the new one" : "Replace"}
                 </Button>
               )}
             </div>

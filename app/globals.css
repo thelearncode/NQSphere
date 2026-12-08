@@ -35,6 +35,22 @@
   }
 }
 
+/* The blocks of a lesson come in softly as the learner scrolls (components/courses/course-player.tsx). Only where the
+   browser can do it by itself, and never for someone who asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .nq-reveal {
+      animation: nq-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0px entry 90px;
+    }
+  }
+}
+@keyframes nq-reveal {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
 /* The editor of a text with format (components/rich-text/rich-text-editor.tsx): lists, pictures and links look like
    the text once published (rich-text-view.tsx). */
 @layer components {
@@ -45,4 +61,31 @@
   .nq-rich a { color: #185FA5; text-decoration: underline; text-underline-offset: 2px; }
   .nq-rich img { display: block; max-width: 100%; max-height: 360px; border-radius: 8px; margin: 0.5rem 0; }
   .nq-rich img.ProseMirror-selectednode { outline: 2px solid #185FA5; }
+
+  /* Tables of a document (Policies). */
+  .nq-table, .nq-rich table { width: 100%; border-collapse: collapse; }
+  .nq-table td, .nq-table th, .nq-rich td, .nq-rich th { border: 1px solid #D6D4CC; padding: 5px 8px; text-align: left; vertical-align: top; }
+  .nq-table th, .nq-rich th { background: #FAFAF8; font-weight: 600; }
+  .nq-rich h3 { font-weight: 600; }
+  .nq-rich .selectedCell { background: #E6F1FB; }
+
+  /* The numbering of a policy, as in the manuals: 1.0, 1.1, a), i) (docs/base-policies.md). The same in the editor and on
+     the page. A list that goes on after a paragraph says so with --nq-start. Lists of letters and of roman numbers
+     keep theirs. Inside tables the numbering is the plain one. */
+  .nq-clauses > ol { list-style: none; padding-left: 0; counter-reset: nqa var(--nq-start, 0); }
+  .nq-clauses > ol > li { counter-increment: nqa; position: relative; padding-left: 2.75rem; }
+  .nq-clauses > ol > li::before { content: counter(nqa) ".0"; position: absolute; left: 0; }
+  .nq-clauses > ol > li > ol { list-style: none; padding-left: 0; counter-reset: nqb var(--nq-start, 0); }
+  .nq-clauses > ol > li > ol > li { counter-increment: nqb; position: relative; padding-left: 2.75rem; margin-left: -2.75rem; }
+  .nq-clauses > ol > li > ol > li::before { content: counter(nqa) "." counter(nqb); position: absolute; left: 0; }
+  .nq-clauses > ol > li > ol > li > ol { list-style: none; padding-left: 0; counter-reset: nqc var(--nq-start, 0); }
+  .nq-clauses > ol > li > ol > li > ol > li { counter-increment: nqc; position: relative; padding-left: 1.75rem; }
+  .nq-clauses > ol > li > ol > li > ol > li::before { content: counter(nqc, lower-alpha) ")"; position: absolute; left: 0; }
+  .nq-clauses > ol > li > ol > li > ol > li > ol { list-style: lower-roman; }
+  .nq-clauses > ol[type="a"] > li::before { content: counter(nqa, lower-alpha) ")"; }
+  .nq-clauses > ol[type="i"] > li::before { content: counter(nqa, lower-roman) ")"; }
+  .nq-clauses > ol > li > ol[type="a"] > li::before { content: counter(nqb, lower-alpha) ")"; }
+  .nq-clauses > ol > li > ol[type="i"] > li::before { content: counter(nqb, lower-roman) ")"; }
+  .nq-clauses > ol > li > ol > li > ol[type="i"] > li::before { content: counter(nqc, lower-roman) ")"; }
+  .nq-clauses td ol { list-style: decimal; }
 }

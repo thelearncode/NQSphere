@@ -75,6 +75,10 @@ export const MENU: Menu = {
         entry("platform-forms", "Forms", "/platform/forms", "clipboard-list", AUTH.PLATFORM_FORMS_MANAGE),
         // The NQSphere list of documents, that each service copies to start (Irene, 05/12/2026).
         entry("platform-documents", "Documents", "/platform/documents", "file-badge", AUTH.PLATFORM_DOCUMENTS_MANAGE),
+        // The courses NQSphere makes (docs/base-cursos.md; same list and editor as a service's).
+        entry("platform-courses", "Courses", "/platform/courses", "book-open", AUTH.PLATFORM_COURSES_MANAGE),
+        // What services buy (today, courses) is invoiced here (Irene, 08/12/2026).
+        entry("platform-invoices", "Invoices", "/platform/invoices", "file-text", AUTH.PLATFORM_BILLING_MANAGE),
       ],
     },
     // My Workspace (the shortcuts each person pins, docs/base-menu-basico.md) comes when the shortcuts are built.

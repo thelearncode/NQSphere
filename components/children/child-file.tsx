@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Ban, Salad } from "lucide-react";
+import { Ban } from "lucide-react";
 import { AUTH } from "@/lib/auth/codes";
 import { hasAuth, timeZoneOf, type CurrentUser } from "@/lib/auth/current-user";
 import { formatDate } from "@/lib/date-format";
@@ -11,6 +11,7 @@ import { sheetProps } from "@/components/forms/record-sheet";
 import { ChildButtons } from "@/components/children/child-buttons";
 import { CarePanel } from "@/components/children/care-panel";
 import { PeoplePanel } from "@/components/children/people-panel";
+import { NeedsPanel } from "@/components/children/needs-panel";
 import { DeleteChildButton, LeavingButton } from "@/components/children/child-actions";
 import { Initials } from "@/components/children/children-screen";
 
@@ -80,6 +81,9 @@ export function ChildFileView({ child, me }: { child: ChildFile; me: CurrentUser
         <div className="min-w-0">
           <SectionLabel label="What you need to know" />
           <NeedToKnow child={child} />
+
+          <SectionLabel label="Documents it needs" note={askNote} className="mt-7" />
+          <NeedsPanel childId={child.id} firstName={child.firstName} needs={child.needs} canEdit={edit} dates={dates} />
 
           {!care && child.form && (
             <>
@@ -162,8 +166,8 @@ function Row({ label, value }: { label: string; value: string }) {
 
 /**
  * "What you need to know": what matters in an emergency, written by the menus themselves (Medical Conditions, Court
- * Order... when they are built: lib/children/buttons.ts) and by the dietary question. Nothing ticked by hand. Who must
- * not collect shows here too, because it may be the person at the door.
+ * Order... when they are built: lib/children/buttons.ts). Nothing ticked by hand. Who must not collect shows here too,
+ * because it may be the person at the door.
  */
 function NeedToKnow({ child }: { child: ChildFile }) {
   const mustNot = child.people.filter((p) => p.link.mustNotCollect);
@@ -179,25 +183,11 @@ function NeedToKnow({ child }: { child: ChildFile }) {
         </>
       ),
     })),
-    ...(child.dietary
-      ? [
-          {
-            key: "dietary",
-            tone: "warn" as const,
-            icon: <Salad className="size-4 shrink-0 text-nq-warn" strokeWidth={1.75} />,
-            text: (
-              <>
-                <b className="font-medium">Dietary requirements:</b> {child.dietary}
-              </>
-            ),
-          },
-        ]
-      : []),
   ];
   if (items.length === 0) {
     return (
       <Panel className="py-3 text-sm text-nq-ink3">
-        Nothing yet. Medical Conditions, Court Order and the dietary question write here when they have something.
+        Nothing yet. Medical Conditions and Court Order write here when they have something.
       </Panel>
     );
   }

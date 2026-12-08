@@ -96,9 +96,9 @@ Boceto: http://localhost:4317/nqsphere-reports.html (partes `#list`, `#coordinat
 - Pedido por Irene (05/12/2026): "me puedes añadir dos reports más? uno para los padres y otro para los niños".
 - **Construido** en código (`lib/reports/registry.ts` y `lib/reports/data.tsx`). Leen lo mismo que las pantallas Children y Parents, así que no enseñan más que ellas: el Service Admin, todos los niños; la coordinadora, los de sus educadoras.
 - **Children** (`REPORTS.VIEW.CHILDREN`): una fila por niño.
-  - En la lista: Child, Date of birth, Age, Status, Educators, Days, Parents and guardians, Emergency contacts (con teléfono), Must not collect (en rojo) y Dietary requirements.
+  - En la lista: Child, Date of birth, Age, Status, Educators, Days, Parents and guardians, Emergency contacts (con teléfono), Must not collect (en rojo) y Documents it needs (las cuatro casillas del niño).
   - Solo en Excel: Can collect, el porqué de Must not collect, Cared for by entero (educadora, días, horas y fechas), Started, Last day y todas las preguntas del Child Registration Form del servicio.
-  - Cifras: niños, active, starting, leaving, sin educadora y sin emergency contact.
+  - Cifras: niños, active, starting, leaving, sin educadora, sin emergency contact y los que necesitan un documento. Solo en Excel también "Needed since".
 - **Parents and contacts** (`REPORTS.VIEW.PARENTS`): una fila por adulto y niño.
   - En la lista: Person, Child, Child's status, Relationship, las seis casillas, Must not collect, Phone y App.
   - Solo en Excel: Email, Lives with the child, el porqué de Must not collect, el último día del niño, desde cuándo está en la app o invitado, y todas las preguntas del Parent Registration Form.

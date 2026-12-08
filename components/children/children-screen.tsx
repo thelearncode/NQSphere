@@ -15,7 +15,7 @@ import { DaysPicker, DaysShort } from "@/components/children/days";
 import { formatDate, type DateFormat } from "@/lib/date-format";
 import { addChild } from "@/lib/children/actions";
 import type { ChildListRow } from "@/lib/children/read";
-import { ageOf, hoursText, openRows, STATUS_LABEL, type ChildStatus } from "@/lib/children/types";
+import { ageOf, hoursText, NEEDS, openRows, STATUS_LABEL, type ChildStatus } from "@/lib/children/types";
 
 type Tab = "current" | "starting" | "left";
 const TAB_OF: Record<ChildStatus, Tab> = { active: "current", leaving: "current", none: "current", starting: "starting", left: "left" };
@@ -58,7 +58,7 @@ export function ChildrenScreen({
     { key: "age", label: "Age" },
     ...(showEducator ? [{ key: "educator", label: "Educator" }] : []),
     { key: "days", label: "Days" },
-    { key: "know", label: "Needs to know" },
+    { key: "needs", label: "Documents it needs" },
     { key: "parents", label: "Parents" },
     ...(showApp ? [{ key: "app", label: "In the app" }] : []),
     { key: "status", label: "Status" },
@@ -105,18 +105,25 @@ export function ChildrenScreen({
             value: days.length ? days.join(" ") : null,
             show: <DaysShort days={days} title={shown.map((c) => hoursText(c.startTime, c.endTime)).filter(Boolean).join(", ")} />,
           },
-          know: {
-            value: r.dietary ? ["Dietary"] : [],
-            show: r.dietary ? (
-              <span title={r.dietary}>
-                <Pill tone="warn">Dietary</Pill>
-              </span>
-            ) : (
-              <span className="text-nq-ink3">—</span>
-            ),
-            also: r.dietary ?? undefined,
-            text: r.dietary ?? "",
-          },
+          // The documents the child needs (Irene, 06/12/2026): each one filters on its own.
+          needs: (() => {
+            const labels = r.needs.map((n) => NEEDS.find((x) => x.key === n.need)?.short ?? n.need);
+            return {
+              value: labels,
+              text: labels.join(", "),
+              show: labels.length ? (
+                <span className="flex flex-wrap gap-1">
+                  {labels.map((l) => (
+                    <Pill key={l} tone="warn">
+                      {l}
+                    </Pill>
+                  ))}
+                </span>
+              ) : (
+                <span className="text-nq-ink3">—</span>
+              ),
+            };
+          })(),
           parents: { value: r.parents, show: <span className="text-nq-ink2">{r.parents.join(", ") || "—"}</span> },
           app: r.inApp.of
             ? {

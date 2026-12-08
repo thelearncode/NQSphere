@@ -8,6 +8,7 @@ import { readRecord, type RecordView } from "@/lib/forms/records";
 import {
   childStatus,
   TICKS,
+  type ChildNeed,
   type CareRow,
   type ChildAccess,
   type ChildLink,
@@ -101,6 +102,26 @@ async function accessOf(ids: string[]): Promise<Map<string, ChildAccess>> {
   );
 }
 
+/** The documents each child needs now (table child_needs; the open rows). */
+export async function needsOf(ids: string[]): Promise<Map<string, ChildNeed[]>> {
+  const out = new Map<string, ChildNeed[]>();
+  if (ids.length === 0) return out;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("child_needs")
+    .select("child_id, need, created_at")
+    .in("child_id", ids)
+    .is("ended_at", null)
+    .order("created_at");
+  if (error) throw new Error(`Could not read the documents the children need: ${error.message}`);
+  for (const r of data as { child_id: string; need: ChildNeed["need"]; created_at: string }[]) {
+    const list = out.get(r.child_id) ?? [];
+    list.push({ need: r.need, since: r.created_at.slice(0, 10) });
+    out.set(r.child_id, list);
+  }
+  return out;
+}
+
 export async function careOf(ids: string[]): Promise<Map<string, CareRow[]>> {
   const out = new Map<string, CareRow[]>();
   if (ids.length === 0) return out;
@@ -113,14 +134,6 @@ export async function careOf(ids: string[]): Promise<Map<string, CareRow[]>> {
     out.set(r.child_id, list);
   }
   return out;
-}
-
-async function dietaryOf(ids: string[]): Promise<Map<string, string>> {
-  if (ids.length === 0) return new Map();
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc("children_dietary", { p_children: ids });
-  if (error) throw new Error(`Could not read the dietary requirements: ${error.message}`);
-  return new Map(((data ?? []) as { child_id: string; dietary: string }[]).map((r) => [r.child_id, r.dietary]));
 }
 
 async function loginsOf(contactIds: string[]): Promise<Map<string, AppLogin>> {
@@ -152,7 +165,8 @@ export type ChildListRow = {
   care: CareRow[];
   status: ChildStatus;
   statusDay: string | null;
-  dietary: string | null;
+  /** The documents the child needs (medical condition plan...). */
+  needs: ChildNeed[];
   /** The parents and guardians (names). */
   parents: string[];
   /** Of the parents and guardians with an email or a login: how many are in the app. */
@@ -169,10 +183,10 @@ export async function readChildren(me: CurrentUser): Promise<ChildListRow[]> {
   if (error) throw new Error(`Could not read the children: ${error.message}`);
   const rows = data as Pick<ChildRow, "id" | "first_name" | "last_name" | "date_of_birth">[];
   const ids = rows.map((r) => r.id);
-  const [access, care, dietary, links] = await Promise.all([
+  const [access, care, needs, links] = await Promise.all([
     accessOf(ids),
     careOf(ids),
-    dietaryOf(ids),
+    needsOf(ids),
     ids.length
       ? supabase
           .from("child_contacts")
@@ -207,7 +221,7 @@ export async function readChildren(me: CurrentUser): Promise<ChildListRow[]> {
         care: rowsOfCare,
         status,
         statusDay: day,
-        dietary: dietary.get(r.id) ?? null,
+        needs: needs.get(r.id) ?? [],
         parents: parents.map((p) => `${p.contacts!.first_name} ${p.contacts!.last_name}`.trim()),
         inApp: {
           in: reachable.filter((p) => loginOf(logins, p.contact_id).state === "in").length,
@@ -260,7 +274,8 @@ export type ChildFile = {
   care: CareRow[];
   status: ChildStatus;
   statusDay: string | null;
-  dietary: string | null;
+  /** The documents the child needs (medical condition plan...), and since when. */
+  needs: ChildNeed[];
   leaving: {
     lastDay: string | null;
     reason: string | null;
@@ -288,10 +303,10 @@ export async function readChild(id: string, me: CurrentUser): Promise<ChildFile>
   const c = data as ChildRow | null;
   if (!c) notFound();
 
-  const [access, care, dietary, links] = await Promise.all([
+  const [access, care, needs, links] = await Promise.all([
     accessOf([id]),
     careOf([id]),
-    dietaryOf([id]),
+    needsOf([id]),
     supabase
       .from("child_contacts")
       .select(`${LINK_COLUMNS}, contacts(first_name, last_name, phone, email, user_id)`)
@@ -329,7 +344,7 @@ export async function readChild(id: string, me: CurrentUser): Promise<ChildFile>
     care: rowsOfCare,
     status,
     statusDay: day,
-    dietary: dietary.get(id) ?? null,
+    needs: needs.get(id) ?? [],
     leaving: { lastDay: c.leaving_last_day, reason: c.leaving_reason, status: c.leaving_status, comment: c.leaving_comment },
     people: linkRows.map((r) => ({
       contactId: r.contact_id,

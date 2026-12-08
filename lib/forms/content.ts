@@ -4,6 +4,7 @@ import {
   FIELD_TYPES,
   canBeCondition,
   hasOptions,
+  QUALITY_AREAS,
   type FieldDef,
   type FieldOption,
   type FieldType,
@@ -175,6 +176,17 @@ function normaliseField(
     if (optionsIn.length > LIMITS.options) problems.push(`"${label}": at most ${LIMITS.options} answers.`);
     field.options = options;
   }
+
+  // Growth Plan (docs/base-growth-plan.md): the area of a rating, "offer a goal", and "In my plan" for a text question.
+  if (type === "rating") {
+    const qa = str(f.qa);
+    if (qa) {
+      if (QUALITY_AREAS.some((a) => a.key === qa)) field.qa = qa;
+      else problems.push(`"${label}": the quality area is not valid.`);
+    }
+    if (f.offerGoal === true) field.offerGoal = true;
+  }
+  if ((type === "short_text" || type === "long_text") && f.inPlan === true) field.inPlan = true;
 
   // "Does it expire?": only a date; on the date, or a time after it (1 to 600 months, 1 to 50 years).
   if (type === "date" && isRecord(f.expires)) {

@@ -3,12 +3,18 @@ import type { TodoProvider } from "@/lib/todo/provider";
 import { approvalsTodo } from "@/lib/todo/providers/approvals";
 import { platformInvitationsTodo, teamInvitationsTodo } from "@/lib/todo/providers/invitations";
 import { educatorsWithoutCoordinatorTodo } from "@/lib/todo/providers/team-links";
-import { documentsTodo, myDocumentsTodo } from "@/lib/todo/providers/documents";
+import { documentsTodo, myDocumentsTodo, trainingTodo } from "@/lib/todo/providers/documents";
 import { lostDevicesTodo, myDevicesTodo } from "@/lib/todo/providers/digital-devices";
 import { myDatesTodos, teamDatesTodo } from "@/lib/todo/providers/list-records";
 import { childrenTodo } from "@/lib/todo/providers/children";
 import { noticeboardTodo } from "@/lib/todo/providers/noticeboard";
+import { appointmentsTodo } from "@/lib/todo/providers/appointments";
 import { helpdeskTodo } from "@/lib/todo/providers/helpdesk";
+import { myGrowthTodo, teamGrowthTodo } from "@/lib/todo/providers/growth";
+import { myCoursesTodo, myTrainingTodo } from "@/lib/todo/providers/training";
+import { policyReadsTodo, policyReviewTodo } from "@/lib/todo/providers/policies";
+import { invoicesTodo } from "@/lib/todo/providers/invoices";
+import { meetingsTodo, myActionsTodo } from "@/lib/todo/providers/meetings";
 
 // EVERY source of To do, in one place (like the menu). A module with things to do adds its provider here: nothing else
 // changes (Home, the bell, the menu numbers and the /todo page read them all). docs/base-todo-aprobaciones.md.
@@ -30,4 +36,21 @@ export const TODO_PROVIDERS: TodoProvider[] = [
   noticeboardTodo,
   // Helpdesk: tickets waiting for her answer, and tickets nobody has taken (docs/base-helpdesk.md, point 13).
   helpdeskTodo,
+  // Calendar: invitations to answer and the reminders of appointments (docs/base-calendario.md, part 2).
+  appointmentsTodo,
+  // Growth Plan: the self-assessment not written, and the actions suggested by the coordinator (docs/base-growth-plan.md).
+  myGrowthTodo,
+  teamGrowthTodo,
+  // Training and Courses: what the person still has to do, and what who checks has waiting (docs/base-training.md).
+  myTrainingTodo,
+  trainingTodo,
+  myCoursesTodo,
+  // Policies: versions to read and, for who manages, reviews due (docs/base-policies.md).
+  policyReadsTodo,
+  policyReviewTodo,
+  // Invoices: what services bought and is not paid yet, for NQSphere (docs/base-cursos.md).
+  invoicesTodo,
+  // Meetings and Decisions: my actions, and for who has the menu what is unfinished (docs/base-reuniones.md).
+  myActionsTodo,
+  meetingsTodo,
 ];

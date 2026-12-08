@@ -1,0 +1,168 @@
+"use client";
+
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Lock, Plus, Settings2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Modal } from "@/components/app-shell/modal";
+import { Field, FormError, selectClass, textareaClass } from "@/components/app-shell/form-parts";
+import { useAction } from "@/components/app-shell/use-action";
+import { PeoplePicker } from "@/components/meetings/people-picker";
+import { saveMeeting, saveStandardItems, type MeetingInput } from "@/lib/meetings/actions";
+import { BASE_PATH, MEETING_KINDS, MEETING_TITLE_MAX, PLACE_MAX, type MeetingKind, type TeamPerson } from "@/lib/meetings/types";
+
+// A meeting: it is also an appointment of the Calendar of who is invited (docs/base-reuniones.md).
+
+const EMPTY: MeetingInput = {
+  title: "",
+  kind: "educators",
+  heldOn: "",
+  start: "",
+  end: "",
+  place: "",
+  confidential: false,
+  guests: [],
+};
+
+function MeetingForm({ team, initial, onSaved }: { team: TeamPerson[]; initial?: MeetingInput; onSaved: (id: string) => void }) {
+  const [m, setM] = useState<MeetingInput>(initial ?? EMPTY);
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+  const set = (change: Partial<MeetingInput>) => setM((x) => ({ ...x, ...change }));
+
+  const save = () =>
+    start(async () => {
+      setError(null);
+      const result = await saveMeeting(m);
+      if ("error" in result) setError(result.error);
+      else onSaved(result.id);
+    });
+
+  return (
+    <div className="space-y-3">
+      <Field label="Name" htmlFor="meet-title">
+        <Input
+          id="meet-title"
+          value={m.title}
+          maxLength={MEETING_TITLE_MAX}
+          placeholder="December educator meeting"
+          onChange={(e) => set({ title: e.target.value })}
+        />
+      </Field>
+      <Field label="Type" htmlFor="meet-kind" hint={initial ? undefined : "The agenda starts with the items of this type."}>
+        <select id="meet-kind" className={selectClass} value={m.kind} onChange={(e) => set({ kind: e.target.value })}>
+          {Object.entries(MEETING_KINDS).map(([key, label]) => (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <div className="grid grid-cols-3 gap-2">
+        <Field label="Date" htmlFor="meet-date">
+          <Input id="meet-date" type="date" value={m.heldOn} onChange={(e) => set({ heldOn: e.target.value })} />
+        </Field>
+        <Field label="From" htmlFor="meet-start">
+          <Input id="meet-start" type="time" value={m.start} onChange={(e) => set({ start: e.target.value })} />
+        </Field>
+        <Field label="To" htmlFor="meet-end">
+          <Input id="meet-end" type="time" value={m.end} onChange={(e) => set({ end: e.target.value })} />
+        </Field>
+      </div>
+      <Field label="Where" htmlFor="meet-place">
+        <Input id="meet-place" value={m.place} maxLength={PLACE_MAX} onChange={(e) => set({ place: e.target.value })} />
+      </Field>
+      <Field label="Invite" htmlFor="meet-guests" hint="It appears in their Calendar and they answer there. You are always in.">
+        <PeoplePicker id="meet-guests" team={team} value={m.guests} onChange={(guests) => set({ guests })} />
+      </Field>
+      <label className="flex items-center gap-1.5 text-[13px]">
+        <input type="checkbox" className="size-4" checked={m.confidential} onChange={(e) => set({ confidential: e.target.checked })} />
+        <Lock className="size-3.5 text-nq-ink3" strokeWidth={1.75} />
+        Confidential
+      </label>
+      <FormError message={error} />
+      <div className="flex justify-end">
+        <Button disabled={pending} onClick={save}>
+          {pending ? "Saving…" : "Save"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** New meeting (then it opens its agenda) or, with `initial`, the change of one. */
+export function MeetingButton({ team, initial }: { team: TeamPerson[]; initial?: MeetingInput }) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button size="sm" variant={initial ? "outline" : "default"} onClick={() => setOpen(true)}>
+        {!initial && <Plus />}
+        {initial ? "Edit details" : "New meeting"}
+      </Button>
+      <Modal open={open} onClose={() => setOpen(false)} title={initial ? "Edit the meeting" : "New meeting"}>
+        <MeetingForm
+          team={team}
+          initial={initial}
+          onSaved={(id) => {
+            setOpen(false);
+            if (!initial) router.push(`${BASE_PATH}/meetings/${id}`);
+          }}
+        />
+      </Modal>
+    </>
+  );
+}
+
+function TypesForm({ items, onDone }: { items: Record<MeetingKind, string[]>; onDone: () => void }) {
+  const [kind, setKind] = useState<MeetingKind>("educators");
+  const [lines, setLines] = useState(items.educators.join("\n"));
+  const { pending, error, run } = useAction();
+  return (
+    <div className="space-y-3">
+      <Field label="Type" htmlFor="type-kind">
+        <select
+          id="type-kind"
+          className={selectClass}
+          value={kind}
+          onChange={(e) => {
+            const next = e.target.value as MeetingKind;
+            setKind(next);
+            setLines(items[next].join("\n"));
+          }}
+        >
+          {Object.entries(MEETING_KINDS).map(([key, label]) => (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </Field>
+      <Field label="Items every agenda of this type starts with (one per line)" htmlFor="type-items">
+        <textarea id="type-items" rows={7} className={textareaClass} value={lines} onChange={(e) => setLines(e.target.value)} />
+      </Field>
+      <FormError message={error} />
+      <div className="flex justify-end">
+        <Button disabled={pending} onClick={() => run(() => saveStandardItems(kind, lines.split("\n")), onDone)}>
+          Save
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export function MeetingTypesButton({ items }: { items: Record<MeetingKind, string[]> }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <Button size="sm" variant="outline" onClick={() => setOpen(true)}>
+        <Settings2 />
+        Meeting types
+      </Button>
+      <Modal open={open} onClose={() => setOpen(false)} title="Meeting types">
+        <TypesForm items={items} onDone={() => setOpen(false)} />
+      </Modal>
+    </>
+  );
+}

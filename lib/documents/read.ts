@@ -5,13 +5,24 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { FILES_BUCKET, type FileAnswer } from "@/lib/forms/types";
 import { NOT_IN_TEAM_ROLES } from "@/lib/people/types";
-import type { DocException, DocumentStatus, DocumentType, ExpiryMode, PeriodUnit, TeamDocument } from "@/lib/documents/types";
+import type { Area, DocException, DocumentStatus, DocumentType, ExpiryMode, PeriodUnit, TeamDocument } from "@/lib/documents/types";
 
 // Reading Documents (docs/base-documentos.md). Everything with the person's session: RLS decides what each one sees
 // (herself; who can check her documents; the list of her service and the NQSphere list).
 
 const TYPE_COLUMNS =
   "id, service_id, base_id, name, help, roles, optional_roles, expiry, period_value, period_unit, ask_number, sort_order, archived_at";
+const TRAINING_TYPE_COLUMNS = "area, course_id, accepts_certificate, ask_days_before";
+
+// Until the SQL of Training is run there is no "area" column: Documents keeps working without it, and Training is empty.
+const NO_COLUMN = "42703";
+
+/** Has the SQL of Training been run. */
+export async function trainingReady(): Promise<boolean> {
+  const supabase = await createClient();
+  const { error } = await supabase.from("document_types").select("area").limit(1);
+  return !error;
+}
 
 type TypeRow = {
   id: string;
@@ -27,10 +38,18 @@ type TypeRow = {
   ask_number: boolean;
   sort_order: number;
   archived_at: string | null;
+  area?: Area;
+  course_id?: string | null;
+  accepts_certificate?: boolean;
+  ask_days_before?: number;
 };
 
 const toType = (r: TypeRow): DocumentType => ({
   id: r.id,
+  area: r.area ?? "document",
+  courseId: r.course_id ?? null,
+  acceptsCertificate: r.accepts_certificate ?? true,
+  askDaysBefore: r.ask_days_before ?? 30,
   serviceId: r.service_id,
   baseId: r.base_id,
   name: r.name,
@@ -46,14 +65,31 @@ const toType = (r: TypeRow): DocumentType => ({
 });
 
 /** The list of a service (serviceId) or the NQSphere list (null), in its order. Archived ones only when asked. */
-export async function readTypes(serviceId: string | null, withArchived = false): Promise<DocumentType[]> {
+export async function readTypes(serviceId: string | null, withArchived = false, area: Area = "document"): Promise<DocumentType[]> {
   const supabase = await createClient();
-  let query = supabase.from("document_types").select(TYPE_COLUMNS);
-  query = serviceId ? query.eq("service_id", serviceId) : query.is("service_id", null);
-  if (!withArchived) query = query.is("archived_at", null);
-  const { data, error } = await query.order("sort_order").order("name");
-  if (error) throw new Error(`Could not read the documents asked for: ${error.message}`);
-  return (data as TypeRow[]).map(toType);
+  const read = (withArea: boolean) => {
+    let query = supabase.from("document_types").select(withArea ? `${TYPE_COLUMNS}, ${TRAINING_TYPE_COLUMNS}` : TYPE_COLUMNS);
+    query = serviceId ? query.eq("service_id", serviceId) : query.is("service_id", null);
+    if (withArea) query = query.eq("area", area);
+    if (!withArchived) query = query.is("archived_at", null);
+    return query.order("sort_order").order("name");
+  };
+  let { data, error } = await read(true);
+  if (error?.code === NO_COLUMN) {
+    if (area === "training") return [];
+    ({ data, error } = await read(false));
+  }
+  if (error) throw new Error(`Could not read the list asked for: ${error.message}`);
+  const types = (data as unknown as TypeRow[]).map(toType);
+  const archived = types.filter((t) => t.archived).map((t) => t.id);
+  if (archived.length) {
+    // Which archived ones something still uses: those can't be deleted (public.document_types_in_use sees every
+    // upload, not only the ones this person sees). If it can't be read, none can be deleted.
+    const { data: used, error: usedError } = await supabase.rpc("document_types_in_use", { p_ids: archived });
+    const inUse = new Set(usedError ? archived : ((used ?? []) as string[]));
+    for (const t of types) if (t.archived) t.inUse = inUse.has(t.id);
+  }
+  return types;
 }
 
 /** The roles a document can be asked of: the roles of a service that are part of the team (not parents). */
@@ -66,6 +102,7 @@ export async function teamRoleOptions(): Promise<{ value: string; label: string 
 
 const DOC_COLUMNS =
   "id, person_id, type_id, name, number, issued_on, expires_on, files, status, uploaded_by, uploaded_by_name, created_at, checked_by_name, checked_at, comment";
+const TRAINING_DOC_COLUMNS = "area, provider";
 
 type DocRow = {
   id: string;
@@ -83,10 +120,14 @@ type DocRow = {
   checked_by_name: string | null;
   checked_at: string | null;
   comment: string | null;
+  area?: Area;
+  provider?: string | null;
 };
 
 const toDoc = (r: DocRow): TeamDocument => ({
   id: r.id,
+  area: r.area ?? "document",
+  provider: r.provider ?? null,
   personId: r.person_id,
   typeId: r.type_id,
   name: r.name,
@@ -104,16 +145,24 @@ const toDoc = (r: DocRow): TeamDocument => ({
 });
 
 /** Every upload of these people (that I can see). */
-export async function readDocumentsOf(personIds: string[]): Promise<TeamDocument[]> {
+export async function readDocumentsOf(personIds: string[], area: Area = "document"): Promise<TeamDocument[]> {
   if (personIds.length === 0) return [];
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("team_documents")
-    .select(DOC_COLUMNS)
-    .in("person_id", personIds)
-    .order("created_at", { ascending: false });
-  if (error) throw new Error(`Could not read the documents: ${error.message}`);
-  return (data as DocRow[]).map(toDoc);
+  const read = (withArea: boolean) => {
+    let query = supabase
+      .from("team_documents")
+      .select(withArea ? `${DOC_COLUMNS}, ${TRAINING_DOC_COLUMNS}` : DOC_COLUMNS)
+      .in("person_id", personIds);
+    if (withArea) query = query.eq("area", area);
+    return query.order("created_at", { ascending: false });
+  };
+  let { data, error } = await read(true);
+  if (error?.code === NO_COLUMN) {
+    if (area === "training") return [];
+    ({ data, error } = await read(false));
+  }
+  if (error) throw new Error(`Could not read the uploads: ${error.message}`);
+  return (data as unknown as DocRow[]).map(toDoc);
 }
 
 /** The exceptions of these people (one document asked or not asked of one person). */
@@ -136,16 +185,24 @@ export async function readExceptions(personIds: string[]): Promise<DocException[
 }
 
 /** Every upload waiting to be checked that I can see (RLS), the oldest first. */
-export async function readWaiting(serviceId: string): Promise<TeamDocument[]> {
+export async function readWaiting(serviceId: string, area: Area = "document"): Promise<TeamDocument[]> {
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("team_documents")
-    .select(DOC_COLUMNS)
-    .eq("service_id", serviceId)
-    .eq("status", "to_check")
-    .order("created_at");
-  if (error) throw new Error(`Could not read the documents to check: ${error.message}`);
-  return (data as DocRow[]).map(toDoc);
+  const read = (withArea: boolean) => {
+    let query = supabase
+      .from("team_documents")
+      .select(withArea ? `${DOC_COLUMNS}, ${TRAINING_DOC_COLUMNS}` : DOC_COLUMNS)
+      .eq("service_id", serviceId)
+      .eq("status", "to_check");
+    if (withArea) query = query.eq("area", area);
+    return query.order("created_at");
+  };
+  let { data, error } = await read(true);
+  if (error?.code === NO_COLUMN) {
+    if (area === "training") return [];
+    ({ data, error } = await read(false));
+  }
+  if (error) throw new Error(`Could not read what is to be checked: ${error.message}`);
+  return (data as unknown as DocRow[]).map(toDoc);
 }
 
 /**

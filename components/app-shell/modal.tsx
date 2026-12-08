@@ -12,6 +12,7 @@ export function Modal({
   onClose,
   title,
   wide,
+  reading,
   children,
 }: {
   open: boolean;
@@ -19,6 +20,8 @@ export function Modal({
   title: string;
   /** A big window (e.g. a file next to its data). */
   wide?: boolean;
+  /** As wide as a page of text (e.g. a policy over a course). */
+  reading?: boolean;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -28,13 +31,21 @@ export function Modal({
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
     if (!open && dialog.open) dialog.close();
+    // Leaving the page with the window open: Next keeps the old page hidden, and a window left open there would keep
+    // blocking every click on the new one (seen by Irene, 08/12/2026, creating a course).
+    return () => {
+      if (dialog.open) dialog.close();
+    };
   }, [open]);
 
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
-      className={`w-full ${wide ? "max-w-5xl" : "max-w-md"} rounded-[14px] border border-nq-line bg-white p-0 text-nq-ink shadow-xl backdrop:bg-black/30`}
+      // The browser tells later: if the window has been opened again meanwhile, it is not a close.
+      onClose={() => {
+        if (!ref.current?.open) onClose();
+      }}
+      className={`w-full ${wide ? "max-w-5xl" : reading ? "max-w-3xl" : "max-w-md"} rounded-[14px] border border-nq-line bg-white p-0 text-nq-ink shadow-xl backdrop:bg-black/30`}
     >
       <div className="flex items-center justify-between border-b border-nq-line px-5 py-3.5">
         <h2 className="text-base font-medium">{title}</h2>

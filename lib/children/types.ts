@@ -39,6 +39,23 @@ export const TICKS = [
 ] as const;
 export type TickKey = (typeof TICKS)[number]["key"];
 
+/**
+ * The documents a child may need (Irene, 06/12/2026: "en riskcare teníamos unos checks… esto nos permite perseguir que
+ * esos documentos se hagan"). Ticking one says "this child needs it"; it never creates the document. Each document is
+ * made in its own menu (`button` = the key in lib/children/buttons.ts): a child that needs one and does not have it is
+ * what the coordinator chases. Table child_needs: one open row per child and document, with since when.
+ */
+export const NEEDS = [
+  { key: "medical_condition", label: "Medical condition plan", short: "Medical", button: "medical-conditions" },
+  { key: "individual_support", label: "Individual support plan", short: "Support", button: "individual-support" },
+  { key: "parent_requirements", label: "Parent requirements", short: "Parent req.", button: "parent-requirements" },
+  { key: "court_order", label: "Court order or parenting plan", short: "Court order", button: "court-order" },
+] as const;
+export type NeedKey = (typeof NEEDS)[number]["key"];
+
+/** A document the child needs now, and since when (YYYY-MM-DD). */
+export type ChildNeed = { need: NeedKey; since: string };
+
 /** One adult of one child (table child_contacts). */
 export type ChildLink = {
   relationship: Relationship;

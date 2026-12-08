@@ -1,16 +1,16 @@
 import "server-only";
 import { formatDate } from "@/lib/date-format";
-import { isEmpty, recordName } from "@/lib/forms/answers";
-import { ADULT_AGE, ageOn, birthdayAt, daysBetween, expiryOf, expiryState, expiryText, WARN_DAYS } from "@/lib/forms/dates";
-import { effectiveForm, storedAnswers } from "@/lib/forms/read";
-import { recordKind } from "@/lib/forms/records";
-import type { Answers, FieldDef, FormContent } from "@/lib/forms/types";
+import { recordName } from "@/lib/forms/answers";
+import { ADULT_AGE, daysBetween, expiryState, expiryText, WARN_DAYS } from "@/lib/forms/dates";
+import { DATED_LISTS, readDatedRows, recordDates, type ListSpec, type Warners } from "@/lib/forms/list-dates";
+import { storedAnswers } from "@/lib/forms/read";
+import type { Answers } from "@/lib/forms/types";
 import type { TodoContext, TodoProvider } from "@/lib/todo/provider";
 import type { TodoItem } from "@/lib/todo/types";
 
 // To do of the dates of the masters that are a list per person (docs/base-transport.md point 4 and
 // docs/base-other-adults.md point 6; Irene, 05/12/2026: "Sí, construye"). ONE source for all of them, from their designs,
-// without code per master:
+// without code per master. The dates come from lib/forms/list-dates.ts, the same that Calendar shows:
 //   - A date question that expires ("Does it expire?"): orange 30 days before, red once expired.
 //   - Questions shown only at 18 or older (a WWC) that are required and not answered: orange 30 days before the
 //     birthday, red once 18.
@@ -18,98 +18,42 @@ import type { TodoItem } from "@/lib/todo/types";
 // educator and master, which opens it in her file. Her assistant and her reliefs: nothing (they don't see
 // her records). Archived records never warn.
 
-type Spec = { kind: string; entryKey: string; path: string; label: string };
-
-/** The masters that are a list. Transport has two (vehicles and car seats) on one screen: one row per educator. */
-const LISTS: Spec[] = [
-  { kind: "animals", entryKey: "animals", path: "animals", label: "Animals" },
-  { kind: "other_adults", entryKey: "other-adults", path: "other-adults", label: "Other Adults" },
-  { kind: "digital_devices", entryKey: "digital-devices", path: "digital-devices", label: "Digital Devices" },
-  { kind: "vehicles", entryKey: "transport", path: "transport", label: "Transport" },
-  { kind: "car_seats", entryKey: "transport", path: "transport", label: "Transport" },
-];
-
 type Issue = { urgency: "red" | "orange"; title: string; detail: string; due: string };
 
-/** The questions of a design that can warn: the dates that expire, and the required ones only shown at 18 or older. */
-function warners(content: FormContent) {
-  const fields = content.sections.flatMap((s) => s.fields);
-  const byKey = new Map(fields.map((f) => [f.key, f]));
-  const expiring = fields.filter((f) => f.type === "date" && f.expires);
-  const forAdults = new Map<string, FieldDef[]>();
-  for (const f of fields) {
-    const target = f.showIf && byKey.get(f.showIf.field);
-    if (f.required && target?.type === "date" && f.showIf?.equals === "18_or_older") {
-      forAdults.set(target.key, [...(forAdults.get(target.key) ?? []), f]);
+function issuesOf(answers: Answers, name: string, w: Warners, today: string, fmt: (d: string) => string): Issue[] {
+  return recordDates(answers, w, today).flatMap((d): Issue[] => {
+    if (d.kind === "adult") {
+      const detail = `Add: ${d.missing.join(", ")}`;
+      if (d.age >= ADULT_AGE) {
+        return [{ urgency: "red", title: `${name} is ${ADULT_AGE} or older: details missing`, detail, due: d.date }];
+      }
+      if (daysBetween(today, d.date) <= WARN_DAYS) {
+        return [{ urgency: "orange", title: `${name} turns ${ADULT_AGE} on ${fmt(d.date)}`, detail, due: d.date }];
+      }
+      return [];
     }
-  }
-  return { expiring, forAdults, byKey };
-}
-
-function issuesOf(
-  answers: Answers,
-  name: string,
-  w: ReturnType<typeof warners>,
-  today: string,
-  fmt: (d: string) => string,
-): Issue[] {
-  const issues: Issue[] = [];
-  for (const [birthKey, needed] of w.forAdults) {
-    const birth = answers[birthKey];
-    if (typeof birth !== "string") continue;
-    const age = ageOn(birth, today);
-    const at = birthdayAt(birth, ADULT_AGE);
-    const missing = needed.filter((f) => isEmpty(answers[f.key])).map((f) => f.label);
-    if (age === null || !at || missing.length === 0) continue;
-    if (age >= ADULT_AGE) {
-      issues.push({ urgency: "red", title: `${name} is ${ADULT_AGE} or older: details missing`, detail: `Add: ${missing.join(", ")}`, due: at });
-    } else if (daysBetween(today, at) <= WARN_DAYS) {
-      issues.push({ urgency: "orange", title: `${name} turns ${ADULT_AGE} on ${fmt(at)}`, detail: `Add: ${missing.join(", ")}`, due: at });
-    }
-  }
-  for (const f of w.expiring) {
-    const expiry = expiryOf(f, answers[f.key]);
-    // A question for adults that is not shown yet (under 18) does not warn.
-    const cond = f.showIf;
-    if (!expiry || (cond && cond.equals === "18_or_older" && typeof answers[cond.field] === "string" && (ageOn(answers[cond.field] as string, today) ?? 0) < ADULT_AGE)) continue;
-    const st = expiryState(expiry, today);
-    if (st.state === "ok") continue;
-    issues.push({
-      urgency: st.state === "expired" ? "red" : "orange",
-      title: `${name}: ${f.label} ${st.state === "expired" ? "expired" : "expires soon"}`,
-      detail: `${fmt(expiry)} · ${expiryText(st)}`,
-      due: expiry,
-    });
-  }
-  return issues;
-}
-
-type Row = { id: string; owner: string; answers: unknown };
-
-async function readRows(ctx: TodoContext, spec: Spec, mine: boolean) {
-  const rk = recordKind(spec.kind);
-  const service = ctx.user.service;
-  if (!rk?.list || !service) return null;
-  const form = await effectiveForm(spec.kind, service.id);
-  const w = warners(form.content);
-  if (w.expiring.length === 0 && w.forAdults.size === 0) return null;
-  const owner = rk.list.ownerColumn;
-  let query = ctx.supabase.from(rk.table).select(`id, owner:${owner}, answers`).is("archived_at", null);
-  query = mine ? query.eq(owner, ctx.user.id) : query.neq(owner, ctx.user.id);
-  const { data, error } = await query;
-  if (error) throw new Error(error.message);
-  return { rows: (data ?? []) as unknown as Row[], w, shape: rk.list };
+    const st = expiryState(d.date, today);
+    if (st.state === "ok") return [];
+    return [
+      {
+        urgency: st.state === "expired" ? "red" : "orange",
+        title: `${name}: ${d.label} ${st.state === "expired" ? "expired" : "expires soon"}`,
+        detail: `${fmt(d.date)} · ${expiryText(st)}`,
+        due: d.date,
+      },
+    ];
+  });
 }
 
 const fmtOf = (ctx: TodoContext) => (d: string) => formatDate(d, ctx.user.profile.dateFormat ?? "dd/mm/yyyy", ctx.timeZone);
 
 /** Her own records: one row per thing. */
-function mineTodo(spec: Spec): TodoProvider {
+function mineTodo(spec: ListSpec): TodoProvider {
   return {
     key: `dates-${spec.kind}`,
     entryKey: spec.entryKey,
     async load(ctx) {
-      const read = await readRows(ctx, spec, true);
+      const read = await readDatedRows(ctx, spec, true);
       if (!read) return [];
       const fmt = fmtOf(ctx);
       return read.rows.flatMap((r) => {
@@ -140,8 +84,8 @@ export const teamDatesTodo: TodoProvider = {
   entryKey: "the-team",
   async load(ctx) {
     const fmt = fmtOf(ctx);
-    const reads = await Promise.all(LISTS.map(async (spec) => ({ spec, read: await readRows(ctx, spec, false) })));
-    const red = new Map<string, { spec: Spec; owner: string; n: number; due: string; adults: boolean }>();
+    const reads = await Promise.all(DATED_LISTS.map(async (spec) => ({ spec, read: await readDatedRows(ctx, spec, false) })));
+    const red = new Map<string, { spec: ListSpec; owner: string; n: number; due: string; adults: boolean }>();
     for (const { spec, read } of reads) {
       if (!read) continue;
       for (const r of read.rows) {
@@ -182,4 +126,4 @@ export const teamDatesTodo: TodoProvider = {
   },
 };
 
-export const myDatesTodos: TodoProvider[] = LISTS.map(mineTodo);
+export const myDatesTodos: TodoProvider[] = DATED_LISTS.map(mineTodo);

@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { checkAnswers, visibleKeys } from "@/lib/forms/answers";
 import { effectiveForm, storedAnswers } from "@/lib/forms/read";
-import { fillLinked, keepLinkedPicks, listOwner, recordKind } from "@/lib/forms/records";
+import { answersColumn, fillLinked, keepLinkedPicks, listOwner, recordKind, withStoredForm, writtenBy } from "@/lib/forms/records";
 import { FILES_BUCKET, type Answers, type FileAnswer } from "@/lib/forms/types";
 
 // Saving the answers of a record (the sheet of any master). The design of the service decides what is checked.
@@ -40,25 +40,43 @@ export async function saveAnswers(kindKey: string, recordId: string, raw: unknow
   if (!subject || subject.serviceId !== me.service.id || !subject.access) return fail("Record not found.");
   if (subject.access !== "edit") return fail("You can't change this.");
 
-  const form = await effectiveForm(kindKey, subject.serviceId);
-  // A linked question ("Used in") offers the records of the owner today.
-  const content = await fillLinked(kindKey, form.content, subject.ownerId);
-  const checked = checkAnswers(content, keepLinkedPicks(content, kindKey, raw), subject.ctx, subject.serviceId);
-  if (!checked.ok) return fail(checked.error);
-
   const supabase = await createClient();
-  const before = await supabase.from(rk.table).select("answers").eq(rk.idColumn, recordId).maybeSingle();
+  const column = answersColumn(rk);
+  const [read, before] = await Promise.all([
+    effectiveForm(kindKey, subject.serviceId),
+    supabase
+      .from(rk.table)
+      .select([column, rk.formColumn].filter(Boolean).join(", "))
+      .eq(rk.idColumn, recordId)
+      .maybeSingle(),
+  ]);
   if (before.error) return fail(`Could not read the record: ${before.error.message}`);
-  const old = storedAnswers(before.data?.answers);
+  const beforeRow = before.data as unknown as Record<string, unknown> | null;
+  const form = withStoredForm(rk, read, beforeRow);
+  // A linked question ("Used in") offers the records of the owner today.
+  const whole = await fillLinked(kindKey, form.content, subject.ownerId);
+  // Written by two people: each save checks and changes only the part of who saves; the other part stays as it was.
+  const content = writtenBy(rk, whole, me.id === subject.ownerId);
+  // Written by two and signed at the end (the closing review of a Growth Plan): it can be saved half done, to go on later;
+  // signing asks for what is required (Irene, 08/12/2026: "para qué tantos save").
+  const asked = rk.part
+    ? {
+        ...content,
+        sections: content.sections.map((s) => ({ ...s, fields: s.fields.map((f) => ({ ...f, required: false })) })),
+      }
+    : content;
+  const checked = checkAnswers(asked, keepLinkedPicks(content, kindKey, raw), subject.ctx, subject.serviceId);
+  if (!checked.ok) return fail(checked.error);
+  const old = storedAnswers(beforeRow?.[column]);
 
   const shown = visibleKeys(content, checked.answers, subject.ctx);
   const merged: Answers = {};
   for (const [k, v] of Object.entries(old)) if (!shown.has(k)) merged[k] = v;
   for (const k of shown) if (checked.answers[k] !== undefined) merged[k] = checked.answers[k];
 
-  const changes = { answers: merged, updated_at: new Date().toISOString(), updated_by: me.id };
+  const changes = { [column]: merged, updated_at: new Date().toISOString(), updated_by: me.id };
   // A record of a list already exists (createRecord made it); one per person is made the first time it is saved.
-  const saved = rk.list
+  const saved = rk.list || rk.existing
     ? await supabase.from(rk.table).update(changes).eq(rk.idColumn, recordId)
     : await supabase.from(rk.table).upsert({ [rk.idColumn]: recordId, service_id: subject.serviceId, ...changes });
   if (saved.error) {

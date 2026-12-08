@@ -29,6 +29,8 @@
 
 ## NQSphere: Documents y My Documents (04/12/2026, hilo "Master Data – Documents")
 
+> **Decidido** (Irene, 08/12/2026): First aid y los demás certificados de cursos van en **Training** (`base-training.md`). Un servicio sin el módulo People puede pedirlos aquí como un documento más.
+
 Lo de arriba (07/11/2026) son las reglas de caducidad de `riskcare`; siguen valiendo. Lo decidido en The Team (`base-the-team.md`, "Respuestas de Irene", puntos 11 a 13): los documentos son del módulo **Basic**; My Documents va en Master Data; lo subido se tiene que **confirmar**, y lo confirma cualquier coordinadora que tenga a esa educadora o el Service Admin.
 
 ### Propuesta de Claude (04/12/2026)
@@ -46,7 +48,7 @@ Lo de arriba (07/11/2026) son las reglas de caducidad de `riskcare`; siguen vali
   2. La persona siempre escribe la fecha de caducidad (= "Expiration date is compulsory").
   3. Caduca un tiempo fijo después de la fecha de expedición (= "Set document expiration"; marcar las dos casillas era lo mismo).
 - **Required**: si falta o caduca, sale en rojo en To do. **Optional**: se puede subir; nadie recibe avisos.
-- Dejar de pedir uno ("Stop asking for it") no borra lo ya subido.
+- Dejar de pedir uno ("Stop asking for it"; desde el 06/12/2026, "Archive") no borra lo ya subido.
 
 **My Documents** (`/master-data/my-documents`, igual para todos los roles): lo que el servicio le pide a esa persona, con su estado (falta, por revisar, devuelto con el motivo, válido hasta…, caduca pronto, caducado) y un botón (Upload, Upload the new one, Replace, Upload again). Abajo, "Other documents" para papeles que no se piden (un curso, por ejemplo); también se revisan.
 - **Subir**: uno o varios ficheros (PDF o imagen, por ejemplo la cara y el dorso), la fecha de expedición o de caducidad según el tipo, y el número si se pide. Mientras nadie lo revisa, la persona lo puede retirar ("Withdraw").
@@ -88,7 +90,7 @@ SQL dado en el chat. Typecheck y lint limpios. Sin probar en pantalla (Claude no
   - Ver los documentos de una persona: ella misma o quien puede revisarlos. Las assistants y las relief no los ven.
   - Subir: la persona, los suyos (`MASTER_DATA.MY_DOCUMENTS`; quedan "to check"); o quien puede revisarla (quedan confirmados a su nombre). Retirar: la persona, mientras nadie lo haya revisado.
   - Revisar: solo con la función `check_team_document` (Confirm, con las fechas y el número corregidos; o Send back con motivo).
-  - La lista del servicio: `MASTER_DATA.DOCUMENTS.MANAGE`. La de NQSphere: `PLATFORM.DOCUMENTS.MANAGE` (Master Admin). Nada se borra: "Stop asking for it" la archiva, y "Ask for it again" la recupera.
+  - La lista del servicio: `MASTER_DATA.DOCUMENTS.MANAGE`. La de NQSphere: `PLATFORM.DOCUMENTS.MANAGE` (Master Admin). ~~Nada se borra: "Stop asking for it" la archiva, y "Ask for it again" la recupera.~~ Cambiado el 06/12/2026: ver "Archive, Restore y Delete".
 - **Pantallas**:
   - Master Data → **Documents** (`/master-data/documents`, debajo de The Team): To check, By person y What we ask for (esta última solo con MANAGE). "Copy the NQSphere list (N)" copia lo que el servicio aún no tiene (ni por origen ni por nombre).
   - Master Data → **My Documents** (`/master-data/my-documents`): la lista, Upload, Replace, Upload the new one, Upload again, Withdraw y "Upload another document".
@@ -169,6 +171,18 @@ SQL dado en el chat. Typecheck y lint limpios. Sin probar en pantalla (Claude no
 - Lo recién elegido se ve desde el propio ordenador, sin esperar al servidor. En "Correct details" se ve el fichero ya guardado.
 - Es la misma pieza que la ventana de revisión (`components/documents/file-preview.tsx`), sin repetir código.
 - **Probado (Claude, 05/12/2026)**: "Correct details" de Adriana abre la ventana ancha con el fichero a la izquierda (enlace firmado puesto). El navegador de Claude no pinta PDF, así que el contenido no se ha visto. Sin probar: elegir un fichero nuevo y verlo, porque subirlo guarda en el almacén.
+
+### Archive, Restore y Delete (06/12/2026, hilo GENERAL)
+**Estado: Decidido** (Irene, 06/12/2026: "sí, cámbialo"). Irene preguntó por qué la lista decía "No longer asked for" y no "Archived", como las demás listas. Fue un fallo de Claude: mismo concepto, mismo nombre en todas las pantallas.
+- En "What we ask for" (servicio) y en Platform → Documents, que son la misma pantalla:
+  - **Active | Archived (n)** arriba, como en las listas de registros. Antes era el enlace "No longer asked for (n)" / "Back to the list".
+  - **Archive** en la ventana del documento. Antes era "Stop asking for it".
+  - **Restore** en cada archivado. Antes era "Ask for it again".
+  - El aviso dice "Archived: it is no longer asked for. What was uploaded stays.", para que se entienda qué pasa.
+- **Delete** solo en los archivados que **nada usa**: nadie ha subido ese documento, no hay excepciones de personas con él, y ningún servicio lo copió (en la lista de NQSphere). Si algo lo usa, el botón no sale. Pide confirmación ("can't be undone").
+- La base de datos lo comprueba también. La función `document_types_in_use` ve todas las subidas, no solo las que ve quien borra. La regla `document_types_delete` solo deja borrar un archivado que nada usa, con la misma cadena que cambia la lista. SQL dado en el chat. Hasta que se ejecute, el botón Delete no sale.
+- Driver License (lista de NQSphere): SQL para borrarlo dado en el chat (06/12/2026).
+- Probado: tipos y lint. **No probado en pantalla**: la sesión del navegador de Claude no tiene acceso a Documents.
 
 ### Probado por Irene (05/12/2026)
 - Pedir un documento a una persona concreta (crear el documento con todos los roles en "Not asked" y "Ask her for another document" en su ficha): "probado, está ok".

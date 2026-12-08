@@ -12,6 +12,7 @@ import {
   type FormContent,
   type FormContext,
   type SectionDef,
+  RATING_OPTIONS,
 } from "@/lib/forms/types";
 
 // The answers of a record against its design. The same rules in the sheet (to show and hide questions) and on the
@@ -133,6 +134,9 @@ function parse(field: FieldDef, raw: unknown, serviceId: string): Parsed {
       // Ticked = "yes"; not ticked = no answer (so "required" means it must be ticked).
       if (!text) return {};
       return text === "yes" ? { value: text } : { error: "tick it or leave it" };
+    case "rating":
+      if (!text) return {};
+      return RATING_OPTIONS.some((o) => o.key === text) ? { value: text } : { error: "choose Improving, Satisfactory or Outstanding" };
     case "choice":
       if (!text) return {};
       return (field.options ?? []).some((o) => o.key === text) ? { value: text } : { error: "choose one of the answers" };
@@ -199,6 +203,8 @@ export function answerText(field: FieldDef, value: AnswerValue | undefined): str
       return value === "yes" ? "Yes" : "No";
     case "agree":
       return value === "yes" ? "Agreed" : "";
+    case "rating":
+      return RATING_OPTIONS.find((o) => o.key === value)?.label ?? "";
     case "choice":
       return field.options?.find((o) => o.key === value)?.label ?? "";
     case "choices":

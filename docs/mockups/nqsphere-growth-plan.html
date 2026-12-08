@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NQSphere – Growth Plan (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--okfill:#639922;--warn:#854F0B;--warnbg:#FAEEDA;--warnfill:#EF9F27;
+--bad:#A32D2D;--badbg:#FCEBEB;--badfill:#E24B4A;--pur:#534AB7;--purbg:#EEEDFE;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.app.solo{grid-template-columns:1fr}.app.solo .side{display:none}
+.side{background:var(--card);border-right:1px solid var(--line);padding:20px 14px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:8px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--warnbg);color:var(--warn)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{display:none;padding:28px 36px;max-width:1240px}
+.main.show{display:block}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 0}
+.lb{font-size:13px;color:var(--t2);margin:26px 0 12px;display:flex;justify-content:space-between;align-items:center}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.btn{font:inherit;text-decoration:none;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.av{width:38px;height:38px;border-radius:50%;background:#EDECE7;display:flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.av.s{width:26px;height:26px;font-size:10px}
+.need{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid var(--line)}
+.need:first-child{border-top:0}
+.muted{color:var(--t3);font-size:13px}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;white-space:nowrap;display:inline-block}
+.pl.w{background:var(--warnbg);color:var(--warn)}.pl.o{background:var(--okbg);color:var(--ok)}.pl.b{background:var(--accbg);color:var(--acc)}.pl.p{background:var(--purbg);color:var(--pur)}.pl.g{background:#EDECE7;color:var(--t2)}.pl.r{background:var(--badbg);color:var(--bad)}
+/* the row of steps (the boxes of the old Growth, kept) */
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:20px 0 0;max-width:1088px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--t2);display:flex;flex-direction:column;gap:2px}
+.st b{font-weight:500;color:var(--t1);display:flex;align-items:center;gap:7px}
+.st small{font-size:12px;color:var(--t3)}
+.st .dot{width:20px;height:20px;border-radius:50%;background:#EDECE7;color:var(--t2);font-size:11px;display:flex;align-items:center;justify-content:center;flex:none}
+.st.done .dot{background:var(--okfill);color:#fff}
+.st.now{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.st.now .dot{background:var(--acc);color:#fff}
+.doc{display:grid;grid-template-columns:200px minmax(0,1fr);gap:28px;align-items:start;margin-top:22px}
+.toc{position:sticky;top:20px;font-size:13px}
+.toc a{display:block;padding:7px 10px;border-radius:8px;color:var(--t2);text-decoration:none}
+.toc a.on{background:#EDECE7;color:var(--t1)}
+.toc .dt{width:7px;height:7px;border-radius:50%;background:var(--warnfill);display:inline-block;margin-left:6px;vertical-align:middle}
+.paper{background:#fff;border:1px solid var(--line);border-radius:6px;padding:40px 48px;max-width:900px}
+.band{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:34px 0 12px}
+.band .no{width:24px;height:24px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.band .r{margin-left:auto;font-weight:400;font-size:12px;color:var(--t2)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:8px 10px;border-bottom:1px solid var(--line2);background:#FAFAF8}
+td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+td.q{color:var(--t2);width:36%}
+.lvl{display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}
+.lvl i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chips{display:inline-flex;gap:4px}
+.chip{font-size:11px;padding:2px 7px;border-radius:6px;background:#EDECE7;color:var(--t2)}
+.banner{display:flex;gap:12px;align-items:flex-start;background:var(--accbg);color:var(--acc);border-radius:10px;padding:12px 16px;margin:18px 0 0;font-size:13px;max-width:1088px}
+.banner.w{background:var(--warnbg);color:var(--warn)}
+.goal{border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 14px}
+.goal .hd{display:flex;align-items:flex-start;gap:12px}
+.goal .gt{font-weight:500;font-size:15px;flex:1}
+.act{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:13px}
+.act:first-of-type{border-top:0}
+.act .ic{width:28px;height:28px;border-radius:8px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;flex:none}
+.act .ic.g{background:#EDECE7;color:var(--t2)}
+.course{border:1px solid #B5D4F4;background:#F4F9FE;border-radius:8px;padding:8px 10px;flex:1}
+.bar{height:6px;border-radius:3px;background:#E3E2DC;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--acc)}
+.thread{border-left:2px solid var(--line);margin:10px 0 0 13px;padding-left:16px}
+.msg{display:flex;gap:10px;margin:10px 0;font-size:13px}
+.msg .by{font-size:12px;color:var(--t3)}
+.msg .by b{font-weight:500;color:var(--t1)}
+.msg.h .av{background:var(--purbg);color:var(--pur)}
+.msg.new{background:var(--hl);border-radius:8px;padding:6px 8px;margin-left:-8px}
+.compose{display:flex;gap:8px;margin-top:8px}
+.compose input,.fld{flex:1;font:inherit;font-size:13px;padding:8px 10px;border:1px solid var(--line2);border-radius:8px;background:#fff}
+.sugg{border:1px dashed var(--line2);border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:12px;margin-bottom:14px;background:#FCFCFA}
+.rate{display:inline-flex;gap:0;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:12px}
+.rate span{padding:4px 10px;color:var(--t2);cursor:pointer}
+.rate span.on{color:#fff}
+.rate span.on.i{background:var(--warnfill)}.rate span.on.s{background:var(--acc)}.rate span.on.o{background:var(--okfill)}
+.bars .row{display:grid;grid-template-columns:1fr 150px 40px;gap:12px;align-items:center;padding:7px 0;font-size:13px}
+.bars .track{height:8px;border-radius:4px;background:#E3E2DC;overflow:hidden}.bars .track i{display:block;height:100%;background:var(--acc)}
+.quote{border-left:3px solid var(--line2);padding:2px 0 2px 12px;margin:8px 0;color:var(--t2);font-size:13px}
+.tog{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px}
+.tog span{padding:6px 12px;cursor:pointer;color:var(--t2)}.tog span.on{background:var(--t1);color:#fff}
+.list th .ic{color:var(--t3);margin-left:4px;font-size:12px}
+.srch{display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:8px;padding:6px 10px;background:#fff;color:var(--t3);width:260px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.fam{max-width:430px;margin:0 auto}
+.scale{display:flex;gap:6px;margin:8px 0 2px}
+.scale span{flex:1;height:38px;border:1px solid var(--line2);border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;background:#fff;color:var(--t2)}
+.scale span.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.scalelb{display:flex;justify-content:space-between;font-size:11px;color:var(--t3)}
+.sw{display:inline-block;vertical-align:middle;position:relative;width:38px;height:22px;border-radius:11px;background:var(--okfill);flex:none}
+.sw::after{content:"";position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:#fff}
+.sw.off{background:#D6D4CC}.sw.off::after{right:auto;left:2px}
+.switch{position:fixed;right:16px;bottom:16px;background:var(--t1);color:#fff;border-radius:12px;padding:6px;display:flex;gap:2px;z-index:9;font-size:12px;flex-wrap:wrap;max-width:420px}
+.switch a{padding:6px 10px;border-radius:8px;color:#CFCFC9;cursor:pointer;text-decoration:none}
+.switch a.on{background:#fff;color:var(--t1)}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>
+    <div class="nv"><i class="ti ti-home"></i>Home</div>
+    <div class="sec">Calendar</div>
+    <div class="nv"><i class="ti ti-calendar"></i>Calendar</div>
+    <div class="sec">People</div>
+    <div class="nv on"><i class="ti ti-target"></i><span id="navname">Growth Plan</span><span class="n" id="navn">2</span></div>
+    <div class="nv"><i class="ti ti-file-description"></i>My Documents</div>
+    <div class="nv"><i class="ti ti-school"></i>My Training</div>
+    <div class="nv"><i class="ti ti-book-2"></i>Courses</div>
+    <div class="nv"><i class="ti ti-arrows-exchange"></i>Collaboration</div>
+    <div class="nv"><i class="ti ti-star"></i>Strengths</div>
+  </aside>
+
+  <div>
+  <!-- ============================================================ EDUCATOR -->
+  <main class="main show" id="educator">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;max-width:1088px">
+      <div>
+        <h1>Growth Plan</h1>
+        <p class="sub">Sarah Jones · Coordinator: Helen Carter · Started 12/01/2027 · still open</p>
+      </div>
+      <div style="display:flex;gap:10px"><button class="btn"><i class="ti ti-printer"></i> Print / Download PDF</button></div>
+    </div>
+
+    <div class="steps">
+      <div class="st done"><b><span class="dot"><i class="ti ti-check"></i></span>Self-assessment</b><small>Done 12/01</small></div>
+      <div class="st done"><b><span class="dot"><i class="ti ti-check"></i></span>Goals and actions</b><small>3 goals</small></div>
+      <div class="st done"><b><span class="dot"><i class="ti ti-check"></i></span>Agreement</b><small>Both agreed 20/01</small></div>
+      <div class="st now"><b><span class="dot">4</span>Check-ins</b><small>1 done · next 20 Jul</small></div>
+      <div class="st"><b><span class="dot">5</span>Family feedback</b><small>Open until 28 May</small></div>
+      <div class="st"><b><span class="dot">6</span>Closing review</b><small>When Helen closes it</small></div>
+    </div>
+
+    <p class="lb" style="max-width:1088px"><span>Needs you</span><span class="muted">2</span></p>
+    <div class="card" style="max-width:1088px">
+      <div class="need"><div class="av s" style="background:var(--purbg);color:var(--pur)">HC</div><div style="flex:1"><div><span style="font-weight:500">Helen</span> added a note to goal 2</div><div class="muted">“Have a look at the new course on families, I think it fits.”</div></div><span class="pl p">New note</span><a class="btn" href="#g2" onclick="go('#g2')">Read</a></div>
+      <div class="need"><div class="av s" style="background:var(--accbg);color:var(--acc)"><i class="ti ti-book-2"></i></div><div style="flex:1"><div><span style="font-weight:500">Helen suggested a course</span> for goal 2</div><div class="muted">Partnering with Families · 3 hours</div></div><span class="pl w">Your answer</span><a class="btn" href="#g2" onclick="go('#g2')">Open</a></div>
+    </div>
+
+    <div class="doc">
+      <nav class="toc" id="toc">
+        <a class="on" href="#s1">1. Self-assessment</a>
+        <a href="#s2">2. Goals and actions<span class="dt"></span></a>
+        <a href="#s3">3. Agreement</a>
+        <a href="#s4">4. Check-ins</a>
+        <a href="#s5">5. Family feedback</a>
+        <a href="#s6">6. Closing review</a>
+      </nav>
+
+      <div class="paper">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start">
+          <div><div style="font-size:20px;font-weight:500">Professional Growth Plan</div><div class="muted" style="margin-top:4px">Koolanga Family Day Care · started 12/01/2027</div></div>
+          <div style="text-align:right;font-size:13px;color:var(--t2)">Sarah Jones · Educator<br>Coordinator: Helen Carter<br>Status: Agreed</div>
+        </div>
+        <p class="muted" style="margin:18px 0 0">One document for the whole plan. Sarah and Helen both see it and both can write in it. Every note says who wrote it and when.</p>
+
+        <!-- 1 -->
+        <div class="band" id="s1"><span class="no">1</span>Self-assessment<span class="r">Written by Sarah, 12/01/2027 · Helen can comment</span></div>
+        <table>
+          <tr><th>Question</th><th>Answer</th><th style="width:150px">In my plan</th></tr>
+          <tr><td class="q">What achievements are you most proud of recently?</td><td>Settling new children and building trust with families. I also joined the Reconciliation group.</td><td></td></tr>
+          <tr><td class="q">What are your short and long term goals?</td><td>Short term: use Earlyworks with confidence. Long term: prepare learning stations based on each child’s stage of development.</td><td><span class="pl o"><i class="ti ti-check"></i> In goal 1</span></td></tr>
+          <tr><td class="q">What has been the most challenging aspect of your work recently? Why?</td><td>Finding time to document learning. I fall behind in busy weeks.
+            <div class="msg h" style="margin:8px 0 0"><div class="av s">HC</div><div><div class="by"><b>Helen</b> · 14/01</div>Let’s look at a simpler way to record this at our first check-in.</div></div></td><td><button class="btn sm" onclick="this.outerHTML='<span class=&quot;pl g&quot;>Draft goal added</span>'">Add to my plan</button></td></tr>
+          <tr><td class="q">Which parts of your work do you enjoy the most and the least? Why?</td><td>Most: time outdoors with the children. Least: paperwork after hours.</td><td></td></tr>
+          <tr><td class="q">Have you done anything beyond your regular responsibilities?</td><td><b style="font-weight:500">Yes</b><div class="muted" style="margin-top:4px">Comment: I help new educators settle in.</div></td><td></td></tr>
+          <tr><td class="q">What are your ideal working conditions for maximum productivity?</td><td>Less paperwork and a quiet time to document.</td><td></td></tr>
+          <tr><td class="q">What skills do you have that we could use more effectively?</td><td>Helping children who find change hard. Happy to show other educators.</td><td></td></tr>
+          <tr><td class="q">What professional training or activities have been helpful to you since your last review?</td><td>N/A</td><td></td></tr>
+          <tr><td class="q">What support do you need from Helen?</td><td>Ideas for recording learning more quickly, and time to visit another educator.</td><td></td></tr>
+          <tr><td class="q">Is there anything else you would like to comment on?</td><td class="muted">Nothing else for now.</td><td></td></tr>
+        </table>
+        <table style="margin-top:14px">
+          <tr><th>Quality area</th><th style="width:150px">Start of year</th><th style="width:150px">At closing</th><th style="width:170px"></th></tr>
+          <tr><td>1. Educational program and practice</td><td><span class="lvl"><i style="background:var(--acc)"></i>Satisfactory</span></td><td class="muted">Rated when it closes</td><td></td></tr>
+          <tr><td>2. Children’s health and safety</td><td><span class="lvl"><i style="background:var(--okfill)"></i>Outstanding</span></td><td class="muted">—</td><td></td></tr>
+          <tr><td>3. Physical environment</td><td><span class="lvl"><i style="background:var(--acc)"></i>Satisfactory</span></td><td class="muted">—</td><td></td></tr>
+          <tr><td>4. Staffing arrangements</td><td><span class="lvl"><i style="background:var(--acc)"></i>Satisfactory</span></td><td class="muted">—</td><td></td></tr>
+          <tr><td>5. Relationships with children</td><td><span class="lvl"><i style="background:var(--okfill)"></i>Outstanding</span></td><td class="muted">—</td><td></td></tr>
+          <tr><td>6. Partnerships with families and communities</td><td><span class="lvl"><i style="background:var(--warnfill)"></i>Improving</span></td><td class="muted">—</td><td><span class="pl o"><i class="ti ti-check"></i> In goal 2</span></td></tr>
+          <tr><td>7. Governance and leadership</td><td><span class="lvl"><i style="background:var(--warnfill)"></i>Improving</span></td><td class="muted">—</td><td><button class="btn sm" onclick="addGoal3(this)">Add as a goal</button></td></tr>
+        </table>
+        <p class="muted" style="margin:8px 0 0">An area rated “Improving” is offered as a goal. Sarah decides which ones to take.</p>
+
+        <!-- 2 -->
+        <div class="band" id="s2"><span class="no">2</span>Goals and actions<span class="r">Sarah writes the goals · Helen adds notes and suggestions</span></div>
+
+        <div class="goal" id="g1">
+          <div class="hd"><div class="gt">Include more Aboriginal and Torres Strait Islander perspectives in daily play</div><span class="chips"><span class="chip">QA1</span><span class="chip">QA6</span></span><span class="pl b">In progress</span></div>
+          <div class="muted" style="margin:4px 0 8px">Due 30/06/2027 · Measure: 3 new activities in the program, noted in the weekly reflection</div>
+          <div class="act"><span class="ic"><i class="ti ti-book-2"></i></span>
+            <div class="course"><div style="display:flex;align-items:center;gap:8px"><b style="font-weight:500">Embedding Indigenous Perspectives in ECEC</b><span class="pl b">Course on Koolanga</span><span style="margin-left:auto;font-size:12px;color:var(--t2)">40% · due 30/04</span></div><div class="bar"><i style="width:40%"></i></div><div class="muted" style="margin-top:4px">Done automatically when Sarah completes the course. The certificate goes into this goal as evidence.</div></div></div>
+          <div class="act"><span class="ic g"><i class="ti ti-check"></i></span><div style="flex:1">Visit the library’s First Nations collection <span class="muted">· Other · done 02/03</span></div><span class="pl o">Done</span></div>
+          <div class="thread">
+            <div class="msg"><div class="av s">SJ</div><div><div class="by"><b>Sarah</b> · 18/02</div>Started module 1. Planning a yarning circle for next week.</div></div>
+            <div class="msg h"><div class="av s">HC</div><div><div class="by"><b>Helen</b> · 20/02</div>Lovely. Bring a photo of it to our next check-in.</div></div>
+            <div class="msg"><div class="av s">SJ</div><div><div class="by"><b>Sarah</b> · 03/03</div>Yarning circle done. <a style="color:var(--acc)"><i class="ti ti-paperclip"></i> yarning-circle.jpg</a> <span class="pl g">Evidence</span></div></div>
+          </div>
+          <div class="compose"><input placeholder="Add a note or evidence to this goal…"><button class="btn"><i class="ti ti-paperclip"></i></button><button class="btn pri">Add</button></div>
+        </div>
+
+        <div class="goal" id="g2">
+          <div class="hd"><div class="gt">Build stronger partnerships with families</div><span class="chips"><span class="chip">QA6</span></span><span class="pl b">In progress</span></div>
+          <div class="muted" style="margin:4px 0 8px">Due 30/09/2027 · Measure: a short family survey and two new ways to share the day</div>
+          <div class="act"><span class="ic g"><i class="ti ti-pencil"></i></span><div style="flex:1">Try a weekly photo summary for families <span class="muted">· Other · due 30/06</span></div><span class="pl g">To do</span></div>
+          <div class="act" id="sugcourse"><span class="ic"><i class="ti ti-book-2"></i></span>
+            <div class="course" style="background:#FBF8FF;border-color:#CECBF6"><div style="display:flex;align-items:center;gap:8px"><b style="font-weight:500">Partnering with Families</b><span class="pl p">Suggested by Helen</span><span style="margin-left:auto;font-size:12px;color:var(--t2)">3 hours</span></div>
+              <div style="margin-top:8px;display:flex;gap:8px"><button class="btn sm pri" onclick="acceptCourse()">Add to my plan</button><button class="btn sm">No thanks</button></div></div></div>
+          <div class="thread">
+            <div class="msg h new"><div class="av s">HC</div><div><div class="by"><b>Helen</b> · today</div>Have a look at the new course on families, I think it fits.</div></div>
+          </div>
+          <div class="compose"><input placeholder="Add a note or evidence to this goal…"><button class="btn"><i class="ti ti-paperclip"></i></button><button class="btn pri">Add</button></div>
+        </div>
+        <div id="goal3"></div>
+        <button class="btn" style="width:100%;border-style:dashed"><i class="ti ti-plus"></i> Add a goal</button>
+
+        <!-- 3 -->
+        <div class="band" id="s3"><span class="no">3</span>Agreement<span class="r">Both sign</span></div>
+        <table><tr><th>Who</th><th style="width:170px">Signature</th><th>Date</th></tr>
+          <tr><td>Sarah Jones (educator)<div class="muted">I have read the whole plan above and I agree to it</div></td><td><svg width="120" height="34" viewBox="0 0 120 34"><path d="M4 24 C14 4 20 4 22 18 S30 30 38 14 S52 6 56 20 S72 28 80 12 S100 8 116 22" fill="none" stroke="#1F1F1D" stroke-width="1.6" stroke-linecap="round"/></svg></td><td>19/01/2027</td></tr>
+          <tr><td>Helen Carter (coordinator)<div class="muted">I have read the whole plan above and I agree to it</div></td><td><svg width="120" height="34" viewBox="0 0 120 34"><path d="M6 20 C12 8 18 8 20 20 S28 28 34 12 L44 26 S58 4 66 18 S84 30 92 10 S108 14 114 24" fill="none" stroke="#1F1F1D" stroke-width="1.6" stroke-linecap="round"/></svg></td><td>20/01/2027</td></tr></table>
+        <p class="muted" style="margin:8px 0 0">Both sign by drawing their signature, as in Medical Condition. After it is agreed Sarah and Helen can still add notes, evidence, actions and progress. If a goal is changed or removed, Helen has to agree again.</p>
+
+        <!-- 4 -->
+        <div class="band" id="s4"><span class="no">4</span>Check-ins<span class="r">Koolanga asks for one every 3 months</span></div>
+        <div class="goal">
+          <div class="hd"><div class="gt">Check-in 1 · 20/04/2027</div><span class="pl o">Done</span></div>
+          <div class="two" style="margin-top:10px">
+            <div><div class="muted">Progress (Sarah)</div><div style="margin-top:4px">Course 40%. Yarning circle went well. Behind with the photo summary.</div></div>
+            <div><div class="muted">Agreements (Helen)</div><div style="margin-top:4px">Finish module 2 before the next check-in. Try the photo summary on Fridays only.</div></div>
+          </div>
+        </div>
+        <div class="sugg"><i class="ti ti-calendar-event" style="font-size:22px;color:var(--acc)"></i><div style="flex:1"><b style="font-weight:500">Check-in 2 · Tue 20 July, 13:30</b><div class="muted">With Helen. It is in your Calendar. Both of you write the notes here afterwards.</div></div><button class="btn">Open in Calendar</button></div>
+
+        <!-- 5 -->
+        <div class="band" id="s5"><span class="no">5</span>Family feedback<span class="r">Collected by Helen · Helen chooses what Sarah sees</span></div>
+        <div class="sugg" style="border-style:solid"><i class="ti ti-hourglass" style="font-size:22px;color:var(--warn)"></i><div style="flex:1"><b style="font-weight:500">Round open until 28 May</b><div class="muted">Helen chooses what you see when the round closes. You only see a name if the parent agreed and Helen chose to show it.</div></div></div>
+        <div style="font-weight:500;margin:16px 0 4px">Previous round <span class="muted" style="font-weight:400">· 10 of 12 families · shared by Helen on 03/12/2026</span></div>
+        <div class="bars">
+          <div class="row"><span>I feel welcome and well informed</span><span class="track"><i style="width:94%"></i></span><b style="font-weight:500">4.7</b></div>
+          <div class="row"><span>My child is happy and safe</span><span class="track"><i style="width:98%"></i></span><b style="font-weight:500">4.9</b></div>
+          <div class="row"><span>The educator listens to my ideas</span><span class="track"><i style="width:80%"></i></span><b style="font-weight:500">4.0</b></div>
+          <div class="row"><span>I know what my child learns each week</span><span class="track"><i style="width:68%"></i></span><b style="font-weight:500">3.4</b></div>
+        </div>
+        <div class="quote">“Sarah always tells me what Leo did that day. He loves going.” <span class="muted">— Anna, Leo’s mum</span></div>
+        <div class="quote">“It would help to see more of what they are learning, maybe a photo each week.”</div>
+        <p style="margin:10px 0 0"><button class="btn sm"><i class="ti ti-plus"></i> Use this in my goals</button></p>
+
+        <!-- 6 -->
+        <div class="band" id="s6"><span class="no">6</span>Closing review<span class="r">Opens when Helen closes the plan</span></div>
+        <p class="muted" style="margin:0">A plan has no fixed length: it can run 8 months, 10 or whatever it needs. When Sarah and Helen decide it has run its course, Helen closes it. Sarah then rates the seven quality areas again and writes what was achieved, and Helen writes the review. Both sign. You will see the start and the end side by side. Goals that are not finished can move to the next plan.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================================================ COORDINATOR LIST -->
+  <main class="main" id="coordinator">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between">
+      <div><h1>Growth Plans</h1><p class="sub">The plans of your educators.</p></div>
+      <button class="btn pri" onclick="show('round')"><i class="ti ti-messages"></i> Family feedback round</button>
+    </div>
+
+    <p class="lb"><span>Needs you</span><span class="muted">4</span></p>
+    <div class="card">
+      <div class="need"><div class="av">PN</div><div style="flex:1"><div><span style="font-weight:500">Priya Nair</span> · plan</div><div class="muted">The goals are ready for you to read and agree.</div></div><span class="pl w">Your agreement</span><button class="btn pri" onclick="show('educator')">Review</button></div>
+      <div class="need"><div class="av">MT</div><div style="flex:1"><div><span style="font-weight:500">Mei Tan</span> · check-in</div><div class="muted">The check-in was due 3 days ago. Nothing is booked.</div></div><span class="pl r">Late</span><button class="btn">Book it</button></div>
+      <div class="need"><div class="av">JS</div><div style="flex:1"><div><span style="font-weight:500">Jo Smith</span> · self-assessment</div><div class="muted">Not started. The plan year began 12 weeks ago.</div></div><span class="pl w">Not started</span><button class="btn">Remind</button></div>
+      <div class="need"><div class="av">SJ</div><div style="flex:1"><div><span style="font-weight:500">Sarah Jones</span> · family feedback</div><div class="muted">Closes in 14 days. 9 of 12 families have answered.</div></div><span class="pl b">Open</span><button class="btn" onclick="show('round')">Open round</button></div>
+    </div>
+
+    <p class="lb"><span>All plans</span>
+      <span style="display:flex;gap:10px;align-items:center"><span class="srch"><i class="ti ti-search"></i>Search all columns</span></span></p>
+    <div class="card list" style="overflow:hidden">
+      <table>
+        <tr><th>Educator <i class="ti ti-arrows-sort ic"></i></th><th>Plan <i class="ti ti-filter ic"></i></th><th>Self-assessment <i class="ti ti-filter ic"></i></th><th>Goals</th><th>Last check-in <i class="ti ti-arrows-sort ic"></i></th><th>Next check-in</th><th>Family feedback <i class="ti ti-filter ic"></i></th></tr>
+        <tr><td><b style="font-weight:500">Sarah Jones</b></td><td><span class="pl o">Agreed</span></td><td>Done 12/01</td><td>3 · 1 course</td><td>20/04</td><td>20/07</td><td><span class="pl b">Open · 9/12</span></td></tr>
+        <tr><td><b style="font-weight:500">Priya Nair</b></td><td><span class="pl w">To agree</span></td><td>Done 15/01</td><td>2</td><td class="muted">—</td><td class="muted">—</td><td><span class="pl g">Not asked</span></td></tr>
+        <tr><td><b style="font-weight:500">Mei Tan</b></td><td><span class="pl o">Agreed</span></td><td>Done 10/01</td><td>4 · 2 courses</td><td>12/01</td><td><span style="color:var(--bad)">Late</span></td><td><span class="pl o">Shared</span></td></tr>
+        <tr><td><b style="font-weight:500">Jo Smith</b></td><td><span class="pl g">Not started</span></td><td><span style="color:var(--warn)">Not started</span></td><td class="muted">—</td><td class="muted">—</td><td class="muted">—</td><td><span class="pl g">Not asked</span></td></tr>
+        <tr><td><b style="font-weight:500">Ana Costa</b></td><td><span class="pl b">Goals in progress</span></td><td>Done 20/01</td><td>1</td><td class="muted">—</td><td class="muted">—</td><td><span class="pl g">Not asked</span></td></tr>
+        <tr><td><b style="font-weight:500">Linh Pham</b></td><td><span class="pl o">Agreed</span></td><td>Done 09/01</td><td>3 · 1 course</td><td>03/05</td><td>03/08</td><td><span class="pl p">To share</span></td></tr>
+      </table>
+    </div>
+    <p class="muted" style="margin-top:10px">Same list as the rest of the app: sort and filter each column, search in all. Click an educator to open the plan. It is the same page Sarah sees.</p>
+  </main>
+
+  <!-- ============================================================ FEEDBACK ROUND -->
+  <main class="main" id="round">
+    <a onclick="show('coordinator')" style="color:var(--acc);font-size:13px;cursor:pointer"><i class="ti ti-arrow-left"></i> Growth Plans</a>
+    <h1 style="margin-top:8px">Family feedback round</h1>
+    <p class="sub">Ask the families of your educators what they think. You choose the parents of an educator. Each one gets one email with a link to a short form. You press one button; nobody writes to them one by one.</p>
+    <div class="two" style="margin-top:22px;align-items:start">
+      <div class="card" style="padding:20px 22px">
+        <div style="font-weight:500;margin-bottom:12px">Set up</div>
+        <div class="muted">Educator</div>
+        <div class="fld" style="margin:6px 0 14px">Sarah Jones <span class="muted">· 12 children · 14 parents</span></div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="muted">Who gets it</span><span style="font-size:12px"><a style="color:var(--acc)">All</a> · <a style="color:var(--acc)">None</a></span></div>
+        <div style="margin:6px 0 14px;border:1px solid var(--line2);border-radius:8px;padding:6px 12px;max-height:150px;overflow:auto"><label style="display:flex;gap:8px;padding:4px 0;font-size:13px"><input type="checkbox" checked> <span>Anna Brown <span class="muted">· mother of Leo</span></span></label><label style="display:flex;gap:8px;padding:4px 0;font-size:13px"><input type="checkbox" > <span>Tom Brown <span class="muted">· father of Leo</span></span></label><label style="display:flex;gap:8px;padding:4px 0;font-size:13px"><input type="checkbox" checked> <span>Mei Chen <span class="muted">· mother of Mia</span></span></label><label style="display:flex;gap:8px;padding:4px 0;font-size:13px"><input type="checkbox" checked> <span>Paul Reid <span class="muted">· father of Noah</span></span></label><label style="display:flex;gap:8px;padding:4px 0;font-size:13px"><input type="checkbox" checked> <span>Sue Taylor <span class="muted">· mother of Jack</span></span></label><label style="display:flex;gap:8px;padding:4px 0;font-size:13px"><input type="checkbox" checked> <span>Li Smith <span class="muted">· mother of Ava</span></span></label><label style="display:flex;gap:8px;padding:4px 0;font-size:13px"><input type="checkbox" > <span>Dan Grant <span class="muted">· father of Oliver</span></span></label><label style="display:flex;gap:8px;padding:4px 0;font-size:13px;color:var(--t3)"><input type="checkbox" disabled> <span>Rob Nguyen <span class="muted">· father of Zoe · no email</span></span></label><div class="muted" style="padding:4px 0">… 7 more</div></div>
+        <div class="muted">Form</div>
+        <div class="fld" style="margin:6px 0 14px">Family feedback <span class="muted">· 7 questions · from Master Data &gt; Forms</span></div>
+        <div class="muted">Open until</div>
+        <div class="fld" style="margin:6px 0 14px">28/05/2027</div>
+        <div style="display:flex;justify-content:space-between;align-items:center"><span class="muted">Message to the parents</span><span class="tog" style="font-size:12px"><span class="on">Koolanga’s message</span><span>My message</span></span></div>
+        <div class="fld" style="margin:6px 0 6px;height:84px;color:var(--t2)">Hello, I am Helen from Koolanga. I would like to know what you think about {educator}: it takes 3 minutes and helps {educator} grow. Your answers come to me first and I may share them with {educator}. Thank you!</div>
+        <div style="display:flex;justify-content:space-between;margin-bottom:14px"><span class="muted">You can use {educator}, {coordinator} and {closing date}. The link always goes in.</span><a style="color:var(--acc);font-size:12px;cursor:pointer">Save as my message</a></div>
+        <div class="muted" style="margin-bottom:16px"><i class="ti ti-lock"></i> The form tells the parents that you may share their answers with the educator, and asks if the educator can also see their name.</div>
+        <button class="btn pri">Open the round</button>
+        <p class="muted" style="margin:12px 0 0">Each parent you tick gets one email from Koolanga with a link only for them (no login). A parent with no email cannot be ticked: ask them in person. <a style="color:var(--acc)">Preview the email</a></p>
+      </div>
+      <div>
+        <div class="card">
+          <div style="padding:14px 18px;font-weight:500;border-bottom:1px solid var(--line)">Round started 02/05 · progress</div>
+          <table>
+            <tr><th>Educator</th><th>Answered</th><th>Status</th><th></th></tr>
+            <tr><td>Sarah Jones</td><td>9 of 12</td><td><span class="pl b">Open</span></td><td><button class="btn sm">Remind 3 families</button></td></tr>
+            <tr><td>Mei Tan</td><td>5 of 10</td><td><span class="pl b">Open</span></td><td><button class="btn sm">Remind 5 families</button></td></tr>
+            <tr><td>Linh Pham</td><td>11 of 11</td><td><span class="pl p">Closed · to share</span></td><td><button class="btn sm pri">Read and share</button></td></tr>
+          </table>
+        </div>
+        <div class="card" style="padding:16px 18px;margin-top:14px">
+          <div style="font-weight:500">Choose what the educator sees</div>
+          <p class="muted" style="margin:6px 0 10px">You read everything first. Sarah sees nothing until you press Share. For each answer you decide if the educator sees the comment and the name.</p>
+          <label style="display:flex;gap:8px;margin:6px 0 10px"><input type="checkbox" checked> The average of each question</label>
+          <table>
+            <tr><th>Parent</th><th>Comment</th><th style="width:70px">Show comment</th><th style="width:90px">Show name</th></tr>
+            <tr><td>Anna Brown<div class="muted">mother of Leo</div></td><td>“It would help to see more of what they are learning, maybe a photo each week.”</td><td><input type="checkbox" checked></td><td><input type="checkbox" checked> <span class="muted" style="font-size:11px">agreed</span></td></tr>
+            <tr><td>Paul Reid<div class="muted">father of Noah</div></td><td>“Great with the kids. Pick-up is sometimes rushed.”</td><td><input type="checkbox" checked></td><td><input type="checkbox" disabled> <span class="muted" style="font-size:11px">did not agree</span></td></tr>
+            <tr><td>Sue Taylor<div class="muted">mother of Jack</div></td><td>“[A comment about another child]”</td><td><input type="checkbox"></td><td><input type="checkbox"> <span class="muted" style="font-size:11px">agreed</span></td></tr>
+          </table>
+          <label style="display:flex;gap:8px;margin:12px 0 4px"><input type="checkbox" checked> Your own summary for the educator</label>
+          <div class="fld" style="height:56px;margin:4px 0 12px;color:var(--t2)">Families value how you communicate. The one thing to work on is showing what children learn.</div>
+          <button class="btn pri">Share with Sarah</button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- ============================================================ FAMILY -->
+  <main class="main" id="family">
+    <div class="fam">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px"><div class="logo">K</div><span style="font-size:16px;font-weight:500">Koolanga</span></div>
+      <div class="card" style="padding:12px 16px;margin-bottom:16px;font-size:13px"><div class="muted"><i class="ti ti-mail"></i> Email from Koolanga Family Day Care</div><div style="margin-top:4px"><b style="font-weight:500">Helen would like your feedback about Sarah.</b> 3 minutes, open until 28 May. <a style="color:var(--acc)">Open the form</a></div></div>
+      <div class="card" style="padding:22px">
+        <div style="font-size:18px;font-weight:500">How is Sarah doing?</div>
+        <p class="muted" style="margin:6px 0 16px">Helen would like to know what you think about Sarah. Helen reads your answers first and may share them with Sarah.</p>
+        <div style="margin-bottom:14px"><div>I feel welcome and well informed</div><div class="scale" data-s><span>1</span><span>2</span><span>3</span><span>4</span><span class="on">5</span></div><div class="scalelb"><span>Disagree</span><span>Agree</span></div></div>
+        <div style="margin-bottom:14px"><div>My child is happy and safe</div><div class="scale" data-s><span>1</span><span>2</span><span>3</span><span>4</span><span class="on">5</span></div><div class="scalelb"><span>Disagree</span><span>Agree</span></div></div>
+        <div style="margin-bottom:14px"><div>Sarah listens to my ideas</div><div class="scale" data-s><span>1</span><span>2</span><span>3</span><span class="on">4</span><span>5</span></div><div class="scalelb"><span>Disagree</span><span>Agree</span></div></div>
+        <div style="margin-bottom:14px"><div>I know what my child is learning</div><div class="scale" data-s><span>1</span><span>2</span><span class="on">3</span><span>4</span><span>5</span></div><div class="scalelb"><span>Disagree</span><span>Agree</span></div></div>
+        <div style="margin-bottom:14px"><div>What does Sarah do really well?</div><div class="fld" style="height:70px;margin-top:6px;color:var(--t3)">Write here…</div></div>
+        <div style="margin-bottom:18px"><div>Is there anything that could be better?</div><div class="fld" style="height:70px;margin-top:6px;color:var(--t3)">Write here…</div></div>
+        <label style="display:flex;gap:8px;margin-bottom:16px;font-size:13px;color:var(--t2)"><input type="checkbox" style="margin-top:2px"> <span>Sarah may also see my name. If you leave this empty, your name stays hidden.</span></label>
+        <button class="btn pri" style="width:100%;padding:11px">Send my feedback</button>
+      </div>
+      <p class="muted" style="text-align:center;margin-top:14px">This link is only for you and stops working when the round closes. If your children have two educators, you get one email for each. You do not need to log in.</p>
+    </div>
+  </main>
+
+  <!-- ============================================================ SETUP -->
+  <main class="main" id="setup">
+    <h1>Forms</h1>
+    <p class="sub">Master Data &gt; Forms. The same screen as the other forms: Irene designs the base, duplicates it for a service and the service can adapt it.</p>
+    <p class="lb"><span>The forms of the Growth Plan</span></p>
+    <div class="card">
+      <table>
+        <tr><th>Name</th><th>Type</th><th>Questions</th><th>Who answers</th><th>Used in</th></tr>
+        <tr><td><b style="font-weight:500">Self-assessment</b></td><td>Growth Plan</td><td>10 + the 7 quality areas</td><td>The educator</td><td>Step 1</td></tr>
+        <tr><td><b style="font-weight:500">Family feedback</b></td><td>Growth Plan</td><td>6</td><td>A family</td><td>Family feedback round</td></tr>
+        <tr><td><b style="font-weight:500">Closing review</b></td><td>Growth Plan</td><td>6 + the 7 quality areas</td><td>The educator and the coordinator</td><td>Step 6</td></tr>
+      </table>
+    </div>
+    <p class="lb"><span>Designer · Self-assessment · one question</span></p>
+    <div class="card" style="padding:18px 22px;max-width:760px">
+      <div class="two">
+        <div><div class="muted">Question</div><div class="fld" style="margin:6px 0 12px">Governance and leadership</div>
+          <div class="muted">Type</div><div class="fld" style="margin:6px 0 12px">Rating · Improving / Satisfactory / Outstanding <span class="pl p" style="margin-left:6px">New type</span></div></div>
+        <div><div class="muted">Quality area</div><div class="fld" style="margin:6px 0 12px">QA7 <span class="pl p" style="margin-left:6px">New</span></div>
+          <div style="display:flex;align-items:center;gap:12px;margin-top:22px"><span class="sw"></span><div>Offer a goal when the answer is “Improving” <span class="pl p">New</span></div></div></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;margin-top:6px"><span class="sw"></span><div>On a text question: let the educator take the answer into their plan (“In my plan”) <span class="pl p">New</span></div></div>
+    </div>
+    <p class="lb"><span>Services &gt; Koolanga &gt; Processes &gt; Growth Plan &gt; Edit flow</span></p>
+    <div class="card" style="max-width:760px">
+      <table>
+        <tr><th>Step</th><th>On</th><th>Can change</th></tr>
+        <tr><td>1 Self-assessment</td><td><span class="sw"></span></td><td class="muted">Name, order, on / off</td></tr>
+        <tr><td>2 Goals and actions</td><td><span class="sw"></span></td><td class="muted">Name, order</td></tr>
+        <tr><td>3 Agreement</td><td><span class="sw"></span></td><td class="muted">Name</td></tr>
+        <tr><td>4 Check-ins</td><td><span class="sw"></span></td><td class="muted">Name, how often (every <b style="font-weight:500">3</b> months)</td></tr>
+        <tr><td>5 Family feedback</td><td><span class="sw off"></span></td><td class="muted">Name, on / off</td></tr>
+        <tr><td>6 Closing review</td><td><span class="sw"></span></td><td class="muted">Name</td></tr>
+      </table>
+    </div>
+    <p class="lb"><span>Message templates · Family feedback request</span></p>
+    <div class="card" style="max-width:760px">
+      <table>
+        <tr><th>Message</th><th>Who writes it</th><th>Who uses it</th></tr>
+        <tr><td><b style="font-weight:500">NQSphere’s message</b></td><td>Irene (base)</td><td class="muted">Every service starts with it</td></tr>
+        <tr><td><b style="font-weight:500">Koolanga’s message</b></td><td>The Service Admin adapts it</td><td class="muted">Offered to its coordinators</td></tr>
+        <tr><td><b style="font-weight:500">My message</b></td><td>Each coordinator, with “Save as my message”</td><td class="muted">Only that coordinator</td></tr>
+      </table>
+    </div>
+    <p class="muted" style="margin-top:8px;max-width:760px">The link and the sentence about sharing answers with the educator are always in the email.</p>
+    <p class="muted" style="margin-top:12px;max-width:760px">Two layers. The questions of each form are designed here, like Animals or The Team. The steps of the plan are set per service in Processes: names, order and which optional ones are on. A service that needs something more (more people with a turn, an extra step) is a later layer, only when one asks.</p>
+  </main>
+  </div>
+</div>
+
+<div class="switch" id="switch">
+  <a data-v="educator" class="on">Educator</a><a data-v="coordinator">Coordinator</a><a data-v="round">Feedback round</a><a data-v="family">Family</a><a data-v="setup">Forms (Irene)</a>
+</div>
+
+<script>
+var NAV={educator:['Growth Plan','2'],coordinator:['Growth Plans','4'],round:['Growth Plans','4'],setup:['Growth Plan','']};
+function show(v){
+  document.querySelectorAll('.main').forEach(function(m){m.classList.toggle('show',m.id===v)});
+  document.querySelectorAll('#switch a').forEach(function(a){a.classList.toggle('on',a.dataset.v===v)});
+  document.getElementById('app').classList.toggle('solo',v==='family');
+  var n=NAV[v]||NAV.educator;document.getElementById('navname').textContent=n[0];var b=document.getElementById('navn');b.textContent=n[1];b.style.display=n[1]?'flex':'none';
+  if(location.hash.replace('#','')!==v)history.replaceState(null,'','#'+v);scrollTo(0,0)}
+document.querySelectorAll('#switch a').forEach(function(a){a.addEventListener('click',function(){show(a.dataset.v)})});
+function go(h){var el=document.querySelector(h);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})}
+function acceptCourse(){var d=document.getElementById('sugcourse');d.innerHTML='<span class="ic"><i class="ti ti-book-2"></i></span><div class="course"><div style="display:flex;align-items:center;gap:8px"><b style="font-weight:500">Partnering with Families</b><span class="pl b">Course on Koolanga</span><span style="margin-left:auto;font-size:12px;color:var(--t2)">0% · due 30/09</span></div><div class="bar"><i style="width:0"></i></div></div>'}
+function addGoal3(btn){btn.outerHTML='<span class="pl o"><i class="ti ti-check"></i> In goal 3</span>';
+  document.getElementById('goal3').innerHTML='<div class="goal"><div class="hd"><div class="gt">Work on Governance and leadership</div><span class="chips"><span class="chip">QA7</span></span><span class="pl g">Draft</span></div><div class="muted" style="margin:4px 0 0">From your self-assessment. Give it a title, a date and a first action.</div></div>'}
+document.querySelectorAll('[data-s]').forEach(function(s){s.addEventListener('click',function(e){if(e.target.tagName!=='SPAN')return;[].forEach.call(s.children,function(x){x.classList.remove('on')});e.target.classList.add('on')})});
+var tocLinks=document.querySelectorAll('#toc a');
+tocLinks.forEach(function(a){a.addEventListener('click',function(e){e.preventDefault();go(a.getAttribute('href'));tocLinks.forEach(function(x){x.classList.remove('on')});a.classList.add('on')})});
+var h=location.hash.replace('#','');show(['educator','coordinator','round','family','setup'].indexOf(h)>=0?h:'educator');
+</script>
+</body>
+</html>

@@ -44,12 +44,58 @@ function Node({ node, links, k }: { node: RichNode; links: Record<string, string
       );
     case "orderedList":
       return (
-        <ol key={k} start={node.attrs?.start} className="list-decimal space-y-0.5 pl-6">
+        <ol
+          key={k}
+          start={node.attrs?.start}
+          type={node.attrs?.type}
+          // Where the numbering of a policy goes on from (.nq-clauses in globals.css).
+          style={node.attrs?.start ? ({ "--nq-start": node.attrs.start - 1 } as React.CSSProperties) : undefined}
+          className="list-decimal space-y-0.5 pl-6"
+        >
           {node.content.map((c, i) => (
             <Node key={i} node={c} links={links} k={`${k}.${i}`} />
           ))}
         </ol>
       );
+    case "heading":
+      return (
+        <h3 key={k} className="pt-1 text-sm font-semibold">
+          {(node.content ?? []).map((c, i) => (
+            <Node key={i} node={c} links={links} k={`${k}.${i}`} />
+          ))}
+        </h3>
+      );
+    case "table":
+      return (
+        <div key={k} className="overflow-x-auto">
+          <table className="nq-table">
+            <tbody>
+              {node.content.map((c, i) => (
+                <Node key={i} node={c} links={links} k={`${k}.${i}`} />
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    case "tableRow":
+      return (
+        <tr key={k}>
+          {node.content.map((c, i) => (
+            <Node key={i} node={c} links={links} k={`${k}.${i}`} />
+          ))}
+        </tr>
+      );
+    case "tableCell":
+    case "tableHeader": {
+      const Cell = node.type === "tableHeader" ? "th" : "td";
+      return (
+        <Cell key={k} colSpan={node.attrs?.colspan} rowSpan={node.attrs?.rowspan}>
+          {node.content.map((c, i) => (
+            <Node key={i} node={c} links={links} k={`${k}.${i}`} />
+          ))}
+        </Cell>
+      );
+    }
     case "listItem":
       return (
         <li key={k}>

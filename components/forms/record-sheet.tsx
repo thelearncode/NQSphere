@@ -45,6 +45,7 @@ export function sheetProps(kindKey: string, recordId: string, record: RecordView
     ctx: record.ctx,
     serviceId: record.serviceId,
     canEdit: record.canEdit,
+    editSections: record.editSections,
     dateFormat,
     timeZone,
   };

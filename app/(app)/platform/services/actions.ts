@@ -6,6 +6,7 @@ import { requireAuth } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { isAuTimeZone, todayIn } from "@/lib/time-zones";
+import { isAbn } from "@/lib/billing/types";
 
 // Platform -> Services: the services (Koolanga...), their data and the modules each one has contracted.
 // Written with the session of who changes it (RLS: PLATFORM.SERVICES.MANAGE).
@@ -44,6 +45,9 @@ export async function createService(input: { name: string; code: string; timeZon
 
 export type ServiceInput = {
   name: string;
+  /** For the invoices (Irene, 08/12/2026). undefined: their SQL has not been run yet. */
+  legalName?: string;
+  abn?: string;
   line1: string;
   suburb: string;
   state: string;
@@ -62,6 +66,8 @@ export async function saveService(id: string, input: ServiceInput): Promise<Acti
   const name = t(input.name);
   const email = t(input.email).toLowerCase();
   if (!name) return fail("Enter the name.");
+  const abn = t(input.abn ?? "");
+  if (abn && !isAbn(abn)) return fail("An ABN has 11 digits.");
   if (input.state && !STATES.includes(input.state)) return fail("Choose the state.");
   if (t(input.postcode) && !/^[0-9]{4}$/.test(t(input.postcode))) return fail("The postcode has 4 numbers.");
   if (email && !EMAIL_PATTERN.test(email)) return fail("Enter a valid email.");
@@ -73,6 +79,7 @@ export async function saveService(id: string, input: ServiceInput): Promise<Acti
     .from("services")
     .update({
       name,
+      ...(input.abn === undefined ? {} : { legal_name: t(input.legalName ?? "") || null, abn: abn || null }),
       address_line1: t(input.line1) || null,
       suburb: t(input.suburb) || null,
       state: input.state || null,

@@ -14,6 +14,12 @@ export const AUTH = {
   PLATFORM_FORMS_MANAGE: "PLATFORM.FORMS.MANAGE",
   /** The NQSphere list of documents, that a service copies to start (Irene, 05/12/2026; docs/base-documentos.md). */
   PLATFORM_DOCUMENTS_MANAGE: "PLATFORM.DOCUMENTS.MANAGE",
+  /** The NQSphere courses, to sell to services (docs/base-cursos.md, point 7). */
+  PLATFORM_COURSES_MANAGE: "PLATFORM.COURSES.MANAGE",
+  /** The invoices of NQSphere and the details they carry (Irene, 08/12/2026: buying a course makes one; docs/base-cursos.md). */
+  PLATFORM_BILLING_MANAGE: "PLATFORM.BILLING.MANAGE",
+  /** Prepare the policies of a service: its skeleton and the load of its Word manual (Irene, 08/12/2026; docs/base-policies.md). */
+  PLATFORM_POLICIES_MANAGE: "PLATFORM.POLICIES.MANAGE",
   /**
    * Got a Good Idea? as the NQSphere team: status, category, response, Roadmap, merge, split, delete, the categories,
    * and who wrote each idea (Irene, 05/12/2026; docs/base-ideas.md). It also opens the screen (the master admin has no
@@ -35,6 +41,8 @@ export const AUTH = {
 
   // Loose entries at the top and the bottom of the menu
   CALENDAR: "CALENDAR.VIEW",
+  /** Make appointments and invite people (Irene, 06/12/2026; docs/base-calendario.md, part 2). Seeing the calendar and answering invitations only needs CALENDAR.VIEW. */
+  CALENDAR_CREATE: "CALENDAR.VIEW.CREATE",
   APPROVALS: "APPROVALS.INBOX",
   /**
    * Reports (Irene, 05/12/2026; docs/base-reports.md): opens the menu entry. Each report has its own code after it
@@ -113,8 +121,16 @@ export const AUTH = {
 
   // Governance
   GOVERNANCE_POLICIES: "GOVERNANCE.POLICIES",
+  // Policies (docs/base-policies.md). Reading is the entry code; these two are actions.
+  /** Create, change, publish and archive policies; see drafts, every note and who has read. */
+  GOVERNANCE_POLICIES_MANAGE: "GOVERNANCE.POLICIES.MANAGE",
+  /** Leave a note for the next review. It also marks the team: who is asked to confirm "I have read it". */
+  GOVERNANCE_POLICIES_SUGGEST: "GOVERNANCE.POLICIES.SUGGEST",
   GOVERNANCE_PROCEDURES: "GOVERNANCE.PROCEDURES",
+  // Meetings and Decisions (docs/base-reuniones.md): the entry opens it and records.
   GOVERNANCE_MEETINGS_AND_DECISIONS: "GOVERNANCE.MEETINGS_AND_DECISIONS",
+  /** See the decisions and meetings marked Confidential (who made one, decided it or was there sees it anyway). */
+  GOVERNANCE_MEETINGS_AND_DECISIONS_CONFIDENTIAL: "GOVERNANCE.MEETINGS_AND_DECISIONS.CONFIDENTIAL",
   GOVERNANCE_COMPLAINTS: "GOVERNANCE.COMPLAINTS",
   GOVERNANCE_ROLES_AND_RESPONSIBILITIES: "GOVERNANCE.ROLES_AND_RESPONSIBILITIES",
   GOVERNANCE_REFLECTIVE_PRACTICE: "GOVERNANCE.REFLECTIVE_PRACTICE",
@@ -139,9 +155,21 @@ export const AUTH = {
   PEOPLE_STAFFING_ARRANGEMENTS: "PEOPLE.STAFFING_ARRANGEMENTS",
   PEOPLE_GROWTH_PLAN: "PEOPLE.GROWTH_PLAN",
   PEOPLE_GROWTH_PLANS: "PEOPLE.GROWTH_PLANS",
+  /**
+   * Growth Plans, the wheel next to the title: what the service itself decides, how often a check-in is due and its message
+   * to the parents (Irene, 08/12/2026; docs/base-growth-plan.md).
+   */
+  PEOPLE_GROWTH_PLANS_MANAGE: "PEOPLE.GROWTH_PLANS.MANAGE",
   PEOPLE_MY_TRAINING: "PEOPLE.MY_TRAINING",
   PEOPLE_TRAINING: "PEOPLE.TRAINING",
+  PEOPLE_TRAINING_MANAGE: "PEOPLE.TRAINING.MANAGE",
   PEOPLE_COURSES: "PEOPLE.COURSES",
+  /** Make, change and publish the courses of the service (docs/base-cursos.md, point 9). */
+  PEOPLE_COURSES_MANAGE: "PEOPLE.COURSES.MANAGE",
+  /** Give courses to people and see who has done them (the database narrows it to the people you see). */
+  PEOPLE_COURSES_ASSIGN: "PEOPLE.COURSES.ASSIGN",
+  /** See the course store and buy for the service: only its admin (Irene, 08/12/2026). */
+  PEOPLE_COURSES_BUY: "PEOPLE.COURSES.BUY",
   PEOPLE_COLLABORATION: "PEOPLE.COLLABORATION",
   PEOPLE_STRENGTHS: "PEOPLE.STRENGTHS",
 

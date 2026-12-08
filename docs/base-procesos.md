@@ -89,3 +89,6 @@ Creado: 28/11/2026. Estado de cada punto: **Decidido** (lo dijo Irene), **Opció
 - Pasos con formulario en los planes médicos (Medical Condition, Individual Support, Parent Requirement): ¿se enseña al motor a leerlos? Es un cambio aparte.
 - Las secciones General information e Information about the condition de Medical Condition: ¿fijas o formulario? (`base-medical-condition.md` y `base-complex-forms.md` se contradicen)
 - ¿Daily Routine, Weekly Menu y Medication aparecen en Services > Processes solo como lista informativa? ¿Se añade el asistente como rol de un turno?
+
+## Nota para NQSphere (Irene, 06/12/2026; ver `base-growth-plan.md`)
+Para Growth en NQSphere (app nueva), lo decidido el 28/11/2026 queda así: **capa 1** desde el principio (pasos como datos, pantalla Edit flow, apagar pasos opcionales, frecuencia de check-ins) y **capa 2** (turnos entre personas, modo "en orden / libres" y pasos extra con formulario) **solo si un servicio la pide**. Irene confirmó la capa 1 el 06/12/2026. Lo de la app vieja (`riskcare`) no cambia.

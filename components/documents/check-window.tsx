@@ -41,7 +41,12 @@ export function CheckWindow({
   onDone: (message: string) => void;
 }) {
   return (
-    <Modal open={item !== null} onClose={onClose} title="Check a document" wide>
+    <Modal
+      open={item !== null}
+      onClose={onClose}
+      title={item?.rule.area === "training" ? "Check a certificate" : "Check a document"}
+      wide
+    >
       {item && <CheckForm item={item} links={links} dates={dates} onDone={onDone} />}
     </Modal>
   );
@@ -60,9 +65,18 @@ function CheckForm({
 }) {
   const { doc, rule } = item;
   const { pending, error, run } = useAction();
+  const training = rule.area === "training";
   const [number, setNumber] = useState(doc.number ?? "");
   const [issuedOn, setIssuedOn] = useState(doc.issuedOn ?? "");
-  const [expiresOn, setExpiresOn] = useState(doc.expiresOn ?? "");
+  // Training: a "valid until" equal to the worked-out one is left empty, so it follows the day it was done.
+  const [expiresOn, setExpiresOn] = useState(() => {
+    const stored = doc.expiresOn ?? "";
+    const own =
+      training && rule.expiry === "period" && doc.issuedOn && rule.periodValue && rule.periodUnit
+        ? expiryFrom(doc.issuedOn, rule.periodValue, rule.periodUnit)
+        : null;
+    return stored === own ? "" : stored;
+  });
   const [comment, setComment] = useState("");
   const worked =
     rule.expiry === "period" && issuedOn && rule.periodValue && rule.periodUnit
@@ -73,13 +87,11 @@ function CheckForm({
   function decide(decision: "confirm" | "send_back") {
     run(
       () =>
-        checkDocument(doc.id, {
-          decision,
-          number,
-          issuedOn,
-          expiresOn: rule.expiry === "period" ? "" : expiresOn,
-          comment,
-        }),
+        checkDocument(
+          doc.id,
+          { decision, number, issuedOn, expiresOn: rule.expiry === "period" && !training ? "" : expiresOn, comment },
+          rule.area,
+        ),
       onDone,
     );
   }
@@ -96,7 +108,12 @@ function CheckForm({
           <p className="text-xs text-nq-ink3">
             Uploaded by {doc.uploadedByName} · {formatDateTime(doc.createdAt, dates.dateFormat, dates.timeZone)}
           </p>
-          {rule.typeId && <p className="text-xs text-nq-ink3">Expiry: {expiryText(rule)}</p>}
+          {rule.typeId && (
+            <p className="text-xs text-nq-ink3">
+              {training ? "Valid for" : "Expiry"}: {expiryText(rule, rule.area)}
+            </p>
+          )}
+          {doc.provider && <p className="text-xs text-nq-ink3">Provider: {doc.provider}</p>}
         </div>
         {rule.askNumber && (
           <Field label="Number" htmlFor="check-number">
@@ -104,10 +121,14 @@ function CheckForm({
           </Field>
         )}
         <div className="grid grid-cols-2 gap-3">
-          <Field label={rule.expiry === "period" ? "Issued on *" : "Issued on"} htmlFor="check-issued">
+          <Field label={training ? "Done on *" : rule.expiry === "period" ? "Issued on *" : "Issued on"} htmlFor="check-issued">
             <Input id="check-issued" type="date" value={issuedOn} onChange={(e) => setIssuedOn(e.target.value)} />
           </Field>
-          {rule.expiry === "period" ? (
+          {training ? (
+            <Field label={rule.expiry === "written" ? "Valid until *" : "Valid until"} htmlFor="check-expires">
+              <Input id="check-expires" type="date" value={expiresOn || worked || ""} onChange={(e) => setExpiresOn(e.target.value)} />
+            </Field>
+          ) : rule.expiry === "period" ? (
             <div className="space-y-1.5">
               <p className="text-[13px] text-nq-ink2">Expires on</p>
               <p className="pt-2 text-sm">{worked ? fmt(worked) : "—"}</p>
@@ -130,7 +151,7 @@ function CheckForm({
               {[
                 item.before.name && !rule.typeId ? item.before.name : null,
                 item.before.number ? `number ${item.before.number}` : null,
-                item.before.issuedOn ? `issued ${fmt(item.before.issuedOn)}` : null,
+                item.before.issuedOn ? `${training ? "done" : "issued"} ${fmt(item.before.issuedOn)}` : null,
                 item.before.expiresOn ? `expires ${fmt(item.before.expiresOn)}` : null,
               ]
                 .filter(Boolean)

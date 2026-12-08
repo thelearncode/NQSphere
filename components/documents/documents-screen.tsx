@@ -10,14 +10,14 @@ import { Panel } from "@/components/app-shell/page-parts";
 import { Notice } from "@/components/app-shell/form-parts";
 import { cn } from "@/lib/utils";
 import { formatDate, formatDateTime } from "@/lib/date-format";
-import { isCorrection, type DocumentType, type TeamDocument } from "@/lib/documents/types";
+import { isCorrection, type Area, type DocumentType, type TeamDocument } from "@/lib/documents/types";
 import type { Cell, DocRule } from "@/lib/documents/view";
 import { UploadWindow, type Dates } from "@/components/documents/upload-window";
 import { DocumentWindow, type ViewItem } from "@/components/documents/document-window";
 import { CheckWindow, type CheckItem } from "@/components/documents/check-window";
 import { TypesList, type TypeProblems } from "@/components/documents/types-list";
 
-export type Tab = "check" | "people" | "what";
+export type Tab = "check" | "people" | "all" | "what";
 
 export type PersonRow = {
   id: string;
@@ -44,6 +44,7 @@ const CELL: Record<Cell, { icon: React.ReactNode; label: string }> = {
  * Master Data -> Documents (Irene, 04-05/12/2026; docs/base-documentos.md): To check, By person and What we ask for.
  * The SAME screen for the Service Admin (the whole team) and the coordinator (her educators, without What we ask for
  * unless her service gives her MASTER_DATA.DOCUMENTS.MANAGE).
+ * Training (People; docs/base-training.md) is this screen too, with its words and one more tab, All training.
  */
 export function DocumentsScreen({
   initialTab,
@@ -61,7 +62,15 @@ export function DocumentsScreen({
   dates,
   meId,
   serviceId,
+  area = "document",
+  all,
+  courses,
 }: {
+  area?: Area;
+  /** Training: the list of the tab "All training". */
+  all?: React.ReactNode;
+  /** Training: our published courses. */
+  courses?: { value: string; label: string }[];
   initialTab: Tab;
   toCheck: CheckItem[];
   links: Record<string, string>;
@@ -87,9 +96,12 @@ export function DocumentsScreen({
   const [onlyFix, setOnlyFix] = useState(false);
   const [search, setSearch] = useState("");
 
+  const training = area === "training";
+  const noun = training ? "certificate" : "document";
   const tabs: { key: Tab; label: string; count?: number }[] = [
     { key: "check", label: "To check", count: toCheck.length },
     { key: "people", label: "By person" },
+    ...(all ? [{ key: "all" as const, label: "All training" }] : []),
     ...(canManage ? [{ key: "what" as const, label: "What we ask for" }] : []),
   ];
   const shownPeople = people.filter(
@@ -121,12 +133,25 @@ export function DocumentsScreen({
       const item = toCheck.find((c) => c.doc.id === act.waiting!.id);
       return item ? { label: `Check ${act.rule.name} of ${p.name}`, run: () => setChecking(item) } : see(act.waiting, true);
     }
-    if ((cell === "valid" || cell === "soon") && act.current) return see(act.current, false);
-    if (cell === "bad" || cell === "soon" || cell === "optional") {
+    const accepts = act.rule.acceptsCertificate;
+    if ((cell === "valid" || cell === "soon") && act.current) {
+      const done = act.current.course;
+      if (!done) return see(act.current, false);
+      // Our course completed has no file: its certificate. About to expire, a newer one from outside can be uploaded.
+      if (cell === "valid" || !accepts) {
+        return {
+          label: `Certificate of ${act.rule.name} of ${p.name}`,
+          run: () => router.push(`/people/courses/certificate/${done.enrolmentId}`),
+        };
+      }
+    }
+    if (accepts && (cell === "bad" || cell === "soon" || cell === "optional")) {
       return { label: `Upload ${act.rule.name} for ${p.name}`, run: () => setUploading({ person: p, rule: act.rule }) };
     }
     return null;
   }
+
+  const labelOf = (k: Cell) => (training && k === "soon" ? "Renew soon" : CELL[k].label);
 
   // To check: the common list (docs/base-listas.md). A click on a row opens the check window.
   const checkRows: ListRow[] = toCheck.map((c) => {
@@ -207,24 +232,26 @@ export function DocumentsScreen({
         ))}
       </div>
 
+      {tab === "all" && all}
+
       {tab === "check" && (
         <>
           <DataList
             id="check"
             columns={[
               { key: "person", label: "Person" },
-              { key: "document", label: "Document" },
+              { key: "document", label: training ? "Training" : "Document" },
               { key: "uploaded", label: "Uploaded", type: "date" },
               { key: "check", label: "", align: "right" },
             ]}
             rows={checkRows}
-            noun={["document", "documents"]}
+            noun={[noun, `${noun}s`]}
             empty="Nothing to check. You're all caught up."
           />
           <p className="mt-3.5 rounded-lg bg-[#FAFAF8] px-3 py-2.5 text-[12.5px] text-nq-ink2">
-            What the team uploads waits here until somebody checks it. An educator&apos;s documents can be checked by any of
-            her coordinators or by the Service Admin; everybody else&apos;s, by the Service Admin. Until the new one is
-            checked, the one before still counts.
+            What the team uploads waits here until somebody checks it. An educator&apos;s {noun}s can be checked by any of
+            her coordinators or by the Service Admin; everybody else&apos;s, by the Service Admin.{" "}
+            {training ? "While it waits, it is not asked of them again." : "Until the new one is checked, the one before still counts."}
           </p>
         </>
       )}
@@ -290,7 +317,8 @@ export function DocumentsScreen({
                         <p className="text-xs text-nq-ink3">{p.roleNames}</p>
                       </td>
                       {columns.map((c) => {
-                        const cell = CELL[p.cells[c.id] ?? "na"];
+                        const key = p.cells[c.id] ?? "na";
+                        const cell = { ...CELL[key], label: labelOf(key) };
                         const action = cellAction(p, c.id);
                         return (
                           <td key={c.id} className="px-2 py-1.5 text-center" title={action ? `${cell.label} · ${action.label}` : cell.label}>
@@ -333,10 +361,16 @@ export function DocumentsScreen({
             {(Object.keys(CELL) as Cell[]).map((k) => (
               <span key={k} className="inline-flex items-center gap-1.5">
                 {CELL[k].icon}
-                {CELL[k].label}
+                {labelOf(k)}
               </span>
             ))}
           </div>
+          {training && (
+            <p className="mt-3.5 rounded-lg bg-[#FAFAF8] px-3 py-2.5 text-[12.5px] text-nq-ink2">
+              A click on an icon opens it. On a red or dashed one you can upload the certificate they already have (it
+              counts as checked by you): the way to bring in what was done before.
+            </p>
+          )}
           {canOpenTeam && (
             <p className="mt-3.5 rounded-lg bg-[#FAFAF8] px-3 py-2.5 text-[12.5px] text-nq-ink2">
               A click on an icon opens that document: a green or orange one shows it (and lets you correct it or upload the
@@ -349,6 +383,8 @@ export function DocumentsScreen({
 
       {tab === "what" && canManage && (
         <TypesList
+          area={area}
+          courses={courses}
           scope="service"
           types={types}
           roles={roles}
@@ -373,6 +409,7 @@ export function DocumentsScreen({
         forMe={uploading?.person.id === meId}
         serviceId={serviceId}
         dates={dates}
+        area={area}
       />
       <DocumentWindow
         item={viewing?.item ?? null}
@@ -388,7 +425,7 @@ export function DocumentsScreen({
             : undefined
         }
         onUpload={
-          viewing && !viewing.item.waiting
+          viewing && !viewing.item.waiting && viewing.item.rule.acceptsCertificate
             ? (i) => {
                 setUploading({ person: viewing.person, rule: i.rule });
                 setViewing(null);
