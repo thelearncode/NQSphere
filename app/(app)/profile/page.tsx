@@ -9,6 +9,8 @@ import { readRecord } from "@/lib/forms/records";
 import { NOT_IN_TEAM_ROLES } from "@/lib/people/types";
 import { FormSheet } from "@/components/forms/form-sheet";
 import { sheetProps } from "@/components/forms/record-sheet";
+import { AiCreditSection } from "@/components/ai-credit/ai-credit-section";
+import { readAiCredit } from "@/lib/ai-credit/read";
 import { ProfileForm } from "./profile-form";
 
 // My profile (from the photo at the top right): the same page for every role. What a person can change about themself;
@@ -36,6 +38,8 @@ async function ProfilePage() {
   // Only people of the team (not a parent): the professional details are of The Team.
   const inTeam = Boolean(me.service) && (myRoles.data ?? []).some((r) => !NOT_IN_TEAM_ROLES.includes(r.role_code));
   const professional = inTeam ? await readRecord("team_member", me.id, me) : null;
+  // Everybody has AI credit (Irene, 09/12/2026, docs/base-ai-credit.md).
+  const aiCredit = await readAiCredit(me.id, me);
 
   return (
     <>
@@ -78,6 +82,10 @@ async function ProfilePage() {
             <p className="text-xs text-nq-ink3">To change your email, service or roles, ask your admin.</p>
           </Panel>
         </div>
+      </div>
+      <div className="max-w-4xl">
+        <SectionLabel label="AI credit" className="mt-7" />
+        <AiCreditSection credit={aiCredit} />
       </div>
       {professional && (
         <div className="max-w-4xl">

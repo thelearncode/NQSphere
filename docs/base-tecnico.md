@@ -107,6 +107,16 @@ Por hacer, en este orden:
 7. **To do y Approvals**: un único motor de tareas pendientes (inicio y campana) y una sola pieza de aprobación con su bandeja. Primero se piensa con Irene; después se construye. Pensado con Irene y construido por Claude (04/12/2026), pendiente de probar: `base-todo-aprobaciones.md`.
 8. Después, **menú a menú**, cada uno en su hilo ("Bloque – Menú"). Las piezas de listas y formularios se sacan con el primer menú que las use, no antes.
 
+## Copias de seguridad (09/12/2026)
+
+Pregunta de Irene: "si este ordenador se me rompe, ¿está todo copiado y seguro?" y "¿puedes hacer tú esto cada mañana? o al menos recordármelo".
+
+- **Aviso con el primer mensaje del día: Decidido** (Irene, 09/12/2026: "Sí, al conectarme"). Un hook de Claude Code (`C:\Users\Irene\.claude\hooks\aviso-github.js`, activado en `C:\Users\Irene\.claude\settings.json`) mira `NQSphere` y `riskcare` y, si queda algo sin subir, avisa y da las órdenes. No cambia nada. Está fuera del repositorio: en otro ordenador habría que volver a montarlo.
+  - Sustituye al recordatorio a las 9:00 ("Recordatorio: subir a GitHub", apartado Scheduled), que queda **pausado**.
+- **Claude solo avisa; el commit y el push los hace Irene: Decidido** (Irene, 09/12/2026: "No, solo avisar"). Descartado que los haga Claude, ni solo ni cuando ella lo diga.
+- **Hecho** (09/12/2026): los dos proyectos subidos a GitHub (comprobado por Claude).
+- **Pendiente (Irene):** comprobar que los dos repositorios son privados; guardar las claves de `.env.local` en un gestor de contraseñas; mirar en Supabase → Database → Backups qué copias hay (no incluyen los ficheros subidos).
+
 ## Pendiente
 - Irene: comprobar la Site URL y las Redirect URLs en Supabase; claves de Resend y Geoscape en `.env.local` (las mismas que en `riskcare`; clave propia de Resend para NQSphere, **Opción**, antes de usarla con gente real).
 - ~~Emails de Supabase con Resend~~: **hecho** por Irene (04/12/2026), con una API key propia para Supabase; el email de contraseña olvidada llega y su enlace abre la app.

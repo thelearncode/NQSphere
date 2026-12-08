@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NQSphere – Procedures (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px}
+.brand{padding:0 8px 18px;font-size:16px;font-weight:500}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.nv{display:flex;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);align-items:center}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.ball{margin-left:auto;background:var(--warnbg);color:var(--warn);border-radius:9px;font-size:11px;padding:1px 7px}
+.main{padding:28px 32px 120px;min-width:0;max-width:1100px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:18px}
+h1{font-size:24px;font-weight:500;margin:0}
+h3{font-size:15px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:6px 0 0;max-width:660px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.back{color:var(--acc);font-size:13px;text-decoration:none;display:inline-block;margin-bottom:10px}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;display:inline-flex;gap:6px;align-items:center;text-decoration:none;white-space:nowrap}
+.btn.pri{background:var(--t1);border-color:var(--t1);color:#fff}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-mute{background:#F1F0EC;color:var(--t2)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:9px 12px;border-bottom:1px solid var(--line2);background:#FAFAF8;white-space:nowrap}
+th i{font-size:13px;color:var(--t3);margin-left:5px}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.cl{cursor:pointer}tr.cl:hover td{background:#FAFAF8}
+.tablecard{padding:0;overflow:auto}
+.search{font:inherit;border:1px solid var(--line2);border-radius:10px;padding:10px 14px;width:420px;max-width:100%;background:#fff;margin-bottom:14px}
+.box{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--line2);display:inline-flex;align-items:center;justify-content:center;font-size:12px}
+.box.on{background:var(--t1);border-color:var(--t1);color:#fff}
+.banner{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:12px 16px;margin-bottom:14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.item{display:grid;grid-template-columns:34px minmax(0,1fr);gap:8px}
+.num{width:26px;height:26px;border-radius:50%;background:#F1F0EC;font-size:12px;display:flex;align-items:center;justify-content:center;color:var(--t2)}
+.hd{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.who{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0;align-items:center}
+.chip{background:#F1F0EC;border-radius:14px;padding:3px 10px;font-size:12px;color:var(--t2)}
+ul{margin:6px 0 0;padding-left:18px;line-height:1.7;font-size:13px}
+.then{margin-top:10px;font-size:13px;color:var(--t2);border-left:3px solid var(--line2);padding-left:12px;line-height:1.6}
+.note{font-size:12.5px;color:var(--t3);line-height:1.5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.side2{border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.side2 b{font-weight:500;font-size:12px;color:var(--t3)}
+ins{background:var(--okbg);color:var(--ok);text-decoration:none;border-radius:4px;padding:1px 3px}
+del{background:#FCEBEB;color:#A32D2D;border-radius:4px;padding:1px 3px}
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;display:flex;gap:4px;flex-wrap:wrap;align-items:center;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.08)}
+.views b{font-weight:500;color:var(--t3);margin:0 4px}
+.views a{color:var(--t2);text-decoration:none;padding:3px 8px;border-radius:6px}
+.views a.on{background:var(--accbg);color:var(--acc)}
+@media (max-width:900px){.app{grid-template-columns:1fr}.side{display:none}.two{grid-template-columns:1fr}.main{padding:18px 16px 140px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="views" id="views"></div>
+
+<script>
+// Proposal of 09/12/2026, second round (docs/base-procedimientos.md): the service gets a version; a change waits until
+// the Service Admin publishes it. The texts are examples written from the base documents, not checked screen by screen.
+let published=false; // Has the Service Admin published version 2 of Growth Plan?
+
+const ALL=[
+ // key, name, area, module on in Koolanga
+ ['growth','Growth Plan','People'],['policies','Policies','Governance'],['decisions','Meetings and Decisions','Governance'],
+ ['team','Joining the team','Master Data'],['documents','Team documents','Master Data'],['children','Children and parents','Master Data'],
+ ['devices','Digital Devices','Master Data'],['adults','Other Adults','Master Data'],['news','Noticeboard','Communication'],['courses','Courses and training','People']
+];
+
+const GROWTH=[
+ {t:'Self-assessment',who:'Educator',where:'People > Growth Plan',does:['Answer the questions and rate the 7 quality areas.','Press "Add to my plan" on what you want to work on.'],then:'Your coordinator can read it.'},
+ {t:'Goals and actions',who:'Educator, Coordinator',where:'People > Growth Plan',does:['Add a goal and its actions. An action can be a course.','Write notes and attach evidence.'],then:'With at least one goal, the plan can be signed.'},
+ {t:'Agreement',who:'Educator, Coordinator',where:'People > Growth Plan',does:['Educator: "Sign and send".','Coordinator: "Sign and accept" or "Request changes".'],then:'Changing a goal later asks for both signatures again.'},
+ {t:'Check-ins',who:'Coordinator, Educator',where:'People > Growth Plans',does:['Coordinator: "Plan a check-in".','After the meeting: "Mark as held" and update each action.'],then:'A check-in is due every 3 months.',
+  v2:{does:['Coordinator: "Plan a check-in".','<ins>To move it: "Change date".</ins>','After the meeting: "Mark as held" and update each action.'],then:'A check-in is due every <ins>6</ins> months.',old:'A check-in is due every <del>3</del> months.'}},
+ {t:'Family feedback',who:'Coordinator',where:'People > Growth Plans',does:['"Ask the parents": choose who receives the email.','Tick the answers the educator can see.'],then:'The educator only sees what is ticked.'},
+ {t:'Closing review',who:'Coordinator, Educator',where:'People > Growth Plans',does:['Coordinator: "Open the closing review".','Each one writes their part. The educator signs first.'],then:'The plan is closed and the next one opens.'}
+];
+const POLICIES=[
+ {t:'Read a policy',who:'Everyone',where:'Governance > Policies',does:['Open it. Press "I have read it" when it is asked.'],then:'It leaves your To do.'},
+ {t:'Add a note for the next review',who:'The team',where:'A policy',does:['Write what should change.'],then:'It is seen at the next review.'},
+ {t:'Change and publish',who:'Service Admin, Coordinator',where:'Governance > Policies',does:['Edit it (draft).','Publish: write the Amendments and choose the dates.'],then:'The old version is kept.'},
+ {t:'Review without changes',who:'Service Admin, Coordinator',where:'Tab "To review"',does:['Choose the next review date.'],then:'The reminder goes away until then.'}
+];
+
+const th=a=>'<tr>'+a.map(h=>`<th>${h}${h?'<i class="ti ti-selector"></i>':''}</th>`).join('')+'</tr>';
+const strip=s=>s.replace(/<\/?ins>/g,'');
+
+function master(){
+  return `<div class="top"><div><h1>Koolanga · Procedures</h1><p class="sub">Choose what the service receives. Read them, then give version 1 before they start.</p></div>
+  <div class="acts"><a class="btn" href="#read">Preview</a><a class="btn pri" href="#list">Give version 1 (10)</a></div></div>
+  <input class="search" placeholder="Search">
+  <div class="card tablecard"><table>${th(['','Procedure','Area','State'])}
+  ${ALL.map(r=>`<tr><td><span class="box on">✓</span></td><td>${r[1]}</td><td>${r[2]}</td><td><span class="pl p-mute">Not given yet</span></td></tr>`).join('')}</table></div>`;
+}
+
+function list(){
+  return `<div class="top"><div><h1>Procedures</h1><p class="sub">How we work in Koolanga, step by step.</p></div></div>
+  ${published?'':'<div class="banner"><span><i class="ti ti-refresh"></i> 1 procedure has a change waiting for you.</span><a class="btn" href="#review">Review the change</a></div>'}
+  <input class="search" placeholder="Search in all the procedures">
+  <div class="card tablecard"><table>${th(['Procedure','Area','Version','Since','State'])}
+  ${ALL.map(r=>{const g=r[0]==='growth';const wait=g&&!published;
+    return `<tr class="cl" onclick="location.hash='${g?(wait?'review':'read'):r[0]==='policies'?'policies':'list'}'"><td>${r[1]}</td><td>${r[2]}</td><td>${g&&published?2:1}</td><td>${g&&published?'09/12/2026':'01/12/2026'}</td><td>${wait?'<span class="pl p-warn">Change waiting</span>':'<span class="pl p-ok">Up to date</span>'}</td></tr>`}).join('')}</table></div>
+  <p class="note">In this mockup only Growth Plan and Policies open.</p>`;
+}
+
+function review(){
+  if(published) return `<a class="back" href="#list">← Procedures</a><h1>Nothing to review</h1><p class="sub">Version 2 is published. <a href="#history">See the versions</a>.</p>`;
+  const s=GROWTH[3];
+  return `<a class="back" href="#list">← Procedures</a>
+  <div class="top"><div><h1>Growth Plan: what changed</h1><p class="sub">The app already works this way. Publishing updates what your team reads.</p></div>
+  <div class="acts"><a class="btn" href="#list">Not yet</a><button class="btn pri" onclick="published=true;location.hash='history'">Publish version 2</button></div></div>
+  <div class="card"><h3>Step 4 · Check-ins</h3><div class="two">
+    <div class="side2"><b>VERSION 1 · WHAT YOUR TEAM READS</b><ul>${s.does.map(d=>`<li>${d}</li>`).join('')}</ul><div class="then">${s.v2.old}</div></div>
+    <div class="side2"><b>NOW IN THE APP</b><ul>${s.v2.does.map(d=>`<li>${d}</li>`).join('')}</ul><div class="then">${s.v2.then}</div></div>
+  </div></div>
+  <p class="note">The other 5 steps have not changed.</p>`;
+}
+
+function page(title,sub,items,ordered,key){
+  const g=key==='growth', wait=g&&!published;
+  return `<a class="back" href="#list">← Procedures</a>
+  <div class="top"><div><h1>${title}</h1><p class="sub">${sub}</p><p class="note">Koolanga · Version ${g&&published?2:1} · ${g&&published?'09/12/2026':'01/12/2026'}</p></div>
+  <div class="acts">${g?'<a class="btn" href="#history"><i class="ti ti-history"></i>Versions</a>':''}<button class="btn"><i class="ti ti-printer"></i>Print</button></div></div>
+  ${items.map((s,i)=>{const use=g&&published&&s.v2;return `<div class="card item"><span class="num">${ordered?i+1:'•'}</span><div>
+    <div class="hd"><h3>${s.t}</h3><a class="btn"><i class="ti ti-external-link"></i>Open</a></div>
+    <div class="who"><span class="chip">${s.who}</span><span class="note">${s.where}</span>${wait&&s.v2?'<span class="pl p-warn">This step has changed in the app</span>':''}</div>
+    <ul>${(use?s.v2.does.map(strip):s.does).map(d=>`<li>${d}</li>`).join('')}</ul>
+    <div class="then"><b style="font-weight:500">Then:</b> ${use?strip(s.v2.then):s.then}</div></div></div>`}).join('')}`;
+}
+
+function history(){
+  const rows=(published?[['2','09/12/2026','Mary (Service Admin)','Check-ins']]:[]).concat([['1','01/12/2026','NQSphere','First version']]);
+  return `<a class="back" href="#read">← Growth Plan</a><div class="top"><div><h1>Growth Plan: versions</h1><p class="sub">Every version is kept and can be read and printed.</p></div></div>
+  <div class="card tablecard"><table>${th(['Version','Since','Published by','What changed'])}${rows.map(r=>`<tr class="cl">${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+}
+
+const ROLES={master:'irene',list:'admin',review:'admin',history:'admin',read:'educator',policies:'educator'};
+function draw(){
+  const h=location.hash.slice(1)||'master', role=ROLES[h]||'irene';
+  const nav=(i,l,on,ball)=>`<div class="nv ${on?'on':''}"><i class="ti ti-${i}"></i>${l}${ball?'<span class="ball">1</span>':''}</div>`;
+  document.getElementById('side').innerHTML='<div class="brand">NQSphere</div>'+(role==='irene'
+    ?'<div class="sec">Platform</div>'+nav('building','Services',true)
+    :'<div class="sec">Governance</div>'+nav('file-text','Policies')+nav('list-numbers','Procedures',true,role==='admin'&&!published)+nav('users','Meetings and Decisions'));
+  document.getElementById('main').innerHTML = h==='list'?list() : h==='review'?review() : h==='history'?history()
+    : h==='read'?page('Growth Plan','Each educator agrees with their coordinator what to improve, and both follow it up.',GROWTH,true,'growth')
+    : h==='policies'?page('Policies','Where to read the rules of the service and how they are kept up to date.',POLICIES,false,'policies')
+    : master();
+  const v=(k,l)=>`<a class="${k===h?'on':''}" href="#${k}">${l}</a>`;
+  document.getElementById('views').innerHTML='<b>1. Irene</b>'+v('master','Give version 1')+'<b>2. Service Admin</b>'+v('list','List')+v('review','Review change')+v('history','Versions')+'<b>3. New educator</b>'+v('read','Read');
+}
+window.addEventListener('hashchange',()=>{draw();scrollTo(0,0)});
+draw();
+</script>
+</body>
+</html>

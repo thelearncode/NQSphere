@@ -21,6 +21,8 @@ import { printInputOf, printInputsOfList, printListOf, sheetProps } from "@/comp
 import { PrintChoice, type PrintOption } from "@/components/forms/print-choice";
 import { TeamLinks } from "@/components/team/her-team";
 import { PersonDocumentsSection } from "@/components/documents/person-section";
+import { AiCreditSection } from "@/components/ai-credit/ai-credit-section";
+import { readAiCredit } from "@/lib/ai-credit/read";
 import { linksOf, peopleForLinks } from "@/lib/team/links";
 import type { LinkKind, PersonOption, TeamLink } from "@/lib/team/types";
 
@@ -85,6 +87,9 @@ export async function PersonFile({ id, me, mode }: { id: string; me: CurrentUser
       : undefined;
   const roleCodes = (userRoles.data ?? []).map((r) => r.role_code);
   const team = platform ? null : await teamRecords(p.id, p.full_name, me, roleCodes, canManage);
+  // Money: only NQSphere, with the same code as the invoices (docs/base-ai-credit.md).
+  const showAiCredit = platform && hasAuth(me, AUTH.PLATFORM_BILLING_MANAGE);
+  const aiCredit = showAiCredit ? await readAiCredit(p.id, me) : null;
 
   return (
     <>
@@ -122,6 +127,13 @@ export async function PersonFile({ id, me, mode }: { id: string; me: CurrentUser
       />
 
       {team && <TeamExtras id={p.id} name={p.full_name} me={me} team={team} />}
+
+      {showAiCredit && (
+        <>
+          <SectionLabel label="AI credit" className="mt-7" />
+          <AiCreditSection credit={aiCredit} addFor={{ userId: p.id, name: p.full_name }} />
+        </>
+      )}
 
       {platform && (
         <PlatformAuthorizations

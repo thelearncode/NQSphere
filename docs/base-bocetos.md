@@ -87,13 +87,14 @@ Todos están en **Opción** (propuestas de Claude) mientras Irene no diga otra c
 |---|---|---|---|
 | **Policies, diseño desde cero** (nuevo, 08/12/2026; Opción) | http://localhost:4317/nqsphere-policies.html | `#list`, `#policy`, `#edit`, `#publish`, `#review`, `#opening`, `#read` (educadora), `#skeleton` y `#load` (carga inicial) | `base-policies.md` |
 | **Meetings and Decisions** (nuevo, 08/12/2026; Opción) | http://localhost:4317/nqsphere-meetings.html | `#decisions`, `#search`, `#record` (por teléfono), `#email`, `#decision`, `#meetings`, `#agenda`, `#minutes`, `#actions`, `#educator` | `base-reuniones.md` |
+| **Procedures** (nuevo, 09/12/2026; Opción) | http://localhost:4317/nqsphere-procedures.html | `#master` (Irene da la versión 1), `#list`, `#review`, `#history`, `#read` (educadora), `#policies` | `base-procedimientos.md` |
 
 ## Menús sin boceto todavía
 Del menú completo de la educadora (`base-menu-basico.md`), estos no tienen boceto:
 - **Child Learning**: Planning Cycle, The Voice of the Child, Reporting, Resources Library.
 - **Safety**: Child Safety Concern (nuevo, 04/12/2026), Visitor Records, Display, Change at the Residence, Home Assessments, Compliance Visits, Non-compliance.
 - **Knowledge Base**: Shared Files, Guidelines, FAQs, Community.
-- **Governance**: Procedures, Roles and Responsibilities, Reflective Practice.
+- **Governance**: Roles and Responsibilities, Reflective Practice.
 - **Quality**: Vision, QIP. **Reconciliation**: Vision, RAP.
 - **People**: My Team (nuevo, 04/12/2026: su assistant y su relief educator), Growth Plan, My Training, Courses, Collaboration, Strengths.
 - **Comunicación**: Chats, Helpdesk, Got a Good Idea? (Noticeboard ya tiene boceto, 05/12/2026)
