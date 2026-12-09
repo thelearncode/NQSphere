@@ -275,6 +275,15 @@ export async function readStandardItems(serviceId: string): Promise<Record<Meeti
   return out;
 }
 
+/** The office address of the service (its details in Platform > Services), written in one line; "" if it has none. */
+export async function readOfficeAddress(serviceId: string): Promise<string> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("services").select("address_line1, suburb, state, postcode").eq("id", serviceId).maybeSingle();
+  if (!data) return "";
+  const town = [data.suburb, data.state, data.postcode].filter(Boolean).join(" ");
+  return [data.address_line1, town].filter(Boolean).join(", ");
+}
+
 /** The team of the service, to invite, to give an action or to say who was there (public.md_team). */
 export async function readTeam(): Promise<TeamPerson[]> {
   const supabase = await createClient();

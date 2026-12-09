@@ -11,6 +11,7 @@ import { Field, FormError, Notice, textareaClass } from "@/components/app-shell/
 import { useAction } from "@/components/app-shell/use-action";
 import { DataList } from "@/components/list/data-list";
 import { PrintPolicyButton } from "@/components/policies/print-policies";
+import { AiButton, AiMark } from "@/components/ai/ai-button";
 import { deletePolicy, discardDraft, markReviewed, setPolicyArchived } from "@/lib/policies/actions";
 import type { Paper } from "@/lib/policies/paper";
 import { CHANGE_MAX } from "@/lib/policies/types";
@@ -39,6 +40,7 @@ export function PolicyActions({
   history,
   suggestedReview,
   paper,
+  ai,
 }: {
   policyId: string;
   manages: boolean;
@@ -49,6 +51,8 @@ export function PolicyActions({
   suggestedReview: string;
   /** The version on screen as it goes on paper; null for a draft. */
   paper: Paper | null;
+  /** The AI review already made of the text as it is, if there is one. */
+  ai?: { toLookAt: number; date: string } | null;
 }) {
   const router = useRouter();
   const [ask, setAsk] = useState<Ask>(null);
@@ -115,6 +119,16 @@ export function PolicyActions({
               {hasDraft ? "Continue the draft" : "Edit"}
             </Link>
           </Button>
+        )}
+        {manages && !archived && (
+          <AiButton asChild>
+            {/* A full load, so the review starts from the text as it is now. */}
+            <a href={`/governance/policies/${policyId}/ai`} title={ai ? `Made on ${ai.date}. Opening it again is free.` : undefined}>
+              <AiMark />
+              {/* So nobody pays for a second one without knowing there is one (Irene, 09/12/2026). */}
+              {!ai ? "AI review" : ai.toLookAt ? `AI review pending (${ai.toLookAt})` : `AI review done ${ai.date}`}
+            </a>
+          </AiButton>
         )}
         {manages && !archived && published && (
           <Button size="sm" variant="ghost" onClick={() => open("archive")}>

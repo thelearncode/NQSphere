@@ -20,6 +20,7 @@ import {
   readItems,
   readMeeting,
   readMeetings,
+  readOfficeAddress,
   readTopics,
 } from "@/lib/meetings/read";
 import { BASE_PATH, LAST_ACTIONS_ITEM, MEETING_KINDS, timeText } from "@/lib/meetings/types";
@@ -39,7 +40,7 @@ async function MeetingPage({ params }: Props) {
   const zone = timeZoneOf(me);
   const format = me.profile?.dateFormat ?? "dd/mm/yyyy";
   const write = (d: string) => formatDate(d, format, zone);
-  const [items, people, decisions, actions, all, options, answers, topics] = await Promise.all([
+  const [items, people, decisions, actions, all, options, answers, topics, office] = await Promise.all([
     readItems(id),
     readAttendees(id),
     readDecisions(me.service.id),
@@ -48,6 +49,7 @@ async function MeetingPage({ params }: Props) {
     readDecisionOptions(me),
     meeting.status === "agenda" ? readAnswers(id) : new Map<string, string>(),
     meeting.status === "agenda" ? readTopics(me.service.id) : [],
+    meeting.status === "shared" ? "" : readOfficeAddress(me.service.id),
   ]);
   // Only the meetings of this service the person can see are in the list.
   if (!all.some((m) => m.id === id)) notFound();
@@ -96,6 +98,7 @@ async function MeetingPage({ params }: Props) {
         {meeting.status !== "shared" && (
           <MeetingButton
             team={options.team.filter((p) => p.id !== me.id)}
+            office={office}
             initial={{
               id,
               title: meeting.title,

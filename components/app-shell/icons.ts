@@ -3,7 +3,7 @@ import {
   ClipboardCheck, ClipboardList, ClipboardX, Eye, FileBadge, FileChartColumn, FileText, FileWarning, Folder, Gavel, GraduationCap, Handshake,
   HeartHandshake, HeartPulse, House, HousePlus, IdCard, Inbox, KeyRound, LayoutDashboard, Lightbulb, ListChecks,
   ListOrdered, ListTodo, MessageCircle, MessageSquareWarning, MessagesSquare, Headset, Newspaper, PawPrint, Pill,
-  RefreshCw, Repeat, Route, ShieldAlert, ShieldCheck, Smartphone, Star, Sun, Target, Telescope, TriangleAlert, UserCog,
+  RefreshCw, Repeat, Route, ShieldAlert, ShieldCheck, Smartphone, Sparkles, Star, Sun, Target, Telescope, TriangleAlert, UserCog,
   UserPlus, Users, UsersRound, UtensilsCrossed, type LucideIcon,
 } from "lucide-react";
 
@@ -58,6 +58,7 @@ export const MENU_ICONS = {
   route: Route,
   "shield-alert": ShieldAlert,
   "shield-check": ShieldCheck,
+  sparkles: Sparkles,
   smartphone: Smartphone,
   star: Star,
   sun: Sun,

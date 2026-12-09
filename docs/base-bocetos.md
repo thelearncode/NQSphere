@@ -56,6 +56,7 @@ Todos están en **Opción** (propuestas de Claude) mientras Irene no diga otra c
 | **Forms: motor de campos por servicio** (nuevo, 04/12/2026) | http://localhost:4317/nqsphere-forms-engine.html | `#list`, `#design`, `#preview` | `base-formularios.md` |
 | **Listas: ordenar y filtrar desde la cabecera** (nuevo, 05/12/2026; vale para todas las listas) | http://localhost:4317/nqsphere-lists.html | `#list`, `#filter`, `#active`, `#dates` (versión 2: todas las columnas igual) | `base-listas.md` |
 | **Reports: lista de informes por autorización** (nuevo, 05/12/2026; Opción) | http://localhost:4317/nqsphere-reports.html | `#list` (FDC admin), `#coordinator`, `#report` (Digital devices), `#report-coordinator` | `base-reports.md` |
+| **AI credit: en My profile y en la ficha de la persona** (nuevo, 09/12/2026) | http://localhost:4317/nqsphere-ai-credit.html | | `base-ai-credit.md` |
 
 ## Master Data
 
@@ -86,8 +87,10 @@ Todos están en **Opción** (propuestas de Claude) mientras Irene no diga otra c
 | Pantalla | Enlace | Partes (#) | Documento |
 |---|---|---|---|
 | **Policies, diseño desde cero** (nuevo, 08/12/2026; Opción) | http://localhost:4317/nqsphere-policies.html | `#list`, `#policy`, `#edit`, `#publish`, `#review`, `#opening`, `#read` (educadora), `#skeleton` y `#load` (carga inicial) | `base-policies.md` |
+| **Policies: revisión con IA** (09/12/2026; programado, Opción) | http://localhost:4317/nqsphere-policy-ai.html | `#review` (la revisión) | `base-policies.md` |
+| **Platform: uso de la IA** (09/12/2026; programado, Opción) | http://localhost:4317/nqsphere-ai-usage.html | | `base-ai-credit.md` |
 | **Meetings and Decisions** (nuevo, 08/12/2026; Opción) | http://localhost:4317/nqsphere-meetings.html | `#decisions`, `#search`, `#record` (por teléfono), `#email`, `#decision`, `#meetings`, `#agenda`, `#minutes`, `#actions`, `#educator` | `base-reuniones.md` |
-| **Procedures** (nuevo, 09/12/2026; Opción) | http://localhost:4317/nqsphere-procedures.html | `#master` (Irene da la versión 1), `#list`, `#review`, `#history`, `#read` (educadora), `#policies` | `base-procedimientos.md` |
+| **Procedures** (nuevo, 09/12/2026; Opción) | http://localhost:4317/nqsphere-procedures.html | `#master` (Irene envía), `#first` (el admin edita y publica), `#view`, `#list`, `#new` (a mano), `#review` (un cambio), `#history`, `#read` (educadora), `#ours`, `#policies` | `base-procedimientos.md` |
 
 ## Menús sin boceto todavía
 Del menú completo de la educadora (`base-menu-basico.md`), estos no tienen boceto:

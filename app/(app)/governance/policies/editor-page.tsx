@@ -3,9 +3,9 @@ import { AUTH } from "@/lib/auth/codes";
 import { requireAuth, timeZoneOf } from "@/lib/auth/current-user";
 import { todayIn } from "@/lib/time-zones";
 import { BackLink, PageTitle } from "@/components/app-shell/page-parts";
-import { PolicyEditor, type EditorSection } from "@/components/policies/policy-editor";
+import { PolicyEditor } from "@/components/policies/policy-editor";
 import { readNotes, readParts, readPolicy, readSections } from "@/lib/policies/read";
-import { labelOf, standingOf } from "@/lib/policies/types";
+import { labelOf, sectionsToEdit, standingOf } from "@/lib/policies/types";
 
 /** The editor of a policy: a new one (no id) or the next version of one. */
 export async function EditorPage({ id }: { id: string | null }) {
@@ -26,14 +26,7 @@ export async function EditorPage({ id }: { id: string | null }) {
   ]);
   const written = (from && parts.get(from.id)) || [];
 
-  let editors: EditorSection[];
-  if (kind === "opening") {
-    editors = [{ s: null, t: "", d: written[0]?.d ?? null }];
-  } else {
-    editors = sections.map((s) => ({ s: s.id, t: s.title, d: written.find((p) => p.s === s.id)?.d ?? null }));
-    // Text in a section that is no longer in the skeleton is not lost: it stays at the end.
-    for (const p of written) if (!sections.some((s) => s.id === p.s)) editors.push({ s: p.s, t: p.t, d: p.d });
-  }
+  const editors = sectionsToEdit(kind, sections, written);
   const nextVersion = (standing.latest?.version ?? 0) + 1;
 
   return (

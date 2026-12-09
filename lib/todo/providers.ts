@@ -14,6 +14,7 @@ import { myGrowthTodo, teamGrowthTodo } from "@/lib/todo/providers/growth";
 import { myCoursesTodo, myTrainingTodo } from "@/lib/todo/providers/training";
 import { policyReadsTodo, policyReviewTodo } from "@/lib/todo/providers/policies";
 import { invoicesTodo } from "@/lib/todo/providers/invoices";
+import { proceduresTodo } from "@/lib/todo/providers/procedures";
 import { meetingsTodo, myActionsTodo } from "@/lib/todo/providers/meetings";
 
 // EVERY source of To do, in one place (like the menu). A module with things to do adds its provider here: nothing else
@@ -48,6 +49,8 @@ export const TODO_PROVIDERS: TodoProvider[] = [
   // Policies: versions to read and, for who manages, reviews due (docs/base-policies.md).
   policyReadsTodo,
   policyReviewTodo,
+  // Procedures: for who manages, what the app changed and the reviews due (docs/base-procedimientos.md).
+  proceduresTodo,
   // Invoices: what services bought and is not paid yet, for NQSphere (docs/base-cursos.md).
   invoicesTodo,
   // Meetings and Decisions: my actions, and for who has the menu what is unfinished (docs/base-reuniones.md).

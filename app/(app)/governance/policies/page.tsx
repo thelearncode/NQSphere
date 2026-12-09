@@ -7,6 +7,8 @@ import { formatDate } from "@/lib/date-format";
 import { todayIn } from "@/lib/time-zones";
 import { PageLoading, Panel } from "@/components/app-shell/page-parts";
 import { PolicyList, type PolicyRow } from "@/components/policies/policy-list";
+import { readLastReviews } from "@/lib/policies/ai-read";
+import { stillCounts, suggestionsLeft } from "@/lib/policies/ai-review";
 import { readNotes, readPendingReads, readPolicies } from "@/lib/policies/read";
 import { labelOf, reviewState, standingOf } from "@/lib/policies/types";
 import { PoliciesHeader } from "./header";
@@ -22,10 +24,11 @@ async function PoliciesPage() {
   const format = me.profile?.dateFormat ?? "dd/mm/yyyy";
   const write = (d: string) => formatDate(d, format, zone);
 
-  const [policies, notes, pending] = await Promise.all([
+  const [policies, notes, pending, aiReviews] = await Promise.all([
     readPolicies(me.service.id, "policy"),
     manages ? readNotes({ serviceId: me.service.id }) : [],
     readPendingReads(),
+    manages ? readLastReviews(me.service.id) : null,
   ]);
   const waiting = new Set(pending.map((p) => p.policyId));
   const noteCount = new Map<string, number>();
@@ -48,6 +51,11 @@ async function PoliciesPage() {
     else if (manages && review === "overdue") status = { label: "Review overdue", tone: "bad" };
     else if (manages && draft) status = { label: "In force · draft open", tone: "accent" };
 
+    // Beside the status, not instead of it: a policy can have a draft open and suggestions still to look at.
+    const ai = aiReviews?.get(p.id);
+    const aiPending =
+      !p.archived && !!ai && stillCounts(ai.createdAt, latest?.publishedAt ?? null) && suggestionsLeft(ai.suggestions, draft !== null) > 0;
+
     const date = manages ? p.nextReview : (shown?.effectiveDate ?? null);
     return [
       {
@@ -55,6 +63,7 @@ async function PoliciesPage() {
         number: shown?.number ?? p.number,
         title: shown?.title ?? p.title,
         status,
+        aiPending,
         version: latest?.version ?? null,
         date,
         dateText: date ? write(date) : "",

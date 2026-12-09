@@ -9,6 +9,8 @@ import { BackLink, PageLoading, PageTitle, Panel, Pill } from "@/components/app-
 import { PolicyDates, PolicyText } from "@/components/policies/policy-text";
 import { PolicyActions, type HistoryRow } from "@/components/policies/policy-actions";
 import { NotesPanel, ReadCard, ReadersPanel } from "@/components/policies/policy-side";
+import { readLatestReview } from "@/lib/policies/ai-read";
+import { suggestionsLeft } from "@/lib/policies/ai-review";
 import { paperPolicy } from "@/lib/policies/paper";
 import { readNotes, readParts, readPendingReads, readPolicy, readReaders } from "@/lib/policies/read";
 import { addYear, labelOf, reviewState, standingOf } from "@/lib/policies/types";
@@ -36,12 +38,14 @@ async function PolicyPage({ params, searchParams }: Props) {
   const shown = asked ?? inForce ?? latest ?? (manages ? draft : null);
   if (!shown) notFound();
 
-  const [parts, notes, pending, readers] = await Promise.all([
+  const [parts, notes, pending, readers, aiLast] = await Promise.all([
     readParts([shown.id]),
     manages || suggests ? readNotes({ policyId: id }) : [],
     readPendingReads(),
     manages && policy.versions.some((x) => x.askTeam) ? readReaders(id) : [],
+    manages && !policy.archived ? readLatestReview(id, latest?.publishedAt ?? null) : null,
   ]);
+  const aiReview = aiLast?.review;
   const toRead = pending.find((p) => p.policyId === id);
   const review = reviewState(policy.nextReview, today);
   const back = policy.kind === "opening" ? "/governance/policies/opening" : "/governance/policies";
@@ -91,6 +95,12 @@ async function PolicyPage({ params, searchParams }: Props) {
         hasDraft={draft !== null}
         history={history}
         suggestedReview={addYear(today)}
+        ai={
+          aiReview && {
+            toLookAt: suggestionsLeft(aiReview.suggestions, draft !== null),
+            date: write(aiReview.createdAt),
+          }
+        }
         paper={
           shown.publishedAt === null
             ? null
@@ -102,6 +112,12 @@ async function PolicyPage({ params, searchParams }: Props) {
         }
       />
 
+      {manages && draft && latest && !policy.archived && (
+        <Panel className="mb-4 text-sm">
+          There is a draft that is not published. The team still sees version {inForce?.version ?? latest.version}: read it through with
+          &quot;Continue the draft&quot; and publish it as usual.
+        </Panel>
+      )}
       {upcoming && shown.id !== upcoming.id && (
         <Panel className="mb-4 text-sm">
           A new version applies from {write(upcoming.effectiveDate!)}.{" "}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EditorContent, Extension, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import { TableKit } from "@tiptap/extension-table";
 import StarterKit from "@tiptap/starter-kit";
@@ -259,7 +259,10 @@ export function RichTextEditor({
   minHeight = 180,
   label,
   document: isDocument = false,
+  onEditor,
 }: {
+  /** For a screen that puts text in from outside (the AI review of a policy): the editor, once it is there. */
+  onEditor?: (editor: Editor) => void;
   /** A long document (Policies): also subheadings, tables and the 1.0 / 1.1 / a) numbering. */
   document?: boolean;
   /** The saved text, when it is changed. */
@@ -304,6 +307,10 @@ export function RichTextEditor({
     // ("Cannot access href on the server": React sends them as temporary references).
     onUpdate: ({ editor: e }) => onChange(JSON.parse(JSON.stringify(e.getJSON()))),
   });
+
+  useEffect(() => {
+    if (editor) onEditor?.(editor);
+  }, [editor, onEditor]);
 
   async function addImage(list: FileList | null) {
     const file = list?.[0];

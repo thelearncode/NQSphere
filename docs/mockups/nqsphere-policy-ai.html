@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NQSphere – AI review of a policy (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;
+--ai:#5B3FA8;--aibg:#F0ECFA;--ailine:#CFC4EE}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.main{max-width:1180px;margin:0 auto;padding:28px 28px 80px}
+.back{color:var(--acc);font-size:13px;display:inline-block;margin-bottom:10px;cursor:pointer}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 0}
+.head{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:16px;align-items:flex-start}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.ai{border-color:var(--ailine);background:var(--aibg);color:var(--ai);font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.pl{font-size:12px;padding:2px 9px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.p-law{background:var(--badbg);color:var(--bad)}.p-rec{background:var(--warnbg);color:var(--warn)}.p-note{background:var(--accbg);color:var(--acc)}.p-ok{background:var(--okbg);color:var(--ok)}.p-ai{background:var(--aibg);color:var(--ai)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:860px){.cols{grid-template-columns:1fr}}
+.coltitle{display:flex;justify-content:space-between;align-items:center;margin:0 0 8px;font-weight:500;gap:8px}
+.muted{color:var(--t3);font-size:13px;font-weight:400}
+h2{font-size:12px;font-weight:500;color:var(--t3);text-transform:uppercase;letter-spacing:.04em;margin:18px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+h2:first-of-type{margin-top:0}
+.line{display:grid;grid-template-columns:38px 1fr;gap:4px;margin-bottom:2px;line-height:1.55;border-radius:6px;padding:3px 4px}
+.line [contenteditable]{outline:none;border-radius:4px}
+.line [contenteditable]:focus{box-shadow:0 0 0 2px var(--accbg)}
+.line.look{background:var(--warnbg)}
+.line.done{background:var(--okbg)}
+.tool{display:flex;gap:4px;border:1px solid var(--line2);border-radius:8px;padding:4px;background:#FAFAF8;margin-bottom:12px}
+.tool i{font-size:17px;color:var(--t2);padding:3px 6px}
+.warnbar{display:flex;gap:9px;background:var(--aibg);color:var(--ai);border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:16px}
+.sug{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:10px;cursor:pointer}
+.sug.on{border-color:var(--ai);box-shadow:0 0 0 2px var(--aibg)}
+.sug .top{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
+.prop{border-left:3px solid var(--ailine);padding:4px 0 4px 10px;margin:0 0 8px;line-height:1.55}
+.why{font-size:13px;color:var(--t2);margin:0 0 4px;line-height:1.5}
+.src{font-size:12px;color:var(--acc);margin:0 0 10px}
+textarea{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;width:100%;min-height:74px;resize:vertical;margin-bottom:8px;background:#fff}
+.veil{position:fixed;inset:0;background:rgba(31,31,29,.35);display:none;align-items:center;justify-content:center;padding:16px}
+.veil.on{display:flex}
+.win{background:#fff;border-radius:14px;padding:20px 22px;width:100%;max-width:470px}
+.win h3{margin:0 0 10px;font-size:17px;font-weight:500;display:flex;gap:8px;align-items:center}
+.money{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:7px 0;font-size:13px}
+.opt{display:flex;gap:10px;border:1px solid var(--line2);border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:13px;cursor:pointer}
+.opt:has(input:checked){border-color:#8F79CF;background:#F0ECFA}
+.opt input{margin-top:3px}
+.opt b{display:flex;justify-content:space-between;gap:8px;font-weight:500}
+.opt b span{font-weight:400;color:var(--t3)}
+.opt>div{flex:1}
+.hide{display:none!important}
+.demo{font-size:12px;color:var(--t3);margin-top:22px}
+</style>
+</head>
+<body>
+<div class="main">
+
+  <!-- 1. The policy, with the AI button -->
+  <div id="page">
+    <span class="back">&larr; Policies</span>
+    <div class="head">
+      <div>
+        <h1>1.4 Sleep and rest</h1>
+        <p class="sub">Version 1 · in force since 01/04/2026</p>
+      </div>
+      <div class="acts">
+        <button class="btn"><i class="ti ti-history"></i>History</button>
+        <button class="btn"><i class="ti ti-printer"></i>Print / Download PDF</button>
+        <button class="btn pri"><i class="ti ti-pencil"></i><span id="editbtn">Edit</span></button>
+        <button class="btn ai" onclick="show('ask')"><i class="ti ti-sparkles"></i>AI review</button>
+      </div>
+    </div>
+    <div class="card hide" id="draftbar" style="margin-bottom:14px;font-size:13px"></div>
+    <div class="card">
+      <h2>Procedures</h2>
+      <div class="line"><b>1.0</b><div>Sleep and rest</div></div>
+      <div class="line"><span>1.1</span><div>Educators put babies to sleep on their back.</div></div>
+      <div class="line"><span>1.2</span><div>Educators check on sleeping children regularly.</div></div>
+      <div class="line"><span>1.3</span><div>Each child has their own bed linen.</div></div>
+    </div>
+  </div>
+
+  <!-- 2. The review: the policy of the service (editable) and the suggestions (read only) -->
+  <div id="review" class="hide">
+    <span class="back" onclick="show('page')">&larr; 1.4 Sleep and rest</span>
+    <div class="head">
+      <div>
+        <h1>AI review</h1>
+        <p class="sub">1.4 Sleep and rest · changes go to a draft: the team keeps seeing version 1 until you publish</p>
+      </div>
+      <div class="acts">
+        <button class="btn ai" onclick="show('ask')"><i class="ti ti-sparkles"></i>New review</button>
+        <button class="btn pri" onclick="close_()">Save and close</button>
+      </div>
+    </div>
+    <div class="warnbar"><i class="ti ti-alert-triangle"></i><span>AI suggestions can be wrong. Open the source and check it before using a suggestion. Your service is responsible for its policies.</span></div>
+    <div class="cols">
+      <div>
+        <p class="coltitle"><span>Your policy</span><span class="muted">you can type in it</span></p>
+        <div class="card">
+          <div class="tool"><i class="ti ti-bold"></i><i class="ti ti-italic"></i><i class="ti ti-list"></i><i class="ti ti-list-numbers"></i><i class="ti ti-table"></i></div>
+          <h2>Procedures</h2>
+          <div id="mine">
+            <div class="line" id="l10"><b>1.0</b><div contenteditable>Sleep and rest</div></div>
+            <div class="line" id="l11"><span>1.1</span><div contenteditable>Educators put babies to sleep on their back.</div></div>
+            <div class="line" id="l12"><span>1.2</span><div contenteditable>Educators check on sleeping children regularly.</div></div>
+            <div class="line" id="l13"><span>1.3</span><div contenteditable>Each child has their own bed linen.</div></div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <p class="coltitle"><span><span class="pl p-ai"><i class="ti ti-sparkles"></i>AI</span> 4 suggestions</span><span class="muted" id="left">4 to look at</span></p>
+        <div id="sugs"></div>
+        <p class="muted">Cost of this review: A$1.38 · it stays saved, opening it again is free.</p>
+      </div>
+    </div>
+  </div>
+  <p class="demo">Mockup with invented text. The sources and wording are examples and have not been checked.</p>
+</div>
+
+<div class="veil" id="ask">
+  <div class="win">
+    <h3><i class="ti ti-sparkles" style="color:var(--ai)"></i>AI review</h3>
+    <p class="why">It reads this policy as a family day care in your state, searches the official sources and suggests changes. Nothing changes until you decide.</p>
+    <p class="why">Also taken into account: <b>1 note</b> for the next review.</p>
+    <textarea placeholder="Anything in particular you want it to look at? (optional)"></textarea>
+    <label class="opt"><input type="radio" name="depth" checked><div><b>Standard review<span>up to A$1.00</span></b>Checks the main requirements. Quicker and cheaper.</div></label>
+    <label class="opt"><input type="radio" name="depth"><div><b>In-depth review<span>up to A$3.10</span></b>Searches more and looks at it more carefully. Slower and costs more.</div></label>
+    <p class="why">Your AI credit: A$10.00. You pay only what is really used.</p>
+    <div class="acts" style="justify-content:flex-end;margin-top:12px">
+      <button class="btn" onclick="hide('ask')">Cancel</button>
+      <button class="btn ai" onclick="run(this)"><i class="ti ti-sparkles"></i>Start</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const S = [
+  {tag:['p-law','Required by law'], where:'Changes 1.2', at:'l12',
+   text:'Educators check each sleeping child in person every [how often] minutes, looking at breathing, colour and position, and write down each check.',
+   why:'"Regularly" cannot be checked. The regulations ask the policy to say how sleeping children are monitored. You choose how often.',
+   src:'National Regulations, reg. 84B (example)'},
+  {tag:['p-law','Required by law'], where:'New, after 1.3', after:'l13', num:'1.4',
+   text:'Bassinets are not used while children are being educated and cared for.',
+   why:'Nothing in your policy says it, and bassinets are not allowed in family day care.',
+   src:'National Regulations, reg. 84D (example)'},
+  {tag:['p-note','From your note'], where:'New, after 1.2', after:'l12', num:'1.2a',
+   text:'A baby monitor does not replace checking the child in person.',
+   why:'Note of 03/12/2026: "add something about monitors".',
+   src:'Your note'},
+  {tag:['p-rec','Recommended'], where:'New, at the end', after:'l13', num:'1.5',
+   text:'The educator agrees each child\'s sleep and rest needs with the family and reviews them every [how often].',
+   why:'Not strictly required in these words, but it avoids disagreements and shows how families are heard.',
+   src:'National Quality Standard, element 2.1.1 (example)'}
+];
+const $ = id => document.getElementById(id);
+const state = S.map(() => 'new');
+
+function show(w){ if(w==='ask'){ $('ask').classList.add('on'); return; } $('page').classList.toggle('hide', w!=='page'); $('review').classList.toggle('hide', w!=='review'); }
+function hide(w){ $(w).classList.remove('on'); }
+function run(b){ b.textContent='Reading and searching…'; setTimeout(()=>{ hide('ask'); show('review'); draw(); }, 700); }
+
+function draw(){
+  $('left').textContent = state.filter(s=>s==='new'||s==='edit').length + ' to look at';
+  $('sugs').innerHTML = S.map((s,i)=>{
+    const st = state[i];
+    const head = `<div class="top"><span class="pl ${s.tag[0]}">${s.tag[1]}</span><span class="muted">${s.where}</span></div>`;
+    if(st==='added') return `<div class="sug">${head}<span class="pl p-ok"><i class="ti ti-check"></i>Added to your policy</span> <button class="btn sm" onclick="undo(${i},event)">Undo</button></div>`;
+    if(st==='no') return `<div class="sug">${head}<span class="muted">Dismissed</span> <button class="btn sm" onclick="set(${i},'new',event)">Bring back</button></div>`;
+    const body = `<p class="why"><b>Why:</b> ${s.why}</p><p class="src"><i class="ti ti-external-link"></i> ${s.src}</p>`;
+    if(st==='edit') return `<div class="sug on">${head}<textarea id="t${i}">${s.text}</textarea>${body}<button class="btn sm pri" onclick="add(${i},event)">Add to my policy</button> <button class="btn sm" onclick="set(${i},'new',event)">Cancel</button></div>`;
+    return `<div class="sug" onclick="look(${i},this)">${head}<p class="prop">${s.text}</p>${body}<button class="btn sm pri" onclick="set(${i},'edit',event)">Use it</button> <button class="btn sm" onclick="set(${i},'no',event)">Dismiss</button></div>`;
+  }).join('');
+}
+function look(i,el){
+  document.querySelectorAll('.line').forEach(l=>l.classList.remove('look'));
+  document.querySelectorAll('.sug').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on'); $(S[i].at||S[i].after).classList.add('look');
+}
+function set(i,v,e){ e.stopPropagation(); state[i]=v; draw(); }
+const before = {};
+function add(i,e){
+  e.stopPropagation();
+  const s=S[i], text=$('t'+i).value;
+  document.querySelectorAll('.line').forEach(l=>l.classList.remove('look'));
+  if(s.at){ before[i]=$(s.at).lastElementChild.textContent; $(s.at).lastElementChild.textContent=text; $(s.at).classList.add('done'); }
+  else{
+    const n=document.createElement('div'); n.className='line done'; n.id='n'+i;
+    n.innerHTML=`<span>${s.num}</span><div contenteditable></div>`; n.lastElementChild.textContent=text;
+    $(s.after).after(n);
+  }
+  state[i]='added'; draw();
+}
+function undo(i,e){
+  e.stopPropagation(); const s=S[i];
+  if(s.at){ $(s.at).lastElementChild.textContent=before[i]; $(s.at).classList.remove('done'); } else $('n'+i).remove();
+  state[i]='new'; draw();
+}
+// Nothing is published from here: the changes stay in the draft, to read it through and publish as usual.
+function close_(){
+  const n=state.filter(x=>x==='added').length;
+  $('draftbar').classList.toggle('hide', !n);
+  $('draftbar').textContent = 'There is a draft with ' + n + (n===1?' change':' changes') + ' from the AI review. The team still sees version 1: read it through and publish it as usual.';
+  $('editbtn').textContent = n ? 'Continue the draft' : 'Edit';
+  show('page');
+}
+if(location.hash==='#review'){ show('review'); draw(); }
+</script>
+</body>
+</html>

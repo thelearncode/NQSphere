@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { AiPill } from "@/components/ai/ai-button";
 import { Panel, Pill } from "@/components/app-shell/page-parts";
 import { Segmented } from "@/components/app-shell/segmented";
 import { DataList, type ListColumn, type ListRow } from "@/components/list/data-list";
@@ -14,6 +15,8 @@ export type PolicyRow = {
   number: string;
   title: string;
   status: { label: string; tone: "ok" | "warn" | "bad" | "accent" | "neutral" };
+  /** There is an AI review with suggestions nobody has looked at (Irene, 09/12/2026). */
+  aiPending: boolean;
   version: number | null;
   /** YYYY-MM-DD. */
   date: string | null;
@@ -43,7 +46,16 @@ export function PolicyList({ rows, manages }: { rows: PolicyRow[]; manages: bool
     cells: {
       number: { value: r.number },
       title: { value: r.title, show: <span className="font-medium">{r.title}</span> },
-      status: { value: r.status.label, show: <Pill tone={r.status.tone}>{r.status.label}</Pill> },
+      status: {
+        // Two values: the filter of the column finds it by either.
+        value: r.aiPending ? [r.status.label, "AI review pending"] : r.status.label,
+        show: (
+          <span className="flex flex-wrap items-center gap-1.5">
+            <Pill tone={r.status.tone}>{r.status.label}</Pill>
+            {r.aiPending && <AiPill>AI review pending</AiPill>}
+          </span>
+        ),
+      },
       version: { value: r.version, show: r.version ?? <span className="text-nq-ink3">—</span> },
       date: { value: r.date, show: r.date ? r.dateText : <span className="text-nq-ink3">—</span> },
       notes: { value: r.notes, show: r.notes ? <Pill tone="warn">{r.notes}</Pill> : null },

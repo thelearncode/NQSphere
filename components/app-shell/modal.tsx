@@ -13,6 +13,7 @@ export function Modal({
   title,
   wide,
   reading,
+  locked,
   children,
 }: {
   open: boolean;
@@ -22,6 +23,8 @@ export function Modal({
   wide?: boolean;
   /** As wide as a page of text (e.g. a policy over a course). */
   reading?: boolean;
+  /** While something is going on that must not be left half way: no X, and Esc does not close it. */
+  locked?: boolean;
   children: React.ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -42,21 +45,29 @@ export function Modal({
     <dialog
       ref={ref}
       // The browser tells later: if the window has been opened again meanwhile, it is not a close.
+      onCancel={(e) => {
+        if (locked) e.preventDefault();
+      }}
       onClose={() => {
-        if (!ref.current?.open) onClose();
+        if (ref.current?.open) return;
+        // A second Esc closes it whatever the page says: it is opened again.
+        if (locked && open) ref.current?.showModal();
+        else onClose();
       }}
       className={`w-full ${wide ? "max-w-5xl" : reading ? "max-w-3xl" : "max-w-md"} rounded-[14px] border border-nq-line bg-white p-0 text-nq-ink shadow-xl backdrop:bg-black/30`}
     >
       <div className="flex items-center justify-between border-b border-nq-line px-5 py-3.5">
         <h2 className="text-base font-medium">{title}</h2>
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="rounded-md p-1 text-nq-ink3 hover:bg-nq-hover hover:text-nq-ink2"
-        >
-          <X className="size-4" strokeWidth={1.75} />
-        </button>
+        {!locked && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="rounded-md p-1 text-nq-ink3 hover:bg-nq-hover hover:text-nq-ink2"
+          >
+            <X className="size-4" strokeWidth={1.75} />
+          </button>
+        )}
       </div>
       <div className="px-5 py-4">{open && children}</div>
     </dialog>

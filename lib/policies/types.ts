@@ -115,6 +115,19 @@ export function byNumber(a: { number: string; title: string }, b: { number: stri
 
 export const labelOf = (p: { number: string; title: string }) => (p.number ? `${p.number} ${p.title}` : p.title);
 
+/** The boxes to write a policy in: one per section of the service, with what is already written. */
+export function sectionsToEdit(kind: PolicyKind, sections: Section[], written: Part[]): { s: string | null; t: string; d: RichDoc | null }[] {
+  if (kind === "opening") return [{ s: null, t: "", d: written[0]?.d ?? null }];
+  const boxes: { s: string | null; t: string; d: RichDoc | null }[] = sections.map((s) => ({
+    s: s.id,
+    t: s.title,
+    d: written.find((p) => p.s === s.id)?.d ?? null,
+  }));
+  // Text in a section that is no longer in the skeleton is not lost: it stays at the end.
+  for (const p of written) if (!sections.some((s) => s.id === p.s)) boxes.push({ s: p.s, t: p.t, d: p.d });
+  return boxes;
+}
+
 /** The parts as they may be saved or drawn: known text only, one per section, empty ones left out. */
 export function cleanParts(raw: unknown): Part[] {
   const out: Part[] = [];

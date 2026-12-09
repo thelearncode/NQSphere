@@ -7,7 +7,7 @@ import { todayIn } from "@/lib/time-zones";
 import { PageLoading } from "@/components/app-shell/page-parts";
 import { MeetingButton, MeetingTypesButton } from "@/components/meetings/meeting-form";
 import { MeetingList, type MeetingRow } from "@/components/meetings/meeting-list";
-import { readActions, readDecisions, readItemTexts, readMeetings, readStandardItems, readTeam } from "@/lib/meetings/read";
+import { readActions, readDecisions, readItemTexts, readMeetings, readOfficeAddress, readStandardItems, readTeam } from "@/lib/meetings/read";
 import { MEETING_KINDS } from "@/lib/meetings/types";
 import { MeetingsHeader } from "../header";
 
@@ -17,13 +17,14 @@ async function MeetingsPage() {
   const zone = timeZoneOf(me);
   const today = todayIn(zone);
   const format = me.profile?.dateFormat ?? "dd/mm/yyyy";
-  const [meetings, texts, decisions, actions, team, standard] = await Promise.all([
+  const [meetings, texts, decisions, actions, team, standard, office] = await Promise.all([
     readMeetings(me.service.id),
     readItemTexts(me.service.id),
     readDecisions(me.service.id),
     readActions({ serviceId: me.service.id }),
     readTeam(),
     readStandardItems(me.service.id),
+    readOfficeAddress(me.service.id),
   ]);
 
   const rows: MeetingRow[] = meetings.map((m) => ({
@@ -48,7 +49,7 @@ async function MeetingsPage() {
     <>
       <MeetingsHeader subtitle="Agendas and minutes">
         <MeetingTypesButton items={standard} />
-        <MeetingButton team={team.filter((p) => p.id !== me.id)} />
+        <MeetingButton team={team.filter((p) => p.id !== me.id)} office={office} />
       </MeetingsHeader>
       <MeetingList rows={rows} />
     </>

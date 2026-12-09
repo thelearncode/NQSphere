@@ -79,6 +79,8 @@ export const MENU: Menu = {
         entry("platform-courses", "Courses", "/platform/courses", "book-open", AUTH.PLATFORM_COURSES_MANAGE),
         // What services buy (today, courses) is invoiced here (Irene, 08/12/2026).
         entry("platform-invoices", "Invoices", "/platform/invoices", "file-text", AUTH.PLATFORM_BILLING_MANAGE),
+        // What the AI was charged to people and what it cost NQSphere (Irene, 09/12/2026).
+        entry("platform-ai-usage", "AI usage", "/platform/ai-usage", "sparkles", AUTH.PLATFORM_BILLING_MANAGE),
       ],
     },
     // My Workspace (the shortcuts each person pins, docs/base-menu-basico.md) comes when the shortcuts are built.

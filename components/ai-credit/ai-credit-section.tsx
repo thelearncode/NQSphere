@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/app-shell/modal";
@@ -58,13 +59,20 @@ export function AiCreditSection({ credit, addFor }: { credit: AiCredit | null; a
           </Button>
         )}
       </Panel>
-      <DataList
-        id="ai-credit"
-        columns={COLUMNS}
-        rows={rows}
-        noun={["movement", "movements"]}
-        empty="No movements yet."
-      />
+      {/* Closed until wanted: a long list would push the rest of the page down (Irene, 09/12/2026). */}
+      <details className="group">
+        <summary className="mb-3 flex w-fit cursor-pointer list-none items-center gap-1.5 text-sm text-nq-acc [&::-webkit-details-marker]:hidden">
+          <ChevronRight className="size-4 transition-transform group-open:rotate-90" strokeWidth={1.75} />
+          Movements ({rows.length})
+        </summary>
+        <DataList
+          id="ai-credit"
+          columns={COLUMNS}
+          rows={rows}
+          noun={["movement", "movements"]}
+          empty="No movements yet."
+        />
+      </details>
       {addFor && (
         <Modal open={adding !== null} onClose={() => setAdding(null)} title={`Add AI credit to ${addFor.name}`}>
           {adding && (

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NQSphere – AI usage, for the master (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;--bad:#A32D2D;--badbg:#FCEBEB;--ok:#3B6D11}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.main{max-width:1180px;margin:0 auto;padding:28px 28px 60px}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 18px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+@media (max-width:760px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.kpi span{display:block;font-size:13px;color:var(--t3)}
+.kpi b{font-size:22px;font-weight:500}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;overflow-x:auto}
+.bar{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:13px}
+.bar input[type=search]{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:6px 10px;min-width:220px}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:820px}
+th{text-align:left;font-weight:500;color:var(--t3);border-bottom:1px solid var(--line);padding:7px 8px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top}
+.n{text-align:right;white-space:nowrap}
+tr.loss td{background:var(--badbg);color:var(--bad)}
+.note{display:block;font-size:12px}
+.foot{font-size:13px;color:var(--t3);margin-top:10px;line-height:1.6}
+.demo{font-size:12px;color:var(--t3);margin-top:20px}
+</style>
+</head>
+<body>
+<div class="main">
+  <h1>AI usage</h1>
+  <p class="sub">Platform · what each use was charged and what it cost you</p>
+
+  <div class="kpis">
+    <div class="kpi"><span>Charged to people</span><b id="kCharged"></b></div>
+    <div class="kpi"><span>GST in it</span><b id="kGst"></b></div>
+    <div class="kpi"><span>Anthropic charged you</span><b id="kCost"></b></div>
+    <div class="kpi"><span>Left over</span><b id="kLeft"></b></div>
+  </div>
+
+  <div class="card">
+    <div class="bar">
+      <input type="search" id="q" placeholder="Search" oninput="draw()">
+      <label><input type="checkbox" id="only" onchange="draw()"> Only the ones that lose money</label>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Date <i class="ti ti-arrows-sort"></i></th><th>Person <i class="ti ti-arrows-sort"></i></th><th>Service <i class="ti ti-arrows-sort"></i></th><th>What <i class="ti ti-arrows-sort"></i></th>
+          <th class="n">Charged</th><th class="n">GST</th><th class="n">Anthropic</th><th class="n">Left over <i class="ti ti-arrows-sort"></i></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p class="foot">A line is red when what was charged, without GST, does not pay what Anthropic charged.<br>
+    Anthropic's figure is worked out from what each answer reports; check the month against the Anthropic console. Card and bank fees are not here.</p>
+  </div>
+  <p class="demo">Mockup with invented people, services and amounts.</p>
+</div>
+<script>
+// Cents. cost = what Anthropic charged; charged = what was taken from the person.
+const R = [
+ ['09/12/2026','Maria Lopez','Little Stars','Standard review of a policy',49,37],
+ ['09/12/2026','Maria Lopez','Little Stars','In-depth review of a policy',150,115],
+ ['10/12/2026','Sam Taylor','Little Stars','Standard review of a policy',0,41,'Cut after 5 minutes: not charged'],
+ ['10/12/2026','Sam Taylor','Little Stars','Standard review of a policy',90,102,'Their credit did not cover all of it'],
+ ['11/12/2026','Kim Nguyen','Harbour Kids','Standard review of a policy',43,33],
+ ['11/12/2026','Kim Nguyen','Harbour Kids','In-depth review of a policy',182,140],
+ ['12/12/2026','Maria Lopez','Little Stars','In-depth review of a policy',169,130],
+ ['12/12/2026','Sam Taylor','Little Stars','Standard review of a policy',59,45]
+];
+const $ = id => document.getElementById(id);
+const gst = c => Math.round(c / 11);
+const money = c => (c < 0 ? '−' : '') + 'A$' + (Math.abs(c) / 100).toFixed(2);
+function draw(){
+  const q = $('q').value.toLowerCase(), only = $('only').checked;
+  let a = 0, g = 0, k = 0;
+  $('rows').innerHTML = R.filter(r => {
+    const left = r[4] - gst(r[4]) - r[5];
+    return (!only || left < 0) && r.join(' ').toLowerCase().includes(q);
+  }).map(r => {
+    const left = r[4] - gst(r[4]) - r[5];
+    a += r[4]; g += gst(r[4]); k += r[5];
+    return `<tr class="${left < 0 ? 'loss' : ''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}${r[6] ? `<span class="note">${r[6]}</span>` : ''}</td>
+      <td class="n">${money(r[4])}</td><td class="n">${money(gst(r[4]))}</td><td class="n">${money(r[5])}</td><td class="n">${money(left)}</td></tr>`;
+  }).join('');
+  $('kCharged').textContent = money(a);
+  $('kGst').textContent = money(g);
+  $('kCost').textContent = money(k);
+  $('kLeft').textContent = money(a - g - k);
+  $('kLeft').style.color = a - g - k < 0 ? 'var(--bad)' : 'var(--ok)';
+}
+draw();
+</script>
+</body>
+</html>

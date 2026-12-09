@@ -34,6 +34,7 @@ export function NewTicketWindow({
   serviceId,
   isParent,
   appProblem,
+  start,
 }: {
   open: boolean;
   onClose: () => void;
@@ -44,6 +45,8 @@ export function NewTicketWindow({
   isParent: boolean;
   /** Opened from "Report an Error" of Got a Good Idea?: "Problem with the app" already chosen. */
   appProblem: boolean;
+  /** Opened from another screen about something ("Something is wrong" of a procedure): its type and subject written. */
+  start?: { typeNames: string[]; subject: string };
 }) {
   return (
     <Modal open={open} onClose={onClose} title="New ticket" wide>
@@ -55,6 +58,7 @@ export function NewTicketWindow({
         serviceId={serviceId}
         isParent={isParent}
         appProblem={appProblem}
+        start={start}
       />
     </Modal>
   );
@@ -68,14 +72,20 @@ function Form({
   serviceId,
   isParent,
   appProblem,
+  start,
 }: Omit<Parameters<typeof NewTicketWindow>[0], "open">) {
   const [forId, setForId] = useState<string | null>(null);
   const choosable = types.filter((t) => !t.archived && (forId ? t.roleCodes.includes("PARENT") : t.mine));
-  const [typeId, setTypeId] = useState<string | null>(
-    () => (appProblem ? types.find((t) => !t.archived && t.mine && t.name.toLowerCase() === APP_PROBLEM_TYPE)?.id : null) ?? null,
-  );
+  const [typeId, setTypeId] = useState<string | null>(() => {
+    const wanted = start?.typeNames ?? (appProblem ? [APP_PROBLEM_TYPE] : []);
+    for (const name of wanted) {
+      const type = types.find((t) => !t.archived && t.mine && t.name.toLowerCase() === name.toLowerCase());
+      if (type) return type.id;
+    }
+    return null;
+  });
   const [goes, setGoes] = useState<{ label: string; detail: string } | null>(null);
-  const [subject, setSubject] = useState("");
+  const [subject, setSubject] = useState(start?.subject ?? "");
   const [body, setBody] = useState("");
   const [files, setFiles] = useState<StoredFile[]>([]);
   const [blocking, setBlocking] = useState(false);

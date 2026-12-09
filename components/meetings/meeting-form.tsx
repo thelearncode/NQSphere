@@ -25,11 +25,22 @@ const EMPTY: MeetingInput = {
   guests: [],
 };
 
-function MeetingForm({ team, initial, onSaved }: { team: TeamPerson[]; initial?: MeetingInput; onSaved: (id: string) => void }) {
+function MeetingForm({
+  team,
+  office,
+  initial,
+  onSaved,
+}: {
+  team: TeamPerson[];
+  office: string;
+  initial?: MeetingInput;
+  onSaved: (id: string) => void;
+}) {
   const [m, setM] = useState<MeetingInput>(initial ?? EMPTY);
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const set = (change: Partial<MeetingInput>) => setM((x) => ({ ...x, ...change }));
+  const atOffice = office !== "" && m.place === office.slice(0, PLACE_MAX);
 
   const save = () =>
     start(async () => {
@@ -59,10 +70,11 @@ function MeetingForm({ team, initial, onSaved }: { team: TeamPerson[]; initial?:
           ))}
         </select>
       </Field>
-      <div className="grid grid-cols-3 gap-2">
-        <Field label="Date" htmlFor="meet-date">
-          <Input id="meet-date" type="date" value={m.heldOn} onChange={(e) => set({ heldOn: e.target.value })} />
-        </Field>
+      {/* Date alone and the times below, as in the appointment of the Calendar: three columns cut the date's icon. */}
+      <Field label="Date" htmlFor="meet-date">
+        <Input id="meet-date" type="date" value={m.heldOn} onChange={(e) => set({ heldOn: e.target.value })} />
+      </Field>
+      <div className="grid grid-cols-2 gap-3">
         <Field label="From" htmlFor="meet-start">
           <Input id="meet-start" type="time" value={m.start} onChange={(e) => set({ start: e.target.value })} />
         </Field>
@@ -70,8 +82,26 @@ function MeetingForm({ team, initial, onSaved }: { team: TeamPerson[]; initial?:
           <Input id="meet-end" type="time" value={m.end} onChange={(e) => set({ end: e.target.value })} />
         </Field>
       </div>
-      <Field label="Where" htmlFor="meet-place">
-        <Input id="meet-place" value={m.place} maxLength={PLACE_MAX} onChange={(e) => set({ place: e.target.value })} />
+      {/* Most meetings are at the office: one tick writes its address (Irene, 10/12/2026). Hidden while the service has
+          no address in its details. */}
+      <Field label="Where" htmlFor={atOffice ? "meet-office" : "meet-place"}>
+        {office && (
+          <label className="mb-1.5 flex items-center gap-1.5 text-[13px]">
+            <input
+              id="meet-office"
+              type="checkbox"
+              className="size-4"
+              checked={atOffice}
+              onChange={(e) => set({ place: e.target.checked ? office : "" })}
+            />
+            At the office
+          </label>
+        )}
+        {atOffice ? (
+          <p className="rounded-md bg-nq-bg px-3 py-2 text-[13px] text-nq-ink2">{office}</p>
+        ) : (
+          <Input id="meet-place" value={m.place} maxLength={PLACE_MAX} onChange={(e) => set({ place: e.target.value })} />
+        )}
       </Field>
       <Field label="Invite" htmlFor="meet-guests" hint="It appears in their Calendar and they answer there. You are always in.">
         <PeoplePicker id="meet-guests" team={team} value={m.guests} onChange={(guests) => set({ guests })} />
@@ -92,7 +122,7 @@ function MeetingForm({ team, initial, onSaved }: { team: TeamPerson[]; initial?:
 }
 
 /** New meeting (then it opens its agenda) or, with `initial`, the change of one. */
-export function MeetingButton({ team, initial }: { team: TeamPerson[]; initial?: MeetingInput }) {
+export function MeetingButton({ team, office, initial }: { team: TeamPerson[]; office: string; initial?: MeetingInput }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   return (
@@ -104,6 +134,7 @@ export function MeetingButton({ team, initial }: { team: TeamPerson[]; initial?:
       <Modal open={open} onClose={() => setOpen(false)} title={initial ? "Edit the meeting" : "New meeting"}>
         <MeetingForm
           team={team}
+          office={office}
           initial={initial}
           onSaved={(id) => {
             setOpen(false);

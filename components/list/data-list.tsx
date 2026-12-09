@@ -175,6 +175,7 @@ export function DataList({
   search = true,
   selection,
   output,
+  onShown,
 }: {
   id: string;
   columns: ListColumn[];
@@ -187,6 +188,8 @@ export function DataList({
   actions?: React.ReactNode;
   /** false only where a search box makes no sense; the header still sorts and filters. */
   search?: boolean;
+  /** Told which rows are shown, for totals outside the list that follow its filters (Platform → AI usage). */
+  onShown?: (ids: string[]) => void;
   /**
    * A tick on every row, to choose some of them (Irene, 07/12/2026: the parents of a Growth Plan round). The tick in the
    * header ticks or unticks the rows the list SHOWS (after the filters and the search), so "all except three" is a few
@@ -283,6 +286,9 @@ export function DataList({
       return c * dir;
     });
   }
+
+  const shownKey = onShown ? shown.map((r) => r.id).join("\n") : "";
+  useEffect(() => onShown?.(shownKey ? shownKey.split("\n") : []), [onShown, shownKey]);
 
   const tickable = selection ? shown.filter((r) => !selection.disabled?.has(r.id)) : [];
   const tickedShown = selection ? tickable.filter((r) => selection.selected.has(r.id)).length : 0;

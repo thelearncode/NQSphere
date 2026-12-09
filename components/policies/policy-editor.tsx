@@ -9,6 +9,7 @@ import { Panel } from "@/components/app-shell/page-parts";
 import { Field, FormError, Notice, textareaClass } from "@/components/app-shell/form-parts";
 import { RichTextEditor } from "@/components/rich-text/rich-text-editor";
 import { publishPolicy, saveDraft } from "@/lib/policies/actions";
+import { gapsIn } from "@/lib/policies/ai-places";
 import { addDays, addYear, CHANGE_MAX, NOTICE_DAYS, NUMBER_MAX, TITLE_MAX, type Part, type PolicyKind } from "@/lib/policies/types";
 import { EMPTY_DOC, type RichDoc } from "@/lib/rich-text/doc";
 
@@ -46,6 +47,7 @@ export function PolicyEditor({
   const docs = useRef(sections.map((s) => s.d ?? EMPTY_DOC));
   const [ticked, setTicked] = useState<Set<string>>(new Set());
   const [publishing, setPublishing] = useState(false);
+  const [gaps, setGaps] = useState<string[]>([]);
   const [change, setChange] = useState("");
   const [effective, setEffective] = useState(today);
   const [nextReview, setNextReview] = useState(addYear(today));
@@ -110,6 +112,7 @@ export function PolicyEditor({
           disabled={pending}
           onClick={() => {
             setError(null);
+            setGaps(gapsIn(docs.current));
             setPublishing(true);
           }}
         >
@@ -175,6 +178,18 @@ export function PolicyEditor({
 
       <Modal open={publishing} onClose={() => setPublishing(false)} title={`Publish version ${nextVersion}`}>
         <div className="space-y-3">
+          {/* A warning, not a stop: a policy may use square brackets on purpose (Irene, 09/12/2026). */}
+          {gaps.length > 0 && (
+            <div className="rounded-lg bg-nq-warnbg px-3 py-2 text-[13px] text-nq-warn">
+              <p className="font-medium">There are [square brackets] still in the text. Fill them in before publishing:</p>
+              <ul className="mt-1 list-disc pl-4">
+                {gaps.slice(0, 5).map((g, i) => (
+                  <li key={i}>{g.length > 90 ? `${g.slice(0, 90)}…]` : g}</li>
+                ))}
+              </ul>
+              {gaps.length > 5 && <p className="mt-1">And {gaps.length - 5} more.</p>}
+            </div>
+          )}
           {/* A modified policy can't be published without saying what changed (Irene, 08/12/2026). */}
           <Field label={nextVersion > 1 ? "Amendments" : "Amendments (optional)"} htmlFor="change">
             <textarea

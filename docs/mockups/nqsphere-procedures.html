@@ -18,18 +18,22 @@ body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);
 .nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
 .nv i{font-size:19px}
 .ball{margin-left:auto;background:var(--warnbg);color:var(--warn);border-radius:9px;font-size:11px;padding:1px 7px}
-.main{padding:28px 32px 120px;min-width:0;max-width:1100px}
+.main{padding:28px 32px 130px;min-width:0;max-width:1100px}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:18px}
 h1{font-size:24px;font-weight:500;margin:0}
 h3{font-size:15px;font-weight:500;margin:0}
 .sub{color:var(--t2);margin:6px 0 0;max-width:660px;line-height:1.5}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.card.off{opacity:.55}
 .back{color:var(--acc);font-size:13px;text-decoration:none;display:inline-block;margin-bottom:10px}
 .btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;display:inline-flex;gap:6px;align-items:center;text-decoration:none;white-space:nowrap}
 .btn.pri{background:var(--t1);border-color:var(--t1);color:#fff}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.on{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.btn:disabled{opacity:.4;cursor:default}
 .acts{display:flex;gap:8px;flex-wrap:wrap}
 .pl{font-size:12px;padding:3px 10px;border-radius:8px;white-space:nowrap}
-.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-mute{background:#F1F0EC;color:var(--t2)}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th{text-align:left;font-weight:500;color:var(--t2);padding:9px 12px;border-bottom:1px solid var(--line2);background:#FAFAF8;white-space:nowrap}
 th i{font-size:13px;color:var(--t3);margin-left:5px}
@@ -53,11 +57,18 @@ ul{margin:6px 0 0;padding-left:18px;line-height:1.7;font-size:13px}
 .side2 b{font-weight:500;font-size:12px;color:var(--t3)}
 ins{background:var(--okbg);color:var(--ok);text-decoration:none;border-radius:4px;padding:1px 3px}
 del{background:#FCEBEB;color:#A32D2D;border-radius:4px;padding:1px 3px}
-.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;display:flex;gap:4px;flex-wrap:wrap;align-items:center;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.08)}
+textarea,.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;width:100%;background:#fff;line-height:1.6}
+textarea{resize:vertical}
+.lab{font-size:12px;color:var(--t3);margin:10px 0 4px;display:block}
+.add{display:flex;justify-content:center;margin:-6px 0 8px}
+.add button{border-style:dashed;color:var(--acc);background:transparent}
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:flex;align-items:flex-start;justify-content:center;padding:40px 20px;z-index:20}
+.win{background:#fff;border-radius:16px;width:560px;max-width:100%;padding:20px 22px}
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;display:flex;gap:4px;flex-wrap:wrap;align-items:center;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.08);z-index:9}
 .views b{font-weight:500;color:var(--t3);margin:0 4px}
 .views a{color:var(--t2);text-decoration:none;padding:3px 8px;border-radius:6px}
 .views a.on{background:var(--accbg);color:var(--acc)}
-@media (max-width:900px){.app{grid-template-columns:1fr}.side{display:none}.two{grid-template-columns:1fr}.main{padding:18px 16px 140px}}
+@media (max-width:900px){.app{grid-template-columns:1fr}.side{display:none}.two{grid-template-columns:1fr}.main{padding:18px 16px 170px}}
 </style>
 </head>
 <body>
@@ -66,19 +77,17 @@ del{background:#FCEBEB;color:#A32D2D;border-radius:4px;padding:1px 3px}
   <main class="main" id="main"></main>
 </div>
 <div class="views" id="views"></div>
+<div id="ov"></div>
 
 <script>
-// Proposal of 09/12/2026, second round (docs/base-procedimientos.md): the service gets a version; a change waits until
-// the Service Admin publishes it. The texts are examples written from the base documents, not checked screen by screen.
-let published=false; // Has the Service Admin published version 2 of Growth Plan?
-
+// Proposal of 09/12/2026 (docs/base-procedimientos.md). What NQSphere writes is only a part of the procedure: the
+// Service Admin can change any of it, hide a step and add their own; then they publish a version. A later change in
+// the app waits for them. The texts are examples written from the base documents, not checked screen by screen.
 const ALL=[
- // key, name, area, module on in Koolanga
  ['growth','Growth Plan','People'],['policies','Policies','Governance'],['decisions','Meetings and Decisions','Governance'],
  ['team','Joining the team','Master Data'],['documents','Team documents','Master Data'],['children','Children and parents','Master Data'],
  ['devices','Digital Devices','Master Data'],['adults','Other Adults','Master Data'],['news','Noticeboard','Communication'],['courses','Courses and training','People']
 ];
-
 const GROWTH=[
  {t:'Self-assessment',who:'Educator',where:'People > Growth Plan',does:['Answer the questions and rate the 7 quality areas.','Press "Add to my plan" on what you want to work on.'],then:'Your coordinator can read it.'},
  {t:'Goals and actions',who:'Educator, Coordinator',where:'People > Growth Plan',does:['Add a goal and its actions. An action can be a course.','Write notes and attach evidence.'],then:'With at least one goal, the plan can be signed.'},
@@ -95,73 +104,208 @@ const POLICIES=[
  {t:'Review without changes',who:'Service Admin, Coordinator',where:'Tab "To review"',does:['Choose the next review date.'],then:'The reminder goes away until then.'}
 ];
 
+// The Growth Plan of Koolanga: the steps of the app (app: n), with what the service changed (own), and their own steps.
+const doc=GROWTH.map((_,i)=>({app:i,own:null,hidden:false}));
+doc[3].own={t:'Check-ins',who:'Coordinator, Educator',where:'People > Growth Plans',does:['Helen plans the check-in and books the room.','After the meeting: "Mark as held" and update each action.'],then:'A check-in is due every 3 months.'};
+doc.push({app:null,hidden:false,own:{t:'Keep it for the ECRU visit',who:'Coordinator',where:'At the office',does:['Print the closed plan.','Put it in the file of the educator.'],then:''}});
+let version=0;        // 0 = not published yet
+let pending=false;    // a change of the app waits for the Service Admin
+let taken=false;      // the new words of the app were published
+let choice=null;      // for a changed step with own words: 'keep' or 'new'
+let editing=null;     // position of the step being edited
+const history_=[];
+const ROLE_NAMES=['Service Admin','Coordinator','Educator','Assistant','Parent'];
+// Procedures written by hand by the service.
+const manual=[{name:'Opening the office',area:'Governance',since:'01/12/2026',review:'01/12/2027',intro:'What the first person does in the morning.',see:['Service Admin','Coordinator'],steps:[
+  {t:'Open and check',who:'Coordinator',where:'At the office',does:['Turn off the alarm.','Check the phone messages.'],then:'Write urgent messages in Helpdesk.'}]}];
+let shown=0, draft=null;
+const see={growth:['Service Admin','Coordinator','Educator'],policies:['Service Admin','Coordinator','Educator','Assistant'],decisions:['Service Admin','Coordinator']};
+
 const th=a=>'<tr>'+a.map(h=>`<th>${h}${h?'<i class="ti ti-selector"></i>':''}</th>`).join('')+'</tr>';
 const strip=s=>s.replace(/<\/?ins>/g,'');
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const lines=id=>document.getElementById(id).value.split('\n').map(x=>x.trim()).filter(Boolean);
+const val=id=>document.getElementById(id).value.trim();
+const ul=a=>'<ul>'+a.map(d=>`<li>${d}</li>`).join('')+'</ul>';
+const then=t=>t?`<div class="then"><b style="font-weight:500">Then:</b> ${t}</div>`:'';
+const field=(l,id,v,ph)=>`<label class="lab">${l}</label><input class="in" id="${id}" value="${esc(v)}" placeholder="${ph||''}">`;
+const area=(l,id,v)=>`<label class="lab">${l}</label><textarea id="${id}" rows="3">${esc(v.join('\n'))}</textarea>`;
+// The words of the app today.
+const appStep=i=>{const s=GROWTH[i];return taken&&s.v2?{t:s.t,who:s.who,where:s.where,does:s.v2.does.map(strip),then:strip(s.v2.then)}:s};
+// What a step says (unescaped): the words of the service when it changed them, otherwise the words of the app.
+const raw=d=>d.own||appStep(d.app);
+const safe=s=>({t:esc(s.t),who:esc(s.who),where:esc(s.where),does:s.does.map(esc),then:esc(s.then)});
+const publish=what=>{version++;history_.unshift([version,'09/12/2026','Mary (Service Admin)',what]);if(version===1)pending=true};
+const body=s=>`<div class="who"><span class="chip">${s.who}</span><span class="note">${s.where}</span></div>${ul(s.does)}${then(s.then)}`;
+
+// ---- who can see it
+const seenBy=key=>key==='draft'?draft.see:key.startsWith('ours')?manual[+key.slice(4)].see:(see[key]=see[key]||['Service Admin','Coordinator','Educator']);
+function toggleSee(key,role){
+  const a=seenBy(key), i=a.indexOf(role);
+  if(i<0) a.push(role); else a.splice(i,1);
+  if(key==='draft') readDraft();
+  const open=document.getElementById('ov').innerHTML;
+  draw();
+  if(open) access(key);
+}
+const picker=key=>`<div class="who">${ROLE_NAMES.map(r=>`<button type="button" class="btn sm ${seenBy(key).includes(r)?'on':''}" onclick="toggleSee('${key}','${r}')">${seenBy(key).includes(r)?'✓ ':''}${r}</button>`).join('')}</div>`;
+function access(key){
+  document.getElementById('ov').innerHTML=`<div class="ov"><div class="win"><h3>Who can see it</h3>${picker(key)}
+  <p class="note">It changes at once. It does not create a new version.</p><div class="acts"><button class="btn pri" onclick="closeOv()">Done</button></div></div></div>`;
+}
+function closeOv(){document.getElementById('ov').innerHTML=''}
+const seeCell=key=>`<td onclick="event.stopPropagation();access('${key}')">${seenBy(key).join(', ')||'Nobody'} <i class="ti ti-pencil" style="color:var(--acc)"></i></td>`;
 
 function master(){
-  return `<div class="top"><div><h1>Koolanga · Procedures</h1><p class="sub">Choose what the service receives. Read them, then give version 1 before they start.</p></div>
-  <div class="acts"><a class="btn" href="#read">Preview</a><a class="btn pri" href="#list">Give version 1 (10)</a></div></div>
+  return `<div class="top"><div><h1>Koolanga · Procedures</h1><p class="sub">Choose what the service receives. Their Service Admin completes them and publishes version 1 to the team.</p></div>
+  <div class="acts"><a class="btn pri" href="#list">Send to the Service Admin (10)</a></div></div>
   <input class="search" placeholder="Search">
   <div class="card tablecard"><table>${th(['','Procedure','Area','State'])}
-  ${ALL.map(r=>`<tr><td><span class="box on">✓</span></td><td>${r[1]}</td><td>${r[2]}</td><td><span class="pl p-mute">Not given yet</span></td></tr>`).join('')}</table></div>`;
+  ${ALL.map(r=>`<tr><td><span class="box on">✓</span></td><td>${r[1]}</td><td>${r[2]}</td><td><span class="pl p-mute">Not sent yet</span></td></tr>`).join('')}</table></div>`;
 }
 
 function list(){
-  return `<div class="top"><div><h1>Procedures</h1><p class="sub">How we work in Koolanga, step by step.</p></div></div>
-  ${published?'':'<div class="banner"><span><i class="ti ti-refresh"></i> 1 procedure has a change waiting for you.</span><a class="btn" href="#review">Review the change</a></div>'}
+  const banner=!version?'<div class="banner"><span>Growth Plan is ready for you to complete. Your team does not see it yet.</span><a class="btn" href="#first">Open it</a></div>'
+    :pending?'<div class="banner"><span><i class="ti ti-refresh"></i> 1 procedure has a change waiting for you.</span><a class="btn" href="#review">Review the change</a></div>':'';
+  const state=g=>g&&!version?'<span class="pl p-acc">To review</span>':g&&pending?'<span class="pl p-warn">Change waiting</span>':'<span class="pl p-ok">Published</span>';
+  const app=ALL.map(r=>{const g=r[0]==='growth';const go=g?(!version?'first':pending?'review':'view'):r[0]==='policies'?'policies':'list';
+    return `<tr class="cl" onclick="location.hash='${go}'"><td>${r[1]}</td><td>${r[2]}</td><td>NQSphere</td>${seeCell(r[0])}<td>${g?(version||'—'):1}</td><td>${state(g)}</td></tr>`}).join('');
+  const mine=manual.map((m,i)=>`<tr class="cl" onclick="shown=${i};location.hash='ours'"><td>${esc(m.name)}</td><td>${m.area}</td><td>Koolanga</td>${seeCell('ours'+i)}<td>1</td><td><span class="pl p-ok">Published</span></td></tr>`).join('');
+  return `<div class="top"><div><h1>Procedures</h1><p class="sub">How we work in Koolanga, step by step.</p></div><div class="acts"><a class="btn pri" href="#new"><i class="ti ti-plus"></i>New procedure</a></div></div>${banner}
   <input class="search" placeholder="Search in all the procedures">
-  <div class="card tablecard"><table>${th(['Procedure','Area','Version','Since','State'])}
-  ${ALL.map(r=>{const g=r[0]==='growth';const wait=g&&!published;
-    return `<tr class="cl" onclick="location.hash='${g?(wait?'review':'read'):r[0]==='policies'?'policies':'list'}'"><td>${r[1]}</td><td>${r[2]}</td><td>${g&&published?2:1}</td><td>${g&&published?'09/12/2026':'01/12/2026'}</td><td>${wait?'<span class="pl p-warn">Change waiting</span>':'<span class="pl p-ok">Up to date</span>'}</td></tr>`}).join('')}</table></div>
-  <p class="note">In this mockup only Growth Plan and Policies open.</p>`;
+  <div class="card tablecard"><table>${th(['Procedure','Area','Comes from','Who can see it','Version','State'])}${mine}${app}</table></div>
+  <p class="note">Creating, editing, publishing and choosing who can see it only appear for who has the authorization to manage procedures.</p>`;
 }
 
+// ---- the editor: version 1 and any later change by the service
+function tell(i){
+  document.getElementById('ov').innerHTML=`<div class="ov"><div class="win"><h3>New ticket · Ask NQSphere</h3>
+  <label class="lab">Subject</label><input class="in" value="Procedure Growth Plan: ${GROWTH[i].t}">
+  <label class="lab">What is wrong?</label><textarea rows="4" placeholder="For example: we do not see this button"></textarea>
+  <p class="note">It goes to NQSphere. You follow the answer in Helpdesk.</p>
+  <div class="acts"><button class="btn pri" onclick="closeOv()">Send</button><button class="btn" onclick="closeOv()">Cancel</button></div></div></div>`;
+}
+const wrong=i=>`<button class="btn sm" onclick="tell(${i})"><i class="ti ti-message-report"></i>Something is wrong</button>`;
+function stepForm(p){
+  const d=doc[p], s=raw(d);
+  return `${field('Step','e-t',s.t)}${field('Who','e-who',s.who)}${field('Where','e-where',s.where)}${area('What you do (one line each)','e-does',s.does)}${field('Then (optional)','e-then',s.then)}
+  ${d.app!==null?'<p class="note">This changes what people read, not what the app lets each role do.</p>':''}
+  <div class="acts"><button class="btn pri sm" onclick="save(${p})">Save</button><button class="btn sm" onclick="cancel(${p})">Cancel</button>${d.app!==null&&d.own?`<button class="btn sm" onclick="doc[${p}].own=null;editing=null;draw()">Back to the app's words</button>`:''}</div>`;
+}
+function save(p){
+  doc[p].own={t:val('e-t'),who:val('e-who'),where:val('e-where'),does:lines('e-does'),then:val('e-then')};
+  if(doc[p].app===3&&pending) choice='keep';
+  editing=null;draw();
+}
+function cancel(p){
+  const d=doc[p];
+  if(d.app===null&&!d.own.t&&!d.own.does.length) doc.splice(p,1);
+  editing=null;draw();
+}
+function addAt(p){doc.splice(p,0,{app:null,hidden:false,own:{t:'',who:'',where:'',does:[],then:''}});editing=p;draw()}
+function toggleHide(p){doc[p].hidden=!doc[p].hidden;draw()}
+function publishEdit(){publish(version?'Changed by Koolanga':'First version');editing=null;location.hash='view'}
+function first(){
+  let n=0;
+  const add=p=>`<div class="add"><button class="btn sm" onclick="addAt(${p})"><i class="ti ti-plus"></i>Add your step here</button></div>`;
+  return `<a class="back" href="#list">← Procedures</a>
+  <div class="top"><div><h1>Growth Plan: edit</h1><p class="sub">NQSphere wrote how the app works. Change what you need and add the rest of your procedure.</p></div>
+  <div class="acts"><button class="btn pri" onclick="publishEdit()">Publish version ${version+1}</button></div></div>
+  <div class="card"><h3>Who can see it</h3>${picker('growth')}</div>
+  ${doc.map((d,p)=>{const s=safe(raw(d));if(!d.hidden)n++;
+    const mark=d.app===null?'<span class="pl p-acc">Added by you</span>':d.own?'<span class="pl p-acc">Changed by you</span>':'<span class="pl p-mute">From NQSphere</span>';
+    const tools=`<div class="acts"><button class="btn sm" onclick="editing=${p};draw()"><i class="ti ti-pencil"></i>Edit</button>${d.app===null?`<button class="btn sm" onclick="doc.splice(${p},1);editing=null;draw()">Remove</button>`:`<button class="btn sm" onclick="toggleHide(${p})">${d.hidden?'Show':'We do not do this'}</button>${wrong(d.app)}`}</div>`;
+    return add(p)+`<div class="card item ${d.hidden?'off':''}"><span class="num">${d.hidden?'–':n}</span><div>
+    <div class="hd"><h3>${s.t||'New step'} ${mark} ${d.hidden?'<span class="pl p-mute">Hidden from the team</span>':''}</h3>${editing===p?'':tools}</div>
+    ${editing===p?stepForm(p):body(s)}</div></div>`}).join('')}${add(doc.length)}`;
+}
+
+// ---- a later change in the app
 function review(){
-  if(published) return `<a class="back" href="#list">← Procedures</a><h1>Nothing to review</h1><p class="sub">Version 2 is published. <a href="#history">See the versions</a>.</p>`;
-  const s=GROWTH[3];
+  if(!version) publish('First version');
+  if(!pending) return `<a class="back" href="#list">← Procedures</a><h1>Nothing to review</h1><p class="sub"><a href="#history">See the versions</a>.</p>`;
+  const p=doc.findIndex(d=>d.app===3), d=doc[p], a=GROWTH[3], mine=!!d.own, keep=mine&&choice!=='new';
+  const right=editing===p?stepForm(p):keep?ul(safe(d.own).does)+then(esc(d.own.then)):ul(a.v2.does)+then(a.v2.then);
   return `<a class="back" href="#list">← Procedures</a>
-  <div class="top"><div><h1>Growth Plan: what changed</h1><p class="sub">The app already works this way. Publishing updates what your team reads.</p></div>
-  <div class="acts"><a class="btn" href="#list">Not yet</a><button class="btn pri" onclick="published=true;location.hash='history'">Publish version 2</button></div></div>
-  <div class="card"><h3>Step 4 · Check-ins</h3><div class="two">
-    <div class="side2"><b>VERSION 1 · WHAT YOUR TEAM READS</b><ul>${s.does.map(d=>`<li>${d}</li>`).join('')}</ul><div class="then">${s.v2.old}</div></div>
-    <div class="side2"><b>NOW IN THE APP</b><ul>${s.v2.does.map(d=>`<li>${d}</li>`).join('')}</ul><div class="then">${s.v2.then}</div></div>
-  </div></div>
-  <p class="note">The other 5 steps have not changed.</p>`;
+  <div class="top"><div><h1>Growth Plan: what changed</h1><p class="sub">The app already works the new way. Decide what your team reads.</p></div>
+  <div class="acts"><a class="btn" href="#list">Not yet</a><button class="btn pri" ${!mine||choice?'':'disabled'} onclick="publishChange()">Publish version ${version+1}</button></div></div>
+  <div class="card"><div class="hd"><h3>Check-ins</h3>${wrong(3)}</div>
+  <div class="two">
+    <div class="side2"><b>WHAT CHANGED IN THE APP</b>${ul(a.v2.does)}<div class="then">${a.v2.old}<br>${a.v2.then}</div></div>
+    <div class="side2"><b>${keep?'YOUR WORDS':'WHAT YOUR TEAM WILL READ'}</b>${right}</div>
+  </div>
+  <div class="acts" style="margin-top:12px">${mine?`<button class="btn ${choice==='keep'?'on':''}" onclick="choice='keep';draw()">Keep my words</button><button class="btn ${choice==='new'?'on':''}" onclick="choice='new';draw()">Use the new text</button>`:''}<button class="btn" onclick="editing=${p};draw()">Edit</button></div>
+  ${choice==='keep'?'<p class="note" style="color:var(--warn)">The app changed this step. Check that your words still match it.</p>':''}
+  </div>
+  <p class="note">The other steps have not changed.</p>`;
+}
+function publishChange(){
+  if(choice==='new') doc.find(d=>d.app===3).own=null;
+  taken=true;pending=false;editing=null;publish('Check-ins changed in the app');location.hash='history';
 }
 
-function page(title,sub,items,ordered,key){
-  const g=key==='growth', wait=g&&!published;
+// ---- reading
+function page(title,sub,items,ordered,tools,note,before=''){
   return `<a class="back" href="#list">← Procedures</a>
-  <div class="top"><div><h1>${title}</h1><p class="sub">${sub}</p><p class="note">Koolanga · Version ${g&&published?2:1} · ${g&&published?'09/12/2026':'01/12/2026'}</p></div>
-  <div class="acts">${g?'<a class="btn" href="#history"><i class="ti ti-history"></i>Versions</a>':''}<button class="btn"><i class="ti ti-printer"></i>Print</button></div></div>
-  ${items.map((s,i)=>{const use=g&&published&&s.v2;return `<div class="card item"><span class="num">${ordered?i+1:'•'}</span><div>
-    <div class="hd"><h3>${s.t}</h3><a class="btn"><i class="ti ti-external-link"></i>Open</a></div>
-    <div class="who"><span class="chip">${s.who}</span><span class="note">${s.where}</span>${wait&&s.v2?'<span class="pl p-warn">This step has changed in the app</span>':''}</div>
-    <ul>${(use?s.v2.does.map(strip):s.does).map(d=>`<li>${d}</li>`).join('')}</ul>
-    <div class="then"><b style="font-weight:500">Then:</b> ${use?strip(s.v2.then):s.then}</div></div></div>`}).join('')}`;
+  <div class="top"><div><h1>${title}</h1><p class="sub">${sub}</p><p class="note">${note}</p></div><div class="acts">${tools}<button class="btn"><i class="ti ti-printer"></i>Print</button></div></div>
+  ${before}
+  ${items.map((s,i)=>`<div class="card item"><span class="num">${ordered?i+1:'•'}</span><div>
+    <div class="hd"><h3>${s.t}</h3></div>${s.changed?'<span class="pl p-warn">This step has changed in the app</span>':''}${body(s)}</div></div>`).join('')}`;
+}
+function growth(admin){
+  if(!version) return `<a class="back" href="#list">← Procedures</a><h1>Growth Plan</h1><p class="sub">Not published yet.</p>`;
+  const items=doc.filter(d=>!d.hidden&&raw(d).t).map(d=>({...safe(raw(d)),changed:pending&&d.app===3}));
+  const tools=admin?'<a class="btn" href="#first"><i class="ti ti-pencil"></i>Edit</a><a class="btn" href="#history"><i class="ti ti-history"></i>Versions</a>':'';
+  return page('Growth Plan','Each educator agrees with their coordinator what to improve, and both follow it up.',items,true,tools,
+    `Koolanga · Version ${version}`);
 }
 
-function history(){
-  const rows=(published?[['2','09/12/2026','Mary (Service Admin)','Check-ins']]:[]).concat([['1','01/12/2026','NQSphere','First version']]);
-  return `<a class="back" href="#read">← Growth Plan</a><div class="top"><div><h1>Growth Plan: versions</h1><p class="sub">Every version is kept and can be read and printed.</p></div></div>
-  <div class="card tablecard"><table>${th(['Version','Since','Published by','What changed'])}${rows.map(r=>`<tr class="cl">${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
+// ---- a procedure written by hand: the same shape, every field is theirs
+const blankStep=()=>({t:'',who:'',where:'',does:[],then:''});
+function readDraft(){
+  draft={see:draft.see,name:val('n-name'),area:val('n-area'),intro:val('n-intro'),review:val('n-review'),
+    steps:draft.steps.map((_,i)=>({t:val('s-t'+i),who:val('s-who'+i),where:val('s-where'+i),does:lines('s-does'+i),then:val('s-then'+i)}))};
+}
+function addStep(){readDraft();draft.steps.push(blankStep());draw()}
+function removeStep(i){readDraft();draft.steps.splice(i,1);draw()}
+function publishNew(){
+  readDraft();
+  if(!draft.name){document.getElementById('n-error').textContent='Write the name of the procedure.';return}
+  manual.push({...draft,since:'09/12/2026'});draft=null;location.hash='list';
+}
+function create(){
+  if(!draft) draft={see:['Service Admin','Coordinator'],name:'',area:'Governance',intro:'',review:'09/12/2027',steps:[blankStep()]};
+  return `<a class="back" href="#list">← Procedures</a>
+  <div class="top"><div><h1>New procedure</h1><p class="sub">For anything your service does, in the app or outside it.</p></div>
+  <div class="acts"><a class="btn" href="#list">Cancel</a><button class="btn pri" onclick="publishNew()">Publish</button></div></div>
+  <p class="note" id="n-error" style="color:var(--warn)"></p>
+  <div class="card">${field('Name','n-name',draft.name,'For example: Collecting a child at the office')}${field('Area','n-area',draft.area)}${field('What it is for','n-intro',draft.intro)}${field('Review it again on','n-review',draft.review)}<label class="lab">Who can see it</label>${picker('draft')}</div>
+  ${draft.steps.map((s,i)=>`<div class="card item"><span class="num">${i+1}</span><div>
+    ${draft.steps.length>1?`<div class="acts" style="justify-content:flex-end"><button class="btn sm" onclick="removeStep(${i})">Remove step</button></div>`:''}
+    ${field('Step','s-t'+i,s.t)}${field('Who','s-who'+i,s.who)}${field('Where (optional)','s-where'+i,s.where)}${area('What you do (one line each)','s-does'+i,s.does)}${field('Then (optional)','s-then'+i,s.then)}</div></div>`).join('')}
+  <button class="btn" onclick="addStep()"><i class="ti ti-plus"></i>Add a step</button>`;
+}
+function versions(){
+  return `<a class="back" href="#view">← Growth Plan</a><div class="top"><div><h1>Growth Plan: versions</h1><p class="sub">Every version is kept and can be read and printed.</p></div></div>
+  <div class="card tablecard"><table>${th(['Version','Since','Published by','What changed'])}${history_.map(r=>`<tr class="cl">${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table></div>`;
 }
 
-const ROLES={master:'irene',list:'admin',review:'admin',history:'admin',read:'educator',policies:'educator'};
+const ROLES={master:'irene',list:'admin',first:'admin',view:'admin',review:'admin',history:'admin',new:'admin',ours:'educator',read:'educator',policies:'educator'};
+const SCREENS={list,first,review,history:versions,new:create,
+  view:()=>growth(true),read:()=>growth(false),
+  ours:()=>{const m=manual[shown];return page(esc(m.name),esc(m.intro),m.steps.map(safe),true,'',`Written by Koolanga · Next review: ${m.review}`)},
+  policies:()=>page('Policies','Where to read the rules of the service and how they are kept up to date.',POLICIES,false,'','Koolanga · Version 1')};
 function draw(){
   const h=location.hash.slice(1)||'master', role=ROLES[h]||'irene';
+  document.getElementById('main').innerHTML=(SCREENS[h]||master)();
   const nav=(i,l,on,ball)=>`<div class="nv ${on?'on':''}"><i class="ti ti-${i}"></i>${l}${ball?'<span class="ball">1</span>':''}</div>`;
   document.getElementById('side').innerHTML='<div class="brand">NQSphere</div>'+(role==='irene'
     ?'<div class="sec">Platform</div>'+nav('building','Services',true)
-    :'<div class="sec">Governance</div>'+nav('file-text','Policies')+nav('list-numbers','Procedures',true,role==='admin'&&!published)+nav('users','Meetings and Decisions'));
-  document.getElementById('main').innerHTML = h==='list'?list() : h==='review'?review() : h==='history'?history()
-    : h==='read'?page('Growth Plan','Each educator agrees with their coordinator what to improve, and both follow it up.',GROWTH,true,'growth')
-    : h==='policies'?page('Policies','Where to read the rules of the service and how they are kept up to date.',POLICIES,false,'policies')
-    : master();
+    :'<div class="sec">Governance</div>'+nav('file-text','Policies')+nav('list-numbers','Procedures',true,role==='admin'&&(!version||pending))+nav('users','Meetings and Decisions'));
   const v=(k,l)=>`<a class="${k===h?'on':''}" href="#${k}">${l}</a>`;
-  document.getElementById('views').innerHTML='<b>1. Irene</b>'+v('master','Give version 1')+'<b>2. Service Admin</b>'+v('list','List')+v('review','Review change')+v('history','Versions')+'<b>3. New educator</b>'+v('read','Read');
+  document.getElementById('views').innerHTML='<b>1. Irene</b>'+v('master','Send')+'<b>2. Service Admin</b>'+v('first','Edit and publish')+v('list','List')+v('new','New by hand')+v('review','Review a change')+v('history','Versions')+'<b>3. New educator</b>'+v('read','Read');
 }
-window.addEventListener('hashchange',()=>{draw();scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{editing=null;closeOv();draw();scrollTo(0,0)});
 draw();
 </script>
 </body>

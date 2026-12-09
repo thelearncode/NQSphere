@@ -127,6 +127,11 @@ export const AUTH = {
   /** Leave a note for the next review. It also marks the team: who is asked to confirm "I have read it". */
   GOVERNANCE_POLICIES_SUGGEST: "GOVERNANCE.POLICIES.SUGGEST",
   GOVERNANCE_PROCEDURES: "GOVERNANCE.PROCEDURES",
+  /**
+   * Write, change and publish procedures, choose who sees each one, and see them all (Irene, 09/12/2026: who has the
+   * code, not a fixed role; docs/base-procedimientos.md). Reading is the entry code.
+   */
+  GOVERNANCE_PROCEDURES_MANAGE: "GOVERNANCE.PROCEDURES.MANAGE",
   // Meetings and Decisions (docs/base-reuniones.md): the entry opens it and records.
   GOVERNANCE_MEETINGS_AND_DECISIONS: "GOVERNANCE.MEETINGS_AND_DECISIONS",
   /** See the decisions and meetings marked Confidential (who made one, decided it or was there sees it anyway). */

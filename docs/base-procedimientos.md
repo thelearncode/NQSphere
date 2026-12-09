@@ -2,13 +2,24 @@
 
 Creado: 09/12/2026. Estado de cada punto: **Decidido** (lo dijo Irene), **Opción** (propuesta de Claude o idea sin confirmar) o **Pendiente**. Nada pasa a Decidido sin que Irene lo diga.
 
-Boceto: `docs/mockups/nqsphere-procedures.html` (http://localhost:4317/nqsphere-procedures.html). **Nada programado.**
+Boceto: `docs/mockups/nqsphere-procedures.html` (http://localhost:4317/nqsphere-procedures.html). **Programado el 09/12/2026** (abajo, "Lo programado"); falta ejecutar el SQL y verlo en la app.
 
 ## Decidido (Irene, 09/12/2026)
 - Hace falta una herramienta como la de `riskcare` que escriba los procedimientos a partir del workflow y del código.
 - Para que alguien nuevo lea los pasos y entienda lo que hace el servicio.
 - Sale del código y del workflow, porque puede cambiar según el servicio, y tiene que estar siempre actualizada.
 - Por ahora: el flujo de Growth, la gestión de policies (crear, añadir una nota, revisar…) y la gestión de decisiones.
+- **El menú se llama Procedures**: ECRU (el regulador) los pide con ese nombre, y llamarlos de otra forma complica sus comprobaciones de cumplimiento.
+- **Escribe a mano quien tenga la cadena de autorización** (no un rol fijo).
+- **En cada procedimiento se elige qué roles pueden verlo.**
+- **El admin tiene que poder cambiar lo que propone la app**, porque eso es solo una parte del procedimiento.
+- **Las policies no entran en Procedures** (después de verlo propuesto: "lo de las policies no me gusta. lo vamos a quitar"). Su motivo: si una policy tiene mal escrito el procedimiento, saldría igual de mal aquí.
+- **Programarlo para verlo en Koolanga y decidir después.** Lo que más le interesa son los procedimientos de la app, como Growth, y los que creen ellos.
+
+### Cómo se aplica (Opción de Claude)
+- Una cadena nueva, `GOVERNANCE.PROCEDURES.MANAGE`: escribir a mano, cambiar palabras, publicar y elegir quién lo ve. De partida, Service Admin y coordinadora; se cambia en Roles and Authorizations. `GOVERNANCE.PROCEDURES` solo abre el menú y lee.
+- Quien tiene la cadena de gestión ve todos. Los demás, solo los publicados en los que su rol está marcado.
+- Los de la app salen con los roles que usan ese menú ya marcados. Cambiar quién lo ve no crea versión nueva.
 
 ## Cómo estaba en `riskcare` (leído en el código el 09/12/2026, sin ejecutarlo)
 - El texto de cada paso estaba **escrito a mano en el código** (un catálogo junto al flujo). Un generador lo juntaba con el flujo del servicio (pasos apagados, nombres, turnos). Solo los avisos se tomaban solos de su catálogo.
@@ -19,15 +30,29 @@ Boceto: `docs/mockups/nqsphere-procedures.html` (http://localhost:4317/nqsphere-
 - Lo que dijo Irene: dar al servicio una versión antes de que empiecen; si algo cambia, avisar al admin, que ve el cambio y decide si lo aplica.
 - Sustituye a la primera propuesta de Claude (calcular la página al abrirla, sin guardar nada).
 
-### Cómo lo propone Claude (Opción)
-1. **Irene** (Platform > Services > el servicio > Procedures): elige qué procedimientos recibe, los lee y da la **versión 1**.
-2. El equipo lee siempre la **versión publicada**, nunca el cálculo del momento.
-3. La app compara lo que escribiría hoy con lo publicado. Si difiere: **"Change waiting"** en la lista y una tarea en el To do del Service Admin.
-4. El Service Admin ve **antes y ahora**, solo de los pasos que cambian, y pulsa **Publish version N** o **Not yet**.
-5. Se guardan todas las versiones: quién, cuándo y qué pasos cambiaron. Se leen e imprimen.
+### Lo que dijo Irene sobre la revisión (09/12/2026)
+- El admin debe revisarlo y poder cambiarlo; y si hay algo mal, la contactaría.
 
-- **No hay "rechazar"**: cuando sale el aviso, la app ya funciona de la forma nueva (por un cambio de código o de configuración). El admin decide cuándo cambia el texto, no la app. Mientras no publica, el equipo ve en ese paso "This step has changed in the app".
-- Técnico: una tabla (servicio, procedimiento, versión, contenido, quién, cuándo). El SQL, al construir.
+### Cómo lo propone Claude (Opción)
+1. **Irene** (Platform > Services > el servicio > Procedures): elige qué procedimientos recibe y se los envía al Service Admin.
+2. El **Service Admin** los completa y publica la **versión 1**. Hasta entonces el equipo no los ve. Después puede editar cuando quiera y publicar otra versión.
+3. El equipo lee siempre la **versión publicada**.
+4. La app compara lo que escribiría hoy con lo que escribió al publicar. Si difiere: **"Change waiting"** en la lista y una tarea en el To do del Service Admin.
+5. En cada paso que cambia, ve qué cambió en la app. Si había puesto sus palabras, elige **Keep my words**, **Use the new text** o **Edit my words**. Después **Publish version N** o **Not yet**.
+6. Se guardan todas las versiones: quién, cuándo y qué pasos cambiaron. Se leen e imprimen.
+
+- **Puede cambiar todo en cada paso** (nombre, quién, dónde, qué se hace, qué pasa después), **añadir sus pasos** donde quiera y **ocultar** un paso de la app que no use ("We do not do this"; se puede recuperar). Sustituye a la propuesta anterior de cambiar solo las palabras.
+- Cambiar el "quién" cambia lo que se lee, no los permisos de la app. La pantalla lo dice.
+- El admin ve en cada paso de dónde viene: NQSphere, cambiado o añadido.
+- **"Something is wrong"** en cada paso abre un ticket de Helpdesk "Ask NQSphere" (ya existe, solo Service Admin) con el procedimiento y el paso puestos.
+- Mientras no publica un cambio, el equipo ve en ese paso "This step has changed in the app".
+- Si conserva sus palabras en un paso que cambió, se le avisa de que compruebe que siguen valiendo.
+- Técnico: por cada paso se guardan el texto de la app y, si lo hay, el del servicio. El SQL, al construir.
+
+### Procedimientos a mano (Opción; Irene, 09/12/2026: "puede crear procedimientos a mano de cualquier otra cosa que quieran")
+- Botón **New procedure**. Misma forma (pasos con quién, dónde, qué se hace y qué pasa después), misma lista, misma página, versiones e imprimir. Aquí todo se puede escribir.
+- La lista dice de dónde viene: NQSphere o el servicio.
+- Como no se actualizan solos, llevan **fecha de revisión** con tarea en el To do, como las policies.
 
 ### El texto y cómo no se queda viejo
 - Un fichero de guía por módulo, junto a su código (`lib/growth/guide.ts`, `lib/policies/guide.ts`, `lib/meetings/guide.ts`). Lo escribe Claude leyendo el código; Irene lo revisa en pantalla.
@@ -48,12 +73,39 @@ Mirando qué pantallas existen en el código; no se han abierto en la app.
 - **Todavía no:** Child Learning, Care, Safety, Knowledge Base, Quality y Reconciliation no tienen pantallas.
 - **Opción:** empezar por los tres que pidió Irene.
 
+## Lo que pide la norma (Claude, 09/12/2026)
+- Los reg. 168 (todos los servicios) y 169 (añadidos de FDC) de las National Regulations exigen **policies y procedures** sobre temas concretos: salud y seguridad, incidentes y enfermedad, entrega y recogida, excursiones, transporte, emergencias, residencias de FDC, registro y supervisión de educadoras… Fuente: guías de ACECQA, p. ej. https://www.acecqa.gov.au/sites/default/files/2026-01/Governance%20and%20management.pdf. **No se ha leído el texto completo ni la versión de WA.**
+- Los diez procedimientos de la app explican cómo se usa NQSphere; **no cubren esa lista**.
+
+## Las policies dentro de Procedures: descartado (Irene, 09/12/2026)
+- Se propuso y se programó una pestaña con la sección "Procedures" de cada policy, y poder incluirla dentro de un procedimiento. **Quitado el mismo día.**
+- Los procedimientos escritos en las policies se leen en Policies. El procedimiento "Policies" de la app (cómo leer, anotar, publicar y revisar) **sí se queda**.
+
+### Qué hay en las policies de Koolanga (consulta ejecutada por Irene, 09/12/2026)
+- 55 policies: **48 tienen sección "Procedures" y 7 no**.
+- Sin ella: 4.0 Children's health and safety, 7.1 Excursions, 8.1 Child care subsidy and additional child care subsidy, 8.2 Enrolments, verifying session reports and timesheets, absences and ceasing care, 9.0 Media interactions, 10.2 Privacy y 13.0 Registration of FDC educators.
+- **Revisar:** 7.1 Excursions y 13.0 Registration of FDC educators son temas que exige la norma. El texto puede estar bajo otro título o haberse leído mal al cargar el Word. No se ha mirado su contenido.
+- Erratas en títulos: "enviroment" (4.5), "administraion" (5.4) y "mangement" (10.0).
+
+## Lo programado (Claude, 09/12/2026) — todo Opción hasta que Irene lo vea
+- **Pantallas:** `/governance/procedures` (una lista), la página de lectura, el editor y "New procedure". Tres procedimientos de la app: Growth Plan, Policies, Meetings and Decisions.
+- **Código:** guías en `lib/growth/guide.ts`, `lib/policies/guide.ts`, `lib/meetings/guide.ts` (se apuntan en `lib/procedures/guides.ts`); lo común en `lib/procedures/` y `components/procedures/`.
+- **Tablas:** `procedures` y `procedure_versions`; se escribe solo con funciones de la base. El SQL se dio en el chat.
+- **Cambios respecto a lo propuesto arriba:**
+  - No hay pantalla de Irene para "enviar" al Service Admin: los de la app salen solos como "To review" a quien gestiona, y el equipo no los ve hasta que se publican.
+  - No hay pantalla aparte para revisar un cambio: se decide en el mismo editor, paso a paso.
+  - Sin la comprobación `npm run check:guides` ni la regla en `CLAUDE.md`.
+- **Texto de Growth corregido** (Irene, 09/12/2026: "en check ins no indicas que se puede repetir"): ahora dice que los check-ins se repiten durante todo el plan, que se pueden añadir objetivos en cualquier momento, que a los padres se les puede volver a preguntar y que al cerrar empieza el siguiente plan.
+- **"Policies" pasa a "Policies review"** (Irene, 10/12/2026: "una cosa es leer una policy, otra es hacer un review… céntrate en los cambios"). Sin el paso de leer. Tres pasos: un cambio que puede esperar (nota; la columna Notes de la lista dice cuántas hay), un cambio urgente (editar y publicar con Amendments, fechas, si el equipo lo lee y si se avisa a las familias) y el ciclo de revisión (una a una: "Reviewed, no changes", o cambiar, marcar las notas hechas y publicar; "Dismiss" las que no se hacen). De partida lo ven Service Admin y coordinadora.
+- Los procedimientos de la app toman siempre el nombre del código: el servicio cambia los pasos, no el nombre.
+- **Cambios en piezas comunes:** la ventana de ticket de Helpdesk admite venir con tipo y asunto puestos.
+- **Probado:** tipos y lint; en pantalla, con datos de prueba, la lista y el editor (elegir en un paso cambiado, quitar uno que ya no existe, añadir uno propio). **Sin probar:** el SQL, guardar y publicar, lo que ve cada rol, el To do, imprimir y el ticket.
+
 ## Fuera de la primera versión (Opción)
-- Notas propias del servicio, diagrama y botón para generar con IA dentro de la app.
+- Diagrama y botón para generar con IA dentro de la app.
 - IA que lea el código en cada servicio: descartada (coste, puede inventar y el texto cambiaría solo).
 
 ## Pendiente (Irene)
-1. Confirmar las versiones con el boceto, y que no haya "rechazar".
-2. ¿El servicio necesita añadir sus propias notas en un paso ("esto lo hace Helen los lunes")?
-3. El nombre: las policies ya tienen una sección "Procedures" (el procedimiento legal). Dos cosas distintas con el mismo nombre. Claude propone llamar este menú **How we work**.
-4. Quién lo ve. Propuesta: todo el equipo, cada persona solo los procesos de los menús que tiene.
+1. Ejecutar el SQL de Procedures en Supabase, verlo en Koolanga y decidir.
+2. Decidir si la regla "quien cambia un módulo cambia su guía en el mismo hilo" va a `CLAUDE.md`. Sin ella, los textos se quedan viejos.
+3. Mirar en Policies las siete sin sección "Procedures", sobre todo 7.1 y 13.0, y corregir las erratas de los títulos.

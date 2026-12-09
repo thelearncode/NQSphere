@@ -1,20 +1,19 @@
 import "server-only";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { maxPriceCents, priceCents, type AiModel } from "./price";
+import { usdToAud } from "./fx";
+import { costUsd, maxPriceCents, priceCents, type AiModel, type AiWeb } from "./price";
+import { AiCallFailed, type AiUsage } from "./usage";
 
 // THE only door to the AI (docs/base-ai-credit.md): every feature that uses it goes through here, so nobody uses it
 // without paying. 1) the most it can cost is set aside from the balance of the person logged in (the database refuses
 // if there is not enough, also when several requests arrive at once); 2) the AI is called; 3) the real price is taken
-// and the rest goes back.
+// and the rest goes back. Never more than was set aside, which is the "up to" the person was shown (09/12/2026: a
+// review announced as up to A$3.11 took A$6.17). What it costs over that is NQSphere's, and shows red in AI usage.
 
-/** The `usage` of an Anthropic answer. */
-export type AiUsage = {
-  input_tokens: number;
-  output_tokens: number;
-  cache_creation_input_tokens?: number | null;
-  cache_read_input_tokens?: number | null;
-};
+const inputOf = (u: AiUsage) => u.input_tokens + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0);
+
+const cacheOf = (u: AiUsage) => ({ read: u.cache_read_input_tokens, write: u.cache_creation_input_tokens });
 
 export type AiSpendResult<T> = { value: T; cents: number; error?: undefined } | { error: string };
 
@@ -28,6 +27,8 @@ export async function runWithAiCredit<T>(input: {
   inputChars: number;
   /** The max_tokens of the request. */
   maxTokens: number;
+  /** Only if it reads the web: what that may add, to set aside enough. */
+  web?: AiWeb;
   /**
    * Calls the AI. Return as soon as it answers and read the answer afterwards: if this throws, the person is not
    * charged.
@@ -37,11 +38,16 @@ export async function runWithAiCredit<T>(input: {
   const me = await getCurrentUser();
   if (!me?.profile || me.profile.status !== "active") return { error: "You can't do this." };
 
+  // The same rate sets the amount aside and the final price.
+  const rate = await usdToAud();
+  if (rate === null) return { error: "The AI service is not available right now. You have not been charged." };
+
   const admin = createAdminClient();
+  const most = maxPriceCents(input.model, input.inputChars, input.maxTokens, rate, input.web);
   const held = await admin.rpc("ai_credit_hold", {
     p_user: me.id,
     p_reference: input.requestId,
-    p_cents: maxPriceCents(input.model, input.inputChars, input.maxTokens),
+    p_cents: most,
     p_feature: input.feature,
   });
   if (held.error) return { error: `Could not use your AI credit: ${held.error.message}` };
@@ -60,18 +66,36 @@ export async function runWithAiCredit<T>(input: {
     return done.error ? null : Number(done.data);
   };
 
+  // What it cost NQSphere, kept apart: only the master sees it (Platform → AI usage).
+  const keepCost = async (u: AiUsage, cut: boolean) => {
+    const searches = u.server_tool_use?.web_search_requests ?? 0;
+    const kept = await admin.from("ai_use_costs").insert({
+      reference: input.requestId,
+      cost_usd: costUsd(input.model, u.input_tokens, u.output_tokens, searches, cacheOf(u)),
+      usd_to_aud: rate,
+      searches,
+      answered_by: u.answered_by ?? null,
+      cut,
+    });
+    if (kept.error) console.error(`[ai-credit] Could not keep the cost of ${input.requestId}: ${kept.error.message}`);
+  };
+
   let answer: { value: T; usage: AiUsage };
   try {
     answer = await input.call();
   } catch (error) {
     console.error(`[ai-credit] The AI call failed: ${error instanceof Error ? error.message : error}`);
-    await settle(0, 0, 0);
+    const spent = error instanceof AiCallFailed ? error.usage : null;
+    await settle(0, spent ? inputOf(spent) : 0, spent?.output_tokens ?? 0);
+    if (spent) await keepCost(spent, true);
     return { error: "The AI service is not available right now. You have not been charged." };
   }
 
   const u = answer.usage;
-  const inputTokens = u.input_tokens + (u.cache_creation_input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0);
-  const price = priceCents(input.model, inputTokens, u.output_tokens);
+  const inputTokens = inputOf(u);
+  const searches = u.server_tool_use?.web_search_requests ?? 0;
+  const price = Math.min(most, priceCents(input.model, u.input_tokens, u.output_tokens, rate, searches, cacheOf(u)));
   const taken = await settle(price, inputTokens, u.output_tokens);
+  await keepCost(u, false);
   return { value: answer.value, cents: taken ?? price };
 }
