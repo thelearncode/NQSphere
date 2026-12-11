@@ -9,7 +9,7 @@ import type { Guide, Words } from "@/lib/procedures/types";
 const MINE = "People > Growth Plan";
 const TEAM = "People > Growth Plans";
 
-function words(key: StepKey, months: number): Omit<Words, "title"> {
+function words(key: StepKey, months: number): Omit<Words, "title" | "why"> {
   switch (key) {
     case "self_assessment":
       return {

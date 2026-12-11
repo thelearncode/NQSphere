@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NQSphere – Care: Daily Routine (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px;overflow:auto}
+.brand{padding:0 8px 18px;font-size:16px;font-weight:500}
+.sec{font-size:12px;color:var(--t3);margin:16px 10px 5px}
+.nv{display:flex;gap:11px;padding:6px 10px;border-radius:8px;color:var(--t2);align-items:center}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.main{padding:26px 32px 120px;min-width:0;max-width:1280px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:24px;font-weight:500;margin:0}
+h3{font-size:15px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:5px 0 0;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.pad{padding:16px 18px}
+.back{color:var(--acc);font-size:13px;text-decoration:none;display:inline-block;margin-bottom:10px}
+a{color:var(--acc);cursor:pointer;text-decoration:none}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;display:inline-flex;gap:6px;align-items:center;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);border-color:var(--t1);color:#fff}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.big{font-size:15px;padding:11px 20px;border-radius:10px}
+.btn:disabled{opacity:.4;cursor:default}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--t3);font-size:13px}
+.note{font-size:12.5px;color:var(--t3);line-height:1.5}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+.av{width:34px;height:34px;border-radius:50%;background:#EDECE7;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.al{font-size:11px;padding:2px 8px;border-radius:6px;background:var(--badbg);color:var(--bad);white-space:nowrap}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:8px 11px;width:100%;background:#fff}
+/* day navigator */
+.daynav{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:10px;background:#fff;position:relative}
+.daynav button{font:inherit;border:0;background:transparent;padding:7px 10px;cursor:pointer;color:var(--t2);font-size:16px}
+.daynav .d{padding:7px 14px;border-left:1px solid var(--line);border-right:1px solid var(--line);cursor:pointer;font-size:13.5px;display:flex;gap:7px;align-items:center}
+.daynav .d i{font-size:16px;color:var(--t3)}
+.cal{position:absolute;top:44px;right:0;background:#fff;border:1px solid var(--line2);border-radius:14px;padding:14px;width:300px;box-shadow:0 14px 40px rgba(0,0,0,.12);z-index:6}
+.cal .g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center;font-size:12.5px}
+.cal .g span{padding:7px 0;border-radius:8px}
+.cal .h{color:var(--t3);font-size:11px}
+.cal .has{background:#F8EBE4;color:#8A4A30;cursor:pointer}
+.cal .sel{background:#3D5A3A;color:#fff}
+.cal .today{box-shadow:inset 0 0 0 2px #3D5A3A}
+.cal .fut{color:#C9C7C0}
+/* board */
+.lay{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start}
+.cats{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:7px}
+.cat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:9px 4px 8px;text-align:center;cursor:pointer;font-size:12px;color:var(--t2);position:relative;line-height:1.25}
+.cat i{font-size:21px;display:block;margin-bottom:3px}
+.cat .c{position:absolute;top:5px;right:7px;font-size:11px;color:var(--t3)}
+.cat.on{border-width:2px;padding:8px 3px 7px;color:var(--t1);font-weight:500}
+.panel{margin-top:12px;border-width:2px;overflow:hidden}
+.ph{display:flex;align-items:center;gap:10px;padding:11px 18px;font-weight:500}
+.ph i{font-size:20px}
+.ph .r{margin-left:auto;font-weight:400;font-size:12.5px}
+.pb{padding:14px 18px 16px}
+.row{display:grid;grid-template-columns:210px minmax(0,1fr);gap:14px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.who{display:flex;align-items:center;gap:10px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.opt{border:1px solid var(--line2);border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer;background:#fff;display:inline-flex;align-items:center;gap:7px;min-width:76px;justify-content:center}
+.opt i{font-size:17px}
+.opt.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.opt.lg{flex-direction:column;min-width:94px;padding:11px 10px;gap:4px}
+.opt.lg i{font-size:24px}
+.opt.sm{min-width:0;padding:5px 12px}
+.pie{width:16px;height:16px;border-radius:50%;border:1.5px solid currentColor;flex:none}
+.kchip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:20px;padding:4px 12px 4px 4px;cursor:pointer;font-size:13px;background:#fff}
+.kchip .av{width:26px;height:26px;font-size:11px}
+.kchip.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.kchip.on .av{background:#4A4A46;color:#fff}
+.lab{font-size:12px;color:var(--t3);margin:13px 0 7px}
+.lab:first-child{margin-top:0}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;padding-top:13px;border-top:1px solid var(--line)}
+.menu{border-radius:10px;padding:10px 14px;font-size:13px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.lb{font-size:13px;color:var(--t2);margin:18px 0 8px;display:flex;justify-content:space-between;align-items:center}
+.hist{display:grid;grid-template-columns:56px 130px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 12px;border-radius:8px;margin-top:5px;font-size:13px}
+.kid{padding:11px 14px;border-top:1px solid var(--line)}
+.kid:first-child{border-top:0}
+.kid .ln{font-size:12px;color:var(--t2);display:flex;gap:6px;align-items:center;margin-top:3px}
+.kid .ln i{font-size:14px}
+.banner{background:#FAFAF8;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:12px;display:flex;gap:10px;align-items:center;font-size:13px;color:var(--t2)}
+.banner i{font-size:18px;color:var(--t3)}
+.tim{width:92px;flex:none}
+/* windows */
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:flex;align-items:flex-start;justify-content:center;padding:44px 20px;overflow:auto;z-index:20}
+.win{background:#fff;border-radius:16px;width:600px;max-width:100%;padding:22px 24px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.win .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:12px}
+.tick{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line2);display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;flex:none;cursor:pointer}
+.tick.on{background:var(--t1);border-color:var(--t1)}
+/* timeline */
+.tl{position:relative;margin:14px 0 0 64px;border-left:2px solid var(--line)}
+.tli{position:relative;padding:0 0 14px 18px}
+.tli .t{position:absolute;left:-64px;top:2px;width:52px;text-align:right;font-size:13px;color:var(--t2)}
+.tli:before{content:"";position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--line2)}
+.tli .bx{background:#FAFAF8;border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13px}
+.tag{font-size:11px;padding:2px 8px;border-radius:6px;margin-right:6px}
+/* list */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:9px 12px;border-bottom:1px solid var(--line2);background:#FAFAF8;white-space:nowrap}
+th i{font-size:13px;color:var(--t3);margin-left:5px}
+td{padding:10px 12px;border-bottom:1px solid var(--line)}
+tr.cl{cursor:pointer}tr.cl:hover td{background:#FAFAF8}
+.search{font:inherit;border:1px solid var(--line2);border-radius:10px;padding:9px 14px;width:380px;max-width:100%;background:#fff}
+.fchip{display:inline-flex;gap:6px;align-items:center;background:var(--accbg);color:var(--acc);border-radius:14px;padding:3px 10px;font-size:12px}
+/* designer */
+.des{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
+.dsec{border:1px solid var(--line);border-radius:12px;background:#fff;margin-bottom:10px;overflow:hidden;cursor:pointer}
+.dsec.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.dsec.off{opacity:.5}
+.dsh{display:flex;align-items:center;gap:10px;padding:9px 12px;font-weight:500}
+.dsh i.ic{font-size:19px}
+.dsh .r{margin-left:auto;display:flex;gap:8px;align-items:center;font-weight:400;font-size:12px;color:var(--t2)}
+.fld{display:grid;grid-template-columns:20px minmax(0,1fr) 230px 70px 22px;gap:10px;align-items:center;padding:6px 12px 6px 14px;font-size:13px;border-top:1px solid var(--line)}
+.fld .h{color:var(--t3)}
+.fld .ty{color:var(--t2);font-size:12px}
+.fld .cond{display:block;font-size:11.5px;color:var(--acc)}
+.lock{color:var(--t3);font-size:15px}
+.tg{width:30px;height:17px;border-radius:9px;background:#D6D4CC;position:relative;display:inline-block;cursor:pointer;flex:none}
+.tg:after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.tg.on{background:var(--ok)}.tg.on:after{left:15px}
+.prop label{display:block;font-size:12px;color:var(--t2);margin:14px 0 5px}
+.prop label:first-child{margin-top:0}
+.icons{display:grid;grid-template-columns:repeat(8,1fr);gap:5px}
+.icons span{border:1px solid var(--line);border-radius:8px;padding:6px 0;text-align:center;font-size:18px;color:var(--t2);cursor:pointer}
+.icons span.on{border-color:var(--acc);background:var(--accbg);color:var(--acc)}
+.sw{display:flex;gap:6px}
+.sw span{width:26px;height:26px;border-radius:50%;cursor:pointer;border:2px solid #fff;box-shadow:0 0 0 1px var(--line2)}
+.sw span.on{box-shadow:0 0 0 2px var(--t1)}
+.how{display:grid;gap:6px}
+.how div{border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:13px;display:flex;gap:9px;align-items:flex-start}
+.how div.on{border-color:var(--acc);background:var(--accbg)}
+.how div.dis{opacity:.45}
+.how i{font-size:17px;margin-top:1px}
+.how small{display:block;color:var(--t3);font-size:12px}
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;display:flex;gap:3px;flex-wrap:wrap;align-items:center;max-width:760px;box-shadow:0 6px 24px rgba(0,0,0,.08);z-index:30}
+.views b{font-weight:500;color:var(--t3);margin:0 4px 0 6px}
+.views a{color:var(--t2);text-decoration:none;padding:3px 7px;border-radius:6px}
+.views a.on{background:var(--accbg);color:var(--acc)}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--t1);color:#fff;border-radius:10px;padding:11px 18px;font-size:13px;display:none;z-index:40}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="views" id="views"></div>
+<div id="ov"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// Proposal of 10/12/2026 (docs/base-daily-routine.md, "NQSphere (10/12/2026)"). ONE screen per day for every role: the
+// date with arrows and a calendar replaces the Today / Past days tabs. What each section asks comes from the forms
+// engine: the NQSphere base and the copy of each service (Master Data > Forms > Daily Routine), not a tab in settings.
+// "Today" is Thursday 3 December 2026, 13:35. Sample children of docs/base-bocetos.md.
+
+// ---- The design of Koolanga (its copy of the base). how: tick = tick children, one tap; child = one row per child;
+// sleep = start and end, with checks; day = once a day per child.
+const SEC=[
+ {k:'meals',n:'Meals',full:'Meals & Food',i:'ti-tools-kitchen-2',c:'#9A6410',bg:'#FBF1DE',how:'child',sys:1,
+  q:[['Meal','From the Weekly Menu',1,1],['How much','None, Little, Normal, Lots',1,1],['Comment','Short text',0,0]]},
+ {k:'nappy',n:'Nappy',full:'Nappy Changes',i:'ti-droplet',c:'#5E7F4E',bg:'#EEF3EA',how:'tick',
+  opts:[['Dry','ti-droplet-off'],['Wet','ti-droplet'],['Soiled','ti-triangle'],['Diarrhoea','ti-droplets'],['Toilet','ti-toilet-paper']],ask:'What was it?',
+  q:[['What was it?','One choice · 5 answers',1,0],['Comment','Short text',0,0]]},
+ {k:'drinks',n:'Drinks',full:'Drinks & Hydration',i:'ti-cup',c:'#2F7470',bg:'#E5F1EF',how:'tick',
+  opts:[['Water','ti-glass-full'],['Milk','ti-milk'],['Bottle','ti-baby-bottle'],['Other','ti-cup']],ask:'What did they drink?',num:'Amount (ml)',
+  q:[['What did they drink?','One choice · 4 answers',1,0],['Amount (ml)','Number',0,0],['Comment','Short text',0,0]]},
+ {k:'sleep',n:'Sleep',full:'Sleep & Rest',i:'ti-moon',c:'#6352A0',bg:'#EFEBF8',how:'sleep',sys:1,
+  q:[['Fell asleep','Time',1,1],['Woke up','Time',0,1],['Sleep check every','10 minutes',1,1],['Position','One choice · Back, Side, Tummy',1,0,'check'],['Breathing','One choice · Normal, Concern',1,0,'check'],['Skin colour normal','Yes / No',1,0,'check'],['Comment','Short text',0,0]]},
+ {k:'care',n:'Care',full:'Personal Care',i:'ti-hand-finger',c:'#9C4A70',bg:'#F8EAF0',how:'tick',multi:1,
+  opts:[['Hands','ti-hand-stop'],['Face','ti-mood-smile'],['Clothes change','ti-shirt'],['Hygiene','ti-bath']],ask:'What did you do? (one or more)',
+  q:[['What did you do?','Several choices · 4 answers',1,0],['Comment','Short text',0,0]]},
+ {k:'health',n:'Health',full:'Health & Wellbeing',i:'ti-temperature',c:'#A5573A',bg:'#F8EBE4',how:'tick',
+  opts:[['Well','ti-mood-happy'],['Unsettled','ti-mood-empty'],['Unwell','ti-mood-sick']],ask:'How are they?',num:'Temperature (°C)',
+  q:[['How are they?','One choice · 3 answers',1,0],['Temperature (°C)','Number',0,0],['What did you notice?','Long text',0,0,'','Only if How are they? is Unwell'],['Comment','Short text',0,0]]},
+ {k:'sun',n:'Sunscreen',full:'Sunscreen',i:'ti-sun',c:'#3F6A8A',bg:'#E7EFF5',how:'tick',own:1,
+  opts:[['Applied','ti-sun'],['Reapplied','ti-refresh']],ask:'Sunscreen',yes:'Hat on',
+  q:[['Sunscreen','One choice · Applied, Reapplied',1,0],['Hat on','Yes / No',0,0],['Comment','Short text',0,0]]},
+ {k:'notes',n:'Notes',full:'Daily Notes',i:'ti-notes',c:'#7E6A45',bg:'#F3EEE3',how:'tick',note:1,
+  q:[['Note for the parents','Long text',1,0]]},
+ {k:'day',n:'Day details',full:'Day details',i:'ti-door-enter',c:'#5F5E5A',bg:'#F1F0EC',how:'day',
+  q:[['Dropped off by','Short text',0,0],['Collected by','Short text',0,0]]}
+];
+const S=k=>SEC.find(s=>s.k===k);
+const HOW={tick:['ti-hand-click','Tick the children, one tap','One entry per ticked child, with the same answers.'],
+ child:['ti-list-details','One row per child','Each child gets their own answer (how much they ate).'],
+ sleep:['ti-moon','Start and end, with checks','Fell asleep, sleep checks every few minutes, woke up.'],
+ day:['ti-calendar-event','Once a day per child','One set of answers per child and day, no clock.']};
+
+const KIDS=[{n:'Leo Brown',s:'Leo',i:'LB',al:'Allergy: peanuts, tree nuts'},{n:'Mia Chen',s:'Mia',i:'MC',al:'Diabetes: insulin 12:00'},{n:'Noah Reid',s:'Noah',i:'NR',al:''},{n:'Jack Taylor',s:'Jack',i:'JT',al:''}];
+const ALLKIDS=[['Leo Brown','LB','Mon to Fri',1],['Mia Chen','MC','Tue to Thu',1],['Noah Reid','NR','Thu, Fri',1],['Jack Taylor','JT','Mon, Wed, Thu',1],['Ava Smith','AS','Mon to Wed',0],['Emma White','EW','Starts Mon 7 Dec',0]];
+
+// Today (Thursday 3 December). [time, section, child, what, edited]
+const TODAY=[
+ ['12:30','sleep','Leo Brown','Fell asleep · checked 5 times, last 13:20'],['12:25','sleep','Noah Reid','Fell asleep · checked 6 times, last 13:25'],
+ ['12:15','meals','Leo Brown','Lunch · Lots'],['12:15','meals','Mia Chen','Lunch · Little'],['12:15','meals','Noah Reid','Lunch · Normal'],['12:15','meals','Jack Taylor','Lunch · Normal'],
+ ['11:40','nappy','Leo Brown','Wet'],['11:40','nappy','Noah Reid','Dry'],['11:10','drinks','Mia Chen','Water · 150 ml'],
+ ['10:45','sun','Leo Brown','Applied · Hat on'],['10:45','sun','Mia Chen','Applied · Hat on'],['10:45','sun','Noah Reid','Applied · Hat on'],['10:45','sun','Jack Taylor','Applied · Hat on'],
+ ['10:00','notes','Jack Taylor','Loved the painting table and asked to take his picture home'],
+ ['09:30','meals','Leo Brown','Morning Tea · Lots'],['09:30','meals','Mia Chen','Morning Tea · Normal'],['09:30','meals','Noah Reid','Morning Tea · Little'],['09:30','meals','Jack Taylor','Morning Tea · Lots'],
+ ['09:05','nappy','Jack Taylor','Toilet'],['08:40','health','Mia Chen','Well · 36.6 °C']];
+// Wednesday 2 December (a past day). One entry was corrected after the parents could see it.
+const WED=[
+ ['15:50','nappy','Leo Brown','Soiled'],['14:55','drinks','Leo Brown','Milk · 180 ml'],['12:40','sleep','Leo Brown','12:40 – 14:10 · 1 h 30 · checked 9 times'],
+ ['12:10','meals','Leo Brown','Lunch · Normal','Sarah Jones changed it on 2 Dec at 16:50. It said: Lunch · Little'],['12:10','meals','Jack Taylor','Lunch · Lots'],
+ ['11:30','nappy','Leo Brown','Wet'],['09:30','meals','Leo Brown','Morning Tea · Normal'],['09:30','meals','Jack Taylor','Morning Tea · Little'],['08:05','day','Leo Brown','Dropped off by Mum · Collected by Dad']];
+const DAYD={'Leo Brown':['Mum',''],'Mia Chen':['Grandma',''],'Noah Reid':['Dad',''],'Jack Taylor':['Dad','']};
+const CHECKS={'Leo Brown':['12:40','12:50','13:00','13:10','13:20'],'Noah Reid':['12:35','12:45','12:55','13:05','13:15','13:25']};
+const ASLEEP={'Leo Brown':['12:30','1 h 05','13:20','13:30',1],'Noah Reid':['12:25','1 h 10','13:25','13:35',0]};
+
+let cur='nappy', sel={}, amt={}, past=false, role='educator', calOpen=false, selSec='sun', used={};
+SEC.forEach(s=>used[s.k]=true);
+
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const th=a=>'<tr>'+a.map(h=>`<th>${h}${h?'<i class="ti ti-selector"></i>':''}</th>`).join('')+'</tr>';
+const pie=p=>`<span class="pie" style="background:conic-gradient(currentColor ${p}%,transparent 0)"></span>`;
+const H=()=>past?WED:TODAY;
+const kidsOf=()=>past?KIDS.filter(k=>k.s==='Leo'||k.s==='Jack'):KIDS;
+const cnt=k=>H().filter(h=>h[1]===k).length;
+const nSel=()=>kidsOf().filter(k=>sel[k.s]).length;
+
+// ---- the day navigator (the same for educator, coordinator and parent)
+function dayNav(label){
+  return `<span class="daynav"><button title="Day before" onclick="${role==='parent'?`toast('Opens Wednesday 2 December, the same timeline.')`:`go('${role==='coordinator'?'coordinator-day':'past'}')`}"><i class="ti ti-chevron-left"></i></button>
+  <span class="d" onclick="calOpen=!calOpen;draw()"><i class="ti ti-calendar"></i>${label}</span>
+  <button title="Next day" ${past?`onclick="go('${role==='coordinator'?'coordinator':'educator'}')"`:'disabled style="opacity:.3"'}><i class="ti ti-chevron-right"></i></button>
+  ${calOpen?calendar():''}</span>`;
+}
+function calendar(){
+  let g='<div class="g">'+['M','T','W','T','F','S','S'].map(d=>`<span class="h">${d}</span>`).join('');
+  g+='<span></span>';
+  for(let d=1;d<=31;d++){
+    const dow=(d+0)%7; // 1 Dec 2026 is a Tuesday
+    const fut=d>3, has=!fut&&dow!==5&&dow!==6, cls=d===3?(past?'has today':'sel today'):d===2&&past?'sel':fut?'fut':has?'has':'';
+    g+=`<span class="${cls}" ${has&&!fut?`onclick="calOpen=false;go('${d===3?(role==='parent'?'parent':'educator'):'past'}')"`:''}>${d}</span>`;
+  }
+  return `<div class="cal"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><i class="ti ti-chevron-left" style="cursor:pointer"></i><b style="font-weight:500">December 2026</b><i class="ti ti-chevron-right" style="color:#C9C7C0"></i></div>${g}</div>
+  <div class="note" style="margin-top:10px;display:flex;gap:12px"><span><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#F8EBE4"></span> Has entries</span><span>No future days</span></div></div>`;
+}
+
+// ---- the board: today or a past day, educator or coordinator
+function strip(){
+  return '<div class="cats">'+SEC.filter(s=>used[s.k]).map(s=>{const on=s.k===cur;
+    return `<div class="cat ${on?'on':''}" onclick="pick('${s.k}')" style="${on?`border-color:${s.c};background:${s.bg}`:''}"><span class="c">${cnt(s.k)||''}</span><i class="ti ${s.i}" style="color:${s.c}"></i>${s.n}</div>`}).join('')+'</div>';
+}
+function chips(){
+  return `<div class="lab">For <a style="margin-left:8px" onclick="allK(1)">All</a> · <a onclick="allK(0)">None</a></div><div class="opts">`+
+   kidsOf().map(k=>`<span class="kchip ${sel[k.s]?'on':''}" onclick="sk('${k.s}')"><span class="av">${k.i}</span>${k.s}</span>`).join('')+'</div>';
+}
+function opts(list,multi){
+  return '<div class="opts">'+list.map(o=>`<span class="opt lg" onclick="one(this,${multi?1:0})"><i class="ti ${o[1]}"></i>${o[0]}</span>`).join('')+'</div>';
+}
+const when=()=>past?'<input class="in tim" placeholder="Time" value="">':'';
+function addBtn(label){
+  const n=nSel();
+  return `<div class="foot"><input class="in" placeholder="Comment (optional)" style="max-width:380px"><div class="acts">${when()}<button class="btn pri big" ${n?'':'disabled'} onclick="added()"><i class="ti ti-clock"></i> ${past?'Add entry':label||'Add now'}${n?' for '+n+(n>1?' children':' child'):''}</button></div></div>`;
+}
+function panel(){
+  const c=S(cur); let h='';
+  if(c.how==='child'){
+    h+=`<div class="lab">Meal</div><div class="opts" style="margin-bottom:12px">`+['Breakfast','Morning Tea','Lunch','Afternoon Tea'].map(m=>`<span class="opt ${m===(past?'Lunch':'Afternoon Tea')?'on':''}" onclick="one(this,0)">${m}</span>`).join('')+
+     `<span class="muted" style="margin-left:6px">${past?'':'The next meal not saved yet'}</span></div>`+
+     `<div class="menu" style="background:${c.bg}"><i class="ti ti-tools-kitchen-2" style="color:${c.c};font-size:18px"></i><div style="flex:1"><span class="muted">On the menu ${past?'that day':'today'}</span><br>${past?'Chicken and vegetable risotto, cucumber sticks':'Apple slices, cheese and crackers'}</div>${past?'':'<a>Change menu</a>'}</div>`+
+     `<div class="lab">How much did each child eat?</div>`;
+    kidsOf().forEach(k=>{h+=`<div class="row"><div class="who"><span class="av">${k.i}</span><div><div style="font-weight:500">${k.n}</div>${k.al?`<span class="al">${k.al}</span>`:''}</div></div><div class="opts">`+
+      [['None',0],['Little',25],['Normal',60],['Lots',100]].map(o=>`<span class="opt ${amt[k.s]===o[0]?'on':''}" onclick="am('${k.s}','${o[0]}')">${pie(o[1])}${o[0]}</span>`).join('')+
+      `<a class="muted" title="Comment" style="margin-left:4px"><i class="ti ti-message-plus" style="font-size:18px"></i></a></div></div>`});
+    const n=Object.keys(amt).length;
+    h+=`<div class="foot"><span class="muted">${n} of ${kidsOf().length} marked. Leave a child empty if they did not eat.</span><div class="acts">${when()}<button class="btn pri big" ${n?'':'disabled'} onclick="added()"><i class="ti ti-clock"></i> ${past?'Add entry':'Save afternoon tea'}${n?' for '+n+(n>1?' children':' child'):''}</button></div></div>`;
+  } else if(c.how==='sleep'){
+    if(past){
+      h+='<div class="lab">Add a sleep that was not written down</div>';
+      kidsOf().forEach(k=>{h+=`<div class="row"><div class="who"><span class="av">${k.i}</span><div style="font-weight:500">${k.n}</div></div><div class="acts"><input class="in tim" placeholder="Asleep"><input class="in tim" placeholder="Woke up"><button class="btn" onclick="added()">Add entry</button></div></div>`});
+    } else {
+      h+=`<div class="lab" style="display:flex;justify-content:space-between;align-items:center"><span>Tap when a child falls asleep, check them every 10 minutes, tap when they wake up</span><a class="btn sm" href="#check"><i class="ti ti-eye-check"></i>Check all asleep (2)</a></div>`;
+      KIDS.forEach(k=>{const a=ASLEEP[k.n];
+        h+=`<div class="row"><div class="who"><span class="av">${k.i}</span><div style="font-weight:500">${k.n}</div></div><div style="display:flex;justify-content:space-between;align-items:center;gap:10px">`+
+        (a?`<div><span style="color:${c.c}"><i class="ti ti-moon"></i> Asleep since ${a[0]} · ${a[1]}</span><div class="note">Last check ${a[2]} · ${a[4]?`<span class="pl p-warn" style="font-size:11px;padding:1px 7px">Check due ${a[3]}</span>`:`next ${a[3]}`}</div></div>
+          <div class="acts"><a class="btn" href="#check"><i class="ti ti-eye-check"></i>Check</a><button class="btn" onclick="toast('${k.s} woke up at 13:35.')"><i class="ti ti-sun"></i>Woke up</button></div>`
+         :`<span class="muted">Awake</span><button class="btn" onclick="toast('${k.s} fell asleep at 13:35. First check at 13:45.')"><i class="ti ti-moon"></i>Fell asleep</button>`)+`</div></div>`});
+      h+='<p class="note" style="margin:10px 0 0">Every 10 minutes and the questions of a check are set by Koolanga in its design. Missed a time? Add it now and change the time with Edit.</p>';
+    }
+  } else if(c.how==='day'){
+    h+='<div class="lab">Once a day for each child. No clock.</div>';
+    kidsOf().forEach(k=>{const d=DAYD[k.n]||['',''];h+=`<div class="row"><div class="who"><span class="av">${k.i}</span><div style="font-weight:500">${k.n}</div></div><div class="acts" style="flex-wrap:nowrap"><input class="in" placeholder="Dropped off by" value="${d[0]}"><input class="in" placeholder="Collected by" value="${d[1]}"><button class="btn" onclick="toast('Saved.')">Save</button></div></div>`});
+  } else {
+    h+=chips();
+    if(c.opts) h+=`<div class="lab">${c.ask}</div>`+opts(c.opts,c.multi);
+    if(c.num) h+=`<div class="lab">${c.num} (optional)</div><input class="in" style="width:140px">`;
+    if(c.yes) h+=`<div class="lab">${c.yes}</div><div class="opts"><span class="opt sm on" onclick="one(this,0)">Yes</span><span class="opt sm" onclick="one(this,0)">No</span></div>`;
+    if(c.note) h+='<div class="lab">Note for the parents</div><textarea class="in" rows="3" placeholder="What happened today"></textarea>';
+    h+=addBtn();
+  }
+  const right=c.own?'<span class="pl p-acc" style="font-size:11px">Added by Koolanga</span>':'';
+  return `<div class="card panel" style="border-color:${c.c}"><div class="ph" style="background:${c.bg};color:${c.c}"><i class="ti ${c.i}"></i>${c.full}<span class="r">${right}</span></div><div class="pb">${h}</div></div>`;
+}
+function history(){
+  const c=S(cur), rows=H().filter(x=>x[1]===cur);
+  return `<p class="lb"><span>${past?'Wednesday 2 December':'Today'} · ${c.full}</span><span class="muted">${rows.length} entries · newest first</span></p>`+
+   (rows.length?rows.map(x=>`<div class="hist" style="background:${c.bg}"><span style="font-weight:500">${x[0]}</span><span>${x[2]}</span><span style="color:var(--t2)">${x[3]}${x[4]?` <span class="pl p-mute" style="font-size:11px;padding:1px 7px" title="${esc(x[4])}">Edited</span>`:''}</span><a style="font-size:12px" href="#edit">Edit</a></div>`).join(''):'<p class="muted">Nothing in this section yet.</p>');
+}
+function here(){
+  return `<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-bottom:1px solid var(--line)"><span style="font-weight:500">${past?'Here that day':'Here today'}</span>${past?'':'<a style="font-size:12px" href="#here">Change</a>'}</div>`+
+   kidsOf().map(k=>{
+    const L=cat=>H().filter(x=>x[1]===cat&&x[2]===k.n)[0];
+    const nap=L('nappy'),meal=L('meals'),a=!past&&ASLEEP[k.n];
+    return `<div class="kid"><div style="display:flex;align-items:center;gap:10px"><span class="av">${k.i}</span><div style="flex:1;min-width:0"><div style="font-weight:500">${k.n}</div>${k.al?`<span class="al">${k.al}</span>`:''}</div><a style="font-size:12px" href="#theirday">Their day</a></div>
+     <div style="margin-left:44px">${a?`<div class="ln" style="color:${S('sleep').c}"><i class="ti ti-moon"></i>Asleep since ${a[0]}</div>`:''}
+     <div class="ln"><i class="ti ti-droplet" style="color:${S('nappy').c}"></i>${nap?'Nappy '+nap[0]+' · '+nap[3]:'No nappy yet'}</div>
+     <div class="ln"><i class="ti ti-tools-kitchen-2" style="color:${S('meals').c}"></i>${meal?meal[3]:'No meals yet'}</div></div></div>`}).join('')+
+   `</div><p class="note" style="margin:10px 4px 0">Parents see each entry as soon as it is added${past?', and a change marked as Edited':''}.</p>`;
+}
+function board(){
+  const coord=role==='coordinator';
+  const title=coord?'Daily Routine · Sarah Jones':'Daily Routine';
+  const label=past?'Wednesday 2 December':'Today · Thursday 3 December';
+  const sub=past?`${kidsOf().length} children were here`:'4 children here today · 13:35';
+  return `${coord?'<a class="back" href="#coordinator">← Days and children</a>':''}
+  <div class="top"><div><h1>${title}</h1><p class="sub">${sub}</p></div><div class="acts">${coord?'<select class="in" style="width:auto"><option>Sarah Jones</option><option>Priya Shah</option></select>':''}${dayNav(label)}</div></div>
+  ${past?`<div class="banner"><i class="ti ti-history"></i><span>A past day. Add what was missed with its time, or Edit a mistake.${coord?' Changes made by you are kept in the audit log.':''}</span>${coord?'':'<a style="margin-left:auto" href="#educator">Back to today</a>'}</div>`:''}
+  <div class="lay"><div>${strip()}${panel()}${history()}</div><aside>${here()}</aside></div>`;
+}
+
+// ---- windows
+function whoWin(){
+  return `<div class="ov"><div class="win"><div class="hd"><div><h3>Who's here today</h3><p class="note" style="margin:4px 0 0">Ticked from who you care for on Thursdays (the child's "Cared for by"). Untick who did not come. The same list is on Home.</p></div><a class="btn" href="#educator"><i class="ti ti-x"></i></a></div>`+
+   ALLKIDS.map(k=>`<div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid var(--line)"><span class="tick ${k[3]?'on':''}" onclick="this.classList.toggle('on')">✓</span><span class="av">${k[1]}</span><div style="flex:1"><div>${k[0]}</div><div class="note">${k[2]}</div></div>${k[3]?'<span class="pl p-mute">Expected</span>':''}</div>`).join('')+
+   `<p class="note">A child with entries today cannot be unticked. A child can only be with one educator a day.</p><div class="acts" style="justify-content:flex-end"><a class="btn pri" href="#educator">Done</a></div></div></div>`;
+}
+function checkWin(){
+  const q=(l,o)=>`<div><div class="lab">${l}</div><div class="opts">${o.map((x,i)=>`<span class="opt sm ${i===0?'on':''}" onclick="one(this,0)">${x}</span>`).join('')}</div></div>`;
+  return `<div class="ov"><div class="win" style="width:680px"><div class="hd"><div><h3>Sleep check · 13:35</h3><p class="note" style="margin:4px 0 0">The questions come from Koolanga's design. Everything is ticked as "fine": change only what is not.</p></div><a class="btn" href="#sleep"><i class="ti ti-x"></i></a></div>`+
+   ['Leo Brown','Noah Reid'].map(n=>`<div style="border-top:1px solid var(--line);padding:10px 0"><div class="who"><span class="av">${n.split(' ').map(w=>w[0]).join('')}</span><b style="font-weight:500">${n}</b><span class="muted">asleep since ${ASLEEP[n][0]} · last check ${ASLEEP[n][2]}</span></div>
+   <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">${q('Position',['Back','Side','Tummy'])}${q('Breathing',['Normal','Concern'])}${q('Skin colour normal',['Yes','No'])}</div></div>`).join('')+
+   `<div class="foot"><span class="note">Parents see the sleep with how many checks, not each check.</span><a class="btn pri big" href="#sleep" onclick="setTimeout(()=>toast('2 checks saved at 13:35. Next at 13:45.'),50)"><i class="ti ti-clock"></i> Save check for 2 children</a></div></div></div>`;
+}
+function editWin(){
+  return `<div class="ov"><div class="win"><div class="hd"><div><h3>Edit entry · Leo Brown</h3><p class="note" style="margin:4px 0 0">Meals & Food · Wednesday 2 December</p></div><a class="btn" href="#past"><i class="ti ti-x"></i></a></div>
+  <div style="display:grid;grid-template-columns:120px 1fr;gap:12px"><div><div class="lab">Time</div><input class="in" value="12:10"></div><div><div class="lab">Meal</div><div class="opts"><span class="opt sm">Morning Tea</span><span class="opt sm on">Lunch</span><span class="opt sm">Afternoon Tea</span></div></div></div>
+  <div class="lab">How much</div><div class="opts">${[['None',0],['Little',25],['Normal',60],['Lots',100]].map(o=>`<span class="opt ${o[0]==='Normal'?'on':''}" onclick="one(this,0)">${pie(o[1])}${o[0]}</span>`).join('')}</div>
+  <div class="lab">Comment</div><input class="in" placeholder="Optional">
+  <div class="banner" style="margin:14px 0 0"><i class="ti ti-info-circle"></i>Changed on 2 Dec at 16:50 by Sarah Jones. It said: Lunch · Little. Parents see it marked as Edited.</div>
+  <div class="foot"><button class="btn" style="color:var(--bad)">Delete</button><div class="acts"><a class="btn" href="#past">Cancel</a><a class="btn pri" href="#past">Save</a></div></div></div></div>`;
+}
+function timeline(name,day,rows,withFilters){
+  const f=withFilters?'<div class="opts" style="margin-top:12px">'+['All','Meals','Nappy','Drinks','Sleep','Sunscreen','Notes'].map((x,i)=>`<span class="opt sm ${i===0?'on':''}" onclick="one(this,0)">${x}</span>`).join('')+'</div>':'';
+  return f+'<div class="tl">'+rows.map(x=>{const c=S(x[1]);return `<div class="tli"><span class="t">${x[0]}</span><div class="bx"><span class="tag" style="background:${c.bg};color:${c.c}">${c.n}</span>${x[3]}${x[4]?' <span class="pl p-mute" style="font-size:11px;padding:1px 7px">Edited</span>':''}</div></div>`}).join('')+'</div>';
+}
+const leoToday=()=>[['12:30','sleep','Leo Brown','Asleep since 12:30 · checked every 10 minutes']].concat(TODAY.filter(x=>x[2]==='Leo Brown'&&x[1]!=='sleep')).concat([['07:55','day','Leo Brown','Dropped off by Mum']]);
+function theirDay(){
+  return `<div class="ov"><div class="win"><div class="hd"><div><div class="muted">What parents see</div><h3 style="font-size:19px;margin-top:2px">Leo Brown · Thursday 3 December</h3></div><a class="btn" href="#educator"><i class="ti ti-x"></i></a></div>${timeline('Leo','Thu',leoToday(),true)}</div></div>`;
+}
+
+// ---- coordinator: the list of days (the common list), a row opens the same board
+function coordinator(){
+  const R=[['2026-12-03','Thu 03/12','Leo Brown','Sarah Jones',8,'12:30 · Sleep'],['2026-12-03','Thu 03/12','Mia Chen','Sarah Jones',6,'12:15 · Lunch'],['2026-12-03','Thu 03/12','Noah Reid','Sarah Jones',6,'12:25 · Sleep'],['2026-12-03','Thu 03/12','Jack Taylor','Sarah Jones',6,'12:15 · Lunch'],
+   ['2026-12-03','Thu 03/12','Ruby Brown','Priya Shah',5,'12:05 · Lunch'],['2026-12-02','Wed 02/12','Leo Brown','Sarah Jones',7,'15:50 · Nappy'],['2026-12-02','Wed 02/12','Jack Taylor','Sarah Jones',2,'12:10 · Lunch'],['2026-12-02','Wed 02/12','Ava Smith','Sarah Jones',9,'16:10 · Drinks'],['2026-12-02','Wed 02/12','Ruby Brown','Priya Shah',7,'15:30 · Nappy'],['2026-12-01','Tue 01/12','Leo Brown','Sarah Jones',11,'16:45 · Nappy']];
+  return `<div class="top"><div><h1>Daily Routine</h1><p class="sub">Every day and child of the educators you see. Open a row to see the whole day and fix a mistake.</p></div></div>
+  <div class="acts" style="margin-bottom:12px"><input class="search" placeholder="Search in every column"><span class="fchip">Educator: Sarah Jones, Priya Shah <i class="ti ti-x"></i></span><a style="font-size:12px">Clear all</a></div>
+  <div class="card" style="overflow:hidden"><table>${th(['Day','Child','Educator','Entries','Last entry'])}
+  ${R.map(r=>`<tr class="cl" onclick="location.hash='${r[0]==='2026-12-02'&&r[2]==='Leo Brown'?'coordinator-day':'coordinator-day'}'"><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td class="muted">${r[5]}</td></tr>`).join('')}</table></div>
+  <p class="note" style="margin-top:10px">10 of 236 days · 25 per page · Load older days. The common list (docs/base-listas.md): every column sorts and filters from its header.</p>`;
+}
+
+// ---- parent
+function parent(){
+  return `<div class="top"><div><h1>Daily Routine</h1><p class="sub">Leo's day with Sarah Jones, as it is written.</p></div><div class="acts"><select class="in" style="width:auto"><option>Leo Brown</option><option>Ruby Brown</option></select>${dayNav('Today · Thursday 3 December')}</div></div>
+  <div class="lay"><div class="card pad">${timeline('Leo','Thu',leoToday(),true)}</div>
+  <aside><div class="card pad"><h3>Past days</h3><table style="margin-top:8px">${th(['Day','Child','Entries'])}<tr class="cl" onclick="location.hash='past'"><td>Wed 02/12</td><td>Leo</td><td>7</td></tr><tr class="cl"><td>Tue 01/12</td><td>Leo</td><td>11</td></tr><tr class="cl"><td>Tue 01/12</td><td>Ruby</td><td>7</td></tr><tr class="cl"><td>Mon 30/11</td><td>Leo</td><td>10</td></tr></table>
+  <p class="note">Read only. A row opens that day.</p></div></aside></div>`;
+}
+
+// ---- the design of the service (forms engine)
+function design(){
+  const s=S(selSec);
+  const secs=SEC.map(x=>`<div class="dsec ${x.k===selSec?'sel':''} ${used[x.k]?'':'off'}" onclick="selSec='${x.k}';draw()">
+    <div class="dsh" style="background:${x.bg}"><i class="ti ti-grip-vertical" style="color:var(--t3)"></i><i class="ti ${x.i} ic" style="color:${x.c}"></i>${x.full}
+    <span class="r">${x.k===selSec?'':`<span class="muted" style="font-size:12px">${x.q.length} questions</span>`}${x.own?'<span class="pl p-acc" style="font-size:11px">Added by Koolanga</span>':''}<span class="pl p-mute" style="font-size:11px"><i class="ti ${HOW[x.how][0]}"></i> ${HOW[x.how][1]}</span>${x.sys?'<i class="ti ti-lock lock" title="The app needs this section"></i>':''}<span class="tg ${used[x.k]?'on':''}" title="Used" onclick="event.stopPropagation();used['${x.k}']=!used['${x.k}'];draw()"></span></span></div>
+    ${x.k!==selSec?'':x.q.map(q=>`<div class="fld"><i class="ti ti-grip-vertical h"></i><span>${q[4]==='check'?'<span class="muted">Each check › </span>':''}${q[0]}${q[5]?`<span class="cond">${q[5]}</span>`:''}</span><span class="ty">${q[1]}</span><span class="ty">${q[2]?'Required':'Optional'}</span>${q[3]?'<i class="ti ti-lock lock"></i>':'<span></span>'}</div>`).join('')}
+    ${x.k===selSec?`<div style="padding:8px 14px;border-top:1px solid var(--line)"><a style="font-size:12.5px"><i class="ti ti-plus"></i> Add a question</a></div>`:''}</div>`).join('');
+  const prop=`<div class="card pad prop" style="position:sticky;top:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center"><h3>Section</h3>${s.own?'<button class="btn sm" style="color:var(--bad)">Remove section</button>':s.sys?'<span class="note"><i class="ti ti-lock"></i> The app needs it: rename, add questions</span>':''}</div>
+    <label>Name</label><input class="in" value="${s.full}">
+    <label>Short name (the board and the parents' tags)</label><input class="in" value="${s.n}">
+    <label>Icon</label><div class="icons">${['ti-sun','ti-droplet','ti-cup','ti-moon','ti-tools-kitchen-2','ti-hand-finger','ti-temperature','ti-notes','ti-door-enter','ti-ball-football','ti-book','ti-tree','ti-music','ti-palette','ti-bandage','ti-baby-carriage'].map(i=>`<span class="${i===s.i?'on':''}"><i class="ti ${i}"></i></span>`).join('')}</div>
+    <label>Colour</label><div class="sw">${['#5E7F4E','#9A6410','#2F7470','#6352A0','#9C4A70','#A5573A','#7E6A45','#3F6A8A','#5F5E5A'].map(c=>`<span style="background:${c}" class="${c===s.c?'on':''}"></span>`).join('')}</div>
+    <label>How entries are added</label><div class="how">${Object.keys(HOW).map(k=>{const dis=s.sys?k!==s.how:(k==='sleep');return `<div class="${k===s.how?'on':''} ${dis?'dis':''}"><i class="ti ${HOW[k][0]}"></i><span>${HOW[k][1]}<small>${HOW[k][2]}</small></span></div>`}).join('')}</div>
+    <p class="note" style="margin:12px 0 0">Every entry gets its time from the clock button (except "Once a day"). The time is not a question.</p></div>`;
+  return `<a class="back">← Forms</a>
+  <div class="top"><div><h1>Daily Routine · Koolanga's design</h1><p class="sub">Each section is a button on the educators' board and a tag in the parents' timeline. Its questions are what is asked for each entry.</p>
+  <div class="acts" style="margin-top:8px"><span class="pl p-ok">Published · version 2</span><span class="pl p-mute">From the NQSphere base</span><span class="pl p-warn">Draft: Sunscreen added</span></div></div>
+  <div class="acts"><button class="btn"><i class="ti ti-eye"></i>Preview the board</button><button class="btn">Discard draft</button><button class="btn pri">Publish</button></div></div>
+  <div class="des"><div>${secs}<button class="btn" style="border-style:dashed;color:var(--acc)"><i class="ti ti-plus"></i>Add a section</button>
+  <p class="note">Turning a section off does not delete what was written: it stops showing, and shows again if it is turned back on. A question with answers cannot change type.</p></div><aside>${prop}</aside></div>`;
+}
+
+// ---- frame
+function side(){
+  const nav=(i,l,on)=>`<div class="nv ${on?'on':''}"><i class="ti ti-${i}"></i>${l}</div>`;
+  const care='<div class="sec">Care</div>'+nav('heart-rate-monitor','Medical Conditions')+nav('heart-handshake','Support Plans')+nav('clipboard-list','Parent Requirements')+nav('gavel','Court Order')+nav('pill','Medication')+nav('clock','Daily Routine',role!=='admin')+nav('tools-kitchen-2','Weekly Menu');
+  if(role==='parent') return '<div class="brand">NQSphere</div>'+nav('home','Home')+nav('users','My Family')+nav('clock','Daily Routine',1)+nav('tools-kitchen-2','Weekly Menu')+nav('speakerphone','Noticeboard');
+  if(role==='admin') return '<div class="brand">NQSphere</div>'+nav('home','Home')+'<div class="sec">Master Data</div>'+nav('users-group','The Team')+nav('mood-kid','Children')+nav('users','Parents')+nav('forms','Forms',1);
+  return '<div class="brand">NQSphere</div>'+nav('home','Home')+care+'<div class="sec">Master Data</div>'+nav('mood-kid','Children')+nav('users','Parents')+(role==='educator'?nav('home-2','My Home'):nav('users-group','The Team'));
+}
+const ROUTES={
+ educator:()=>{past=false;role='educator';return board()},
+ meals:()=>{past=false;role='educator';cur='meals';return board()},
+ sleep:()=>{past=false;role='educator';cur='sleep';return board()},
+ check:()=>{past=false;role='educator';cur='sleep';return board()},
+ here:()=>{past=false;role='educator';return board()},
+ calendar:()=>{past=false;role='educator';calOpen=true;return board()},
+ theirday:()=>{past=false;role='educator';return board()},
+ past:()=>{past=true;role='educator';cur='meals';return board()},
+ edit:()=>{past=true;role='educator';cur='meals';return board()},
+ coordinator:()=>{role='coordinator';return coordinator()},
+ 'coordinator-day':()=>{past=true;role='coordinator';cur='meals';return board()},
+ parent:()=>{past=false;role='parent';return parent()},
+ design:()=>{role='admin';return design()},
+ 'design-sleep':()=>{role='admin';selSec='sleep';return design()}
+};
+const WINS={here:whoWin,check:checkWin,edit:editWin,theirday:theirDay};
+function draw(){
+  const h=location.hash.slice(1)||'educator';
+  document.getElementById('main').innerHTML=(ROUTES[h]||ROUTES.educator)();
+  document.getElementById('side').innerHTML=side();
+  document.getElementById('ov').innerHTML=WINS[h]?WINS[h]():'';
+  const v=(k,l)=>`<a class="${k===h?'on':''}" href="#${k}">${l}</a>`;
+  document.getElementById('views').innerHTML='<b>Educator</b>'+v('educator','Today')+v('here','Who\'s here')+v('meals','Meals')+v('sleep','Sleep')+v('check','Sleep check')+v('theirday','Their day')+v('calendar','Calendar')+v('past','Past day')+v('edit','Edit')+
+   '<b>Coordinator</b>'+v('coordinator','Days')+v('coordinator-day','One day')+'<b>Parent</b>'+v('parent','Leo\'s day')+'<b>Service</b>'+v('design','Design')+v('design-sleep','Sleep checks');
+}
+function go(h){location.hash=h}
+function pick(k){cur=k;sel={};amt={};draw()}
+function sk(s){sel[s]=!sel[s];draw()}
+function allK(v){kidsOf().forEach(k=>sel[k.s]=!!v);draw()}
+function am(s,v){if(amt[s]===v)delete amt[s];else amt[s]=v;draw()}
+function one(el,multi){if(multi){el.classList.toggle('on');return}[...el.parentNode.children].forEach(x=>x.classList.remove('on'));el.classList.add('on')}
+function added(){toast(past?'Added to Wednesday 2 December. Parents can see it now.':'Added at 13:35. Parents can see it now.');sel={};amt={};draw()}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';setTimeout(()=>e.style.display='none',2600)}
+window.addEventListener('hashchange',()=>{calOpen=false;if(location.hash==='#design')selSec='sun';sel={};amt={};if(!['meals','sleep','check','past','edit','coordinator-day'].includes(location.hash.slice(1)))cur='nappy';draw();scrollTo(0,0)});
+draw();
+</script>
+</body>
+</html>

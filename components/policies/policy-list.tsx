@@ -50,7 +50,7 @@ export function PolicyList({ rows, manages }: { rows: PolicyRow[]; manages: bool
         // Two values: the filter of the column finds it by either.
         value: r.aiPending ? [r.status.label, "AI review pending"] : r.status.label,
         show: (
-          <span className="flex flex-wrap items-center gap-1.5">
+          <span className="flex items-center gap-1.5">
             <Pill tone={r.status.tone}>{r.status.label}</Pill>
             {r.aiPending && <AiPill>AI review pending</AiPill>}
           </span>

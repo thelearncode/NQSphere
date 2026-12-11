@@ -5,8 +5,14 @@
 // writes is only a part of the procedure: the service changes anything, hides steps and adds its own (Irene, 09/12/2026).
 // A published version never changes by itself: when the app would now write something else, it waits for who manages.
 
-/** What a step says. */
-export type Words = { title: string; who: string; where: string; does: string[]; then: string };
+/**
+ * What a step says. `why`: the reason for the step, so a new person understands it and not only what to press (Irene,
+ * 10/12/2026: "no solo lo que tú haces, sino el porqué... es el procedimiento global").
+ */
+export type Words = { title: string; why: string; who: string; where: string; does: string[]; then: string };
+
+/** A step as a guide of the app writes it: the why can be left out. */
+export type GuideStep = Omit<Words, "why"> & { key: string; why?: string };
 
 export type Step = {
   /** The key of the step in the guide of the app; null for a step of the service. */
@@ -32,7 +38,37 @@ export type Guide = {
   intro: string;
   /** Who can see it until the service changes it. */
   roles: string[];
-  steps: (Words & { key: string })[];
+  steps: GuideStep[];
+  /** How the steps follow each other, for the diagram. Without it, one step after the other. */
+  flow?: FlowLane[];
+};
+
+/**
+ * The diagram of a procedure of the app, written in its guide (Irene, 10/12/2026: the review cycle is another start, a
+ * loop over each policy; a step that is done only "if" is drawn after its question). Each lane has its own Start and
+ * goes down. `step`: a step of the procedure (its key in the guide; its number in the paper). `box`: something done
+ * that is not a step of its own. `ask`: a question; "down" goes on, "side" goes to the right and then to `to`:
+ * "end" (an End of its own), "rejoin" (back to the line after the next item) or "back" (to the first item of the lane).
+ */
+export type FlowItem<S = string> =
+  | { step: S }
+  | { box: string }
+  | { ask: string; down: string; side: string; sideBox?: string; to: "end" | "rejoin" | "back" };
+export type FlowLane<S = string> = { start: string; items: FlowItem<S>[] };
+
+/** A procedure ready for paper (components/procedures/print-procedure.tsx). */
+export type ProcedurePaper = {
+  serviceName: string;
+  title: string;
+  line: string;
+  /** The line at the top of every sheet. */
+  running: string;
+  /** Label and value: version, dates, who sees it. */
+  facts: [string, string][];
+  intro: string;
+  steps: Words[];
+  /** The flow of the guide, with each step as its number from 0 in `steps`; null = one step after the other. */
+  flow: FlowLane<number>[] | null;
 };
 
 export const TITLE_MAX = 120;
@@ -46,17 +82,26 @@ export const NOTE_MAX = 500;
 export const REVIEW_SOON_DAYS = 30;
 
 export const EMPTY_CONTENT: Content = { intro: "", steps: [] };
-export const EMPTY_WORDS: Words = { title: "", who: "", where: "", does: [], then: "" };
+export const EMPTY_WORDS: Words = { title: "", why: "", who: "", where: "", does: [], then: "" };
 
 /** What the team reads in a step. */
 export const wordsOf = (s: Step): Words => s.own ?? s.base ?? EMPTY_WORDS;
 
 export const sameWords = (a: Words, b: Words) =>
-  a.title === b.title && a.who === b.who && a.where === b.where && a.then === b.then && a.does.join("\n") === b.does.join("\n");
+  a.title === b.title && a.why === b.why && a.who === b.who && a.where === b.where && a.then === b.then && a.does.join("\n") === b.does.join("\n");
 
-const wordsFrom = (g: Words): Words => ({ title: g.title, who: g.who, where: g.where, does: [...g.does], then: g.then });
+/** The words of a step of a guide (or a copy of some words). */
+export const guideWords = (g: Omit<Words, "why"> & { why?: string }): Words => ({
+  title: g.title,
+  why: g.why ?? "",
+  who: g.who,
+  where: g.where,
+  does: [...g.does],
+  then: g.then,
+});
+const wordsFrom = guideWords;
 
-const appStep = (g: Words & { key: string }): Step => ({ app: g.key, base: wordsFrom(g), own: null, hidden: false });
+const appStep = (g: GuideStep): Step => ({ app: g.key, base: wordsFrom(g), own: null, hidden: false });
 
 /** A procedure of the app that nobody has touched yet. */
 export const startFrom = (guide: Guide): Content => ({ intro: guide.intro, steps: guide.steps.map(appStep) });
@@ -76,7 +121,7 @@ export function changesOf(content: Content, guide: Guide): Changes {
   const now = new Map(guide.steps.map((s) => [s.key, s]));
   const mine = content.steps.filter((s) => s.app !== null);
   const have = new Set(mine.map((s) => s.app!));
-  const changed = mine.filter((s) => now.has(s.app!) && s.base && !sameWords(s.base, now.get(s.app!)!)).map((s) => s.app!);
+  const changed = mine.filter((s) => now.has(s.app!) && s.base && !sameWords(s.base, guideWords(now.get(s.app!)!))).map((s) => s.app!);
   const added = guide.steps.filter((s) => !have.has(s.key)).map((s) => s.key);
   const removed = mine.filter((s) => !now.has(s.app!)).map((s) => s.app!);
   const kept = mine.map((s) => s.app!).filter((k) => now.has(k));
@@ -94,10 +139,14 @@ export const countChanges = (c: Changes) => c.changed.length + c.added.length + 
  */
 export function bringUpToDate(content: Content, guide: Guide): Content {
   const now = new Map(guide.steps.map((s) => [s.key, s]));
-  const steps = content.steps.map((s) => {
-    const g = s.app ? now.get(s.app) : undefined;
-    return g && !s.own ? { ...s, base: wordsFrom(g) } : s;
-  });
+  // A step the app no longer has goes away by itself, unless the service wrote its own words in it: then it asks
+  // (Irene, 10/12/2026: "no me borras los otros").
+  const steps = content.steps
+    .filter((s) => !s.app || now.has(s.app) || s.own)
+    .map((s) => {
+      const g = s.app ? now.get(s.app) : undefined;
+      return g && !s.own ? { ...s, base: wordsFrom(g) } : s;
+    });
   // The steps of the app in the order of today, each one taking with it the service's steps written after it.
   const rank = new Map(guide.steps.map((s, i) => [s.key, i]));
   const head: Step[] = [];
@@ -120,6 +169,7 @@ function cleanWords(raw: unknown): Words | null {
   const w = raw as Record<string, unknown>;
   return {
     title: text(w.title, TITLE_MAX),
+    why: text(w.why, LINE_MAX * 2),
     who: text(w.who, TITLE_MAX),
     where: text(w.where, TITLE_MAX),
     does: (Array.isArray(w.does) ? w.does : []).map((l) => text(l, LINE_MAX)).filter(Boolean).slice(0, LINES_MAX),

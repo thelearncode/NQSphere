@@ -1,6 +1,6 @@
 # base-daily-routine — formulario Daily Routine (el día a día de los niños)
 
-Creado: 09/11/2026. Última actualización: 09/11/2026. Estado de cada punto: **Decidido** (lo dijo Irene), **Opción** (propuesta, provisional) o **Pendiente**. Nada pasa a Decidido sin que Irene lo diga.
+Creado: 09/11/2026. Última actualización: 10/12/2026 (secciones "NQSphere" y "Construido")
 
 ## Decidido (Irene, 09/11/2026, en el chat)
 - Daily Routine **no usa el motor de formularios** (`lib/record-forms`): es más completo que un formulario simple, tiene pantalla propia.
@@ -110,3 +110,110 @@ La definición de Daily Routine puede llevar **campos extra** (la cabecera comú
 **Estado: Decidido el sitio** (Irene, 04/12/2026: "las comprobaciones de sueño estarán en el daily routine, no quiero otro menú").
 - Van dentro de la sección Sleep & Rest de Daily Routine, sin menú nuevo.
 - Por decidir: cada cuánto se comprueba (muchos servicios piden cada 10–15 minutos), qué se apunta en cada comprobación (por ejemplo, posición y respiración) y si avisa cuando toca.
+
+## NQSphere (10/12/2026)
+
+Hilo "Care – Daily Routine". **Estado: Decidido** (Irene, 10/12/2026, después de ver el boceto: "doy por bueno todo. haz la app"). Valen las opciones 1 a 6 tal como están escritas abajo, con las respuestas propuestas a las preguntas: pantalla por día sin pestañas, panel único y sin Setup personal, diseño en Master Data > Forms (con secciones propias del servicio), "Who's here" ya marcado con el "Cared for by", comprobaciones del sueño cada 10 minutos de base con "Check due" en naranja, y marca "Edited" para los padres. Lo de arriba cuenta cómo se hizo en `riskcare`: aquí se dice qué se queda, qué cambia y por qué.
+
+**Añadido después del boceto (Claude, 10/12/2026, Irene lo dio por bueno con todo lo demás):** en un día pasado, "Here that day" también tiene **Change**, con la misma ventana, para marcar a un niño que vino y no se marcó. Sin eso no se le pueden añadir filas olvidadas.
+
+**Boceto**: `docs/mockups/nqsphere-care-daily-routine.html` (http://localhost:4317/nqsphere-care-daily-routine.html, arrancando "mockups"). Partes:
+- Educadora: `#educator` (hoy), `#here` (quién está hoy), `#meals`, `#sleep`, `#check` (comprobación del sueño), `#theirday` (lo que ven los padres), `#calendar`, `#past` (un día pasado), `#edit` (corregir una fila).
+- Coordinadora: `#coordinator` (lista de días y niños), `#coordinator-day` (un día).
+- Padre: `#parent`.
+- Diseño por servicio: `#design` (Master Data > Forms > Daily Routine) y `#design-sleep` (las comprobaciones del sueño).
+
+### Opción 1. Una sola pantalla por día, sin pestañas
+- **La pantalla es siempre un día**: arriba la fecha con flechas y calendario (el de los padres, que marca los días con filas). Se abre en hoy. Ir a un día pasado enseña **el mismo tablero** de ese día: se añade lo olvidado con su hora ("Add entry" con el campo Time) y se corrige con Edit. Sustituye a Today / Past days y a Active / Archived.
+- **Pros**: una sola pantalla y un solo sitio para corregir; nada de lista para la educadora; lo mismo para educadora, coordinadora y padre (cambia lo que pueden hacer, no la pantalla).
+- **Contras**: para buscar "el día de Leo de hace tres semanas" hay que usar el calendario. Para eso queda la lista de días del niño (botón Daily Routine de su ficha) y la de la coordinadora.
+- Alternativas descartadas: hoy arriba y la lista debajo (Irene no lo quiso el 29/11/2026) y Active / Archived (son dos pestañas con otro nombre).
+
+### Opción 2. El tablero de la educadora
+- **Una fila de secciones con su color y su contador, y un solo panel abierto** (la propuesta del 03/12/2026, que Irene aún no había aprobado). Debajo, lo anotado ese día en esa sección, con Edit. A la derecha, "Here today": por niño, si duerme, el último nappy, la última comida y **Their day**, que abre lo que ven los padres.
+- **Cuatro formas de añadir**, y cada sección usa una:
+  - **Tick the children, one tap**: se marcan los niños y un toque crea una fila por niño. Es lo decidido (Nappy, Drinks, Care, Health, Notes y las secciones nuevas).
+  - **One row per child**: cada niño tiene su respuesta. Meals: cuánto comió cada uno y un solo "Save afternoon tea for N children".
+  - **Start and end, with checks**: Sleep (ver opción 4).
+  - **Once a day per child**: los "Day details" de `riskcare` (campos extra por niño y día), sin reloj.
+- **Meals**: se queda lo decidido el 28/11/2026 (las comidas y "Food offered" salen del Weekly Menu, Change menu, no se guarda sin menú). Una mejora pequeña: la comida que se propone es **la siguiente que aún no se ha guardado hoy**, no la de la hora. Por ejemplo, a las 13:35 con la comida ya guardada propone Afternoon Tea. Junto a cada niño sale su alergia o necesidad (de Medical Conditions).
+- **Hora**: el reloj escribe la hora actual (decidido). En un día pasado, la hora se escribe a mano.
+- **El Setup de la educadora** (ocultar secciones solo para ella, 09/11/2026): con un solo panel abierto ya no hace falta. **Propongo quitarlo** (una tabla y una ventana menos). Si lo echa de menos, se vuelve a poner.
+
+### Opción 3. Quién está hoy
+- La lista "Who's here today" **viene ya marcada** con los niños que la educadora cuida ese día de la semana (el "Cared for by" de la ficha del niño, `base-ninos-padres.md` punto 3). La educadora solo desmarca a quien no vino o marca a alguien extra. Es la misma lista del inicio (Home).
+- **Pros**: la mayoría de los días son cero toques.
+- **Contras**: depende de que "Cared for by" esté bien rellenado.
+- Siguen las reglas de `riskcare`: un niño, un día, una educadora, y no se desmarca a un niño que ya tiene filas.
+
+### Opción 4. Comprobaciones durante el sueño (dentro de Sleep, decidido el 04/12/2026)
+- Cada niño dormido tiene **Check** y **Woke up**. Arriba, **Check all asleep (N)** abre una ventana con todos los dormidos. Las respuestas vienen marcadas como "todo bien" y la educadora solo cambia lo que no lo está. Un toque guarda la comprobación de todos con la hora.
+- **Cada cuánto** (10 minutos en el boceto) y **qué se pregunta** (Position, Breathing, Skin colour normal en el boceto) lo pone el diseño del servicio, con una base de Irene.
+- Junto a cada niño: "Last check 13:20 · next 13:30". **Pendiente**: si la hora pasa, ¿se marca "Check due" en naranja (como en el boceto) o no? Irene dijo "sin alertas" para los niños sin anotaciones, pero esto es de seguridad, así que es otra cosa. Lo decide Irene.
+- Los padres ven el sueño con cuántas comprobaciones tuvo ("checked every 10 minutes"), no cada una.
+
+### Opción 5. Lo que el servicio cambia sale del motor de formularios (en vez de la pestaña de Organisation Settings)
+- Un tipo nuevo `daily_routine` en el motor (`lib/forms/kinds.ts`), con su base de Irene y su copia por servicio (Duplicate for a service → Assigned → Publish), y se edita en Master Data > Forms. **Cada sección del diseño es una sección del tablero y sus preguntas son lo que se pregunta en cada fila.** La hora no es una pregunta: siempre la pone el reloj.
+- El servicio puede: **renombrar** secciones y respuestas, **apagar** una sección (no se borra nada, deja de verse), **ordenarlas**, cambiar **icono y color**, **añadir respuestas** (otra bebida), **añadir preguntas** (también con "Show only if": Health → Unwell → "What did you notice?") y **añadir secciones propias** (en el boceto, Koolanga añade "Sunscreen" con "Hat on").
+- **Secciones del sistema (con candado)**: Meals (la comida sale del Weekly Menu; la cantidad, por niño) y Sleep (Fell asleep, Woke up, cada cuánto se comprueba). Se pueden renombrar y se les pueden añadir preguntas, pero no quitar ni cambiar su forma de añadir. Es la misma regla que las "preguntas del sistema" del motor.
+- **Dónde se guardan las filas**: en la tabla propia de Daily Routine (una fila por niño, sección y hora, con `answers` por clave), no en una tabla general. Es lo que el motor ya hace con cada maestro.
+- **Pros**: un solo sitio para diseñar todos los formularios, con el mismo ciclo y el mismo borrador / Publish. El servicio puede ajustar las secciones a su forma de trabajar sin pedir nada (Sunscreen es habitual en Australia). Se acaba la pestaña de Organisation Settings y la definición aparte de "Complex forms" que tenía `riskcare` (punto 13).
+- **Contras**: el motor necesita cuatro piezas nuevas, pequeñas: (a) **icono en cada respuesta** y **icono y color en cada sección**, elegidos de una lista fija; (b) **la forma de añadir** de cada sección (las cuatro de la opción 2); (c) un **grupo "cada comprobación"** dentro de Sleep (las preguntas de un check); (d) que una pregunta de Meals lea las comidas del Weekly Menu. La pantalla del tablero es propia (como Animals): el motor da el diseño y la comprobación en el servidor, no la pantalla.
+- **Aviso: esto cambia lo decidido el 09/11/2026** ("Daily Routine no usa el motor de formularios"). Aquel motor era el viejo (`lib/record-forms`) y la decisión era sobre la pantalla, que sigue siendo propia. Aquí solo el diseño sale del motor nuevo. Irene decide.
+
+### Opción 6. Corregir y lo que ven los padres
+- Educadora, coordinadora y admin corrigen con la misma ventana (Edit) desde el día que sea (decidido el 29/11/2026). **Nuevo**: una fila cambiada después de que los padres pudieran leerla sale marcada **"Edited"** en la línea de tiempo de los padres, y la ventana dice quién la cambió, cuándo y qué ponía. Resuelve el inconveniente del punto 6 de `riskcare` (los padres veían un dato distinto sin saber por qué).
+- Padres: la línea de tiempo del día con fichas por tipo, lo último arriba, flechas y calendario y, al lado, la lista de días (todo decidido). Si tiene dos hijos, elige el hijo arriba.
+- Coordinadora: la lista común (`components/list/data-list.tsx`) con Day, Child, Educator, Entries y Last entry. Una fila abre **el mismo tablero** de ese día y esa educadora, con un selector de educadora. Lo que cambia ella queda en el registro de auditoría (decidido el 29/11/2026).
+- Ficha del niño: su línea de `lib/children/buttons.ts` (`daily-routine`) lleva `href` a la misma pantalla filtrada por el niño. Sin `count` ni `alert` (sin alertas, decidido).
+
+### Pendiente
+- ~~Irene: ver el boceto y decidir las opciones 1 a 6.~~ Hecho: todo Decidido el 10/12/2026.
+- ~~Comprobaciones del sueño~~: Decidido (aviso "Check due" en naranja, cada 10 minutos de base, Position, Breathing, Skin colour normal).
+- ~~Lo que hace falta en el motor (opción 5, a–d)~~: hecho en este hilo (ver "Construido"). El grupo "cada comprobación" es una sección con candado (`sleep_check`), no un grupo que se repite.
+- Asistente: la misma pantalla con las familias que tenga asignadas (decidido el 09/11/2026, falta Staff Arrangements).
+- SQL: dado en el chat el 10/12/2026 (ver "Construido"). Irene lo ejecuta en Supabase.
+
+### Preguntas para Irene
+1. ¿Una pantalla por día con flechas y calendario, sin pestañas ni lista para la educadora?
+2. ¿La fila de secciones con un solo panel abierto (en vez de tarjetas plegables una debajo de otra)? Si dices que sí, ¿quitamos el Setup personal de la educadora?
+3. ¿El diseño de Daily Routine en Master Data > Forms (con secciones propias del servicio, como Sunscreen) en vez de una pestaña de Organisation Settings?
+4. ¿"Who's here today" ya marcado con el "Cared for by" del niño?
+5. Comprobaciones del sueño: ¿aviso cuando toca?, ¿cada cuánto de base y con qué preguntas?
+6. ¿Marca "Edited" para los padres cuando se corrige una fila?
+
+### Construido (10/12/2026)
+Estado: hecho en el código, **sin probar con datos** (falta ejecutar el SQL). Sin commit.
+
+**Base de datos** (SQL en el chat, se puede ejecutar más de una vez):
+- `daily_routine_days`: una fila por niño y día (`unique(child_id, day)`). Es la asistencia (Who's here) y guarda quién lo tuvo (`educator_id`), las respuestas de las secciones "once a day" (`details`, por clave de sección) y, para las listas, `entries`, `last_at` y `last_section` (los pone un trigger).
+- `daily_routine_entries`: una fila por niño, sección y hora (`at_time`; Sleep también `end_time`), con `answers`, `checks` (comprobaciones del sueño: hora, respuestas, quién) y `edits` (qué ponía antes, quién y cuándo: es la marca "Edited"). No se borra: `deleted_at`/`deleted_by`.
+- Triggers: el servicio sale del niño; la educadora de la fila es la del día; no hay días futuros (zona del servicio); el niño, el día y la sección de una fila no cambian.
+- RLS: ve quien ve al niño (`can_see_child`); el padre no ve lo borrado. Escribe `can_edit_team_member` de la educadora del día (ella, su coordinadora, quien gestiona el equipo) con acceso `edit`/`view` al niño. Un día solo se desmarca si no tiene ninguna fila (tampoco borrada).
+- `role_authorizations`: CARE.DAILY_ROUTINE para SERVICE_ADMIN, COORDINATOR, EDUCATOR y PARENT.
+
+**Motor de formularios** (piezas pequeñas, solo para tipos con `board`; Weekly Menu y el resto no cambian, comprobado):
+- `lib/forms/types.ts`: `FieldOption.icon` y `SectionDef.look` (`SectionLook`: icono, color, forma de añadir, nombre corto, `every`, `off`).
+- `lib/forms/kinds.ts`: `FormKind.board` (`BoardRules`) y el tipo `daily_routine` con su base: Meals & Food, Nappy Changes, Drinks & Hydration, Sleep & Rest, Sleep check, Personal Care, Health & Wellbeing (con "What did you notice?" si Unwell), Daily Notes y Day details (Dropped off by, Collected by).
+- `lib/forms/content.ts`: comprueba icono, color y forma; Meals, Sleep y Sleep check no se quitan ni cambian de forma; checks de 5 a 60 minutos; "One row per child" necesita una pregunta "One choice".
+- `components/forms/form-designer.tsx`: en cada sección, icono y color, "Not used", candado, y un botón (paleta) que abre nombre corto, forma de añadir, icono, color, cada cuánto y "Used by this service". Cada respuesta puede llevar icono.
+- Las listas fijas (iconos, colores, formas, secciones con candado) están en `lib/daily-routine/look.ts`.
+
+**Pantalla** `/care/daily-routine` (una para todos los roles):
+- Educadora (rol EDUCATOR): su tablero del día. Flechas, calendario con punto en los días escritos del mes, "Back to today". Who's here (ventana con los niños de Cared for by; marcados los de ese día de la semana). Fila de secciones con un solo panel: **tick** (marcar niños, un toque, una fila por niño), **child** (Meals: comida propuesta del Weekly Menu, lo publicado para esa comida, una respuesta por niño con "All"), **sleep** (Fell asleep) y **day** (Day details por niño). "Asleep now" con Check, Check all asleep, Woke up y "Check due" naranja. Lista del día (lo último arriba, con su color) y "Here today"; un niño abre "Their day" con sus filas y Day details. El lápiz de cada fila abre Change the entry (hora, Woke up, comida, respuestas, Delete).
+- Días pasados: lo mismo, con la hora a elegir (no la pone el reloj).
+- Coordinadora y Service Admin: lista común (Day, Child, Educator, Entries, Last entry), últimos 30 días; cada fila abre el mismo tablero (`?educator=&day=`). Si no puede editar a esa educadora, el tablero es de solo lectura.
+- Padre (todos sus roles son PARENT): la línea de tiempo del día con fichas por sección, Day details, selector de hijo si tiene más de uno, flechas y calendario, y "Other days". Ve "Edited", no lo que ponía antes.
+- Botón "Daily Routine" de la ficha del niño: `/care/daily-routine?child=<id>` (`lib/children/buttons.ts`).
+
+**Ficheros**: `lib/daily-routine/look.ts`, `model.ts` (puro), `read.ts`, `actions.ts`; `components/daily-routine/icons.tsx`, `parts.tsx`, `board.tsx`, `timeline.tsx`; `app/(app)/care/daily-routine/page.tsx`.
+
+**Probado**: `npm run typecheck` y lint de los ficheros tocados, sin errores. Un script con la lógica pura: la base pasa la validación sin cambios; quitar Sleep, cambiar la forma de Meals y "cada 2 minutos" dan error; Weekly Menu sigue igual; textos de las filas, duración del sueño, "Check due" y comida propuesta. En el navegador (sesión de una educadora) la página responde con "Daily Routine is not set up yet: the database update is missing.", lo esperado sin el SQL.
+**No probado**: nada con datos (falta el SQL), ni el diseñador en Master Data > Forms (la sesión abierta no tiene acceso), ni el móvil, ni la vista del padre ni la de la coordinadora.
+
+**Pendiente**:
+- Irene: ejecutar el SQL y probar.
+- Alergias en Meals (aviso al lado del niño): falta la ficha médica (Care – Medical Conditions).
+- Asistente y relief: escriben cuando exista Staff Arrangements (la RLS ya los deja ver, no escribir).
+- Un niño marcado por una educadora no sale en el tablero de otra ese día (un niño, un día, una educadora).
+

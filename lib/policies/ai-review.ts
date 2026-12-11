@@ -41,6 +41,15 @@ export function suggestionsLeft(suggestions: Suggestion[], hasDraft: boolean): n
   return suggestions.filter((s) => !s.mark || (s.mark.status === "added" && !hasDraft)).length;
 }
 
+/** Has the last review of a policy suggestions still to look at? For the lists. */
+export function aiPendingOf(
+  last: { createdAt: string; suggestions: Suggestion[] } | undefined,
+  publishedAt: string | null,
+  hasDraft: boolean,
+): boolean {
+  return !!last && stillCounts(last.createdAt, publishedAt) && suggestionsLeft(last.suggestions, hasDraft) > 0;
+}
+
 export type AiReview = {
   id: string;
   depth: "standard" | "deep";

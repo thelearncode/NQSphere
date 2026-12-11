@@ -7,7 +7,7 @@ import { ProcedureEditor, type EditorProps } from "@/components/procedures/proce
 import { readFamilies, readTypes } from "@/lib/helpdesk/read";
 import { readOverview } from "@/lib/procedures/overview";
 import { readServiceRoles } from "@/lib/procedures/read";
-import { bringUpToDate, EMPTY_CONTENT, startFrom } from "@/lib/procedures/types";
+import { bringUpToDate, EMPTY_CONTENT, guideWords, startFrom } from "@/lib/procedures/types";
 import { addYear } from "@/lib/policies/types";
 
 /** The editor of a procedure: a new one by hand (no ref) or the next version of one. */
@@ -40,7 +40,7 @@ export async function EditorPage({ procedureRef }: { procedureRef: string | null
     initialArea: guide?.area ?? draft?.area ?? procedure?.area ?? "",
     content,
     published: published?.content ?? null,
-    current: guide ? Object.fromEntries(guide.steps.map(({ key, ...words }) => [key, words])) : null,
+    current: guide ? Object.fromEntries(guide.steps.map((s) => [s.key, guideWords(s)])) : null,
     initialRoles: procedure?.roles ?? ["SERVICE_ADMIN", "COORDINATOR", "EDUCATOR"],
     roleOptions,
     nextVersion,

@@ -8,6 +8,11 @@ export type ShownStep = Words & { changed?: boolean };
 export function StepBody({ step }: { step: Words }) {
   return (
     <>
+      {step.why && (
+        <p className="mt-1 text-sm text-nq-ink2">
+          <span className="font-medium">Why:</span> {step.why}
+        </p>
+      )}
       {(step.who || step.where) && (
         <p className="mt-1 flex flex-wrap items-center gap-2 text-xs text-nq-ink3">
           {step.who && <span className="rounded-full bg-nq-page px-2 py-0.5 text-nq-ink2">{step.who}</span>}

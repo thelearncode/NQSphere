@@ -34,6 +34,7 @@ No se copió: una policy activa no se podía guardar a medias; marcar "hay que a
 - El esqueleto **son las secciones del servicio** (las de cada policy y las páginas de entrada). No hay una entidad "plantilla". El servicio las puede cambiar después ("Sections").
 - Una sola pantalla para todos los roles; los botones salen según la autorización.
 - **Policies** (lista común) con pestañas Policies, To review y Opening pages.
+- **To review** recoge las policies publicadas con revisión vencida o cercana, con notas, **con borrador sin publicar** o **con AI review pending** (Decidido, Irene, 10/12/2026). La columna Why enseña todos los motivos a la vez y su filtro encuentra cada uno. El número de la pestaña sale de la misma regla. Una policy nueva que nunca se ha publicado no entra: sale como "Draft" en la lista. Probado con datos inventados y una página temporal; sin probar con tus datos.
 - **Una policy**: texto y, al lado, notas, versiones y quién la ha leído.
 - **Editar**: borrador de la versión siguiente mientras el equipo sigue viendo la actual. Las notas marcadas se cierran al publicar.
 - **Publicar**: qué cambió, en vigor desde, próxima revisión y, en la misma ventana, avisar al equipo y a las familias.

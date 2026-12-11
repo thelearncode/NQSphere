@@ -8,9 +8,9 @@ import { todayIn } from "@/lib/time-zones";
 import { PageLoading, Panel } from "@/components/app-shell/page-parts";
 import { PolicyList, type PolicyRow } from "@/components/policies/policy-list";
 import { readLastReviews } from "@/lib/policies/ai-read";
-import { stillCounts, suggestionsLeft } from "@/lib/policies/ai-review";
+import { aiPendingOf } from "@/lib/policies/ai-review";
 import { readNotes, readPendingReads, readPolicies } from "@/lib/policies/read";
-import { labelOf, reviewState, standingOf } from "@/lib/policies/types";
+import { labelOf, reviewReasons, reviewState, standingOf } from "@/lib/policies/types";
 import { PoliciesHeader } from "./header";
 
 // Governance -> Policies (docs/base-policies.md). One screen for every role: what each one sees and can do comes from
@@ -41,7 +41,9 @@ async function PoliciesPage() {
     const shown = inForce ?? latest ?? draft;
     const review = reviewState(p.nextReview, today);
     const count = noteCount.get(p.id) ?? 0;
-    if (!p.archived && latest && (review === "overdue" || review === "soon" || count)) toReview++;
+    // Beside the status, not instead of it: a policy can have a draft open and suggestions still to look at.
+    const aiPending = !p.archived && aiPendingOf(aiReviews?.get(p.id), latest?.publishedAt ?? null, draft !== null);
+    if (!p.archived && latest && reviewReasons({ review, notes: count, draft: draft !== null, aiPending }).length) toReview++;
 
     let status: PolicyRow["status"] = { label: "In force", tone: "ok" };
     if (p.archived) status = { label: "Archived", tone: "neutral" };
@@ -50,11 +52,6 @@ async function PoliciesPage() {
     else if (upcoming) status = { label: `New version from ${write(upcoming.effectiveDate!)}`, tone: "accent" };
     else if (manages && review === "overdue") status = { label: "Review overdue", tone: "bad" };
     else if (manages && draft) status = { label: "In force · draft open", tone: "accent" };
-
-    // Beside the status, not instead of it: a policy can have a draft open and suggestions still to look at.
-    const ai = aiReviews?.get(p.id);
-    const aiPending =
-      !p.archived && !!ai && stillCounts(ai.createdAt, latest?.publishedAt ?? null) && suggestionsLeft(ai.suggestions, draft !== null) > 0;
 
     const date = manages ? p.nextReview : (shown?.effectiveDate ?? null);
     return [

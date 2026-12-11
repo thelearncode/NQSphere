@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NQSphere – Care · Medication (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;font-size:16px;font-weight:500}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:15px}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.nv{display:flex;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);align-items:center;white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.ball{margin-left:auto;border-radius:9px;font-size:11px;padding:1px 7px;background:var(--warnbg);color:var(--warn)}
+.ball.red{background:var(--badbg);color:var(--bad)}
+.main{padding:28px 32px 140px;min-width:0;max-width:1240px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:24px;font-weight:500;margin:0;display:flex;align-items:center;gap:10px}
+h3{font-size:15px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:5px 0 0;line-height:1.5;max-width:720px}
+.back{color:var(--t2);font-size:13px;text-decoration:none;display:inline-flex;gap:4px;align-items:center;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-bottom:14px}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;display:inline-flex;gap:6px;align-items:center;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);border-color:var(--t1);color:#fff}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.on{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;white-space:nowrap;display:inline-flex;gap:5px;align-items:center}
+.pl i{font-size:14px}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+.muted{color:var(--t3);font-size:12.5px}
+.link{color:var(--acc);text-decoration:none;cursor:pointer}
+.av{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:500;flex:none}
+.pp{display:flex;gap:10px;align-items:center}
+/* the common list (components/list/data-list.tsx) */
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.search{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:280px;background:#fff}
+.tog{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px;background:#fff}
+.tog a{padding:6px 12px;color:var(--t2);text-decoration:none}
+.tog a.on{background:var(--t1);color:#fff}
+.fchip{font-size:12px;background:var(--accbg);color:var(--acc);border-radius:14px;padding:4px 10px;display:inline-flex;gap:6px;align-items:center}
+.wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:400;color:var(--t3);font-size:12px;padding:0 12px;height:40px;white-space:nowrap;border-bottom:1px solid var(--line)}
+th i{font-size:12px;margin-left:4px;opacity:.6}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+th:first-child,td:first-child{padding-left:20px}
+tr.cl{cursor:pointer}tr.cl:hover td{background:#FAFAF8}
+td .l2{display:block;color:var(--t3);font-size:12px;margin-top:2px}
+.foot{margin-top:9px;font-size:12px;color:var(--t3)}
+.heart{color:var(--bad);font-size:15px;vertical-align:-2px}
+/* explanation of the mockup (not part of the app) */
+.note{background:var(--hl);border-radius:10px;padding:10px 14px;font-size:12.5px;line-height:1.55;margin-bottom:16px;color:#5a4a10}
+.note b{font-weight:500}
+.help{background:#FAFAF8;border-radius:8px;padding:9px 12px;font-size:12.5px;color:var(--t2);margin-top:12px;display:flex;gap:8px;line-height:1.5}
+.help i{font-size:16px;color:var(--t3)}
+/* To do */
+.todo .row{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.todo .row:first-of-type{border-top:0}
+.todo .ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.todo .t{flex:1;min-width:0}.todo .t b{font-weight:500;display:block}
+/* child */
+.cbtns{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.cbtns span{border:1px solid var(--line2);border-radius:8px;padding:5px 10px;font-size:12.5px;color:var(--t2);display:inline-flex;gap:6px;align-items:center;background:#fff}
+.cbtns span.on{border-color:var(--acc);background:var(--accbg);color:var(--acc)}
+.cbtns span.nb{border-style:dashed;color:var(--t3)}
+.cbtns .c{font-size:11px;background:#F1F0EC;border-radius:8px;padding:0 6px}
+.know{border-radius:14px;border:1px solid #F1C9C9;background:#FFF8F8;margin-bottom:16px}
+.know .k{display:flex;gap:12px;padding:11px 18px;border-top:1px solid #F6DADA;font-size:13px;line-height:1.5}
+.know .k:first-child{border-top:0}.know .k i{font-size:19px;color:var(--bad)}.know b{font-weight:500}
+/* sheet (the paper of NQSphere) */
+.doc{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:20px;align-items:start}
+.strip{background:var(--okbg);color:var(--ok);border-radius:10px;padding:10px 14px;font-size:13px;margin-bottom:14px;display:flex;gap:10px;align-items:center;line-height:1.5}
+.strip.w{background:var(--warnbg);color:var(--warn)}
+.sheetw{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.sheet{padding:26px 40px 30px}
+.sheet .svc{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--t3)}
+.sheet h2{font-size:20px;font-weight:500;margin:2px 0 6px}
+.sheet .lines{display:flex;gap:18px;font-size:12px;color:var(--t2);border-bottom:1.5px solid var(--t1);padding-bottom:8px;flex-wrap:wrap}
+.band{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:7px 12px;font-weight:500;margin:22px 0 6px;font-size:13.5px}
+.band .no{width:22px;height:22px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:11.5px;display:flex;align-items:center;justify-content:center}
+.band .r{margin-left:auto;font-weight:400;font-size:12px;color:var(--t2)}
+.sr{display:grid;grid-template-columns:220px 1fr;gap:14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sr>span:first-child{color:var(--t2)}
+.req:after{content:" *";color:var(--bad)}
+.yellow{background:#FFF8E1;border-radius:8px;padding:8px 12px;margin:8px 0;font-size:13px}
+.sig{font-family:"Segoe Script","Brush Script MT",cursive;font-size:22px;color:#203a6b}
+.mini th{height:32px;font-size:11.5px}.mini td{padding:7px 10px;font-size:12.5px}
+.mini th:first-child,.mini td:first-child{padding-left:10px}
+.toc{position:sticky;top:20px}
+.toc a{display:block;padding:5px 10px;border-radius:6px;font-size:13px;color:var(--t2);text-decoration:none}
+.toc a:hover{background:#F1F0EC}
+/* inputs */
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:100%;background:#fff}
+textarea.in{resize:vertical}
+.lab{font-size:12.5px;color:var(--t2);margin:12px 0 5px;display:block}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{border:1px solid var(--line2);border-radius:20px;padding:4px 12px;font-size:13px;color:var(--t2);background:#fff}
+.pill.on{border-color:var(--acc);background:var(--accbg);color:var(--acc)}
+.pill.off{opacity:.45;text-decoration:line-through}
+.opt{border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:13px;display:flex;gap:9px;align-items:flex-start;flex:1}
+.opt.on{border-color:var(--acc);background:var(--accbg)}
+.opt b{font-weight:500;display:block}
+.rad{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--line2);flex:none;margin-top:2px}
+.opt.on .rad{border:4.5px solid var(--acc)}
+.box{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--line2);display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.box.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;font-size:13px;line-height:1.45}
+.yn{display:grid;grid-template-columns:1fr 110px;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}
+.sigbox{border:1.5px dashed var(--line2);border-radius:10px;height:96px;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:13px;position:relative}
+.sigbox .reset{position:absolute;right:10px;bottom:8px;font-size:12px}
+/* windows */
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:flex;align-items:flex-start;justify-content:center;padding:28px 20px;overflow:auto;z-index:20}
+.win{background:#fff;border-radius:16px;width:600px;max-width:100%;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.winbar{display:flex;justify-content:space-between;align-items:flex-start;padding:14px 22px;border-bottom:1px solid var(--line)}
+.winbody{padding:10px 22px 18px}
+.winfoot{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 22px;border-top:1px solid var(--line)}
+/* designer (Master Data > Forms) */
+.des{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+.moment{font-size:12px;color:var(--t3);margin:20px 0 6px;display:flex;gap:8px;align-items:center;text-transform:uppercase;letter-spacing:.05em}
+.moment:first-child{margin-top:0}
+.secthd{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:7px 12px;font-weight:500;margin:8px 0 4px;font-size:13px}
+.fld,.fhead{display:grid;grid-template-columns:20px minmax(0,1fr) 120px 74px 22px;gap:10px;align-items:center;padding:7px 10px;font-size:13px}
+.fhead{font-size:11.5px;color:var(--t3);padding-bottom:2px}
+.fld{border:1px solid transparent;border-radius:8px}
+.fld.sel{border-color:var(--acc);background:var(--accbg)}
+.fld.new{background:#F4F9EE}
+.fld .h{color:var(--t3)}
+.law{font-size:10.5px;background:#F1F0EC;color:var(--t2);border-radius:5px;padding:1px 6px;margin-left:6px}
+.tg{width:30px;height:17px;border-radius:9px;background:#D6D4CC;position:relative;display:inline-block}
+.tg:after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.tg.on{background:var(--ok)}.tg.on:after{left:15px}
+.lock{color:var(--t3);font-size:15px}
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;display:flex;gap:3px;flex-wrap:wrap;align-items:center;max-width:calc(100% - 290px);box-shadow:0 6px 24px rgba(0,0,0,.08);z-index:30}
+.views b{font-weight:500;color:var(--t3);margin:0 4px 0 8px}
+.views a{color:var(--t2);text-decoration:none;padding:3px 7px;border-radius:6px}
+.views a.on{background:var(--accbg);color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div id="ov"></div>
+<div class="views" id="views"></div>
+
+<script>
+// Proposal of 10/12/2026 (docs/base-medication.md, "NQSphere (10/12/2026)"). Everything is an Option until Irene says
+// otherwise. "Today" is Thursday 03/12/2026 (docs/base-bocetos.md). The examples are invented, never from real files.
+const AV={LB:'#C27A8E',MC:'#5C7A4E',NR:'#4F7CAC',EW:'#B0884A',AS:'#8A6BB0',JT:'#6E8B8B'};
+const av=(i,s)=>`<span class="av" style="background:${AV[i]};${s?`width:${s}px;height:${s}px`:''}">${i}</span>`;
+const pl=(k,t,i)=>`<span class="pl p-${k}">${i?`<i class="ti ti-${i}"></i>`:''}${t}</span>`;
+const HEART='<i class="ti ti-heart-rate-monitor heart" title="Only if needed (medical condition)"></i>';
+const th=a=>'<tr>'+a.map(h=>`<th>${h}${h?'<i class="ti ti-selector"></i>':''}</th>`).join('')+'</tr>';
+const note=t=>`<div class="note"><i class="ti ti-bulb"></i> ${t}</div>`;
+const go=h=>`onclick="location.hash='${h}'"`;
+
+// The forms of the educator Sarah Jones. [child, initials, medicine, when, period, today, status, medication, action, educator]
+const FORMS=[
+ {c:'Mia Chen',i:'MC',m:'Insulin (NovoRapid) 2 units',w:'Mon to Fri · 12:00',p:'30/11 – 19/12/2026',t:['Due at 12:00','warn'],s:pl('ok','Signed'),r:pl('ok','Received'),a:'<button class="btn sm pri" onclick="event.stopPropagation();location.hash=\'dose\'">Give dose</button>',due:1,ed:'Sarah Jones'},
+ {c:'Emma White',i:'EW',m:'Zyrtec 2.5 ml',w:'Mon to Fri · 08:30',p:'03/12 – 18/12/2026',t:['Starts today','warn'],s:pl('ok','Signed'),r:pl('bad','Not received'),a:'<button class="btn sm" onclick="event.stopPropagation();location.hash=\'receive\'">Receive</button>',due:1,ed:'Sarah Jones'},
+ {c:'Leo Brown',i:'LB',m:HEART+' EpiPen Jr 0.15 mg',w:'If anaphylaxis',p:'From 01/03/2026',t:['If needed','mute'],s:pl('ok','Signed'),r:pl('warn','Expires in 21 days'),a:'<button class="btn sm" onclick="event.stopPropagation();location.hash=\'receive\'">Receive new box</button>',ed:'Sarah Jones'},
+ {c:'Leo Brown',i:'LB',m:HEART+' Cetirizine 2.5 ml',w:'If hives',p:'From 01/03/2026',t:['If needed','mute'],s:pl('ok','Signed'),r:pl('ok','Received'),a:'<button class="btn sm" onclick="event.stopPropagation();location.hash=\'dose\'">Record a dose</button>',ed:'Sarah Jones'},
+ {c:'Noah Reid',i:'NR',m:HEART+' Ventolin 4 puffs',w:'If wheezing',p:'From 14/04/2026',t:['If needed','mute'],s:pl('ok','Signed'),r:pl('ok','Received'),a:'<button class="btn sm" onclick="event.stopPropagation();location.hash=\'dose\'">Record a dose</button>',ed:'Sarah Jones'},
+ {c:'Ava Smith',i:'AS',m:HEART+' Panadol 5 ml',w:'If fever over 38 °C',p:'03/12 – 31/12/2026',t:['—','mute'],s:pl('warn','Waiting for signatures'),r:pl('mute','Not received'),a:'<button class="btn sm" onclick="event.stopPropagation();remind()"><i class="ti ti-send"></i>Remind Tom</button>',ed:'Sarah Jones'},
+];
+const JACK={c:'Jack Taylor',i:'JT',m:'Keppra 2.5 ml',w:'Mon, Tue, Thu · 08:00, 13:00',p:'02/11 – 22/12/2026',t:['1 dose not recorded (Tue 01/12)','bad'],s:pl('ok','Signed'),r:pl('ok','Received'),a:'',ed:'Priya Patel'};
+
+function row(f,coord){
+  return `<tr class="cl" ${go('form')}><td><div class="pp">${av(f.i)}${f.c}</div></td>${coord?`<td>${f.ed}</td>`:''}<td>${f.m}</td><td>${f.w}</td><td>${f.p}</td>
+  <td>${f.t[1]==='mute'?`<span class="muted">${f.t[0]}</span>`:pl(f.t[1],f.t[0])}</td><td>${f.s}</td><td>${f.r}</td>${coord?'':`<td style="text-align:right">${f.a}</td>`}</tr>`;
+}
+function list(filter){
+  const rows=filter?FORMS.filter(f=>f.due):FORMS;
+  return `<div class="top"><div><h1>Medication</h1><p class="sub">Thursday 3 December · the medication forms of your children</p></div>
+  <div class="acts"><a class="btn pri" href="#new"><i class="ti ti-plus"></i>New medication form</a></div></div>
+  ${filter?note('<b>Opened from To do</b> ("2 doses to give today"): the same list, already filtered by the column <b>Today</b>. No boxes on top of the screen (Irene removed them on 21/11/2026 in riskcare): what has to be done is in To do, and To do opens the list filtered.'):note('<b>One list, the common one</b> (sort and filter from every header). One row per medication form: one child, one medicine, one period, signed once. The button on the right is <b>the next thing to do</b>: Receive, Give dose, Record a dose (<i class="ti ti-heart-rate-monitor heart"></i> only if needed), Remind. The status uses the common names of Care: <b>Waiting for signatures, Signed, Archived</b>.')}
+  <div class="bar"><input class="search" placeholder="Search in every column"><span class="tog"><a class="on">Active</a><a href="#archived">Archived (4)</a></span>
+  ${filter?'<span class="fchip">Today: Due at 12:00, Starts today <i class="ti ti-x"></i></span><a class="link" style="font-size:12px" href="#list">Clear all</a>':''}</div>
+  <div class="wrap"><table>${th(['Child','Medicine','When','Period','Today','Status','Medication',''])}${rows.map(f=>row(f)).join('')}</table></div>
+  <div class="foot">${rows.length} of 6 forms</div>`;
+}
+function archived(){
+  return `<div class="top"><div><h1>Medication</h1><p class="sub">Forms whose period ended. They are kept: the law asks to keep the record 3 years after the child's last day.</p></div></div>
+  <div class="bar"><input class="search" placeholder="Search in every column"><span class="tog"><a href="#list">Active</a><a class="on">Archived (4)</a></span></div>
+  <div class="wrap"><table>${th(['Child','Medicine','Period','Doses given','Why archived'])}
+  <tr class="cl"><td><div class="pp">${av('NR')}Noah Reid</div></td><td>Amoxicillin 5 ml</td><td>16/11 – 23/11/2026</td><td>10</td><td>Period ended</td></tr>
+  <tr class="cl"><td><div class="pp">${av('MC')}Mia Chen</div></td><td>Insulin (NovoRapid) 2 units</td><td>02/11 – 27/11/2026</td><td>19</td><td>Replaced by a new form (dose changed)</td></tr>
+  <tr class="cl"><td><div class="pp">${av('EW')}Emma White</div></td><td>Panadol 5 ml</td><td>05/10/2026</td><td>1</td><td>Period ended</td></tr>
+  <tr class="cl"><td><div class="pp">${av('AS')}Ava Smith</div></td><td>Nurofen 5 ml</td><td>12/09 – 14/09/2026</td><td>0</td><td>Stopped by the parent</td></tr></table></div>`;
+}
+
+// ---- To do (Home): what Medication adds to each person's To do (lib/todo, red and orange only)
+const tdo=(u,ic,t,d,b,h)=>`<div class="row"><span class="ic" style="background:var(--${u}bg);color:var(--${u})"><i class="ti ti-${ic}"></i></span><div class="t"><b>${t}</b><span class="muted">${d}</span></div><a class="btn sm" href="#${h}">${b}</a></div>`;
+function todo(){
+  return `<div class="top"><div><h1>Home</h1><p class="sub">Good morning, Sarah</p></div></div>
+  ${note('<b>No alerts of its own</b>: Medication adds rows to <b>To do</b> (red and orange only, as the rest of NQSphere) and the button opens the form or the list already filtered. What riskcare had as purple notices ("the parent signed") disappears: the row "Waiting for the parent" leaves To do and the form shows "Signed". Red = it blocks today (a dose due now, medication to give today not received, a box already expired). Orange = to do soon.')}
+  <div class="card todo"><h3 style="margin-bottom:6px">To do</h3>
+  ${tdo('bad','package','Medication not received · Emma White','Zyrtec 2.5 ml · first dose today at 08:30','Receive','receive')}
+  ${tdo('warn','pill','2 doses to give today','Mia Chen at 12:00 · Emma White at 08:30 · red if 30 minutes late','Open the list','due')}
+  ${tdo('warn','signature','Waiting for the parent\'s signature · Ava Smith','Panadol 5 ml · asked to Tom Smith yesterday','Remind','list')}
+  ${tdo('warn','calendar-exclamation','EpiPen Jr expires in 21 days · Leo Brown','Expires 24/12/2026 · ask Kate for a new one','Open','form')}
+  </div>`;
+}
+function todoCoord(){
+  return `<div class="top"><div><h1>Home</h1><p class="sub">Good morning, Helen</p></div></div>
+  ${note('<b>The coordinator</b> only gets what the educator left behind: a dose of a past day with no record. Today\'s work is the educator\'s.')}
+  <div class="card todo"><h3 style="margin-bottom:6px">To do</h3>
+  ${tdo('warn','pill-off','Dose not recorded · Jack Taylor','Keppra 2.5 ml · Tue 01/12 at 13:00 · educator Priya Patel','Open','coordinator')}</div>`;
+}
+function todoParent(){
+  return `<div class="top"><div><h1>Home</h1><p class="sub">Hello, Wei</p></div></div>
+  <div class="card todo"><h3 style="margin-bottom:6px">To do</h3>
+  ${tdo('bad','signature','Sign the medication form · Mia','Hydrocortisone cream 1% · Sarah Jones asked today · it starts today','Sign','sign')}</div>`;
+}
+
+// ---- the form (one paper for create, edit, view and print, for every role)
+const sr=(l,v,req)=>`<div class="sr"><span class="${req?'req':''}">${l}</span><span>${v}</span></div>`;
+const band=(n,t,r)=>`<div class="band" id="b${n}"><span class="no">${n}</span>${t}${r?`<span class="r">${r}</span>`:''}</div>`;
+function sheet(opts){
+  const o=opts||{};
+  return `<div class="sheetw"><div class="sheet">
+  <div class="svc">Koolanga Family Day Care</div><h2>Medication Authority Form</h2>
+  <div class="lines"><span>Mia Chen</span><span>Insulin (NovoRapid)</span><span>30/11 – 19/12/2026 · Mon to Fri</span><span>Educator: Sarah Jones</span><span>Status: Signed</span></div>
+  ${band(1,'The child')}
+  ${sr('Child','Mia Chen · born 11/09/2021 (5 years)')}
+  ${sr('Medical condition plan','<a class="link">Type 1 diabetes</a> <span class="muted">· from Medical Conditions</span>')}
+  ${band(2,'Parent or carer who signs')}
+  ${sr('Name · relationship','Wei Chen · Father <span class="muted">· can authorise medication (Mia\'s file)</span>',1)}
+  ${sr('Email · phone','wei.chen@example.com · 0422 333 444')}
+  ${band(3,'The medicine')}
+  ${sr('Medicine','Insulin NovoRapid FlexPen',1)}
+  ${sr('What it is for','Type 1 diabetes: insulin with lunch',1)}
+  ${sr('Prescribed by a doctor','Yes',1)}
+  ${sr('Expiry date','30/06/2027',1)}
+  ${sr('How to store it','Spare pens in the fridge. The pen in use stays in her bag, out of the sun.')}
+  ${band(4,'When and how')}
+  ${sr('How will it be given','On set days',1)}
+  ${sr('Days · starts · ends','Mon to Fri · 30/11/2026 · 19/12/2026',1)}
+  ${sr('Dosage','2 units',1)}
+  ${sr('Times or circumstances','12:00, with lunch',1)}
+  ${sr('How is it given','Injection with the pen (tummy or thigh)',1)}
+  ${sr('Special instructions','Check blood sugar first. If it is under 4, give juice, do not give insulin and call the parent.')}
+  ${sr('Last given at home','On the day of each dose, the parent writes it at drop-off <span class="muted">· today 07:30 (breakfast)</span>',1)}
+  ${band(5,'Doctor')}
+  ${sr('Doctor · phone','Dr Anil Mehta · 03 9555 8800')}
+  ${sr('Files','<a class="link"><i class="ti ti-file-type-pdf"></i> Diabetes action plan.pdf</a>')}
+  ${band(6,'Parent authorisation')}
+  ${o.sign?`<p style="font-size:13px;line-height:1.6">I, <b>Wei Chen</b>, authorise the educators of Koolanga to give this medicine to Mia as written above, from 30/11/2026 to 19/12/2026, Monday to Friday.</p>
+   <div class="sigbox">Sign here with your finger or mouse<a class="link reset">Clear</a></div>`
+   :`<p style="font-size:13px;line-height:1.6">I, Wei Chen, authorise the educators of Koolanga to give this medicine to Mia as written above, from 30/11/2026 to 19/12/2026, Monday to Friday.</p>
+   <div class="pp" style="gap:18px"><span class="sig">W. Chen</span><span class="muted">Signed on 27/11/2026, 20:15 · on his phone</span></div>`}
+  ${o.sign?'':`${band(7,'Medication received')}
+  <table class="mini">${th(['Received','By','Brought by','Expiry on the box','Checks'])}<tr><td>30/11/2026 08:05</td><td>Sarah Jones</td><td>Wei Chen</td><td>30/06/2027</td><td>Original container · label with Mia's name · label matches · stored as instructed · 3 pens</td></tr></table>
+  ${band(8,'Doses','Given, refused or not given: one row each')}
+  <table class="mini">${th(['Day','Time','Outcome','Dose','How','Blood sugar','Given by'])}
+  <tr><td>Wed 02/12</td><td>12:04</td><td>${pl('ok','Given')}</td><td>2 units</td><td>Injection</td><td>6.8</td><td>Sarah Jones <span class="sig" style="font-size:15px">SJ</span></td></tr>
+  <tr><td>Tue 01/12</td><td>—</td><td>${pl('mute','Not given')}</td><td>—</td><td>—</td><td>—</td><td>Sarah Jones · <span class="muted">Mia absent (sick)</span></td></tr>
+  <tr><td>Mon 30/11</td><td>12:06</td><td>${pl('ok','Given')}</td><td>2 units</td><td>Injection</td><td>6.2</td><td>Sarah Jones <span class="sig" style="font-size:15px">SJ</span></td></tr></table>`}
+  </div></div>`;
+}
+function form(){
+  return `<a class="back" href="#list"><i class="ti ti-chevron-left"></i> Medication</a>
+  <div class="top"><div class="pp" style="gap:14px">${av('MC',44)}<div><h1>Mia Chen · Insulin (NovoRapid)</h1><p class="sub">Due today at 12:00 · 0 of 1 given</p></div></div>
+  <div class="acts"><button class="btn" onclick="replaceForm()"><i class="ti ti-pencil"></i>Change</button><button class="btn"><i class="ti ti-printer"></i>Print / Download PDF</button><a class="btn pri" href="#dose"><i class="ti ti-pill"></i>Give dose</a></div></div>
+  ${note('<b>The paper of NQSphere</b> (the sheet of the forms engine, with Print / Download PDF), the same for every role. Sections 1–6 are what the parent signs (the service changes their questions in Forms); 7 and 8 are filled by the educator over time, each row with who and when. <b>Change</b>: with no dose yet, it is edited and the parent signs again; with doses, it closes this form today and opens a copy with the change for the parent to sign (nothing given is lost).')}
+  <div class="strip"><i class="ti ti-circle-check"></i><span>Signed by Wei Chen (father) on 27/11/2026 for 30/11 to 19/12/2026, Monday to Friday. Received on 30/11/2026 by Sarah Jones.</span></div>
+  <div class="doc">${sheet()}<div class="toc card" style="padding:12px 10px">${['The child','Parent or carer','The medicine','When and how','Doctor','Parent authorisation','Medication received','Doses'].map((t,i)=>`<a href="javascript:document.getElementById('b${i+1}').scrollIntoView()">${i+1}. ${t}</a>`).join('')}</div></div>`;
+}
+function replaceForm(){
+  win('Change this form','Mia Chen · Insulin (NovoRapid)',`<p style="font-size:13px;line-height:1.6">Doses were already given with this form, so it is not changed: <b>it closes today</b> (its doses stay as they are) and <b>a copy opens with your change</b>. Wei Chen has to sign the copy before the next dose.</p>`,'Make the copy');
+}
+
+// ---- new form (the same paper, in edit mode)
+function create(){
+  return `<a class="back" href="#list"><i class="ti ti-chevron-left"></i> Medication</a>
+  <div class="top"><div><h1>New medication form</h1><p class="sub">Fill it in with the parent, or send it to the parent to check and sign.</p></div>
+  <div class="acts"><a class="btn" href="#list">Cancel</a><button class="btn" onclick="signHere()"><i class="ti ti-writing-sign"></i>The parent signs here now</button><button class="btn pri" onclick="sent()"><i class="ti ti-send"></i>Send to Kate to sign</button></div></div>
+  ${note('<b>Who can sign</b>: only the people of the child with <b>"Can authorise medication"</b> in the child\'s file (the law: a parent or a person named in the enrolment record). Mark is greyed out. <b>Emergency</b>: if a parent gives permission by phone, or a doctor or 000 does, use <a class="link" href="#verbal">Verbal authorisation</a>. A parent can also create the form from their own Medication screen.')}
+  <div class="sheetw"><div class="sheet"><div class="svc">Koolanga Family Day Care</div><h2>Medication Authority Form</h2>
+  ${band(1,'The child')}<div class="sr"><span class="req">Child</span><select class="in"><option>Leo Brown</option></select></div>
+  <div class="sr"><span>Medical condition plan</span><select class="in"><option>Anaphylaxis (peanuts)</option><option>None</option></select></div>
+  ${band(2,'Parent or carer who signs')}<div class="sr"><span class="req">Who signs</span><span class="pills"><span class="pill on">Kate Brown · Mother</span><span class="pill off" title="Not marked as 'Can authorise medication'">Mark Brown · Father</span></span></div>
+  ${band(3,'The medicine')}<div class="sr"><span class="req">Medicine</span><input class="in" value="Cetirizine 1 mg/ml"></div>
+  <div class="sr"><span class="req">What it is for</span><input class="in" value="Hives (allergic reaction)"></div>
+  <div class="sr"><span class="req">Prescribed by a doctor</span><span class="pills"><span class="pill">Yes</span><span class="pill on">No</span></span></div>
+  <div class="sr"><span class="req">Expiry date</span><input class="in" type="date" value="2027-05-31" style="width:180px"></div>
+  ${band(4,'When and how')}
+  <div class="sr"><span class="req">How will it be given</span><span class="acts"><span class="opt"><span class="rad"></span><span><b>On set days</b>An antibiotic, a course of medicine.</span></span><span class="opt on"><span class="rad"></span><span><b>Only if needed</b>A medical condition: an EpiPen, a puffer.</span></span></span></div>
+  <div class="sr"><span class="req">Starts · ends</span><span class="acts"><input class="in" type="date" value="2026-12-03" style="width:170px"><input class="in" type="date" style="width:170px"><span class="muted">Only if needed: no end date, it lasts while the box is valid</span></span></div>
+  <div class="sr"><span class="req">Dosage</span><input class="in" value="2.5 ml"></div>
+  <div class="sr"><span class="req">Circumstances</span><input class="in" value="Hives or itchy rash after eating"></div>
+  <div class="sr"><span class="req">Most times a day</span><input class="in" value="1" style="width:80px"></div>
+  <div class="sr"><span class="req">How is it given</span><input class="in" value="By mouth, with the syringe"></div>
+  <div class="sr"><span>Special instructions</span><input class="in" placeholder="Optional"></div>
+  ${band(5,'Doctor')}<div class="sr"><span>Doctor · phone</span><input class="in" placeholder="Optional"></div>
+  ${band(6,'Parent authorisation')}<p class="muted">Kate signs here or on her phone. The sentence says the period and the days.</p></div></div>`;
+}
+function sent(){win('Sent to Kate Brown','',`<p style="font-size:13px;line-height:1.6">Kate gets an email and a red row in her To do: <b>Sign the medication form · Leo</b>. You see "Waiting for signatures" in the list and can <b>Remind</b> her (at most once an hour).</p>`,'OK','list')}
+function signHere(){win('Kate signs here','On this device, now',`<p style="font-size:13px;line-height:1.6">I, <b>Kate Brown</b>, authorise the educators of Koolanga to give this medicine to Leo as written, only if needed, from 03/12/2026 while the box is valid.</p><div class="sigbox">Kate signs here<a class="link reset">Clear</a></div><p class="muted">Recorded as "signed in person on Sarah Jones's device". Kate also gets a copy by email.</p>`,'Save · signed','list')}
+function remind(){win('Remind Tom Smith','Ava Smith · Panadol 5 ml',`<p style="font-size:13px;line-height:1.6">Tom gets an email with a link to the form, and it stays red in his To do. Last reminder: yesterday 16:40.</p>`,'Send reminder')}
+
+// ---- windows
+function win(t,s,body,ok,after){
+  document.getElementById('ov').innerHTML=`<div class="ov" onclick="if(event.target===this)closeOv()"><div class="win"><div class="winbar"><div><h3>${t}</h3>${s?`<span class="muted">${s}</span>`:''}</div><a class="link" onclick="closeOv()"><i class="ti ti-x"></i></a></div>
+  <div class="winbody">${body}</div><div class="winfoot"><span></span><span class="acts"><button class="btn" onclick="closeOv()">Cancel</button><button class="btn pri" onclick="${after?`location.hash='${after}'`:'closeOv()'}">${ok}</button></span></div></div></div>`;
+}
+function closeOv(){document.getElementById('ov').innerHTML=''}
+const yn=(t,y)=>`<div class="yn"><span>${t}</span><span class="pills"><span class="pill ${y?'on':''}">Yes</span><span class="pill">No</span></span></div>`;
+function dose(){
+  return list(false)+`<div class="ov"><div class="win"><div class="winbar"><div><h3>Give a dose · Mia Chen</h3><span class="muted">Insulin (NovoRapid) · 2 units · 12:00 · injection with the pen</span></div><a class="link" href="#list"><i class="ti ti-x"></i></a></div>
+  <div class="winbody">
+  <div class="yellow"><b style="font-weight:500">Special instructions:</b> Check blood sugar first. If it is under 4, give juice, do not give insulin and call the parent.<br><span class="muted">Last given at home: today 07:30 (Wei, at drop-off) · Given today: 0 of 1</span></div>
+  <div class="chk"><span class="box on">✓</span><span><b style="font-weight:500">I checked before giving it</b>: right child, original container with her name on the label, not expired, right dose, right time and right way.</span></div>
+  <label class="lab">Outcome</label><span class="pills"><span class="pill on">Given</span><span class="pill">Refused</span><span class="pill">Not given</span></span>
+  <div style="display:grid;grid-template-columns:120px 1fr 1fr;gap:10px"><div><label class="lab req">Time</label><input class="in" value="12:04"></div><div><label class="lab req">Dose given</label><input class="in" value="2 units"></div><div><label class="lab req">How it was given</label><input class="in" value="Injection with the pen"></div></div>
+  <label class="lab">Blood sugar before the dose (mmol/L) <span class="pl p-acc" style="font-size:11px;padding:1px 7px">Koolanga's question</span></label><input class="in" value="6.4" style="width:120px">
+  <label class="lab">Comment</label><input class="in" placeholder="Optional">
+  <label class="lab req">Your signature</label><div class="sigbox">Sign here with your finger or mouse<a class="link reset">Clear</a></div>
+  </div><div class="winfoot"><span class="muted">Wei Chen gets an email as soon as you save.</span><span class="acts"><a class="btn" href="#list">Cancel</a><a class="btn pri" href="#form">Save dose</a></span></div></div></div>`;
+}
+function receive(){
+  return list(false)+`<div class="ov"><div class="win"><div class="winbar"><div><h3>Receive medication · Emma White</h3><span class="muted">Zyrtec 2.5 ml · before the first dose</span></div><a class="link" href="#list"><i class="ti ti-x"></i></a></div>
+  <div class="winbody">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><label class="lab req">Brought by</label><select class="in"><option>Kate White · Mother</option></select></div>
+  <div><label class="lab req">Expiry on the box</label><input class="in" type="date" value="2027-10-31"><span class="muted">The form says 10/2027. Change it if the box is different.</span></div></div>
+  <div style="margin-top:8px">${yn('It is in its original container',1)}${yn('The original label has the child\'s name <span class="muted">(asked only if prescribed by a doctor)</span>',1)}${yn('The label matches the form: medicine, dose and directions',1)}${yn('Stored as instructed (fridge, locked box…)',1)}</div>
+  <label class="lab">Quantity received</label><input class="in" value="1 bottle, 100 ml">
+  <label class="lab">Photo of the box and label</label><span class="pill"><i class="ti ti-camera"></i> Add a photo (optional)</span>
+  </div><div class="winfoot"><span class="muted">A "No" does not let you save: give the box back and tell the parent.</span><span class="acts"><a class="btn" href="#list">Cancel</a><a class="btn pri" href="#list">Save · received</a></span></div></div></div>`;
+}
+function verbal(){
+  return create()+`<div class="ov"><div class="win"><div class="winbar"><div><h3>Verbal authorisation (emergency)</h3><span class="muted">When nobody can sign now and the child needs the medicine</span></div><a class="link" href="#new"><i class="ti ti-x"></i></a></div>
+  <div class="winbody">
+  <label class="lab req">Who gave permission</label>
+  <div class="acts" style="flex-direction:column;align-items:stretch"><span class="opt on"><span class="rad"></span><span><b>Kate Brown · Mother</b>Can authorise medication</span></span><span class="opt"><span class="rad"></span><span><b>A doctor or the emergency service (000)</b>Only if no parent who can authorise could be reached</span></span></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="lab req">Phone call at</label><input class="in" value="10:42"></div><div><label class="lab">Phone number</label><input class="in" value="0411 222 333"></div></div>
+  <label class="lab req">What was agreed</label><textarea class="in" rows="2">Cetirizine 2.5 ml now, by mouth, for hives after morning tea.</textarea>
+  </div><div class="winfoot"><span class="muted">The form is saved as "Verbal authorisation" and Kate gets the written notice at once; she signs it later.</span><span class="acts"><a class="btn" href="#new">Cancel</a><a class="btn pri" href="#list">Save</a></span></div></div></div>`;
+}
+function emergency(){
+  return childPage()+`<div class="ov"><div class="win"><div class="winbar"><div><h3>Emergency dose · Leo Brown</h3><span class="muted">Anaphylaxis or asthma, with no form for this medicine</span></div><a class="link" href="#child"><i class="ti ti-x"></i></a></div>
+  <div class="winbody">
+  ${note('The law lets you give it in an anaphylaxis or asthma emergency without authorisation, and then call a parent and the emergency service. First the child, then this record.')}
+  <div style="display:grid;grid-template-columns:1fr 120px 1fr;gap:10px"><div><label class="lab req">Medicine</label><input class="in" value="Service EpiPen Jr (first aid kit)"></div><div><label class="lab req">Time</label><input class="in" value="13:12"></div><div><label class="lab req">Dose and how</label><input class="in" value="0.15 mg, outer thigh"></div></div>
+  <div class="chk"><span class="box on">✓</span><span>Emergency service called (000) at <b style="font-weight:500">13:13</b></span></div>
+  <div class="chk"><span class="box on">✓</span><span>Parent told at <b style="font-weight:500">13:20</b> · Kate Brown</span></div>
+  <label class="lab req">Your signature</label><div class="sigbox">Sign here<a class="link reset">Clear</a></div>
+  </div><div class="winfoot"><span class="muted">Saving also opens the Incident report, already filled in.</span><span class="acts"><a class="btn" href="#child">Cancel</a><a class="btn pri" href="#child">Save</a></span></div></div></div>`;
+}
+
+// ---- the child: his buttons (lib/children/buttons.ts), Medication filtered by him
+function childPage(){
+  const btn=(t,i,on,c,nb)=>`<span class="${on?'on':''} ${nb?'nb':''}"><i class="ti ti-${i}"></i>${t}${c?`<span class="c">${c}</span>`:''}</span>`;
+  return `<a class="back" href="#list"><i class="ti ti-chevron-left"></i> Children</a>
+  <div class="top"><div class="pp" style="gap:14px">${av('LB',48)}<div><h1>Leo Brown</h1><p class="sub">3 years 4 months · with Sarah Jones on Mon, Tue and Thu</p></div></div>
+  <div class="acts"><a class="btn" href="#emergency"><i class="ti ti-urgent"></i>Emergency dose</a><a class="btn pri" href="#new"><i class="ti ti-plus"></i>New medication form for Leo</a></div></div>
+  <div class="cbtns">${btn('File','id')}${btn('All About Me','mood-smile')}${btn('Medical Conditions','heart-rate-monitor',0,1)}${btn('Individual Support','puzzle')}${btn('Parent Requirements','clipboard-list')}${btn('Court Order','gavel')}${btn('Medication','pill',1,2)}${btn('Daily Routine','clock',0,0,1)}${btn('Risk Assessments','shield-check',0,0,1)}${btn('Emergency','flame',0,0,1)}${btn('Incidents','first-aid-kit',0,0,1)}</div>
+  ${note('<b>The Medication button of the child</b> fills its line in <code>lib/children/buttons.ts</code>: <b>href</b> = this list filtered by Leo, <b>count</b> = his active forms, <b>alert</b> = what goes in "What you need to know" (the medicines only if needed: where they are and when they expire). <b>Emergency dose</b> is the exception of the law for anaphylaxis and asthma (Option, see the window).')}
+  <div class="know"><div class="k"><i class="ti ti-heart-rate-monitor"></i><div><b>Anaphylaxis (peanuts)</b> · from Medical Conditions</div></div>
+  <div class="k"><i class="ti ti-pill"></i><div><b>EpiPen Jr 0.15 mg</b>: in the kitchen cupboard, top shelf · expires 24/12/2026 <span class="pl p-warn">new box needed</span> · from Medication</div></div></div>
+  <div class="wrap"><table>${th(['Medicine','When','Period','Today','Status','Medication',''])}${FORMS.filter(f=>f.i==='LB').map(f=>row(f).replace(/<td><div class="pp">.*?<\/div><\/td>/,'')).join('')}</table></div>`;
+}
+
+// ---- coordinator: the same list, with the Educator column, to read
+function coordinator(){
+  return `<div class="top"><div><h1>Medication</h1><p class="sub">The forms of the educators you follow</p></div></div>
+  ${note('<b>Same list and same paper</b>, with the column <b>Educator</b>. The coordinator reads and prints; she does not give doses. A past day with a dose and <b>no row</b> (not given, refused or given) shows in red in "Today" and in her To do: in riskcare nobody could tell a forgotten record from a child who was absent.')}
+  <div class="bar"><input class="search" placeholder="Search in every column"><span class="tog"><a class="on">Active</a><a>Archived (9)</a></span></div>
+  <div class="wrap"><table>${th(['Child','Educator','Medicine','When','Period','Today','Status','Medication'])}${[JACK,...FORMS].map(f=>row(f,true)).join('')}</table></div>
+  <div class="foot">7 of 7 forms</div>`;
+}
+
+// ---- parent
+function parent(){
+  return `<div class="top"><div><h1>Medication</h1><p class="sub">Mia's medication forms</p></div><div class="acts"><a class="btn pri" href="#new"><i class="ti ti-plus"></i>New medication form</a></div></div>
+  ${note('<b>The parent</b> sees the same list with their children\'s forms (the law: the record is given to the parent on request; here it is always there). They can create a form, sign it and read every dose. Each dose given reaches them by email at once (riskcare: a purple notice; NQSphere has no purple).')}
+  <div class="wrap"><table>${th(['Child','Medicine','When','Period','Last dose','Status',''])}
+  <tr class="cl" ${go('sign')}><td><div class="pp">${av('MC')}Mia Chen</div></td><td>Hydrocortisone cream 1%</td><td>Mon to Fri · 10:00, 15:00</td><td>03/12 – 09/12/2026</td><td class="muted">—</td><td>${pl('warn','Waiting for signatures')}</td><td style="text-align:right"><a class="btn sm pri" href="#sign">Sign</a></td></tr>
+  <tr class="cl" ${go('form')}><td><div class="pp">${av('MC')}Mia Chen</div></td><td>Insulin (NovoRapid) 2 units</td><td>Mon to Fri · 12:00</td><td>30/11 – 19/12/2026</td><td>Wed 02/12 12:04 · given</td><td>${pl('ok','Signed')}</td><td style="text-align:right"><a class="btn sm" onclick="event.stopPropagation();homeDose()">Last dose at home</a></td></tr>
+  </table></div>`;
+}
+function homeDose(){win('Last dose at home · Mia','Insulin (NovoRapid)',`<p class="muted">The educator needs it before each dose (the law asks for it in the record).</p><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><div><label class="lab">Day</label><input class="in" value="Today"></div><div><label class="lab">Time</label><input class="in" value="07:30"></div></div>`,'Save')}
+function sign(){
+  return `<a class="back" href="#parent"><i class="ti ti-chevron-left"></i> Medication</a>
+  <div class="top"><div><h1>Sign · Mia's insulin</h1><p class="sub">Read the form. Sign at the end. If something is wrong, tell Sarah before you sign.</p></div><div class="acts"><button class="btn"><i class="ti ti-message"></i>Something is wrong</button><button class="btn pri">Sign</button></div></div>
+  ${note('<b>One signature for the whole period</b> (decided in riskcare on 21/11/2026): the sentence says the dates and the days. Changing anything signed later asks for the signature again. (The example reuses Mia\'s insulin so the paper is the same one as the educator\'s.)')}
+  <div class="strip w"><i class="ti ti-signature"></i><span>Sarah Jones asked you to sign today. Mia cannot be given this medicine until you sign.</span></div>
+  ${sheet({sign:1})}`;
+}
+
+// ---- design per service (Master Data > Forms > Medication, the forms engine)
+const F=(l,t,req,lock,law,sel,nw)=>`<div class="fld ${sel?'sel':''} ${nw?'new':''}"><i class="ti ti-grip-vertical h"></i><span>${l}${law?`<span class="law">${law}</span>`:''}</span><span class="muted">${t}</span><span><span class="tg ${req?'on':''}"></span></span>${lock?'<i class="ti ti-lock lock" title="The app needs it or the law asks for it: rename and move, never remove"></i>':'<i class="ti ti-dots-vertical lock"></i>'}</div>`;
+function design(){
+  return `<div class="top"><div><h1>Forms · Medication</h1><p class="sub">Koolanga's copy · published version 2 · Mary (Service Admin)</p></div>
+  <div class="acts"><button class="btn"><i class="ti ti-eye"></i>Preview</button><button class="btn">Discard draft</button><button class="btn pri">Publish</button></div></div>
+  ${note('<b>The forms engine, one design for Medication</b> (Irene\'s base → Duplicate for a service → Assigned → Publish → the service\'s). The only new thing: <b>each section says when it is asked</b>: in the form the parent signs, when the medication arrives, or at each dose. A lock = a <b>system question</b>: the app needs it (dates, days, times a day) <b>or the law asks for it</b> (Reg 92: what it is for, last given, circumstances, how it is given…). It can be renamed and moved, never removed. Everything else is the service\'s: here Koolanga added "Blood sugar before the dose".')}
+  <div class="des"><div class="card">
+  <div class="fhead"><span></span><span>Question</span><span>Type</span><span>Required</span><span></span></div>
+  <div class="moment"><i class="ti ti-signature"></i> In the form · the parent signs it</div>
+  <div class="secthd">The medicine</div>
+  ${F('Medicine','Short text',1,1,'Reg 92')}${F('What it is for','Short text',1,1,'Reg 92',1)}${F('Prescribed by a doctor','Yes / No',1,1,'Reg 95')}${F('Expiry date','Date',1,1)}${F('How to store it','Long text',0)}
+  <div class="secthd">When and how</div>
+  ${F('How will it be given (set days / only if needed)','One choice',1,1)}${F('Days · starts · ends','System',1,1)}${F('Dosage','Short text',1,1,'Reg 92')}${F('Times or circumstances','Short text',1,1,'Reg 92')}${F('Times a day (most, if only if needed)','Number',1,1)}${F('How is it given','Short text',1,1,'Reg 92')}${F('Last given at home (the parent updates it each day)','Date and time',1,1,'Reg 92')}${F('Special instructions','Long text',0)}
+  <div class="secthd">Doctor</div>${F('Doctor','Short text',0)}${F('Doctor\'s phone','Phone',0)}${F('Files','Files',0)}
+  <div class="moment"><i class="ti ti-package"></i> When the medication arrives · the educator</div>
+  <div class="secthd">Receiving the medication</div>
+  ${F('Expiry on the box','Date',1,1,'Reg 95')}${F('In its original container','Yes / No',1,1,'Reg 95')}${F('Original label with the child\'s name','Yes / No',1,1,'Reg 95')}${F('The label matches the form','Yes / No',1,0)}${F('Quantity received','Short text',0)}${F('Photo of the box','Photos',0)}
+  <div class="moment"><i class="ti ti-pill"></i> At each dose · the educator</div>
+  <div class="secthd">The dose</div>
+  ${F('Outcome · time · dose given · how · signature','System',1,1,'Reg 92')}${F('Blood sugar before the dose (mmol/L)','Number',0,0,'',0,1)}${F('Comment','Long text',0)}
+  <div class="acts" style="margin:12px 0 0 30px"><button class="btn sm"><i class="ti ti-plus"></i>Add a question</button><button class="btn sm"><i class="ti ti-plus"></i>Add a section</button></div>
+  </div>
+  <div class="card"><h3>What it is for</h3>
+  <label class="lab">Question</label><input class="in" value="What it is for">
+  <label class="lab">Help</label><input class="in" value="The illness or medical condition it treats">
+  <label class="lab">Type</label><input class="in" value="Short text" disabled>
+  <label class="lab">Required</label><span class="tg on"></span> <span class="muted">always: the law asks for it</span>
+  <div class="help"><i class="ti ti-lock"></i><div><b style="font-weight:500">System question.</b> Regulation 92(3)(c) asks for the medication and the condition it treats. It can be renamed and moved; it cannot be removed or made optional.</div></div>
+  </div></div>`;
+}
+
+// ---- frame
+const ROLE={list:'e',due:'e',archived:'e',todo:'e',form:'e',new:'e',dose:'e',receive:'e',verbal:'e',emergency:'e',child:'e',coordinator:'c','todo-coordinator':'c',parent:'p',sign:'p','todo-parent':'p',design:'a'};
+const SCREENS={list:()=>list(false),due:()=>list(true),archived,todo,form,new:create,dose,receive,verbal,emergency,child:childPage,coordinator,'todo-coordinator':todoCoord,parent,sign,'todo-parent':todoParent,design};
+function draw(){
+  const h=location.hash.slice(1)||'list', r=ROLE[h]||'e';
+  document.getElementById('main').innerHTML=(SCREENS[h]||SCREENS.list)();
+  const nv=(i,l,on,b,red)=>`<div class="nv ${on?'on':''}"><i class="ti ti-${i}"></i>${l}${b?`<span class="ball ${red?'red':''}">${b}</span>`:''}</div>`;
+  const home=h.startsWith('todo');
+  const care=on=>'<div class="sec">Care</div>'+nv('heart-rate-monitor','Medical Conditions')+nv('heart-handshake','Support Plans')+nv('clipboard-list','Parent Requirements')+nv('gavel','Court Order')+nv('pill','Medication',on,r==='e'?4:r==='c'?1:0,r==='e')+nv('sun','Daily Routine')+nv('tools-kitchen-2','Weekly Menu');
+  document.getElementById('side').innerHTML='<div class="brand"><span class="logo">K</span>Koolanga</div>'+nv('home','Home',home,r==='p'?1:0,r==='p')+
+   (r==='p'?'<div class="sec">My family</div>'+nv('users','My children')+'<div class="sec">Care</div>'+nv('pill','Medication',!home,1,1)+nv('sun','Daily Routine')+nv('tools-kitchen-2','Weekly Menu')
+   :r==='a'?'<div class="sec">Master Data</div>'+nv('forms','Forms',1)+nv('users','The Team')+nv('mood-kid','Children')
+   :care(!home&&h!=='child')+'<div class="sec">Master Data</div>'+nv('mood-kid','Children',h==='child'||h==='emergency'));
+  const v=(k,l)=>`<a class="${k===h?'on':''}" href="#${k}">${l}</a>`;
+  document.getElementById('views').innerHTML='<b>Educator</b>'+v('list','List')+v('due','Due today')+v('todo','To do')+v('form','Form')+v('new','New')+v('dose','Give dose')+v('receive','Receive')+v('verbal','Verbal')+v('child','Leo')+v('emergency','Emergency')+v('archived','Archived')
+   +'<b>Coordinator</b>'+v('coordinator','List')+v('todo-coordinator','To do')
+   +'<b>Parent</b>'+v('parent','List')+v('sign','Sign')+v('todo-parent','To do')
+   +'<b>Service</b>'+v('design','Form design');
+}
+window.addEventListener('hashchange',()=>{closeOv();draw();scrollTo(0,0)});
+draw();
+</script>
+</body>
+</html>

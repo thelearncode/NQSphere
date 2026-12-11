@@ -515,7 +515,8 @@ function RatingTable({
   );
 }
 
-function FieldInput({
+/** One question to answer (also used outside a sheet: "This week" of the Weekly Menu). */
+export function FieldInput({
   field,
   value,
   onChange,

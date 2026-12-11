@@ -113,3 +113,63 @@ Creado: 23/11/2026. Estado de cada punto: **Decidido** (lo dijo Irene), **Opció
 - **Todo en un PDF: firmar guarda, completa y firma (Irene, 23/11/2026: "esto tampoco, no lo entiendo; he creado uno nuevo y aparece esto (Save / Save and mark as completed); debería estar ya allí la firma; todo en un pdf")**: cuando la **primera firma del flujo es la del padre**, su hoja **no tiene botones Save ni "Save and mark as completed"**: las preguntas editables y, debajo, la caja de firma. Al pulsar **Sign** una sola acción (`signMedicalPlanWithAnswers` → `signWithAnswers`, `lib/medical-plan/server.ts`) **comprueba la firma, guarda lo escrito, completa el paso (el plan se envía solo) y firma**. Si el flujo del servicio pone otra firma antes que la del padre, conserva los botones para completar el paso. Sin SQL; sin probar en pantalla; solo tipos y eslint.
 - **La firma va dentro de la tabla, sin repetir el texto (Irene, 23/11/2026: "el mismo texto repetido dos veces; debe ser sencillo para el padre, como un pdf y todo seguido; ¿por qué no se hace todo en esa sección y la última se quita?")**: en el Parent Requirement el nombre, el dibujo de la firma y el botón **Sign** salen **dentro de la fila de quien firma** en la tabla de firmas de la sección "Acknowledgement and signatures" (ocupan las dos últimas celdas de su fila), y **desaparece la caja de debajo** con el texto repetido. Una vez firmado, la fila muestra la firma como siempre; al visualizarlo después solo se ve la hoja con el acknowledgement y las firmas. Vale para el padre y para la educadora. Los otros tipos de plan conservan la caja. Código: `inline` en `components/medical-plan/pack-signatures.tsx` y `signControls` en `sign-step.tsx`. Sin SQL; solo tipos y eslint.
 - **A quién se envía: radio button al crearlo (Irene, 28/11/2026: "al crearlo la educadora debe poder elegir a quién se lo envía, de la misma forma que en medical condition e individual support"; el otro hilo construyó la elección en el paso 1 de esos dos con `contacts.recipientParentId`)**: el Parent Requirement no tiene paso 1, así que el radio **"Send to"** está en la ventana **New plan** (la educadora, la coordinadora o el admin eligen **uno** de los padres del niño con cuenta en el portal; por defecto el primero con cuenta; un padre sin cuenta sale desactivado). Se guarda en el mismo sitio (`contacts.recipientParentId`) y **todo lo que ya hizo el otro hilo se aplica solo**: solo ese padre recibe el aviso, el email y la alerta, rellena y firma; **el otro padre puede leerlo si entra en el portal**. La hoja nombra solo al padre elegido (`receivingParentNames`). Si lo inicia un padre, el destinatario es él. Los planes creados antes de este cambio no tienen destinatario: les llega a todos los padres, como antes. Código: `createPlan`, `loadFormChildren` (`parents` de cada niño), `plan-list.tsx`. Sin SQL; sin probar en pantalla; solo tipos y eslint.
+
+## NQSphere (10/12/2026)
+
+Hilo "Care – Parent Requirements". Todo lo de esta sección es **Opción** de Claude mientras Irene no diga otra cosa. Lo de arriba cuenta cómo se hizo en `riskcare`: es la referencia, no el diseño. Lo común de los planes está en `base-care.md` y lo propone el hilo Care – Medical Conditions (boceto `nqsphere-care-medical-conditions.html`); este boceto usa sus nombres (estados, columna "With", "Chat with", "Who does what").
+
+Boceto: http://localhost:4317/nqsphere-care-parent-requirements.html (servidor "mockups"). Partes:
+- Educadora: `#list`, `#child` (la página de Leo con sus botones), `#sign` (leer y firmar), `#signed`, `#changed` (el padre cambió algo), `#new`, `#renew`, `#todo` (To do y calendario).
+- Coordinadora: `#coordinator`, `#coordinator-new`.
+- Padre: `#parent`, `#parent-sign`, `#parent-new`.
+- Formulario del servicio: `#design`.
+
+### Propuesta (Opción)
+1. **Es el plan del niño en su versión más ligera.** Una hoja (la de papel, con Print / Download PDF), sin pasos, sin tabla de riesgos y sin pantalla de workflow para nadie: ni padre, ni educadora, ni coordinadora. En `riskcare` se montó con el motor de planes y luego se fueron quitando cosas (23/11/2026: el padre ve un único documento, sin botones Save, firma en la fila); aquí se empieza ya así.
+2. **El contenido sale del motor de formularios de NQSphere** (`lib/forms`), con un tipo nuevo `parent_requirement`. Se acaba el editor propio de `riskcare` (`requirement-form-modal.tsx`, un quinto motor). Base de Irene en Platform → Forms → Duplicate for a service → Assigned → Publish; el Service Admin edita su copia en Master Data → Forms, con el mismo diseñador de siempre.
+   - Preguntas de partida: **Requirement** (texto corto, obligatoria, con candado: su respuesta es el título en listas, To do y calendario), **Type** (elegir una: Food, Sleep, Toileting, Other; para filtrar la lista; opcional, el servicio la puede quitar) y **Additional information** (texto largo, con la ayuda de Irene, cambiando "dietary needs" por "needs" porque no todo es comida).
+   - El **Acknowledgement** es una pregunta "Text to read" con candado (el texto cambia, la pregunta no se quita: tiene que haber algo que firmar). Los tres párrafos de Irene del 23/11/2026 son el texto de partida.
+   - No son preguntas (los pone la app en la hoja): niño, fecha de nacimiento, padre, educadora, creado, renovación y firmas.
+   - **Un formulario por servicio**, no varios para elegir al crear (en `riskcare` había que elegir formulario si había más de uno). Si un servicio quiere distinguir tipos, usa "Type" y "Show only if".
+   - **Una hoja firmada guarda las preguntas y el texto con los que se firmó.** Cambiar el formulario solo vale para los nuevos y las renovaciones.
+3. **Quién empieza uno** (Decidido el 23/11/2026, se mantiene): la educadora, la coordinadora (elige la educadora) y el padre (para sus hijos). La educadora y la coordinadora eligen **a qué padre se envía** (radio "Send it to"; un padre sin cuenta sale desactivado). El otro padre lo puede leer.
+4. **Firmas: quien lo escribe, firma al enviarlo** ("Sign and send to Olivia"). Después firma el otro: si lo escribió la educadora, firma el padre; si lo escribió el padre, firma la educadora. Así, cuando el padre firma sin cambiar nada, **la educadora no tiene que volver a entrar**. La coordinadora que lo escribe no firma (solo lo envía): firma primero el padre y después la educadora. Firma de la coordinadora: apagada en la base; si un servicio la quiere, va la última. Cambia lo que proponía el boceto del 03/12/2026 (firma siempre primero la familia).
+5. **Sin borradores y sin botón de enviar.** Se envía al firmar. Son dos o tres preguntas: no hace falta guardar a medias.
+6. **La firma va en la fila de cada uno** dentro de la tabla de firmas (Decidido el 23/11/2026), con la pieza común `lib/signature`.
+7. **Cambiar algo después**: el padre puede cambiarlo antes de firmar; la educadora, con "Change it". Un cambio **quita las firmas de los demás** (se guardan en History) y el otro lo vuelve a leer y firmar. **Lo que cambió sale marcado en amarillo** (antes y después), para no tener que releerlo todo (`#changed`). En `riskcare` se reabría el paso y la educadora tenía que adivinar qué había cambiado.
+8. **Estados** (los mismos nombres que Medical Conditions): Waiting for signatures, Signed, Renewal due, Archived. Columna **With**: quién tiene que hacer algo ahora. Para el niño con la casilla "Parent requirements" marcada en su ficha y sin ningún acknowledgement, una fila **Needed** en rojo con "Start it" (lo decidido el 06/12/2026 en `base-ninos-padres.md`: la casilla no crea el documento, dice que hace falta).
+9. **Lista**: la común (`components/list/data-list.tsx`): Child, Requirement, (Educator, solo coordinadora), State, With, Renewal y un botón (Sign, Start it, Renew). Interruptor Active | Archived (Decidido el 23/11/2026). Orden de siempre: lo que necesita a alguien primero. La misma lista para la educadora, la coordinadora, el padre y la página del niño (filtrada por el niño, con sus botones encima: `lib/children/buttons.ts`, línea `parent-requirements` con `href`, `count` y `alert`). Sin tarjetas por niño ni caja "Needs you": eso ya lo dan el orden de la lista y To do.
+10. **Renovación** (Decidido el 23/11/2026: creación + 12 meses): **una renovación es un acknowledgement nuevo con las mismas respuestas**. La educadora cambia lo que haga falta y firma; el padre firma; el viejo se archiva solo ("Replaced by the renewal"). Si ya no hace falta: "Not needed any more" (archivar con motivo).
+11. **Avisos**: nada propio. **To do** (`lib/todo`): firmar (a quien le toque), "Needed" (educadora), renovación desde 30 días antes, y "lee el cambio y firma otra vez". **Calendar** (`lib/calendar`): la fecha de renovación como fecha de vencimiento. Email al que le toca firmar y copia en PDF a los dos al quedar firmado.
+12. **Archivar** con motivo, que queda escrito en el documento (Decidido el 23/11/2026 para las cuatro casillas). Si es el último del niño, la app pregunta si desmarca la casilla.
+13. **Mensajes**: "Chat with Hannah" abre el Chat común con un enlace al documento (como en Medical Conditions). Nada de mensajes propios del plan.
+14. **History**: la lista común con When, Who y What; un cambio guarda el antes y el después; las firmas quitadas por un cambio se quedan ahí.
+
+### Qué cambia respecto a riskcare
+- Fuera: el motor de planes con pasos apagados, el editor de formularios propio, elegir formulario al crear, el botón "Send for signatures", los borradores, la pantalla de workflow para la educadora y los avisos propios (AL-…).
+- Nuevo: quien escribe firma al enviar (la educadora entra una vez menos), lo cambiado marcado en amarillo, la renovación en un clic si nada cambió, "Type" para filtrar, y la misma lista para todos.
+
+### Sobre la pieza común (respuesta a la pregunta del hilo)
+- **Recomendación: sí usar la pieza común del plan del niño, pero que "sin pasos" sea un caso normal de la pieza y no pasos apagados** (como se hizo en `riskcare`). Parent Requirements solo usa de ella: la lista, la hoja, las firmas, History, la renovación, el estado para Safe Control y los botones del niño.
+- Pros: mismos estados y nombres en los cuatro planes; Safe Control, To do, Calendar y el botón del niño salen de un solo sitio; se programa una vez.
+- Contras: depende de que la pieza común esté hecha; si la pieza crece (pasos, sugerencias, tabla), Parent Requirements carga con código que no usa.
+- **Propuesta de orden**: programar primero Parent Requirements, **como la base de la pieza común** (hoja, firmas, renovación, History, lista). Medical Conditions añade encima los pasos, la tabla de riesgos y las sugerencias. Así la pieza común se prueba con el caso fácil.
+
+### Pendiente
+- Que Irene apruebe o cambie el boceto. No se programa nada hasta entonces.
+- Las diferencias con el boceto de Medical Conditions que hay que igualar en la pieza común (las decide Irene):
+  - **Dónde se firma**: Medical Conditions pone una caja debajo con "I have read the whole plan above and I agree to it" y "Sign the plan"; aquí la firma va en la fila de la tabla (Decidido el 23/11/2026 para Parent Requirements).
+  - **Orden de las firmas**: Medical Conditions, padre → educadora → coordinadora; aquí, primero quien lo escribe.
+  - **La lista de la educadora**: Medical Conditions usa tarjetas por niño y "Needs you"; aquí la lista común, como pide `base-listas.md`.
+  - **Nombre de la fecha**: Medical Conditions dice "Next check"; aquí "Renewal" (palabra de Irene del 23/11/2026). Mismo concepto, un solo nombre.
+- Los Risk Assessments históricos de "Dietary / Parent Requirement" y los planes de `riskcare` no se pasan a NQSphere (proyecto de Supabase nuevo).
+- Safe Control: cuando exista, la línea "Parent requirement" toma el estado de aquí.
+
+### Preguntas para Irene
+1. ¿Quien lo escribe firma al enviarlo (propuesta), o siempre primero el padre y después la educadora, como en Medical Conditions?
+2. ¿Un solo formulario por servicio, con "Type" para distinguir (propuesta), o varios formularios para elegir al crear, como en `riskcare`?
+3. ¿Sin borradores (se envía al firmar)? Propuesta: sí.
+4. ¿La renovación sigue siendo a 12 meses fijos para todos, o cada servicio la elige, como "Check it again every" de Medical Conditions?
+5. ¿El padre ve también los archivados de sus hijos? En `riskcare`, no.
+6. ¿La coordinadora recibe en su To do lo de sus educadoras (por ejemplo, un "Needed" de hace más de una semana), o solo lo ve en la lista?
+7. ¿Se programa Parent Requirements primero, como base de la pieza común de los planes?

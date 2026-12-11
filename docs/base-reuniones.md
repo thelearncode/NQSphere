@@ -9,6 +9,8 @@ Boceto: `docs/mockups/nqsphere-meetings.html` (http://localhost:4317/nqsphere-me
 ## Decidido (Irene, 08/12/2026)
 - El menú maneja **agenda, minutes y decisions**, para saber en el futuro por qué se hizo cada cosa. Con buscador.
 - También se registran las decisiones que **no salen de una reunión** (por email, por una llamada…).
+- (10/12/2026) En "Where" de la reunión, casilla **At the office**, marcada de entrada en las reuniones nuevas: pone la dirección de la oficina (la de la ficha del servicio); si se desmarca, se escribe otro sitio. Sin dirección en la ficha, la casilla no sale.
+- (10/12/2026) Una reunión nueva de tipo **Management** sale marcada como Confidential (se puede desmarcar). Al editar una reunión no cambia sola.
 - Se construye a partir del boceto ("construye"). Las preguntas de abajo no se contestaron: lo construido en ellas sigue siendo **Opción**.
 
 ## Opción de Claude (08/12/2026), tal como está construido

@@ -445,6 +445,15 @@ function StepForm({
   return (
     <div className="mt-2 space-y-2.5">
       {field("Step", "title", TITLE_MAX)}
+      <Field label="Why (optional)" htmlFor={`st-${uid}-why`}>
+        <textarea
+          id={`st-${uid}-why`}
+          className={textareaClass}
+          maxLength={LINE_MAX * 2}
+          value={words.why}
+          onChange={(e) => set({ why: e.target.value })}
+        />
+      </Field>
       <div className="grid gap-2.5 sm:grid-cols-2">
         {field("Who", "who", TITLE_MAX)}
         {field("Where", "where", TITLE_MAX)}

@@ -77,6 +77,13 @@ export async function DesignPage({
           timeZone={timeZone}
           intro={intro}
           fieldTypes={kind.fieldTypes ? [...kind.fieldTypes] : undefined}
+          fixedSections={kind.fixedSections?.map((f) => ({
+            key: f.key,
+            help: f.help,
+            fieldTypes: [...f.fieldTypes],
+            plain: f.plain,
+          }))}
+          board={kind.board}
         />
       ) : (
         <>

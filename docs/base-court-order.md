@@ -55,3 +55,91 @@ Creado: 30/11/2026. Estado de cada punto: **Decidido** (lo dijo Irene), **Opció
 - Confirmar las Opciones de arriba que siguen sin contestar (un menú con dos formularios, cabecera dentro del formulario, Activity + Risk + Potential injury juntos, envío manual a firmar).
 - **SQL aparte, opcional**: retirar (Archived) las plantillas Master del RA "Court order or parenting plan" que haya publicadas (como se hizo con Dietary); las copias de los servicios no se tocan.
 - Texto de ayuda de `lib/tab-info-data` (Court Order sigue diciendo "Coming soon" y "View opens the Risk Assessments").
+
+## NQSphere (10/12/2026)
+
+Hilo "Care – Court Order". **Todo es Opción** (propuesta de Claude) hasta que Irene lo diga. No se programa nada hasta que Irene apruebe el boceto. Lo de arriba (riskcare, 30/11 y 03/12/2026) es la referencia, no el diseño de NQSphere.
+
+Boceto: `docs/mockups/nqsphere-care-court-order.html` (http://localhost:4317/nqsphere-care-court-order.html, con el servidor "mockups"). Partes:
+- Coordinadora (Helen Clark): `#list`, `#new` (nuevo plan), `#write` (borrador de Emma), `#history`, `#opened` (quién lo abrió).
+- Educadora: `#educator` (lista de Sarah Jones), `#sign` (Priya Patel lee y firma el plan de Ava).
+- Relief (Paula Mills): `#relief` (la ficha de Ava, solo "At pick-up").
+- Padre: `#parent` (Rachel Smith firma), `#other-parent` (Craig Smith, el padre con la orden).
+- Diseño del formulario por servicio (Mary Ross, Service Admin): `#design`, `#design-parenting` (filas de partida del parenting arrangement).
+
+### Lo común (base-care.md) y lo que es solo de Court Order
+- **Opción**: Court Order usa **la pieza común "plan del niño"** que dibuja el hilo Care – Medical Conditions (`nqsphere-care-medical-conditions.html`): la lista común, la hoja con bandas numeradas, la tabla de riesgos (Risk, Strategy, Who, Level, con sus cinco niveles), la sugerencia de la educadora, las firmas, el historial y la renovación en Calendar y To do. El boceto de Court Order no la vuelve a diseñar: la usa con los datos de este menú.
+- **Solo de Court Order** (lo que dibuja este boceto):
+  1. El recuadro **"At pick-up"** encima de la hoja.
+  2. La persona restringida, que **nunca firma ni ve el plan**.
+  3. Los **ficheros de la orden**, que no forman parte de lo que se firma.
+  4. La **fecha de fin de la orden**, con su aviso.
+  5. Los **días de recogida** del parenting arrangement.
+  6. **Quién ve el plan**: el otro padre no lo ve (Decidido, 30/11/2026).
+  7. **Quién lo abrió**.
+
+### Propuesta (Opción)
+1. **Un solo formulario por servicio, con dos clases de orden.** Es lo que propone el hilo Support Plans para todos los planes, y encaja con el motor, que tiene un diseño por tipo y servicio.
+   - La primera pregunta, con candado, es **"Kind of order"**: *Court or intervention order* (alguien no puede recoger) o *Parenting arrangement* (los padres se turnan).
+   - Cada respuesta trae sus **filas de partida** de la tabla de riesgos. Lo que solo vale para una clase se hace con "Show only if".
+   - Sustituye a los dos formularios de riskcare (Court Order y Parental Order).
+   - Pro: un solo diseño que mantener por servicio y un solo menú.
+   - Contra: el formulario es algo más largo para el Service Admin.
+2. **"Quién puede recoger" y "quién no" salen de las personas del niño, no del plan.** Children and Parents ya tiene en `child_contacts` la casilla "Can collect" y la fila roja "Must not collect" (Decidido, 05/12/2026).
+   - El plan no vuelve a escribir esos nombres. La pregunta del sistema **"Who must not collect {child}"** elige entre las personas del niño, o añade a alguien que no está. Al elegirlo, marca "Must not collect" en People con la nota "Court order until <fecha>". Quitarlo del plan quita la marca, y pide el motivo.
+   - Pro: un solo sitio para el dato. La lista, la ficha del niño y la relief dicen siempre lo mismo.
+   - Contra: el plan firmado depende de un dato que vive fuera. Por eso el papel impreso guarda cómo estaba al firmar, y cambiar a la persona restringida pide las firmas otra vez.
+3. **El riesgo de riskcare, resuelto: la persona restringida no puede ser el padre que firma.**
+   - En "New plan", los padres con "Must not collect" salen en gris, con el motivo: "He can never sign or see this plan".
+   - Si después se marca así al padre que firmaba, el plan se para y pide elegir a otro padre.
+   - El servidor lo comprueba también: nadie con "Must not collect" para ese niño puede abrir el plan, sus ficheros ni sus avisos.
+4. **"At pick-up"**, arriba del plan y en "What you need to know" de la ficha del niño:
+   - quién puede recoger, con su teléfono;
+   - quién no, con su foto y la fecha de fin de la orden;
+   - la respuesta a "If that person arrives";
+   - en un parenting arrangement, quién recoge hoy.
+
+   Lo forman las personas del niño y las preguntas marcadas "Quick guide", la marca que propone Support Plans. Medical Conditions la usa para "In an emergency".
+5. **La assistant y la relief ven "At pick-up", pero no el plan.** Ya está decidido que ven quién puede recoger y quién no, y que no ven los detalles de Court Order (`base-ninos-padres.md`, 05/12/2026). Así se resuelve el riesgo "la relief no conoce la orden" sin depender de que la educadora se acuerde. Hoy el botón Court Order del niño no es `forCare` (`lib/children/buttons.ts`), y se queda así. El recuadro va en la ficha.
+6. **Quién ve el plan** (fijo para este tipo; el servicio no lo cambia):
+   - lo ven las educadoras del niño, su coordinadora, el Service Admin y el padre que firma;
+   - no lo ven los otros padres ni nadie con "Must not collect";
+   - el padre que firma lo ve en su portal con la etiqueta "Confidential".
+7. **Quién lo prepara y quién firma**:
+   - lo prepara la coordinadora, con la copia de la orden que trae la familia;
+   - la educadora lee, sugiere cambios a una estrategia (la pieza común) y firma;
+   - firman, en este orden, el padre, la educadora y el servicio. El orden se cambia en Services > Processes, como en todos los planes;
+   - el envío a firmar es manual ("Send for signatures").
+8. **Ficheros de la orden** (Decidido, 30/11/2026, que se puedan subir). Pregunta del sistema "Copies of the order", con la pieza común `lib/files`:
+   - los sube y los quita el personal, también después de firmar;
+   - el padre que firma solo los abre;
+   - no forman parte de lo que se firma.
+
+   Se quita la pregunta "¿tiene el servicio copia de la orden?": ya lo dice que haya un fichero.
+9. **Fin de la orden**: "Ends on" es una pregunta del sistema. Pone el fin en Calendar y, 30 días antes, un To do a la coordinadora: "check whether it was renewed". No quita la marca "Must not collect" sola: la orden puede renovarse y quitarla por error es peligroso. La revisión del plan sigue siendo cada 12 meses o cuando llega una orden nueva.
+10. **Foto de la persona restringida**: la sube la coordinadora, con el consentimiento del padre que firma. Se ve en el plan y en "At pick-up" (también la relief), nunca en las listas, y se borra al archivar el plan (es lo de 03/12/2026).
+11. **"Who opened it"** (nuevo): una pestaña del plan, que solo ven la coordinadora y el Service Admin, con quién abrió el plan, sus ficheros o el recuadro, y cuándo.
+    - Pro: es un dato muy sensible (dónde está el niño y quién no puede acercarse), y así el servicio puede contestar "¿quién lo sabía?".
+    - Contra: una tabla más, que solo escribe.
+12. **La casilla del niño** "Court order or parenting plan" (`child_needs`, 06/12/2026): si está marcada y el niño no tiene plan, el niño sale en rojo en la lista y en To do. Al firmarse el plan, la falta queda cubierta.
+13. **Sustituye al Risk Assessment** "Court order or parenting plan" (Decidido, 30/11/2026): en NQSphere no se crea esa plantilla.
+
+### Lo que el motor de formularios necesita para esto (lo común lo propone Medical Conditions)
+- La **tabla de riesgos**, con filas de partida según una respuesta. Medical Conditions la llama pregunta "Table · risk".
+- Una **pregunta enlazada a las personas del niño** ("Who must not collect"), parecida a la pregunta enlazada de Transport (`SystemField.linked`), que además escribe la marca en `child_contacts`.
+- **"Pick-up days"**, nuevo: semana A y semana B, de lunes a viernes, con la persona que recoge, elegida entre las que pueden recoger. Solo hace falta si se quiere el "Today: Tom collects".
+- La marca **"Quick guide"** en una pregunta.
+
+### Pendiente
+- Irene: revisar el boceto.
+- Decidir las preguntas de abajo.
+- Esperar al boceto común de Medical Conditions, aprobado, para ajustar la hoja.
+- Ejecutar el SQL (tablas de los planes, `child_contacts`) cuando se programe. No hay SQL todavía.
+
+### Preguntas para Irene
+1. **El padre con la orden, ¿sigue entrando en la app para ese niño?** Hoy no vería el plan, pero sí los días del niño, su educadora y **la dirección de la educadora**, que en Family Day Care es su casa. Propuesta: al marcar "Must not collect" por una orden, la app pregunta "Does the order let him see information about the child?". Si la respuesta es no, el niño desaparece de su app. Toca también al hilo de Children and Parents.
+2. **Un solo formulario con "Kind of order"** (propuesta) **o dos formularios**, Court Order y Parental Order, como en riskcare.
+3. **En un parenting arrangement, ¿lo ven y lo firman los dos padres?** No hay persona restringida y el calendario afecta a los dos. Propuesta: no, se aplica la misma regla que en la orden (un padre), por sencillez y porque un parenting plan también puede ser conflictivo.
+4. **"Pick-up days"** (semana A y B) **o solo un texto** "Pick-up arrangement", sin el "Today: Tom collects". El texto es más sencillo. La cuadrícula es más útil para la educadora y la relief, pero es un tipo nuevo del motor.
+5. **¿Ven la assistant y la relief la foto de la persona restringida** en "At pick-up"? Propuesta: sí, porque son quienes más la necesitan.
+6. **"Who opened it"**, ¿sí o no?

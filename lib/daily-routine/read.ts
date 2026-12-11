@@ -1,0 +1,328 @@
+import "server-only";
+import { createClient } from "@/lib/supabase/server";
+import type { CurrentUser } from "@/lib/auth/current-user";
+import { effectiveForm } from "@/lib/forms/read";
+import type { FormContent } from "@/lib/forms/types";
+import { addDays, mondayOf, monthGrid, weekdayOf } from "@/lib/calendar/days";
+import { careOf } from "@/lib/children/read";
+import { teamAccess } from "@/lib/team/links";
+import { cellOf, dayOfDate, mealsOf, readPublished } from "@/lib/weekly-menu/model";
+import { menuDesign } from "@/lib/weekly-menu/read";
+import {
+  asAnswers,
+  CARE_DAY_KEYS,
+  hhmm,
+  readChecks,
+  readDetails,
+  readEdits,
+  type DayRow,
+  type Entry,
+  type MealNames,
+} from "@/lib/daily-routine/model";
+
+// Daily Routine, reading (docs/base-daily-routine.md, NQSphere 10/12/2026). Tables daily_routine_days (one row per
+// child and day: who had them, the answers of the "once a day" sections) and daily_routine_entries (one row per child,
+// section and time). Everything with the session of the person (RLS): who sees the child reads; the parent does not
+// read what was deleted.
+
+export const ROUTINE_KIND = "daily_routine";
+const NOT_SET_UP = "Daily Routine is not set up yet: the database update is missing.";
+
+function failed(error: { code?: string; message: string }, what: string): Error {
+  if (error.code === "42P01" || error.code === "PGRST205" || /daily_routine_/.test(error.message)) return new Error(NOT_SET_UP);
+  return new Error(`Could not read ${what}: ${error.message}`);
+}
+
+type EntryRow = {
+  id: string;
+  child_id: string;
+  day: string;
+  educator_id: string;
+  section: string;
+  at_time: string;
+  end_time: string | null;
+  answers: unknown;
+  checks: unknown;
+  edits: unknown;
+};
+const ENTRY_COLUMNS = "id, child_id, day, educator_id, section, at_time, end_time, answers, checks, edits";
+
+export const toEntry = (r: EntryRow): Entry => ({
+  id: r.id,
+  childId: r.child_id,
+  day: r.day,
+  educatorId: r.educator_id,
+  section: r.section,
+  at: hhmm(r.at_time),
+  end: r.end_time ? hhmm(r.end_time) : null,
+  answers: asAnswers(r.answers),
+  checks: readChecks(r.checks),
+  edits: readEdits(r.edits),
+});
+
+type DayDbRow = { child_id: string; day: string; educator_id: string; details: unknown; entries: number };
+const toDay = (r: DayDbRow): DayRow => ({
+  childId: r.child_id,
+  day: r.day,
+  educatorId: r.educator_id,
+  details: readDetails(r.details),
+  entries: r.entries ?? 0,
+});
+
+/** The design of the service (its copy, else the base, else the standard one of the code). */
+export async function routineDesign(serviceId: string): Promise<FormContent> {
+  return (await effectiveForm(ROUTINE_KIND, serviceId)).content;
+}
+
+/** The meals of the service, in order: the questions of "Each day" of its Weekly Menu. */
+export async function mealsOfService(serviceId: string): Promise<{ keys: string[]; names: MealNames }> {
+  const meals = mealsOf(await menuDesign(serviceId));
+  return { keys: meals.map((m) => m.key), names: Object.fromEntries(meals.map((m) => [m.key, m.label])) };
+}
+
+/** What the educator published for that day in her Weekly Menu: meal key -> text ({} if nothing published). */
+export async function plannedOn(educatorId: string, day: string): Promise<Record<string, string>> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("weekly_menus")
+    .select("published")
+    .eq("educator_id", educatorId)
+    .eq("week_start", mondayOf(day))
+    .maybeSingle();
+  // The menu is extra: without it (no table yet, nothing published) Meals still works.
+  if (error || !data) return {};
+  const p = readPublished(data.published);
+  if (!p) return {};
+  const d = dayOfDate(day);
+  return Object.fromEntries(p.meals.map((m) => [m, cellOf(p, d, m)]).filter(([, t]) => t));
+}
+
+// ---- The board of one educator and one day
+
+export type BoardChild = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  /** Cared for by her this day of the week (from Cared for by): ticked first in Who's here. */
+  expected: boolean;
+  /** Her days in Cared for by ("mon"...). */
+  days: string[];
+  start: string | null;
+  end: string | null;
+};
+
+export type Board = {
+  educatorId: string;
+  educatorName: string;
+  day: string;
+  /** Her children on that day (Cared for by her, the row open that day), and any other child marked here that day. */
+  children: BoardChild[];
+  days: DayRow[];
+  entries: Entry[];
+  /** Days of the month shown in the calendar with something written. */
+  written: string[];
+  /** May the person write on this board (herself, her coordinator, who manages the team). */
+  canWrite: boolean;
+};
+
+/** The board of an educator on a day. */
+export async function readBoard(me: CurrentUser, educatorId: string, day: string): Promise<Board> {
+  const supabase = await createClient();
+  const grid = monthGrid(day);
+  const [kids, dayRows, written, access, name] = await Promise.all([
+    supabase.from("children").select("id, first_name, last_name").order("first_name").order("last_name"),
+    supabase.from("daily_routine_days").select("child_id, day, educator_id, details, entries").eq("educator_id", educatorId).eq("day", day),
+    supabase
+      .from("daily_routine_days")
+      .select("day")
+      .eq("educator_id", educatorId)
+      .gt("entries", 0)
+      .gte("day", grid[0])
+      .lte("day", grid.at(-1) ?? day),
+    educatorId === me.id ? Promise.resolve("edit" as const) : teamAccess(educatorId),
+    educatorId === me.id
+      ? Promise.resolve(me.profile?.fullName ?? "")
+      : supabase
+          .from("app_users")
+          .select("full_name")
+          .eq("id", educatorId)
+          .maybeSingle()
+          .then((r) => (r.data?.full_name as string | undefined) ?? "Educator"),
+  ]);
+  if (kids.error) throw new Error(`Could not read the children: ${kids.error.message}`);
+  if (dayRows.error) throw failed(dayRows.error, "the day");
+  if (written.error) throw failed(written.error, "the calendar");
+  const days = (dayRows.data as DayDbRow[]).map(toDay);
+  const all = kids.data as { id: string; first_name: string; last_name: string }[];
+  const care = await careOf(all.map((k) => k.id));
+  const weekday = CARE_DAY_KEYS[weekdayOf(day)];
+  const marked = new Set(days.map((d) => d.childId));
+  const children: BoardChild[] = [];
+  for (const k of all) {
+    const row = (care.get(k.id) ?? []).find(
+      (c) => c.educatorId === educatorId && c.startsOn <= day && (!c.endsOn || c.endsOn >= day),
+    );
+    if (!row && !marked.has(k.id)) continue;
+    children.push({
+      id: k.id,
+      firstName: k.first_name,
+      lastName: k.last_name,
+      expected: Boolean(row?.days.includes(weekday)),
+      days: row?.days ?? [],
+      start: row?.startTime ?? null,
+      end: row?.endTime ?? null,
+    });
+  }
+  let entries: Entry[] = [];
+  if (marked.size) {
+    const { data, error } = await supabase
+      .from("daily_routine_entries")
+      .select(ENTRY_COLUMNS)
+      .eq("day", day)
+      .in("child_id", [...marked])
+      .is("deleted_at", null);
+    if (error) throw failed(error, "the entries");
+    entries = (data as EntryRow[]).map(toEntry);
+  }
+  return {
+    educatorId,
+    educatorName: name,
+    day,
+    children,
+    days,
+    entries,
+    written: [...new Set((written.data as { day: string }[]).map((r) => r.day))],
+    canWrite: access === "edit",
+  };
+}
+
+// ---- The coordinator and who manages the team: the days of the children they see
+
+export type StaffDay = {
+  childId: string;
+  childName: string;
+  educatorId: string;
+  educatorName: string;
+  day: string;
+  entries: number;
+  lastAt: string | null;
+  lastSection: string | null;
+};
+
+/** How many days back the list goes. */
+export const STAFF_DAYS_BACK = 30;
+
+/** One row per child and day (the last STAFF_DAYS_BACK days) of the children the person sees, but her own board. */
+export async function readStaffDays(me: CurrentUser, today: string, onlyEducator?: string): Promise<StaffDay[]> {
+  const supabase = await createClient();
+  let query = supabase
+    .from("daily_routine_days")
+    .select(
+      "child_id, day, educator_id, entries, last_at, last_section, child:children!inner(first_name, last_name), educator:app_users!daily_routine_days_educator_id_fkey(full_name)",
+    )
+    .neq("educator_id", me.id)
+    .gte("day", addDays(today, -STAFF_DAYS_BACK))
+    .order("day", { ascending: false });
+  if (onlyEducator) query = query.eq("educator_id", onlyEducator);
+  const { data, error } = await query;
+  if (error) throw failed(error, "the days");
+  type Row = {
+    child_id: string;
+    day: string;
+    educator_id: string;
+    entries: number;
+    last_at: string | null;
+    last_section: string | null;
+    child: { first_name: string; last_name: string } | null;
+    educator: { full_name: string } | null;
+  };
+  return (data as unknown as Row[]).map((r) => ({
+    childId: r.child_id,
+    childName: `${r.child?.first_name ?? ""} ${r.child?.last_name ?? ""}`.trim(),
+    educatorId: r.educator_id,
+    educatorName: r.educator?.full_name ?? "Educator",
+    day: r.day,
+    entries: r.entries ?? 0,
+    lastAt: r.last_at ? hhmm(r.last_at) : null,
+    lastSection: r.last_section,
+  }));
+}
+
+// ---- The parent: the day of one of her children
+
+export type ParentDay = {
+  child: { id: string; firstName: string; lastName: string };
+  children: { id: string; firstName: string; lastName: string }[];
+  day: string;
+  /** The day row (who had them, Day details); null = not here that day (or nothing yet). */
+  row: DayRow | null;
+  educatorName: string | null;
+  entries: Entry[];
+  /** The days with something written (newest first, the last 60). */
+  past: { day: string; entries: number }[];
+};
+
+/** The day of a child of the parent (the database only gives her own children). null = no children. */
+export async function readParentDay(childId: string | undefined, day: string): Promise<ParentDay | null> {
+  const supabase = await createClient();
+  const { data: kids, error } = await supabase.from("children").select("id, first_name, last_name").order("first_name");
+  if (error) throw new Error(`Could not read the children: ${error.message}`);
+  const children = (kids as { id: string; first_name: string; last_name: string }[]).map((k) => ({
+    id: k.id,
+    firstName: k.first_name,
+    lastName: k.last_name,
+  }));
+  if (!children.length) return null;
+  const child = children.find((c) => c.id === childId) ?? children[0];
+  const [row, entries, past] = await Promise.all([
+    supabase
+      .from("daily_routine_days")
+      .select("child_id, day, educator_id, details, entries, educator:app_users!daily_routine_days_educator_id_fkey(full_name)")
+      .eq("child_id", child.id)
+      .eq("day", day)
+      .maybeSingle(),
+    supabase.from("daily_routine_entries").select(ENTRY_COLUMNS).eq("child_id", child.id).eq("day", day).is("deleted_at", null),
+    supabase
+      .from("daily_routine_days")
+      .select("day, entries")
+      .eq("child_id", child.id)
+      .gt("entries", 0)
+      .order("day", { ascending: false })
+      .limit(60),
+  ]);
+  if (row.error) throw failed(row.error, "the day");
+  if (entries.error) throw failed(entries.error, "the entries");
+  if (past.error) throw failed(past.error, "the days");
+  const r = row.data as unknown as (DayDbRow & { educator: { full_name: string } | null }) | null;
+  return {
+    child,
+    children,
+    day,
+    row: r ? toDay(r) : null,
+    educatorName: r?.educator?.full_name ?? null,
+    entries: (entries.data as EntryRow[]).map(toEntry),
+    past: (past.data as { day: string; entries: number }[]).map((p) => ({ day: p.day, entries: p.entries })),
+  };
+}
+
+/** The rows of some entries (to change them): only the ones not deleted. */
+export async function readEntries(ids: string[]): Promise<Entry[]> {
+  if (!ids.length) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("daily_routine_entries").select(ENTRY_COLUMNS).in("id", ids).is("deleted_at", null);
+  if (error) throw failed(error, "the entries");
+  return (data as EntryRow[]).map(toEntry);
+}
+
+/** The day row of a child (to change its details). */
+export async function readDayRow(childId: string, day: string): Promise<DayRow | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("daily_routine_days")
+    .select("child_id, day, educator_id, details, entries")
+    .eq("child_id", childId)
+    .eq("day", day)
+    .maybeSingle();
+  if (error) throw failed(error, "the day");
+  return data ? toDay(data as DayDbRow) : null;
+}

@@ -6,7 +6,9 @@ import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Panel, Pill } from "@/components/app-shell/page-parts";
+import { Segmented } from "@/components/app-shell/segmented";
 import { DataList, type ListColumn, type ListRow } from "@/components/list/data-list";
+import { PrintAllProceduresButton } from "@/components/procedures/print-procedure";
 import { AccessCell, AccessWindow, roleNames } from "@/components/procedures/access-window";
 import type { RoleOption } from "@/lib/procedures/read";
 
@@ -24,6 +26,7 @@ export type ProcedureRow = {
   roles: string[];
   version: number | null;
   state: { label: string; tone: "ok" | "warn" | "bad" | "accent" | "neutral" };
+  archived: boolean;
   /** A procedure waiting to be completed opens its editor. */
   toEdit: boolean;
 };
@@ -31,6 +34,10 @@ export type ProcedureRow = {
 export function ProcedureList({ rows, roleOptions, manages }: { rows: ProcedureRow[]; roleOptions: RoleOption[]; manages: boolean }) {
   const router = useRouter();
   const [access, setAccess] = useState<ProcedureRow | null>(null);
+  // Active and Archived as in Policies (Irene, 10/12/2026).
+  const [view, setView] = useState<"active" | "archived">("active");
+  const archived = rows.filter((r) => r.archived).length;
+  const shown = rows.filter((r) => r.archived === (view === "archived"));
 
   const columns: ListColumn[] = [
     { key: "title", label: "Procedure" },
@@ -45,7 +52,7 @@ export function ProcedureList({ rows, roleOptions, manages }: { rows: ProcedureR
       : []),
   ];
 
-  const list: ListRow[] = rows.map((r) => {
+  const list: ListRow[] = shown.map((r) => {
     const names = roleNames(roleOptions, r.roles);
     return {
       id: r.ref,
@@ -63,21 +70,35 @@ export function ProcedureList({ rows, roleOptions, manages }: { rows: ProcedureR
 
   return (
     <>
+      {/* The buttons above the frame and Active / Archived inside it, as in Policies (Irene, 10/12/2026). */}
+      <div className="mb-4 flex flex-wrap justify-end gap-2">
+        <PrintAllProceduresButton />
+        {manages && (
+          <Button asChild size="sm">
+            <Link href="/governance/procedures/new">
+              <Plus />
+              New procedure
+            </Link>
+          </Button>
+        )}
+      </div>
       <Panel className="px-0 py-0">
         <DataList
           id="procedures"
           noun={["procedure", "procedures"]}
-          empty="Nothing published for you yet."
+          empty={view === "archived" ? "Nothing archived." : "Nothing published for you yet."}
           columns={columns}
           rows={list}
           actions={
             manages && (
-              <Button asChild size="sm">
-                <Link href="/governance/procedures/new">
-                  <Plus />
-                  New procedure
-                </Link>
-              </Button>
+              <Segmented
+                options={[
+                  { key: "active", label: "Active" },
+                  { key: "archived", label: "Archived", count: archived },
+                ]}
+                value={view}
+                onChange={setView}
+              />
             )
           }
         />

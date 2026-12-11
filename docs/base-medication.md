@@ -146,3 +146,60 @@ La definición de Medication puede llevar **campos extra** (la cabecera común d
 - **El formulario como documento**, con índice a la izquierda, botones Edit, Print / Download PDF y **Give dose** alineados con la hoja, y una franja verde con quién firmó, para qué periodo y cuándo se recibió. **Opción**: 8 secciones en vez de las de hoy (se juntan "How will it be given", fechas y dosage en "When and how"; los ficheros van con el médico).
 - **No bocetado**: "New medication form" (es la misma hoja en modo edición).
 - **Boceto aligerado** (Irene, 03/12/2026: "me parece complicado, pero entiendo no puede ser más sencillo. Quizás para el mockup pon solo una necesidad de dar medicación, no tres"): "Today's doses" enseña una sola dosis (Mia, insulina a las 12:00) y el formulario de ejemplo es el suyo. El diseño no cambia: con más dosis en el día, la lista crece igual.
+
+## NQSphere (10/12/2026)
+
+Hilo "Care – Medication". Todo lo de esta sección es **Opción** de Claude hasta que Irene diga otra cosa; lo de arriba cuenta cómo se hizo en `riskcare` y sirve de referencia. Lo común a los siete menús está en `base-care.md`.
+
+Boceto: http://localhost:4317/nqsphere-care-medication.html. Partes: educadora `#list`, `#due` (lista filtrada desde To do), `#todo`, `#form`, `#new`, `#dose`, `#receive`, `#verbal`, `#child` (botones de Leo), `#emergency`, `#archived`; coordinadora `#coordinator`, `#todo-coordinator`; padre `#parent`, `#sign`, `#todo-parent`; servicio `#design` (diseño del formulario). Comprobado a 1536 × 864.
+
+### Lo que se queda de riskcare (ya decidido allí, se mantiene)
+- Un formulario por niño, medicina y periodo, firmado **una vez** por el padre ("del X al Y, de lunes a viernes"). "Only if needed" (EpiPen, puffer) sin fecha de fin, vale mientras la caja no caduque. Fecha de fin obligatoria y, por defecto, igual a la de inicio.
+- Recibir la medicación antes de la primera dosis; manda la caducidad de la última caja recibida.
+- Firma dibujada de la educadora en cada dosis (`lib/signature`). Sin testigo: la ley lo confirma (abajo).
+- Editar algo firmado vuelve a pedir la firma. La hoja de papel con Print / Download PDF, la misma para crear, editar y ver, para todos los roles.
+- El padre se entera de cada dosis.
+
+### Propuesta (Opción)
+1. **Pantalla propia: una lista** con el componente común (`data-list.tsx`): una fila por formulario. Columnas Child, Medicine, When, Period, Today, Status, Medication y un botón con **lo siguiente que hay que hacer** (Receive, Give dose, Record a dose, Remind). Sin cajas arriba (Irene las quitó el 21/11/2026 en riskcare): lo del día va en **To do** y To do abre la lista ya filtrada por "Today" (`#due`).
+2. **Estados con los nombres comunes de Care**: Waiting for signatures, Signed, Archived. Lo de la caja va en su columna: Not received, Received, Expires in N days.
+3. **El formulario sale del motor de formularios** (`lib/forms`, tipo nuevo `medication` en `kinds.ts`): base de Irene → Duplicate for a service → Assigned → Publish. **Una sola cosa nueva en el motor**: cada sección dice **cuándo se pregunta**: en el formulario que firma el padre, al recibir la medicación o en cada dosis (un atributo de la sección, como ya existe `roles`). Así el servicio también cambia las preguntas de la recogida y de la dosis (ejemplo del boceto: "Blood sugar before the dose").
+4. **Preguntas del sistema (con candado)**: las que la app necesita (fechas, días, set days / only if needed, veces al día, caducidad) **y las que pide la ley** (reg. 92: para qué es, dosis, horas o circunstancias, cómo se da, última toma; reg. 95: recetada o no, envase original, etiqueta con el nombre). Se pueden renombrar y mover, nunca quitar ni hacer opcionales. **Mejor que riskcare**, donde un servicio podía quitar "para qué es", "cómo se toma" o "última toma en casa", que la ley exige.
+5. **Las dosis no usan la tabla de riesgos** (el tipo de pregunta **Table** que propone Care – Medical Conditions en `base-medical-condition.md`, punto 3, donde dice "quizá, las dosis de Medication"): una tabla de riesgos se escribe entera de una vez y la firma quien firma el plan; cada dosis la guarda otra persona en otro momento, con su firma, y el sistema la cuenta (tope diario, To do, aviso al padre). Por eso **cada dosis es una fila de su tabla** (`medication_doses`), con una columna `answers` para las preguntas de la sección "en cada dosis" (el mismo patrón del motor: respuestas en la tabla de cada maestro). Lo que sí se comparte: **el dibujo en papel** de las dosis como tabla (sección 8 del boceto) puede usar el mismo dibujo de filas que la tabla de riesgos. Sin pieza nueva. Las recogidas, igual (`medication_receipts` con `answers`).
+6. **Quién firma: solo las personas del niño con "Can authorise medication"** (ficha del niño, `base-ninos-padres.md`). La ley dice "un padre o una persona del registro de inscripción autorizada". **Mejor que riskcare**, donde la educadora elegía cualquier padre.
+7. **"The parent signs here now"**: el padre firma en el móvil o la tablet de la educadora al dejar al niño, sin entrar en la app; queda "firmado en persona en el aparato de Sarah" y le llega copia por email. Pros: lo normal en FDC, y sirve a padres sin cuenta. Contras: menos prueba de quién firmó que con su login.
+8. **Resultado de cada dosis**: Given, Refused o **Not given** (con motivo: ausente, el padre dijo que no...). Cierra el día. **Mejor que riskcare**: allí no se distinguía una dosis olvidada de un niño ausente. Un día pasado sin ninguna fila sale en rojo en Today y en el **To do de la coordinadora** ("Dose not recorded").
+9. **To do, no avisos propios** (rojo y naranja, como todo NQSphere): educadora: medicación sin recibir que toca hoy (rojo), dosis de hoy (naranja; rojo 30 min después de la hora), esperando la firma (naranja), caja que caduca en 30 días (naranja; rojo si caducó). Padre: firmar (rojo si empieza hoy). Coordinadora: dosis de días pasados sin fila. **Desaparecen** los avisos morados de riskcare ("el padre firmó", "dosis dada"): la fila de To do se va sola, y el padre recibe un **email** por cada dosis (NQSphere no tiene morado).
+10. **Horas o circunstancias** en vez de solo "Times a day": "12:00, with lunch" o "If fever over 38 °C". Lo pide la ley (reg. 92(3)(e)) y permite el rojo "dosis atrasada".
+11. **Última toma en casa por día**: el padre la apunta en su lista ("Last dose at home") o la educadora al recibir al niño; sale en la ventana de la dosis. En riskcare era un campo único del formulario, que en un periodo de 3 semanas no dice nada.
+12. **Cambiar un formulario con dosis**: "Change" lo **cierra hoy** y abre una copia con el cambio para firmar. En riskcare no se podía y había que crear otro a mano. Pros: no se pierde nada y queda enlazado. Contras: dos filas (una archivada con el motivo "Replaced by a new form").
+13. **Medicinas guardadas del niño (`lib/child-medicines` de riskcare) desaparecen como pieza aparte**: el EpiPen guardado es un formulario "only if needed" con su recogida; su caducidad avisa en To do. Una sola lista en vez de dos.
+14. **Botón Medication del niño** (`lib/children/buttons.ts`): `href` = `/care/medication?child=<id>` (la lista filtrada, con los botones del niño encima); `count` = formularios activos; `alert` = las "only if needed" en "What you need to know" (dónde está y cuándo caduca); qué preguntas salen ahí lo marca el diseño con la marca **Quick guide** que propone Care – Medical Conditions (punto 4), sin regla propia. `forCare` ya está en true: la assistant y la relief lo ven.
+15. **Coordinadora**: la misma lista con la columna Educator; lee e imprime, no da dosis. **Padre**: la misma lista con los formularios de sus hijos; crea, firma, apunta la última toma en casa y ve todas las dosis. El menú es el mismo `Care > Medication` (`/care/medication`) para todos; lo que cambia es lo que ve cada uno.
+16. **Archived**: cuando termina el periodo, o al ser sustituido o parado. **Nunca se borra un formulario con dosis**: la ley pide guardarlo 3 años después del último día del niño (reg. 183).
+
+### Contraste con la normativa (10/12/2026)
+Leído en el texto consolidado de Western Australia de las Education and Care Services National Regulations (legislation.wa.gov.au). La web de NSW y la de ACECQA no se dejaron leer. **Limitación**: el texto de WA marca diferencias con el nacional en las reg. 92 y 94, y la copia leída tiene enmiendas hasta 2014; falta comprobarlo con el texto nacional vigente.
+- **Reg. 92** (registro): nombre del niño; autorización firmada por un padre o persona autorizada del registro de inscripción; medicina y condición que trata; hora y fecha de la última toma; hora y fecha, o circunstancias, de la siguiente; dosis; forma de darla; y por cada dosis: fecha y hora, dosis, forma, nombre y firma de quien la dio (y del que comprueba, si hace falta). → Puntos 4, 6, 10 y 11.
+- **Reg. 93**: no se da sin autorización. **En una emergencia vale la autorización verbal** de un padre o persona autorizada o, si no se localiza a nadie, de un médico o del servicio de emergencias; después, **aviso por escrito al padre** lo antes posible. → **No existía en riskcare**: ventana `#verbal` (Opción).
+- **Reg. 94**: en anafilaxia o asma se puede dar **sin autorización**; después hay que avisar a un padre y a emergencias. → **No existía en riskcare**: botón "Emergency dose" en el niño (`#emergency`), que abre también el Incident (Opción).
+- **Reg. 95**: envase original, etiqueta original (con el nombre del niño si es con receta), antes de caducar; seguir las instrucciones del envase o del médico. **El segundo que comprueba no se exige en family day care**: quitar el testigo es correcto. → Preguntas con candado de la recogida y casilla "I checked before giving it".
+- **Reg. 96**: un niño mayor de preescolar puede tomársela solo si consta en el registro y en la política. → Pendiente (pregunta 5).
+- **Reg. 178 y 183**: en FDC la educadora lleva el registro, lo da al padre si lo pide y se guarda 3 años desde el último día del niño (hasta los 25 años del niño si se refiere a una enfermedad o lesión: **sin confirmar** si aplica a la medicación).
+
+### Pendiente
+- **El motor aún no tiene "cuándo se pregunta" en las secciones** ni el tipo de pregunta "fecha y hora" (hoy hay fecha; la hora iría aparte). Se añade al construir, si Irene aprueba.
+- **La pregunta del plan médico** ("Medical condition plan", que enlaza con el plan del niño) usaría la pregunta enlazada del motor (`SystemField.linked`, como Car seat → Used in). Depende de cómo lo dibuje Care – Medical Conditions.
+- Comprobar con el texto nacional vigente lo leído en el texto de WA (reg. 92, 94 y 183).
+- La "Emergency dose" toca Incident y Emergency, que no están construidos.
+- Nada programado; ningún SQL.
+
+### Preguntas para Irene
+1. ¿Te vale **una lista sin cajas arriba**, con lo del día en To do y To do abriendo la lista filtrada? (La otra opción es volver a "Today's doses" arriba, como en el boceto de riskcare del 03/12.)
+2. ¿Que **solo firme quien tiene "Can authorise medication"** en la ficha del niño?
+3. ¿Quieres **"The parent signs here now"** (firma del padre en el aparato de la educadora) además de firmar desde su móvil?
+4. ¿Añadimos lo de la ley que faltaba en riskcare: **autorización verbal en emergencia** (reg. 93) y **dosis de emergencia sin formulario** en anafilaxia o asma (reg. 94)?
+5. ¿Hay en tus servicios **niños de edad escolar que se toman la medicación solos** (reg. 96)? Si no, lo dejamos fuera.
+6. Aviso al padre de cada dosis: ¿un **email por dosis** (propuesta) o **un resumen al final del día**?
+7. ¿Te vale que **"Change" en un formulario con dosis lo cierre hoy y abra una copia** para firmar?
+8. ¿Desaparecen las **medicinas guardadas del niño** como pieza aparte y pasan a ser formularios "only if needed"?

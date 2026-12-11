@@ -39,6 +39,7 @@ async function ProceduresPage() {
       roles: p.roles,
       version: p.published?.version ?? null,
       state: stateOf(p, today),
+      archived: Boolean(p.row?.archived),
       toEdit: manages && !p.row?.archived && (!p.published || p.changes !== null),
     }),
   );

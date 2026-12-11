@@ -1,4 +1,5 @@
 import type { FieldDef, FieldType, FormContent } from "@/lib/forms/types";
+import { CHECK_EVERY, ROUTINE_COLOUR_KEYS, ROUTINE_ICONS, ROUTINE_LOCKED, ROUTINE_WAYS } from "@/lib/daily-routine/look";
 
 // The kinds of record that have a form. A master joins the engine by adding a line here (and its table, SQL).
 // Children and Parents come last (Irene, 04/12/2026: "dejando padres y niños para el final").
@@ -35,8 +36,42 @@ export type FormKind = {
   sectionsByRole?: boolean;
   /** The types of question the designer offers, when not all (Family feedback: it is answered on a public page with no login). */
   fieldTypes?: readonly FieldType[];
+  /**
+   * The design has exactly these sections, each with a meaning for its screen (Weekly Menu: "This week" and "Each day";
+   * docs/base-weekly-menu.md, NQSphere 10/12/2026). A service renames them and changes their questions; it can't remove,
+   * move or add sections.
+   */
+  fixedSections?: readonly FixedSection[];
+  /**
+   * Each section is a button of a board, with an icon, a colour and a way of adding (Daily Routine;
+   * docs/base-daily-routine.md, NQSphere 10/12/2026). Answers can have an icon. `locked`: sections the app needs.
+   */
+  board?: BoardRules;
   system: SystemField[];
   seed: FormContent;
+};
+
+/** FormKind.board. */
+export type BoardRules = {
+  icons: readonly string[];
+  colours: readonly string[];
+  ways: readonly { key: string; label: string; help: string; lockedOnly?: boolean }[];
+  locked: readonly { key: string; title: string; how: string; help: string }[];
+  /** The way that has a number of minutes (the sleep checks), its base and its limits. */
+  every: { way: string; base: number; min: number; max: number };
+};
+
+/** A section with a fixed meaning (FormKind.fixedSections). */
+export type FixedSection = {
+  key: string;
+  /** Its title when a design lost it. */
+  title: string;
+  /** What it means, under its title in the designer. */
+  help: string;
+  /** The types its questions can have. */
+  fieldTypes: readonly FieldType[];
+  /** Its questions are plain boxes: no "Show only if" and no "Show in the list". */
+  plain?: boolean;
 };
 
 // Used by the designs below.
@@ -1432,6 +1467,208 @@ const GROWTH_FAMILY: FormKind = {
   },
 };
 
+/**
+ * Weekly Menu (Care; docs/base-weekly-menu.md, NQSphere 10/12/2026; Irene: "codifica"). Not a sheet: the menu has its
+ * own screen (lib/weekly-menu). Two fixed sections:
+ *   - "This week" (WEEK_SECTION): questions answered once a week, above the days.
+ *   - "Each day" (DAY_SECTION): every question is a meal, one row of the menu, answered on each day. Required = it must
+ *     be written on every day of care before publishing.
+ * The base: the six meals of riskcare, none required, and no questions for the week.
+ */
+export const WEEK_SECTION = "this_week";
+export const DAY_SECTION = "each_day";
+
+const WEEKLY_MENU: FormKind = {
+  key: "weekly_menu",
+  label: "Weekly Menu",
+  describes: "The meals of the weekly menu of each educator, and what she answers once a week",
+  sheetTitle: "Weekly Menu",
+  fixedSections: [
+    {
+      key: WEEK_SECTION,
+      title: "This week",
+      help: "Answered once a week, above the days.",
+      fieldTypes: ["short_text", "long_text", "number", "date", "yes_no", "choice", "choices", "info"],
+    },
+    {
+      key: DAY_SECTION,
+      title: "Each day",
+      help: "Each question is a meal: one row of the menu, written for each day. Daily Routine uses them as its meals.",
+      fieldTypes: ["short_text", "long_text"],
+      plain: true,
+    },
+  ],
+  system: [],
+  seed: {
+    v: 1,
+    sections: [
+      { key: WEEK_SECTION, title: "This week", fields: [] },
+      {
+        key: DAY_SECTION,
+        title: "Each day",
+        fields: [
+          { key: "breakfast", label: "Breakfast", type: "short_text" },
+          { key: "morning_tea", label: "Morning Tea", type: "short_text" },
+          { key: "lunch", label: "Lunch", type: "short_text" },
+          { key: "afternoon_tea", label: "Afternoon Tea", type: "short_text" },
+          { key: "late_afternoon_tea", label: "Late Afternoon Tea", type: "short_text" },
+          { key: "dinner", label: "Dinner", type: "short_text" },
+        ],
+      },
+    ],
+  },
+};
+
+/**
+ * Daily Routine (Care; docs/base-daily-routine.md, "NQSphere (10/12/2026)"; Irene: "doy por bueno todo. haz la app").
+ * Not a sheet: the board has its own screen (components/daily-routine). Each section is a button of the board; its
+ * questions are what is asked for each entry (the time is never a question: the clock button writes it). Meals, Sleep
+ * and Sleep check are locked (ROUTINE_LOCKED). The base: the sections of riskcare (Irene, 09/11/2026), Day details and
+ * the sleep checks (Irene, 04/12/2026: "las comprobaciones de sueño estarán en el daily routine").
+ */
+export const DAILY_ROUTINE_KIND = "daily_routine";
+const opt = (key: string, label: string, icon?: string) => ({ key, label, ...(icon ? { icon } : {}) });
+const comment = (key: string): FieldDef => ({ key, label: "Comment", type: "short_text" });
+
+const DAILY_ROUTINE: FormKind = {
+  key: DAILY_ROUTINE_KIND,
+  label: "Daily Routine",
+  describes: "What each child did during the day: each section is a button of the educator's board and a tag in the parents' timeline",
+  sheetTitle: "Daily Routine",
+  fieldTypes: ["short_text", "long_text", "number", "yes_no", "choice", "choices"],
+  board: {
+    icons: ROUTINE_ICONS,
+    colours: ROUTINE_COLOUR_KEYS,
+    ways: ROUTINE_WAYS,
+    locked: ROUTINE_LOCKED,
+    every: { way: "sleep", base: CHECK_EVERY.base, min: CHECK_EVERY.min, max: CHECK_EVERY.max },
+  },
+  system: [],
+  seed: {
+    v: 1,
+    sections: [
+      {
+        key: "meals",
+        title: "Meals & Food",
+        look: { icon: "utensils", colour: "amber", how: "child", short: "Meals" },
+        fields: [
+          {
+            key: "amount",
+            label: "How much",
+            type: "choice",
+            required: true,
+            // Irene, 09/11/2026: nothing, a little, normal, a lot.
+            options: [opt("none", "None", "pie-0"), opt("little", "Little", "pie-25"), opt("normal", "Normal", "pie-60"), opt("lots", "Lots", "pie-100")],
+          },
+          comment("meal_comment"),
+        ],
+      },
+      {
+        key: "nappy",
+        title: "Nappy Changes",
+        look: { icon: "droplet", colour: "sage", how: "tick", short: "Nappy" },
+        fields: [
+          {
+            key: "nappy",
+            label: "What was it?",
+            type: "choice",
+            required: true,
+            // Dry first, no nappy cream, Diarrhoea added (Irene, 09/11/2026).
+            options: [
+              opt("dry", "Dry", "droplet-off"),
+              opt("wet", "Wet", "droplet"),
+              opt("soiled", "Soiled", "triangle"),
+              opt("diarrhoea", "Diarrhoea", "droplets"),
+              opt("toilet", "Toilet", "toilet"),
+            ],
+          },
+          comment("nappy_comment"),
+        ],
+      },
+      {
+        key: "drinks",
+        title: "Drinks & Hydration",
+        look: { icon: "cup", colour: "eucalyptus", how: "tick", short: "Drinks" },
+        fields: [
+          {
+            key: "drink",
+            label: "What did they drink?",
+            type: "choice",
+            required: true,
+            options: [opt("water", "Water", "glass"), opt("milk", "Milk", "milk"), opt("bottle", "Bottle", "bottle"), opt("other", "Other", "cup")],
+          },
+          { key: "drink_ml", label: "Amount (ml)", type: "number" },
+          comment("drink_comment"),
+        ],
+      },
+      {
+        key: "sleep",
+        title: "Sleep & Rest",
+        look: { icon: "moon", colour: "violet", how: "sleep", short: "Sleep", every: CHECK_EVERY.base },
+        fields: [comment("sleep_comment")],
+      },
+      {
+        key: "sleep_check",
+        title: "Sleep check",
+        look: { icon: "moon", colour: "violet", how: "check", short: "Check" },
+        fields: [
+          { key: "position", label: "Position", type: "choice", required: true, options: [opt("back", "Back"), opt("side", "Side"), opt("tummy", "Tummy")] },
+          { key: "breathing", label: "Breathing", type: "choice", required: true, options: [opt("normal", "Normal"), opt("concern", "Concern")] },
+          { key: "skin", label: "Skin colour normal", type: "yes_no", required: true },
+        ],
+      },
+      {
+        key: "care",
+        title: "Personal Care",
+        look: { icon: "hand", colour: "rose", how: "tick", short: "Care" },
+        fields: [
+          {
+            key: "care",
+            label: "What did you do?",
+            type: "choices",
+            required: true,
+            options: [opt("hands", "Hands", "hand"), opt("face", "Face", "smile"), opt("clothes", "Clothes change", "shirt"), opt("hygiene", "Hygiene", "bath")],
+          },
+          comment("care_comment"),
+        ],
+      },
+      {
+        key: "health",
+        title: "Health & Wellbeing",
+        look: { icon: "thermometer", colour: "terracotta", how: "tick", short: "Health" },
+        fields: [
+          {
+            key: "wellbeing",
+            label: "How are they?",
+            type: "choice",
+            required: true,
+            options: [opt("well", "Well", "smile"), opt("unsettled", "Unsettled", "meh"), opt("unwell", "Unwell", "frown")],
+          },
+          { key: "temperature", label: "Temperature (°C)", type: "number" },
+          { key: "noticed", label: "What did you notice?", type: "long_text", showIf: { field: "wellbeing", equals: "unwell" } },
+          comment("health_comment"),
+        ],
+      },
+      {
+        key: "notes",
+        title: "Daily Notes",
+        look: { icon: "notes", colour: "sand", how: "tick", short: "Notes" },
+        // The note is required (riskcare, 09/11/2026).
+        fields: [{ key: "note", label: "Note for the parents", type: "long_text", required: true }],
+      },
+      {
+        key: "day",
+        title: "Day details",
+        look: { icon: "door", colour: "stone", how: "day", short: "Day details" },
+        fields: [
+          { key: "dropped_off_by", label: "Dropped off by", type: "short_text" },
+          { key: "collected_by", label: "Collected by", type: "short_text" },
+        ],
+      },
+    ],
+  },
+};
+
 export const FORM_KINDS: readonly FormKind[] = [
   TEAM_MEMBER,
   HOME,
@@ -1445,6 +1682,8 @@ export const FORM_KINDS: readonly FormKind[] = [
   GROWTH_SELF,
   GROWTH_CLOSING,
   GROWTH_FAMILY,
+  WEEKLY_MENU,
+  DAILY_ROUTINE,
 ];
 
 export function formKind(key: string): FormKind | undefined {

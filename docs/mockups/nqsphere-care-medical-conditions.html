@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NQSphere – Care · Medical Conditions (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--okfill:#639922;--warn:#854F0B;--warnbg:#FAEEDA;--warnfill:#EF9F27;
+--bad:#A32D2D;--badbg:#FCEBEB;--badline:#F7C1C1;--badfill:#E24B4A;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px;overflow:auto}
+.brand{padding:0 8px 4px;font-size:16px;font-weight:500}
+.who{padding:0 8px 14px;font-size:12px;color:var(--t3)}
+.sec{font-size:12px;color:var(--t3);margin:16px 10px 5px}
+.nv{display:flex;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);align-items:center;white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.ball{margin-left:auto;background:var(--warnbg);color:var(--warn);border-radius:9px;font-size:11px;padding:1px 7px}
+.ball.red{background:var(--badbg);color:var(--bad)}
+.main{padding:28px 32px 140px;min-width:0;max-width:1180px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:24px;font-weight:500;margin:0}
+h3{font-size:15px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:6px 0 0;max-width:680px;line-height:1.5}
+.back{color:var(--acc);font-size:13px;text-decoration:none;display:inline-block;margin-bottom:8px;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.pad{padding:16px 20px}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;display:inline-flex;gap:6px;align-items:center;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);border-color:var(--t1);color:#fff}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn.on{background:var(--accbg);border-color:var(--acc);color:var(--acc)}
+.btn:disabled{opacity:.4;cursor:default}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;white-space:nowrap;display:inline-flex;gap:5px;align-items:center}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}.p-bad{background:var(--badbg);color:var(--bad)}
+.muted{color:var(--t3);font-size:13px}
+.note{font-size:12.5px;color:var(--t3);line-height:1.5}
+.lb{font-size:13px;color:var(--t2);margin:24px 0 10px;display:flex;justify-content:space-between;align-items:center}
+.av{width:36px;height:36px;border-radius:50%;background:#EDECE7;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.need{display:flex;align-items:center;gap:14px;padding:13px 18px;border-top:1px solid var(--line)}
+.need:first-child{border-top:0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.kid{padding:16px 18px;display:flex;flex-direction:column;gap:9px}
+.kv{font-size:13px;color:var(--t2);margin:0;line-height:1.45}
+.kv b{font-weight:500;color:var(--t1)}
+.tog{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px}
+.tog span{padding:6px 12px;cursor:pointer;color:var(--t2)}
+.tog span.on{background:var(--t1);color:#fff}
+.lvl{display:inline-flex;align-items:center;gap:6px;font-size:12px;white-space:nowrap}
+.lvl i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.lvl.pick{cursor:pointer;border:1px dashed transparent;border-radius:8px;padding:2px 6px;margin:-2px -6px}
+.lvl.pick:hover{border-color:var(--line2)}
+/* list (the common DataList look) */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:9px 12px;border-bottom:1px solid var(--line2);background:#FAFAF8;white-space:nowrap}
+th i{font-size:13px;color:var(--t3);margin-left:4px}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.cl{cursor:pointer}tr.cl:hover td{background:#FAFAF8}
+.tablecard{padding:0;overflow:auto}
+.search{font:inherit;border:1px solid var(--line2);border-radius:10px;padding:9px 14px;width:380px;max-width:100%;background:#fff}
+.banner{background:var(--warnbg);color:var(--warn);border-radius:12px;padding:12px 16px;margin-bottom:14px;display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;font-size:13px}
+.banner.red{background:var(--badbg);color:var(--bad)}
+.banner.blue{background:var(--accbg);color:var(--acc)}
+.banner.yel{background:var(--hl);color:var(--t1)}
+/* the plan: steps on top and the paper */
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:4px 0 18px;max-width:1000px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px;color:var(--t2);display:flex;flex-direction:column;gap:3px;cursor:pointer}
+.st b{font-weight:500;color:var(--t1);display:flex;align-items:center;gap:7px}
+.st small{font-size:12px;color:var(--t3)}
+.st .dot{width:20px;height:20px;border-radius:50%;background:#EDECE7;color:var(--t2);font-size:11px;display:flex;align-items:center;justify-content:center;flex:none}
+.st.done .dot{background:var(--okfill);color:#fff}
+.st.now{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.st.now .dot{background:var(--acc);color:#fff}
+.st.wait{border-color:var(--warnfill)}.st.wait .dot{background:var(--warnfill);color:#fff}
+.paper{background:#fff;border:1px solid var(--line);border-radius:6px;padding:36px 44px;max-width:1000px}
+.ph{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
+.band{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:28px 0 10px}
+.band .no{width:24px;height:24px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.band .r{margin-left:auto;font-weight:400;font-size:12px;color:var(--t2);display:flex;gap:8px;align-items:center}
+.band.locked{background:#F4F3EF}.band.locked .no{background:#A9A79F}
+.paper table{margin-bottom:8px}
+.paper th{background:#FAFAF8}
+.paper td{vertical-align:top;padding:8px 10px}
+td.q{color:var(--t2);width:34%}
+td.trash{width:30px;color:var(--t3);text-align:center;cursor:pointer}
+tr.empty td{color:var(--t3);font-style:italic}
+tr.new td{background:var(--hl)}
+td.ed{outline:none;cursor:text}
+td.ed:hover{box-shadow:inset 0 0 0 1px var(--line2)}
+td.ed:focus{box-shadow:inset 0 0 0 2px var(--acc);background:#fff}
+tr.chg td.sug{background:var(--accbg)}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px;width:100%;background:#fff}
+textarea.in{resize:vertical;line-height:1.5}
+.cell{font:inherit;font-size:13px;border:0;width:100%;background:transparent;padding:0;outline:none}
+.quick{border:1px solid var(--badline);background:#FFF8F8;border-radius:8px;padding:14px 16px;margin:18px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:8px 24px;font-size:13px}
+.quick .t{grid-column:1/3;font-weight:500;color:var(--bad)}
+.sig{border:1px dashed var(--line2);border-radius:8px;height:104px;display:flex;align-items:center;justify-content:center;color:var(--t3);margin:10px 0}
+.tick{width:16px;height:16px;border:1.5px solid var(--line2);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff;flex:none;vertical-align:middle}
+.tick.on{background:var(--t1);border-color:var(--t1)}
+.radio{width:15px;height:15px;border:1.5px solid var(--line2);border-radius:50%;display:inline-block;vertical-align:middle}
+.radio.on{border:5px solid var(--t1)}
+.bar{position:sticky;bottom:64px;background:var(--t1);color:#fff;border-radius:12px;padding:12px 16px;display:flex;align-items:center;gap:14px;margin-top:16px;max-width:1000px;z-index:5}
+.bar .btn{background:#fff}
+.chip{background:#F1F0EC;border-radius:14px;padding:3px 10px;font-size:12px;color:var(--t2);white-space:nowrap;display:inline-flex;gap:5px;align-items:center}
+.chip.y{background:var(--accbg);color:var(--acc)}
+del{background:var(--badbg);color:var(--bad);border-radius:4px;padding:1px 3px}
+ins{background:var(--okbg);color:var(--ok);text-decoration:none;border-radius:4px;padding:1px 3px}
+.sugbox{border:1px solid var(--acc);border-radius:10px;padding:10px 12px;margin-top:6px;background:#F7FBFF;font-size:13px}
+/* designer (the one of the forms engine) */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:0 0 16px}
+.tabs a{padding:9px 14px;color:var(--t2);text-decoration:none;font-size:13px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs a.on{color:var(--t1);border-color:var(--t1);font-weight:500}
+.des{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:20px;align-items:start}
+.secthd{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:16px 0 6px}
+.secthd:first-child{margin-top:0}
+.secthd .no{width:24px;height:24px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.secthd .r{margin-left:auto;font-weight:400;font-size:12px;color:var(--t2);display:flex;gap:8px;align-items:center}
+.fld,.fhead{display:grid;grid-template-columns:22px minmax(0,1fr) 120px 66px 52px 74px 22px;gap:8px;align-items:center;padding:8px 10px;font-size:13px}
+.fhead{font-size:11.5px;color:var(--t3);padding-top:0}
+.fld{border:1px solid transparent;border-radius:8px;cursor:pointer}
+.fld:hover{background:#FAFAF8}
+.fld.sel{border-color:var(--acc);background:var(--accbg)}
+.fld .lbl{display:flex;align-items:center;gap:6px;min-width:0}
+.fld .lbl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fld .cond{font-size:11.5px;color:var(--acc);display:block;margin-top:2px}
+.tg{width:30px;height:17px;border-radius:9px;background:#D6D4CC;position:relative;display:inline-block;flex:none}
+.tg:after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.tg.on{background:var(--ok)}.tg.on:after{left:15px}
+.lock{color:var(--t3);font-size:15px}
+.panel{padding:16px 18px;position:sticky;top:20px}
+.panel .row{margin-top:12px}
+.panel label{display:block;font-size:12px;color:var(--t2);margin-bottom:5px}
+.colrow{display:grid;grid-template-columns:18px minmax(0,1fr) 110px 18px;gap:8px;align-items:center;font-size:13px;padding:5px 0;border-bottom:1px solid var(--line)}
+.sets{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}
+.sets span{font-size:12px;padding:4px 9px;border-radius:8px;border:1px solid var(--line2);cursor:pointer}
+.sets span.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.help{background:#FAFAF8;border-radius:8px;padding:10px 12px;font-size:12.5px;color:var(--t2);display:flex;gap:8px;line-height:1.5}
+.help i{font-size:16px;color:var(--t3)}
+.turns{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.turns .ar{color:var(--t3)}
+.flow td{vertical-align:middle}
+/* windows */
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:flex;align-items:flex-start;justify-content:center;padding:50px 20px;z-index:20}
+.win{background:#fff;border-radius:16px;width:560px;max-width:100%;padding:20px 22px}
+.lab{font-size:12px;color:var(--t3);margin:12px 0 5px;display:block}
+.mx{display:grid;grid-template-columns:110px repeat(5,1fr);gap:3px;font-size:11.5px;margin-top:10px}
+.mx div{padding:7px 4px;text-align:center;border-radius:5px}
+.mx .h{color:var(--t2);background:#FAFAF8}
+.mx .c{cursor:pointer;color:#fff;font-weight:500}
+.mx .c.sel{outline:3px solid var(--t1)}
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;display:flex;gap:3px;flex-wrap:wrap;align-items:center;max-width:calc(100% - 290px);box-shadow:0 6px 24px rgba(0,0,0,.08);z-index:9}
+.views b{font-weight:500;color:var(--t3);margin:0 4px}
+.views a{color:var(--t2);text-decoration:none;padding:3px 7px;border-radius:6px}
+.views a.on{background:var(--accbg);color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="views" id="views"></div>
+<div id="ov"></div>
+
+<script>
+// Proposal of 10/12/2026 (docs/base-medical-condition.md, "NQSphere (10/12/2026)"; the common part in docs/base-care.md).
+// ONE plan screen for the four plans of the child (Medical Conditions, Support Plans, Parent Requirements, Court Order):
+// the content comes from the forms engine (one design per plan type and service), the risk table is the new
+// "Table" question of the engine, signatures are the common piece, To do / Calendar / Approvals give the reminders.
+// Example data only. "Today" is Thursday 03/12/2026.
+
+const LV={'Very low':'#8eb86a',Low:'#67a844',Moderate:'#ffc220',High:'#f5822a',Critical:'#e8404e'};
+const lv=(l,pick)=>l?`<span class="lvl ${pick?'pick':''}" ${pick?'onclick="matrix()"':''}><i style="background:${LV[l]}"></i>${l}</span>`:`<span class="lvl ${pick?'pick':''}" ${pick?'onclick="matrix()"':''} style="color:var(--t3)"><i style="border:1.5px dashed var(--line2)"></i>Set</span>`;
+const th=a=>'<tr>'+a.map(h=>`<th>${h}${h?'<i class="ti ti-selector"></i><i class="ti ti-filter"></i>':''}</th>`).join('')+'</tr>';
+const pill=(c,t)=>`<span class="pl p-${c}">${t}</span>`;
+
+// The plans of Koolanga (Sarah Jones is the educator, Helen Clark the coordinator).
+const PLANS=[
+ {id:'leo',child:'Leo Brown',ini:'LB',cond:'Anaphylaxis',type:'Allergy',lvl:'High',edu:'Sarah Jones',state:'Waiting for signatures',sc:'warn',withp:'Sarah Jones (educator)',next:'01/12/2027',rev:3,
+  t:'Peanuts, tree nuts',d:'EpiPen Jr, call 000',here:1,es:'Waiting for your signature',esc:'warn'},
+ {id:'mia',child:'Mia Chen',ini:'MC',cond:'Type 1 diabetes',type:'Diabetes',lvl:'High',edu:'Sarah Jones',state:'Draft',sc:'mute',withp:'Grace Chen (mother)',next:'—',rev:1,
+  t:'Low blood sugar',d:'Check levels before lunch',here:1,es:'Plan being prepared by the coordinator',esc:'muted'},
+ {id:'noah',child:'Noah Reid',ini:'NR',cond:'Asthma',type:'Asthma',lvl:'Moderate',edu:'Sarah Jones',state:'Renewal due',sc:'warn',withp:'Helen Clark (coordinator)',next:'15/12/2026',rev:2,
+  t:'Exercise, cold air',d:'Ventolin with spacer, 4 puffs',here:1,es:'Renewal due 15/12/2026',esc:'warn'},
+ {id:'jack',child:'Jack Taylor',ini:'JT',cond:'Epilepsy',type:'Epilepsy',lvl:'High',edu:'Sarah Jones',state:'Signed',sc:'ok',withp:'—',next:'20/02/2027',rev:1,
+  t:'Fever, tiredness',d:'Time the seizure; 000 after 5 min',here:0,es:'Signed · next check Feb 2027',esc:'ok'},
+ {id:'ava',child:'Ava Smith',ini:'AS',cond:'Coeliac disease',type:'General',lvl:'Low',edu:'Laura King',state:'Signed',sc:'ok',withp:'—',next:'09/09/2027',rev:1,
+  t:'Gluten',d:'Gluten-free food only',here:0,es:'Signed · next check Sep 2027',esc:'ok'}];
+
+// ---------------------------------------------------------------- the sheet
+// mode: read (educator signs, can suggest), draft (coordinator prepares), parent-fill, parent-sign, review (a suggestion)
+function sheet(p,mode){
+  const ed=mode==='draft', sugg=mode==='read', newRows=mode==='read'||mode==='review'||mode==='parent-sign';
+  const isMia=p.id==='mia';
+  const trash=ed?'<td class="trash"><i class="ti ti-trash"></i></td>':'';
+  const trashH=ed?'<th></th>':'';
+  // A cell grows with its text (no scroll; decided 22/11/2026).
+  const cell=(v)=>ed?`<td class="ed" contenteditable>${v}</td>`:`<td>${v}</td>`;
+  const emptyRow=n=>ed?`<tr class="empty">${'<td>Write here to add a line</td>'+'<td></td>'.repeat(n-1)}<td></td></tr>`:'';
+  const head=`<div class="ph"><div><div style="font-size:20px;font-weight:500">Medical Condition Plan</div><div class="muted" style="margin-top:4px">Koolanga Family Day Care · revision ${p.rev}</div></div>
+    <div style="text-align:right;font-size:13px;color:var(--t2);line-height:1.6">${p.child} · born ${isMia?'22/07/2021':'14/03/2022'}<br>Educator: ${p.edu}<br>Next check: ${isMia?'03/12/2027 (12 months after it starts)':p.next}</div></div>`;
+  const quick=isMia?`<div class="quick"><div class="t"><i class="ti ti-urgent"></i> In an emergency</div>
+     <div><span class="muted">Triggers</span><br>Low blood sugar (hypo): skipped meal, more activity</div><div><span class="muted">Signs</span><br>Pale, shaky, sweaty, grumpy, drowsy</div>
+     <div><span class="muted">What to do</span><br>Give 6 jelly beans, check again in 15 min; call 000 if she is drowsy</div><div><span class="muted">Medication</span><br>Hypo kit in the kitchen drawer · insulin by the pump</div></div>`
+   :`<div class="quick"><div class="t"><i class="ti ti-urgent"></i> In an emergency</div>
+     <div><span class="muted">Triggers</span><br>Peanuts, tree nuts</div><div><span class="muted">Signs</span><br>Swelling of lips or face, hives, difficulty breathing</div>
+     <div><span class="muted">What to do</span><br>Give EpiPen Jr 0.15 mg in the outer thigh, call 000, then call the parent</div><div><span class="muted">Medication</span><br>EpiPen Jr, in the red bag of the first aid cupboard. It goes on every outing.</div></div>`;
+  const who=(t)=>`<span class="r">${t}</span>`;
+  // 1 General information: filled from the system (the parents of the child), then it is the plan's.
+  const parentsRows=isMia?[['Grace Chen','Mother','0411 222 333',1],['David Chen','Father','0422 444 555',0]]:[['Anna Brown','Mother','0412 345 678',1],['Tom Brown','Father','0498 765 432',0]];
+  let s1=`<div class="band" id="s1"><span class="no">1</span>General information${who(ed?'<span class="chip"><i class="ti ti-user"></i>Helen Clark</span><span class="pl p-ok"><i class="ti ti-check"></i>Done</span>':'')}</div>
+   <table><tr><th>Parents and guardians</th><th>Relationship</th><th>Phone</th><th style="width:110px">Gets the plan</th>${trashH}</tr>
+   ${parentsRows.map(r=>`<tr>${cell(r[0])}${cell(r[1])}${cell(r[2])}<td><span class="radio ${r[3]?'on':''}"></span></td>${trash}</tr>`).join('')}${emptyRow(4)}</table>
+   <table><tr><th>Emergency contacts</th><th>Relationship</th><th>Phone</th>${trashH}</tr>
+   <tr>${cell(isMia?'Lin Chen':'Rose Brown')}${cell('Grandmother')}${cell(isMia?'0433 666 777':'0455 888 999')}${trash}</tr>${emptyRow(3)}</table>
+   <table><tr><td class="q">Doctor</td><td>${isMia?'Dr Patel, Children\'s Diabetes Clinic · 08 9340 1000':'Dr Lee, Bondi Medical · 02 9300 1234'}</td></tr></table>`;
+  // 2 About the condition: in Mia's draft, it is with the parent.
+  const s2edit=mode==='parent-fill';
+  const ans=(q,a,sys)=>`<tr><td class="q">${q}${sys?' <i class="ti ti-lock" style="color:var(--t3);font-size:13px" title="The app needs it"></i>':''}</td>${s2edit&&sys!==1?(sys==='date'?`<td><input class="in" type="date" style="width:180px"></td>`:`<td><textarea class="in" rows="2">${a}</textarea></td>`):`<td>${a||'<span class="muted">Not answered yet</span>'}</td>`}</tr>`;
+  let s2;
+  if(isMia){
+    const st=mode==='draft'?'<span class="chip"><i class="ti ti-user"></i>Grace Chen (mother)</span><span class="chip">then Helen checks</span><span class="pl p-warn">With Grace since 01/12</span>':'';
+    s2=`<div class="band ${mode==='draft'?'locked':''}" id="s2"><span class="no">2</span>About the condition${who(st)}</div>
+    ${mode==='draft'?'<div class="banner blue" style="margin:0 0 10px"><span><i class="ti ti-send"></i> Grace Chen is filling in this part. You see it as she saves it.</span><span class="acts"><button class="btn sm">Remind her</button><button class="btn sm">Take it back</button></span></div>':''}
+    ${s2edit?'<div class="banner yel" style="margin:0 0 10px"><span><i class="ti ti-pencil"></i> <b style="font-weight:500">Your part.</b> Answer what you know. Helen, the coordinator, checks it after you.</span></div>':''}
+    <table>${ans('Type of condition','Diabetes',1)}${ans('Name of the condition','Type 1 diabetes',1)}
+    ${ans('How does she show a hypo (low blood sugar)?',mode==='parent-fill'?'Pale and shaky, she gets grumpy and sometimes says her tummy hurts':'Pale and shaky, she gets grumpy and sometimes says her tummy hurts')}
+    ${ans('Her blood sugar targets','4 to 8 mmol/L')}
+    ${ans('Insulin and how it is given','Pump (Omnipod). The pump gives it; the educator does not.')}
+    <tr><td class="q">Doctor's action plan <i class="ti ti-lock" style="color:var(--t3);font-size:13px"></i></td><td>${s2edit?'<button class="btn sm"><i class="ti ti-upload"></i>Upload it</button> <span class="muted">or</span> <button class="btn sm">Not applicable…</button>':'<span class="muted">Not uploaded yet</span>'}</td></tr>
+    ${ans('Renew the doctor\'s plan on','','date')}</table>
+    ${s2edit?'<div class="acts" style="justify-content:flex-end"><button class="btn">Save</button><button class="btn pri">I have finished my part</button></div>':''}`;
+  } else {
+    s2=`<div class="band" id="s2"><span class="no">2</span>About the condition</div>
+    <table><tr><td class="q">Type of condition</td><td>Allergy</td></tr><tr><td class="q">Name of the condition</td><td>Anaphylaxis (peanuts, tree nuts)</td></tr>
+    <tr><td class="q">Has he had a reaction before?</td><td>Yes, March 2025 (hives and swollen lips after a muesli bar)</td></tr>
+    <tr><td class="q">Doctor's action plan</td><td><a style="color:var(--acc)"><i class="ti ti-file-type-pdf"></i> ASCIA action plan 2026.pdf</a> · renew on 01/03/2027</td></tr></table>`;
+  }
+  // 3 Communication plan: a table with starting lines.
+  const comm=[['Educators and relief staff','Know the triggers, the signs and where the medication is before they work with '+(isMia?'Mia':'Leo')+'.'],
+              ['Nominated supervisor','Checks the plan with the educator every 12 months and after any incident.'],
+              ['Parents','Tell the educator at once about any change in the condition or the medication.']];
+  const s3=`<div class="band" id="s3"><span class="no">3</span>Communication plan${who(ed?'<span class="chip"><i class="ti ti-user"></i>Helen Clark</span><span class="pl p-ok"><i class="ti ti-check"></i>Done</span>':'')}</div>
+   <table><tr><th style="width:30%">Who</th><th>Will</th>${trashH}</tr>${comm.map(r=>`<tr>${cell(r[0])}${cell(r[1])}${trash}</tr>`).join('')}${emptyRow(2)}</table>`;
+  // 4 Risk minimisation plan: the "risk table" (rows from the starting rows of the type of condition).
+  const RISK=isMia?[
+    ['Hypo not noticed during play','Check her at 10:00, before lunch and after active play. Know the signs above.','Educator','High',0],
+    ['Hypo kit not at hand on an outing','The hypo kit goes in the outing bag. Check it before leaving.','Educator','High',0],
+    ['Meal delayed or not eaten','Lunch at 12:00 every day. If she does not eat, call the parent.','Educator','Moderate',0],
+    ['Pump alarm not understood','The parent shows every educator the alarms of the pump.','Parent','Moderate',0],
+    ['Relief educator does not know the plan','Read this plan with every relief educator before they start.','Service',null,0]]
+   :[['Food brought from home contains nuts','Check all food labels on arrival. No sharing of food.','Educator','High',0],
+    ['EpiPen not available on outings','The EpiPen goes in the outing bag. Check it before leaving.','Educator','High',0],
+    ['EpiPen out of date','Check the date every month in the Daily Checklist.','Educator','Moderate',0],
+    ['Craft materials with nut traces','Use only labelled nut-free play dough and craft materials.','Educator','Moderate',1],
+    ['Relief educator does not know the plan','Read this plan with every relief educator before they start.','Service','Moderate',1]];
+  const riskRow=(r,i)=>{
+    const cls=(newRows&&r[4])?'new':'';
+    if(mode==='review'&&i===1) return `<tr class="${cls}"><td>${r[0]}</td><td><del>${r[1]}</del><div class="sugbox"><b style="font-weight:500"><i class="ti ti-bulb"></i> Sarah suggests:</b> <ins>The EpiPen goes in the outing bag. I check it before leaving and again at the park.</ins><div class="muted" style="margin-top:4px">"At the park we are far from the car: I want to check it there too." · 02/12/2026</div>
+      <div class="acts" style="margin-top:8px"><button class="btn sm pri" onclick="decide('accepted')">Accept</button><button class="btn sm" onclick="decide('edit')">Change it and accept</button><button class="btn sm" onclick="decide('declined')">Decline</button></div></div></td><td>${r[2]}</td><td>${lv(r[3])}</td></tr>`;
+    if(ed) return `<tr>${cell(r[0])}${cell(r[1])}<td><select class="cell"><option>${r[2]}</option></select></td><td>${lv(r[3],1)}</td>${trash}</tr>`;
+    return `<tr class="${cls}"><td>${r[0]}</td><td class="${sugg?'ed sug':''}" ${sugg?'contenteditable':''} data-i="${i}">${r[1]}</td><td>${r[2]}</td><td>${lv(r[3])}</td></tr>`;
+  };
+  const s4=`<div class="band" id="s4"><span class="no">4</span>Risk minimisation plan${who(ed?'<span class="chip"><i class="ti ti-user"></i>Helen Clark</span><span class="pl p-acc">In progress</span>':'')}</div>
+   ${ed?'<p class="note" style="margin:0 0 8px">It started with the 22 rows of "Diabetes" (5 shown). Click a level to choose it in the matrix. The last line is always empty: write in it to add a risk.</p>':''}
+   <table id="min"><tr><th style="width:27%">Risk</th><th>Strategy</th><th style="width:13%">Who</th><th style="width:11%">Level</th>${trashH}</tr>${RISK.map(riskRow).join('')}${emptyRow(4)}</table>
+   ${ed?'<div class="acts" style="justify-content:flex-end;margin-top:8px"><button class="btn">Save</button><button class="btn pri">Mark as done</button></div>':''}`;
+  // 5 Signatures: the statement is a "Tick to agree" question of the design; the order comes from the design.
+  let sigRows, box='';
+  if(isMia) sigRows=[['Grace Chen (mother)','After the plan is sent',''],['Sarah Jones (educator)','After Grace',''],['Helen Clark (coordinator)','Last','']];
+  else if(mode==='parent-sign') sigRows=[['Anna Brown (mother)','<b style="font-weight:500;color:var(--warn)">Your turn</b>',''],['Sarah Jones (educator)','After you',''],['Helen Clark (coordinator)','Last','']];
+  else sigRows=[['Anna Brown (mother)','<span style="color:var(--ok)"><i class="ti ti-check"></i> Signed</span>','01/12/2026'],['Sarah Jones (educator)',mode==='read'?'<b style="font-weight:500;color:var(--warn)">Your turn</b>':'Her turn','' ],['Helen Clark (coordinator)',mode==='read'?'After you':'After Sarah','']];
+  if(mode==='read'||mode==='parent-sign') box=`<p style="margin:20px 0 4px;display:flex;gap:8px;align-items:center"><span class="tick"></span> I have read the whole plan above and I agree to it</p>
+     <div class="sig">Sign here with your finger, a pen or the mouse</div><div class="acts" style="justify-content:flex-end"><button class="btn">Clear</button><button class="btn pri">Sign the plan</button></div>`;
+  const s5=`<div class="band" id="s5"><span class="no">5</span>Signatures${who(ed?'<span class="chip">Grace → Sarah → Helen</span>':'')}</div>
+   <table><tr><th>Who</th><th>Status</th><th>Date</th></tr>${sigRows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table>${box}`;
+  return `<div class="paper">${head}${quick}${s1}${s2}${s3}${s4}${s5}</div>`;
+}
+
+const stepBoxes=p=>{
+  const B=p.id==='mia'?[['done','1','General information','Helen · done 01/12'],['wait','2','About the condition','With Grace (mother)'],['done','3','Communication plan','Helen · done 01/12'],['now','4','Risk minimisation','Helen · in progress'],['','5','Signatures','Grace → Sarah → Helen']]
+   :[['done','1','General information','Done'],['done','2','About the condition','Done'],['done','3','Communication plan','Done'],['done','4','Risk minimisation','2 rows added in rev. 3'],['wait','5','Signatures','1 of 3 · Sarah next']];
+  return `<div class="steps">${B.map(b=>`<a class="st ${b[0]}" href="#s${b[1]}" style="text-decoration:none"><b><span class="dot">${b[0]==='done'?'<i class="ti ti-check"></i>':b[1]}</span>${b[2]}</b><small>${b[3]}</small></a>`).join('')}</div>`;
+};
+
+// ---------------------------------------------------------------- educator
+const cards=today=>PLANS.filter(k=>k.edu==='Sarah Jones'&&(!today||k.here)).map(k=>{
+    const st=k.esc==='warn'?'color:var(--warn)':k.esc==='ok'?'color:var(--ok)':'color:var(--t3)';
+    return `<div class="card kid"><div style="display:flex;gap:12px;align-items:center"><div class="av">${k.ini}</div><div style="flex:1"><div style="font-weight:500">${k.child}</div><div class="lvl" style="color:var(--t2)"><i style="background:${LV[k.lvl]}"></i>${k.cond}</div></div></div>
+    <p class="kv"><b>Triggers</b> ${k.t}</p><p class="kv"><b>What to do</b> ${k.d}</p>
+    <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px"><span style="font-size:12px;${st}">${k.es}</span>${k.esc==='muted'?'<button class="btn sm" disabled>Open plan</button>':'<a class="btn sm" href="#read">Open plan</a>'}</div></div>`}).join('');
+function educator(){
+  return `<div class="top"><div><h1>Medical Conditions</h1><p class="sub">The children in your care who have a medical condition, and what to do for each one.</p></div></div>
+  <p class="lb"><span>Needs you</span><span class="muted">2 · the same rows as your To do</span></p>
+  <div class="card">
+    <div class="need"><div class="av">LB</div><div style="flex:1"><div><b style="font-weight:500">Leo Brown</b> · Anaphylaxis</div><div class="muted">Helen added 2 risks to the plan. Read what changed and sign.</div></div>${pill('warn','Your signature')}<a class="btn pri" href="#read">Read and sign</a></div>
+    <div class="need"><div class="av">NR</div><div style="flex:1"><div><b style="font-weight:500">Noah Reid</b> · Asthma</div><div class="muted">The plan is checked again every 12 months: due 15/12/2026. Helen is preparing the new revision.</div></div>${pill('mute','Renewal due')}<a class="btn" href="#read">Open plan</a></div>
+  </div>
+  <p class="lb"><span>Your children</span><span class="tog"><span class="on" onclick="togK(this,0)">All</span><span onclick="togK(this,1)">Here today</span></span></p>
+  <div class="grid" id="kids">${cards(0)}</div>
+  <p class="note" style="margin-top:18px">A new plan is prepared by the coordinator. You get it here, and in To do, when it is your turn to read and sign it. Ava Smith is not shown: she is cared for by Laura King.</p>`;
+}
+function togK(el,t){[].forEach.call(el.parentNode.children,x=>x.classList.remove('on'));el.classList.add('on');document.getElementById('kids').innerHTML=cards(t)}
+
+function read(){
+  const p=PLANS[0];
+  return `<a class="back" href="#educator">← Medical Conditions</a>
+  <div class="top"><div><h1>Leo Brown · Anaphylaxis</h1><p class="sub">Medical condition plan · revision 3 · ${pill('warn','Waiting for signatures')}</p></div>
+  <div class="acts"><button class="btn" onclick="chat()"><i class="ti ti-message"></i>Chat with Helen</button><a class="btn" href="#history"><i class="ti ti-history"></i>History</a><button class="btn"><i class="ti ti-printer"></i>Print / Download PDF</button></div></div>
+  <div class="banner yel" style="max-width:1000px"><span><i class="ti ti-pencil"></i> <b style="font-weight:500">What changed since you signed revision 2:</b> Helen added 2 risks to the minimisation plan (in yellow). Read the plan and sign at the end. If a strategy is not right, click its text to suggest a change.</span></div>
+  ${sheet(p,'read')}
+  <div class="bar" id="save" style="display:none"><i class="ti ti-bulb"></i><span style="flex:1">You suggested a change to a strategy. It goes to Helen; the plan stays as it is until Helen accepts it.</span><button class="btn" onclick="draw()">Undo</button><a class="btn" href="#suggestion">Send suggestion</a></div>`;
+}
+
+// ---------------------------------------------------------------- coordinator
+function coordinator(){
+  const rows=PLANS.map(p=>`<tr class="cl" onclick="location.hash='${p.id==='mia'?'prepare':p.id==='leo'?'suggestion':'history'}'"><td><b style="font-weight:500">${p.child}</b></td><td>${p.cond}<div class="muted">${p.type}</div></td><td>${lv(p.lvl)}</td><td>${p.edu}</td><td>${pill(p.sc,p.state)}</td><td>${p.withp}</td><td>${p.next}</td></tr>`).join('');
+  return `<div class="top"><div><h1>Medical Conditions</h1><p class="sub">Every plan of the children of your educators. A child can have one plan for each condition.</p></div>
+  <div class="acts"><button class="btn pri" onclick="newPlan()"><i class="ti ti-plus"></i>New plan</button></div></div>
+  <div class="banner red"><span><i class="ti ti-alert-circle"></i> <b style="font-weight:500">Emma White</b> needs a medical condition plan and has none (ticked in her file on 02/12/2026 by Sarah Jones).</span><button class="btn sm" onclick="newPlan('Emma White')">Start the plan</button></div>
+  <div class="banner blue"><span><i class="ti ti-bulb"></i> Sarah Jones suggested a change to a strategy in Leo Brown's plan.</span><a class="btn sm" href="#suggestion">Review it</a></div>
+  <input class="search" placeholder="Search in every column" style="margin-bottom:12px">
+  <div class="card tablecard"><table>${th(['Child','Condition','Level','Educator','State','With','Next check'])}${rows}</table></div>
+  <p class="note" style="margin-top:8px">5 of 5 plans · Archived plans: filter State. "With" is who has to do something now.</p>`;
+}
+function newPlan(child){
+  document.getElementById('ov').innerHTML=`<div class="ov" onclick="if(event.target===this)closeOv()"><div class="win"><h3>New medical condition plan</h3>
+  <label class="lab">Child</label><select class="in"><option>${child||'Choose a child'}</option><option>Leo Brown</option><option>Mia Chen</option><option>Noah Reid</option></select>
+  <label class="lab">Type of condition</label><select class="in" onchange="document.getElementById('rowsn').textContent=this.selectedOptions[0].dataset.n"><option data-n="29">Allergy</option><option data-n="28">Asthma</option><option data-n="22">Diabetes</option><option data-n="24">Epilepsy</option><option data-n="15">General (any other condition)</option></select>
+  <p class="note" style="margin:6px 0 0">The risk minimisation plan starts with the <span id="rowsn">29</span> rows of this type. You can change them in the plan.</p>
+  <label class="lab">Name of the condition (required)</label><input class="in" placeholder="For example: Anaphylaxis (peanuts)">
+  <p class="note">General information starts with the parents and emergency contacts of the child's file. The parent who gets the plan is the first one with an account; you can change it.</p>
+  <div class="acts" style="margin-top:14px"><a class="btn pri" href="#prepare" onclick="closeOv()">Create the plan</a><button class="btn" onclick="closeOv()">Cancel</button></div></div></div>`;
+}
+function prepare(){
+  const p=PLANS[1];
+  return `<a class="back" href="#coordinator">← Medical Conditions</a>
+  <div class="top"><div><h1>Mia Chen · Type 1 diabetes</h1><p class="sub">Medical condition plan · ${pill('mute','Draft')} · started by Helen Clark on 01/12/2026</p></div>
+  <div class="acts"><a class="btn" href="#history"><i class="ti ti-history"></i>History</a><button class="btn"><i class="ti ti-printer"></i>Print / Download PDF</button><button class="btn"><i class="ti ti-dots"></i></button></div></div>
+  ${stepBoxes(p)}
+  ${sheet(p,'draft')}
+  <div class="bar"><i class="ti ti-info-circle"></i><span style="flex:1">Send for signatures when the 4 parts are done. 2 of 4 done: About the condition is with Grace; Risk minimisation is yours.</span><button class="btn" disabled>Send for signatures</button></div>`;
+}
+function suggestion(){
+  const p=PLANS[0];
+  return `<a class="back" href="#coordinator">← Medical Conditions</a>
+  <div class="top"><div><h1>Leo Brown · Anaphylaxis</h1><p class="sub">Medical condition plan · revision 3 · ${pill('warn','Waiting for signatures')} · with Sarah Jones</p></div>
+  <div class="acts"><a class="btn" href="#history"><i class="ti ti-history"></i>History</a><button class="btn"><i class="ti ti-printer"></i>Print / Download PDF</button></div></div>
+  ${stepBoxes(p)}
+  <div class="banner blue" style="max-width:1000px" id="sugban"><span><i class="ti ti-bulb"></i> Sarah suggested a change to one strategy (row 2 of the minimisation plan). If you accept it, it goes in revision 3 and Anna signs again: she signed before the change.</span></div>
+  ${sheet(p,'review')}`;
+}
+function decide(what){
+  const t={accepted:'Accepted. Revision 3 now has the new text. Anna Brown signs again (she signed before the change); Sarah gets it in To do to sign.',edit:'The text opens to be changed; when you save, it is accepted with your words and Sarah sees what you changed.',declined:'Declined. Write why (Sarah reads it in To do). The plan stays as it is.'}[what];
+  document.getElementById('sugban').innerHTML=`<span><i class="ti ti-check"></i> ${t}</span>`;scrollTo(0,0);
+}
+function history(){
+  const ev=[['03/12/2026 09:12','Sarah Jones','Suggested a change to a strategy: "EpiPen not available on outings"'],['01/12/2026 16:40','Anna Brown','Signed revision 3'],['01/12/2026 10:05','Helen Clark','Sent revision 3 for signatures'],['01/12/2026 10:02','Helen Clark','Added 2 risks: "Craft materials with nut traces", "Relief educator does not know the plan"'],['30/11/2026 15:20','Helen Clark','Opened revision 3 (after an incident at the park)'],['15/03/2026 11:00','Helen Clark','Signed revision 2: the plan is signed']];
+  return `<a class="back" href="#coordinator">← Medical Conditions</a>
+  <div class="top"><div><h1>Leo Brown · Anaphylaxis: history</h1><p class="sub">Every signed revision is kept as it was signed, with its signatures. A change to a signed plan opens a new revision.</p></div></div>
+  <h3 style="margin:6px 0 10px">Revisions</h3>
+  <div class="card tablecard"><table>${th(['Revision','Started','What changed','Signed by','State',''])}
+   <tr><td>3</td><td>30/11/2026</td><td>2 risks added</td><td>Anna Brown · waiting for Sarah and Helen</td><td>${pill('warn','Waiting for signatures')}</td><td><a class="btn sm" href="#suggestion">Open</a></td></tr>
+   <tr><td>2</td><td>10/03/2026</td><td>New doctor's action plan; EpiPen dose 0.15 mg</td><td>Anna Brown, Sarah Jones, Helen Clark</td><td>${pill('mute','Replaced')}</td><td><button class="btn sm">Open</button> <button class="btn sm">Compare with 3</button></td></tr>
+   <tr><td>1</td><td>02/04/2025</td><td>First plan</td><td>Anna Brown, Sarah Jones, Helen Clark</td><td>${pill('mute','Replaced')}</td><td><button class="btn sm">Open</button></td></tr></table></div>
+  <h3 style="margin:22px 0 10px">Everything that happened</h3>
+  <div class="card tablecard"><table>${th(['When','Who','What'])}${ev.map(e=>`<tr><td style="white-space:nowrap">${e[0]}</td><td style="white-space:nowrap">${e[1]}</td><td>${e[2]}</td></tr>`).join('')}</table></div>
+  <p class="note" style="margin-top:8px">Messages about the plan are in Chat, not here: each person sees only the conversations they are in.</p>`;
+}
+
+// ---------------------------------------------------------------- parent
+function parentFill(){
+  return `<div class="top"><div><h1>Mia's medical condition plan</h1><p class="sub">Koolanga is preparing Mia's plan for her type 1 diabetes. Please answer part 2: you know Mia best.</p></div>
+  <div class="acts"><button class="btn"><i class="ti ti-message"></i>Chat with Sarah</button></div></div>
+  ${sheet(PLANS[1],'parent-fill')}`;
+}
+function parentSign(){
+  return `<div class="top"><div><h1>Leo's medical condition plan</h1><p class="sub">Read the plan and sign it at the end. If something is not right, write to Sarah before signing.</p></div>
+  <div class="acts"><button class="btn"><i class="ti ti-message"></i>Chat with Sarah</button><button class="btn"><i class="ti ti-printer"></i>Print / Download PDF</button></div></div>
+  <div class="banner yel" style="max-width:1000px"><span><i class="ti ti-pencil"></i> <b style="font-weight:500">New in this revision:</b> 2 risks added after an incident at the park (in yellow).</span></div>
+  ${sheet(PLANS[0],'parent-sign')}
+  <p class="note" style="margin-top:10px">Tom Brown can read this plan in his portal; Anna gets it to sign (chosen in General information).</p>`;
+}
+
+// ---------------------------------------------------------------- design per service
+const DES=[
+ ['General information',['Coordinator'],[['Parents and guardians','Table',1,0,0,1,'Starts with the parents of the child'],['Emergency contacts','Table',0,0,0,0,'Starts with the contacts of the child'],['Doctor','Short text',0,0,0,0]]],
+ ['About the condition',['Parent','Coordinator checks'],[['Type of condition','One choice',1,1,0,1],['Name of the condition','Short text',1,1,0,1],['Triggers','Long text',1,0,1,0],['Signs','Long text',1,0,1,0],['What to do','Long text',1,0,1,0],['Medication and where it is','Long text',0,0,1,0],['Her blood sugar targets','Short text',0,0,0,0,'Only if "Type of condition" is Diabetes'],['Doctor\'s action plan','Files',1,0,0,1,'"Not applicable" with a reason'],['Renew the doctor\'s plan on','Date',0,1,0,0,'Expires: To do and Calendar']]],
+ ['Communication plan',['Coordinator'],[['Who will do what','Table',1,0,0,0,'3 starting lines']]],
+ ['Risk minimisation plan',['Coordinator or educator'],[['Risks','Table · risk',1,0,0,1,'Starting rows by "Type of condition"']]],
+ ['Signatures',['Parent','Educator','Coordinator'],[['I have read the whole plan above and I agree to it','Tick to agree',1,0,0,1]]]];
+function designTop(tab){
+  return `<a class="back">← Forms</a>
+  <div class="top"><div><h1>Medical Condition plan ${pill('ok','Koolanga · Published v2')}</h1><p class="sub">Koolanga's copy of the base. One design for every medical condition: the type of condition chooses the starting rows and the questions that only apply to it.</p></div>
+  <div class="acts"><button class="btn"><i class="ti ti-eye"></i>Preview</button><button class="btn">Save draft</button><button class="btn pri" disabled title="Nothing to publish: it is the same as what is published.">Publish</button></div></div>
+  <div class="tabs"><a href="#design" class="${tab==='q'?'on':''}">Questions</a><a href="#design-plan" class="${tab==='p'?'on':''}">Who does what</a></div>`;
+}
+let SET='Allergy';
+const STARTS={Allergy:[['Food brought from home contains {allergen}','Check all food labels on arrival. No sharing of food.','Educator','High'],['EpiPen not available on outings','The EpiPen goes in the outing bag. Check it before leaving.','Educator','High'],['EpiPen out of date','Check the date every month in the Daily Checklist.','Educator','Moderate']],
+ Asthma:[['Exercise brings on symptoms','Warm up before active play; reliever ready.','Educator','Moderate'],['Reliever not available on outings','The reliever and spacer go in the outing bag.','Educator','High'],['Cold air','Scarf over the mouth on cold days.','Parent','Low']],
+ Diabetes:[['Hypo not noticed during play','Check at 10:00, before lunch and after active play.','Educator','High'],['Hypo kit not at hand on an outing','The hypo kit goes in the outing bag.','Educator','High'],['Meal delayed or not eaten','Lunch at the same time every day; call the parent if not eaten.','Educator','Moderate']],
+ Epilepsy:[['Seizure not timed','A timer on the phone; write the start time.','Educator','High'],['Emergency medication not at hand','Midazolam in the outing bag.','Educator','Critical'],['Fever','Check the temperature when unwell.','Educator','Moderate']],
+ General:[['Relief educator does not know the plan','Read this plan with every relief educator before they start.','Service','Moderate'],['Medication not available','Check it is in the bag every morning.','Educator','High'],['Symptoms not recognised','Read the signs in the plan with every educator.','Educator','Moderate']]};
+const COUNT={Allergy:29,Asthma:28,Diabetes:22,Epilepsy:24,General:15};
+function design(){
+  let h=designTop('q')+'<div class="des"><div class="card pad">';
+  h+='<div class="fhead"><span></span><span>Question</span><span>Type</span><span>Required</span><span>In list</span><span>Quick guide</span><span></span></div>';
+  DES.forEach((s,si)=>{
+    h+=`<div class="secthd"><span class="no">${si+1}</span>${s[0]}<span class="r"><span class="chip y"><i class="ti ti-user"></i>${s[1].join(' → ')}</span><i class="ti ti-pencil"></i></span></div>`;
+    s[2].forEach(f=>{const sel=f[1]==='Table · risk';
+      h+=`<div class="fld ${sel?'sel':''}"><i class="ti ti-grip-vertical" style="color:var(--t3)"></i><span class="lbl"><span>${f[0]}${f[6]?`<span class="cond"><i class="ti ti-${/Only if/.test(f[6])?'git-branch':'info-circle'}"></i> ${f[6]}</span>`:''}</span>${f[5]?'<i class="ti ti-lock lock" title="The app needs this question: it can be renamed and moved, not removed"></i>':''}</span>
+      <span class="muted">${f[1]}</span><span><span class="tg ${f[2]?'on':''}"></span></span><span><span class="tick ${f[3]?'on':''}">${f[3]?'<i class="ti ti-check"></i>':''}</span></span><span><span class="tick ${f[4]?'on':''}" style="${f[4]?'background:var(--badfill);border-color:var(--badfill)':''}">${f[4]?'<i class="ti ti-check"></i>':''}</span></span><i class="ti ti-dots" style="color:var(--t3)"></i></div>`});
+    h+=`<div style="margin:6px 0 0 32px"><button class="btn sm"><i class="ti ti-plus"></i>Add a question</button></div>`;
+  });
+  h+=`<div style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px"><button class="btn"><i class="ti ti-plus"></i>Add a section</button></div></div>`;
+  // right panel: the selected Table question (the risk table)
+  h+=`<div class="card panel"><div style="font-weight:500">Question · Table</div>
+   <div class="row"><label>Question</label><input class="in" value="Risks"></div>
+   <div class="row"><label>Columns</label>
+     <div class="colrow" style="color:var(--t3);font-size:11.5px"><span></span><span>Column</span><span>Type</span><span></span></div>
+     ${[['Risk','Short text'],['Strategy','Long text'],['Who','One choice'],['Level','Risk level']].map(c=>`<div class="colrow"><i class="ti ti-grip-vertical" style="color:var(--t3)"></i><span>${c[0]}</span><span class="muted">${c[1]}</span><i class="ti ti-dots" style="color:var(--t3)"></i></div>`).join('')}
+     <button class="btn sm" style="margin-top:8px"><i class="ti ti-plus"></i>Add a column</button></div>
+   <div class="row"><label>Starting rows, by the answer to "Type of condition"</label>
+     <div class="sets">${Object.keys(STARTS).map(k=>`<span class="${k===SET?'on':''}" onclick="SET='${k}';draw()">${k} · ${COUNT[k]}</span>`).join('')}</div>
+     <table style="font-size:12px"><tr><th>Risk (strategy below)</th><th>Level</th></tr>${STARTS[SET].map(r=>`<tr><td>${r[0]}<div class="muted" style="font-size:12px">${r[1]} · ${r[2]}</div></td><td>${lv(r[3])}</td></tr>`).join('')}<tr><td colspan="2" class="muted">… ${COUNT[SET]-3} more · <a style="color:var(--acc)">Edit the rows</a></td></tr></table></div>
+   <div class="row" style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">People can add and remove rows</span><span class="tg on"></span></div>
+   <div class="row" style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">The educator can suggest a change to: <b style="font-weight:500">Strategy</b></span><span class="tg on"></span></div>
+   <div class="help" style="margin-top:14px"><i class="ti ti-info-circle"></i><span>The same Table question gives the parents and contacts, the communication plan, the triggers or the doses of Medication. "Risk level" is the ACECQA matrix (consequence and likelihood) of the Risk Assessments. A plan keeps the rows it started with: changing them here only changes new plans.</span></div></div></div>`;
+  return h;
+}
+function designPlan(){
+  const flow=[['1','General information',[['Coordinator']],'From the child\'s file'],['2','About the condition',[['Parent'],['Coordinator']],'The parent fills it in, then the coordinator checks it'],['3','Communication plan',[['Coordinator']],''],['4','Risk minimisation plan',[['Coordinator','Educator']],'Either of them']];
+  const role=r=>`<span class="chip">${r}</span>`;
+  return designTop('p')+`<div class="banner" style="max-width:900px"><span><i class="ti ti-lock"></i> Set by NQSphere for Koolanga. You can change the questions and the rows; to change who does what, open a Helpdesk ticket.</span></div>
+  <div class="card tablecard" style="max-width:900px"><table class="flow">${th(['Part','Who fills it in, in order','Note'])}
+  ${flow.map(f=>`<tr><td><b style="font-weight:500">${f[0]}. ${f[1]}</b></td><td><div class="turns">${f[2].map(t=>t.map(role).join(' <span class="muted">or</span> ')).join(' <i class="ti ti-arrow-right ar"></i> ')}</div></td><td class="muted">${f[3]}</td></tr>`).join('')}</table></div>
+  <div class="card pad" style="max-width:900px;margin-top:14px"><h3>Signatures, in order</h3>
+   <div class="turns" style="margin-top:10px">${role('The parent who gets the plan')}<i class="ti ti-arrow-right ar"></i>${role('Her educator')}<i class="ti ti-arrow-right ar"></i>${role('A coordinator of her educator')}</div>
+   <p class="note" style="margin-top:8px">The coordinator's signature goes through Approvals (one level), like the Growth Plan agreement: she signs on the plan. A change to a signed plan opens a new revision; whoever signed before the change signs again.</p>
+   <h3 style="margin-top:18px">Parts done in order</h3>
+   <p class="note" style="margin:6px 0 0"><span class="tg"></span> &nbsp;Off: the parts can be worked at the same time. The signatures always wait for every part.</p>
+   <h3 style="margin-top:18px">Check the plan again every</h3>
+   <div class="acts" style="margin-top:8px"><input class="in" value="12" style="width:70px"> <span class="muted">months (To do 30 days before, and the Calendar)</span></div>
+   <h3 style="margin-top:18px">Title of the quick guide</h3>
+   <div class="acts" style="margin-top:8px"><input class="in" value="In an emergency" style="width:260px"> <span class="muted">The questions ticked "Quick guide": top of the plan, the child's cards and "What you need to know".</span></div></div>`;
+}
+
+// ---------------------------------------------------------------- small windows
+function matrix(){
+  // The ACECQA matrix (Risk Assessment and Management Tool, 27/01/2026), the one of riskcare's lib/ra-template/risk-matrix.ts.
+  const L=['Rare','Unlikely','Possible','Likely','Almost certain'];
+  const M=[['Major',['Moderate','High','High','Critical','Critical']],['Significant',['Moderate','Moderate','High','High','Critical']],['Moderate',['Low','Moderate','Moderate','High','High']],['Minor',['Very low','Low','Moderate','Moderate','Moderate']],['Insignificant',['Very low','Very low','Low','Moderate','Moderate']]];
+  let h='<div class="mx"><div></div>'+L.map(c=>`<div class="h">${c}</div>`).join('');
+  M.forEach((m,i)=>{h+=`<div class="h" style="text-align:left">${m[0]}</div>`+m[1].map((g,j)=>`<div class="c ${i===0&&j===2?'sel':''}" style="background:${LV[g]};color:${g==='Moderate'?'#1F1F1D':'#fff'}" onclick="closeOv()">${g}</div>`).join('')});
+  document.getElementById('ov').innerHTML=`<div class="ov" onclick="if(event.target===this)closeOv()"><div class="win" style="width:640px"><h3>Risk level</h3><p class="note">Consequence (down) and likelihood (across): the ACECQA matrix of the Risk Assessments. Click a square.</p>${h}</div></div>`;
+}
+function chat(){
+  document.getElementById('ov').innerHTML=`<div class="ov" onclick="if(event.target===this)closeOv()"><div class="win"><h3>Chat · Helen Clark</h3>
+  <p class="note">The conversation opens with a link to this plan. It is a normal chat: only you and Helen see it.</p>
+  <div class="card pad" style="margin:10px 0;font-size:13px"><span class="chip"><i class="ti ti-heart-rate-monitor"></i>Leo Brown · Anaphylaxis plan</span></div>
+  <textarea class="in" rows="3" placeholder="Write to Helen"></textarea>
+  <div class="acts" style="margin-top:10px"><button class="btn pri" onclick="closeOv()">Send</button><button class="btn" onclick="closeOv()">Cancel</button></div></div></div>`;
+}
+function closeOv(){document.getElementById('ov').innerHTML=''}
+
+// ---------------------------------------------------------------- frame
+const ROLE={educator:'e',read:'e',coordinator:'c',new:'c',prepare:'c',suggestion:'c',history:'c',parent:'p','parent-sign':'p',design:'a','design-plan':'a'};
+const SCREENS={educator,read,coordinator,new:coordinator,prepare,suggestion,history,parent:parentFill,'parent-sign':parentSign,design,'design-plan':designPlan};
+function side(r){
+  const nav=(i,l,on,b,red)=>`<div class="nv ${on?'on':''}"><i class="ti ti-${i}"></i>${l}${b?`<span class="ball ${red?'red':''}">${b}</span>`:''}</div>`;
+  const who={e:'Sarah Jones · Educator',c:'Helen Clark · Coordinator',p:'Grace Chen / Anna Brown · Parent',a:'Mary Ross · Service Admin'}[r];
+  let h=`<div class="brand">NQSphere</div><div class="who">Koolanga · ${who}</div>`+nav('home','Home')+nav('checklist','To do',0,r==='p'?1:r==='e'?2:3,r==='c');
+  if(r==='p') return h+'<div class="sec">My family</div>'+nav('mood-kid','Mia and Leo')+nav('heart-rate-monitor','Medical Conditions',1,1)+nav('pill','Medication')+nav('messages','Chat');
+  if(r==='a') return h+'<div class="sec">Master Data</div>'+nav('mood-kid','Children and Parents')+nav('forms','Forms',1)+nav('users','The Team');
+  return h+'<div class="sec">Care</div>'+nav('heart-rate-monitor','Medical Conditions',1,r==='e'?2:3,r==='c')+nav('puzzle','Support Plans')+nav('clipboard-list','Parent Requirements')+nav('gavel','Court Order')+nav('pill','Medication')+nav('clock','Daily Routine')+nav('tools-kitchen-2','Weekly Menu')
+    +'<div class="sec">Master Data</div>'+nav('mood-kid','Children and Parents')+'<div class="sec">Communication</div>'+nav('messages','Chat');
+}
+function draw(){
+  const h=location.hash.slice(1)||'educator', r=ROLE[h]||'e';
+  document.getElementById('main').innerHTML=(SCREENS[h]||educator)();
+  document.getElementById('side').innerHTML=side(r);
+  const v=(k,l)=>`<a class="${k===h?'on':''}" href="#${k}">${l}</a>`;
+  document.getElementById('views').innerHTML='<b>Educator</b>'+v('educator','List')+v('read','Read and sign')
+   +'<b>Coordinator</b>'+v('coordinator','List')+v('new','New plan')+v('prepare','Prepare')+v('suggestion','Suggestion')+v('history','History')
+   +'<b>Parent</b>'+v('parent','Fill in her part')+v('parent-sign','Sign')
+   +'<b>Design</b>'+v('design','Questions and risk table')+v('design-plan','Who does what');
+  if(h==='new') newPlan();
+  // the educator's suggestion: editing a strategy shows the bar
+  const orig={};document.querySelectorAll('#min td.sug').forEach(td=>{orig[td.dataset.i]=td.textContent;td.addEventListener('input',()=>{
+    let any=false;document.querySelectorAll('#min td.sug').forEach(x=>{const c=x.textContent!==orig[x.dataset.i];x.parentNode.classList.toggle('chg',c);any=any||c});
+    document.getElementById('save').style.display=any?'flex':'none'})});
+}
+window.addEventListener('hashchange',()=>{if(!/^#s\d$/.test(location.hash)){closeOv();draw();scrollTo(0,0)}});
+draw();
+</script>
+</body>
+</html>

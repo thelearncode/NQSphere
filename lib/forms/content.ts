@@ -10,6 +10,7 @@ import {
   type FieldType,
   type FormContent,
   type SectionDef,
+  type SectionLook,
 } from "@/lib/forms/types";
 
 // The rules of a design. Two ways to use them, the same rules:
@@ -74,9 +75,54 @@ function normalise(kind: FormKind, raw: unknown, publishedTypes: Map<string, Fie
       if (field) fields.push(field);
     }
     total += fields.length;
-    sections.push({ key, title: title.slice(0, LIMITS.title), ...(roles?.length ? { roles } : {}), fields });
+    const look = kind.board ? normaliseLook(kind, key, title, s.look, problems) : undefined;
+    sections.push({ key, title: title.slice(0, LIMITS.title), ...(roles?.length ? { roles } : {}), ...(look ? { look } : {}), fields });
+  }
+
+  // A board (Daily Routine): the sections the app needs are there; at least one button is used.
+  if (kind.board) {
+    for (const def of kind.board.locked) {
+      if (sections.some((s) => s.key === def.key)) continue;
+      problems.push(`"${def.title}" can't be removed: the app needs it.`);
+      const seeded = kind.seed.sections.find((s) => s.key === def.key);
+      if (seeded) sections.push(JSON.parse(JSON.stringify(seeded)) as SectionDef);
+    }
+    if (!sections.some((s) => s.look && !s.look.off && s.look.how !== "check")) {
+      problems.push("Use at least one section.");
+    }
+    for (const s of sections) {
+      if (s.look?.how === "child" && !s.fields.some((f) => f.type === "choice")) {
+        problems.push(`"${s.title}": one row per child needs a "One choice" question (each child gets their own answer).`);
+      }
+    }
   }
   if (total > LIMITS.fields) problems.push(`A form has at most ${LIMITS.fields} questions.`);
+
+  // Fixed sections (Weekly Menu): exactly these, in this order, each with its types of question.
+  if (kind.fixedSections) {
+    const byKey = new Map(sections.map((s) => [s.key, s]));
+    if (sections.some((s) => !kind.fixedSections?.some((f) => f.key === s.key))) {
+      problems.push("This form has fixed sections: no other section can be added.");
+    }
+    const fixed: SectionDef[] = [];
+    for (const def of kind.fixedSections) {
+      const s = byKey.get(def.key);
+      if (!s) problems.push(`"${def.title}" can't be removed: the app needs it.`);
+      const fields = (s?.fields ?? []).filter((f) => {
+        if (def.fieldTypes.includes(f.type)) return true;
+        problems.push(`"${f.label}": this type of question can't go in "${s?.title || def.title}".`);
+        return false;
+      });
+      if (def.plain) {
+        for (const f of fields) {
+          delete f.showIf;
+          delete f.inList;
+        }
+      }
+      fixed.push({ key: def.key, title: s?.title || def.title, fields });
+    }
+    sections.splice(0, sections.length, ...fixed);
+  }
 
   // Every system question is there, with its type.
   for (const s of kind.system) {
@@ -109,6 +155,39 @@ function normalise(kind: FormKind, raw: unknown, publishedTypes: Map<string, Fie
     }
   }
   return { content: { v: 1, sections }, problems };
+}
+
+/** The look of a section on a board: known icon and colour, a way the section may use, the minutes of the checks. */
+function normaliseLook(kind: FormKind, key: string, title: string, raw: unknown, problems: string[]): SectionLook {
+  const board = kind.board!;
+  const r = isRecord(raw) ? raw : {};
+  const locked = board.locked.find((l) => l.key === key);
+  const icon = board.icons.includes(str(r.icon)) ? str(r.icon) : board.icons[0];
+  const colour = board.colours.includes(str(r.colour)) ? str(r.colour) : board.colours[0];
+  let how = str(r.how);
+  if (locked) {
+    if (how && how !== locked.how) problems.push(`"${title}": the app needs it to work as it does; that can't change.`);
+    how = locked.how;
+  } else {
+    const way = board.ways.find((w) => w.key === how);
+    if (!way || way.lockedOnly) {
+      if (how) problems.push(`"${title}": choose how entries are added.`);
+      how = board.ways.find((w) => !w.lockedOnly)?.key ?? "";
+    }
+  }
+  const look: SectionLook = { icon, colour, how };
+  const short = str(r.short);
+  if (short) look.short = short.slice(0, 24);
+  if (how === board.every.way) {
+    const n = typeof r.every === "number" ? r.every : Number(r.every);
+    if (Number.isInteger(n) && n >= board.every.min && n <= board.every.max) look.every = n;
+    else {
+      if (r.every !== undefined) problems.push(`"${title}": checks every ${board.every.min} to ${board.every.max} minutes.`);
+      look.every = board.every.base;
+    }
+  }
+  if (r.off === true) look.off = true;
+  return look;
 }
 
 function normaliseField(
@@ -170,7 +249,8 @@ function normaliseField(
       }
       if (!ol) problems.push(`"${label}": every answer needs its text.`);
       optionKeys.add(ok);
-      options.push({ key: ok, label: ol.slice(0, LIMITS.optionLabel) });
+      const icon = str(o.icon);
+      options.push({ key: ok, label: ol.slice(0, LIMITS.optionLabel), ...(icon && kind.board?.icons.includes(icon) ? { icon } : {}) });
     }
     if (options.length === 0) problems.push(`"${label}": add at least one answer to choose from.`);
     if (optionsIn.length > LIMITS.options) problems.push(`"${label}": at most ${LIMITS.options} answers.`);

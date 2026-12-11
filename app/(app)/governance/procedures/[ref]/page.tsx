@@ -8,6 +8,8 @@ import { BackLink, PageLoading, PageTitle, Panel, Pill } from "@/components/app-
 import { ProcedureActions } from "@/components/procedures/procedure-actions";
 import { ProcedureText, type ShownStep } from "@/components/procedures/procedure-text";
 import { readOverview } from "@/lib/procedures/overview";
+import { ProcedureDiagram } from "@/components/procedures/procedure-diagram";
+import { flowOf, paperOf } from "@/lib/procedures/paper";
 import { readServiceRoles } from "@/lib/procedures/read";
 import { startFrom, wordsOf } from "@/lib/procedures/types";
 
@@ -38,6 +40,7 @@ async function ProcedurePage({ params, searchParams }: Props) {
   const steps = content.steps
     .filter((s) => !s.hidden)
     .map((s): ShownStep => ({ ...wordsOf(s), changed: s.app !== null && changed.has(s.app) }));
+  const flow = flowOf(procedure.guide, content.steps.filter((s) => !s.hidden).map((s) => s.app));
 
   const subtitle = shown
     ? [
@@ -70,17 +73,7 @@ async function ProcedurePage({ params, searchParams }: Props) {
               }))
             : []
         }
-        paper={
-          shown
-            ? {
-                serviceName: me.service.name,
-                title,
-                line: `Procedure · version ${shown.version} · published ${write(shown.publishedAt!)}`,
-                intro: content.intro,
-                steps,
-              }
-            : null
-        }
+        paper={shown ? paperOf(procedure, shown, { serviceName: me.service.name, roleOptions, write }) : null}
       />
 
       {manages && procedure.changes && !old && (
@@ -100,9 +93,20 @@ async function ProcedurePage({ params, searchParams }: Props) {
         </Panel>
       )}
 
-      <Panel className="max-w-3xl">
-        <ProcedureText intro={content.intro} steps={steps} />
-      </Panel>
+      {/* The diagram on screen too, beside the steps on a wide screen and under them on a narrow one (Irene,
+          10/12/2026: "el diagrama también en la pantalla... no solo en la impresión"). */}
+      {/* Its column is wide enough to read it at almost its real size (700 wide); never wider than that. */}
+      <div className="grid items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_44rem]">
+        <Panel>
+          <ProcedureText intro={content.intro} steps={steps} />
+        </Panel>
+        {(flow || steps.length > 1) && (
+          <Panel className="max-w-[44rem]">
+            <p className="mb-3 text-[13px] text-nq-ink2">Diagram of the steps</p>
+            <ProcedureDiagram steps={steps} flow={flow} id="screen" />
+          </Panel>
+        )}
+      </div>
     </>
   );
 }

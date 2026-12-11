@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowDown, ArrowUp, Eye, GitBranch, Lock, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ArrowDown, ArrowUp, Eye, GitBranch, Lock, Palette, Pencil, Plus, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Panel } from "@/components/app-shell/page-parts";
@@ -9,6 +9,8 @@ import { FormError, Notice, selectClass, textareaClass } from "@/components/app-
 import { Modal } from "@/components/app-shell/modal";
 import { useAction } from "@/components/app-shell/use-action";
 import { FormSheet } from "@/components/forms/form-sheet";
+import { RoutineIcon, tones } from "@/components/daily-routine/icons";
+import type { BoardRules } from "@/lib/forms/kinds";
 import { cn } from "@/lib/utils";
 import type { DateFormat } from "@/lib/date-format";
 import { conditionAnswers } from "@/lib/forms/dates";
@@ -22,6 +24,7 @@ import {
   type FieldDef,
   type FieldType,
   type FormContent,
+  type SectionLook,
 } from "@/lib/forms/types";
 
 // The designer of a form: the same for Irene (the base, the copies before they are published) and for a service (its
@@ -51,6 +54,8 @@ export function FormDesigner({
   timeZone,
   intro,
   fieldTypes,
+  fixedSections,
+  board,
 }: {
   id: string;
   /** The draft if there is one, else what is published. */
@@ -74,11 +79,17 @@ export function FormDesigner({
   intro: string;
   /** The types the kind offers, when not all (Family feedback). A question that already has another type keeps it. */
   fieldTypes?: FieldType[];
+  /** The sections are fixed (Weekly Menu: lib/forms/kinds.ts, FixedSection): no section is added, moved or removed, and
+   *  each one has its own types of question. */
+  fixedSections?: { key: string; help: string; fieldTypes: FieldType[]; plain?: boolean }[];
+  /** Each section is a button of a board (Daily Routine, lib/forms/kinds.ts BoardRules): icon, colour, way of adding. */
+  board?: BoardRules;
 }) {
   const [content, setContent] = useState<FormContent>(() => clone(initial));
   const [saved, setSaved] = useState(() => JSON.stringify(initial));
   const [sel, setSel] = useState<Sel>(null);
   const [renaming, setRenaming] = useState<number | null>(null);
+  const [lookOpen, setLookOpen] = useState<number | null>(null);
   const [preview, setPreview] = useState(false);
   const [confirmPublish, setConfirmPublish] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -94,6 +105,10 @@ export function FormDesigner({
   const locked = new Set(lockedTypes);
   const all = content.sections.flatMap((s) => s.fields);
   const field = sel ? content.sections[sel.s]?.fields[sel.f] : undefined;
+  const fixedOf = (s: number) => fixedSections?.find((f) => f.key === content.sections[s]?.key);
+  const selFixed = sel ? fixedOf(sel.s) : undefined;
+  // The types a question can have here: its fixed section's, else the kind's.
+  const allowedTypes = selFixed?.fieldTypes ?? fieldTypes;
 
   /** Change the design: a copy, changed, put back. */
   const change = (fn: (c: FormContent) => void) =>
@@ -105,8 +120,18 @@ export function FormDesigner({
   const changeField = (fn: (f: FieldDef) => void) =>
     sel && change((c) => fn(c.sections[sel.s].fields[sel.f]));
 
+  const lockedOf = (s: number) => board?.locked.find((l) => l.key === content.sections[s]?.key);
+  const changeLook = (si: number, fn: (l: SectionLook) => void) => change((c) => c.sections[si].look && fn(c.sections[si].look));
+
   function addSection() {
-    change((c) => c.sections.push({ key: newKey("s"), title: "New section", fields: [] }));
+    // On a board: a colour not used yet, the first way that is not only for the app's sections.
+    const used = new Set(content.sections.map((s) => s.look?.colour));
+    const look: SectionLook | undefined = board && {
+      icon: "sun",
+      colour: board.colours.find((c) => !used.has(c)) ?? board.colours[0],
+      how: board.ways.find((w) => !w.lockedOnly)?.key ?? "tick",
+    };
+    change((c) => c.sections.push({ key: newKey("s"), title: "New section", ...(look ? { look } : {}), fields: [] }));
     setRenaming(content.sections.length);
   }
   function moveSection(i: number, by: -1 | 1) {
@@ -117,6 +142,10 @@ export function FormDesigner({
   }
   function removeSection(i: number) {
     const s = content.sections[i];
+    if (lockedOf(i)) {
+      setError(`"${s.title}" can't be removed: the app needs it. Turn it off instead.`);
+      return;
+    }
     if (s.fields.some((f) => system.has(f.key))) {
       setError(`"${s.title}" has questions the app needs: move them to another section first.`);
       return;
@@ -129,7 +158,8 @@ export function FormDesigner({
     setSel(null);
   }
   function addField(s: number) {
-    change((c) => c.sections[s].fields.push({ key: newKey("q"), label: "New question", type: "short_text" }));
+    const type = fixedOf(s)?.fieldTypes[0] ?? "short_text";
+    change((c) => c.sections[s].fields.push({ key: newKey("q"), label: "New question", type }));
     setSel({ s, f: content.sections[s].fields.length });
   }
   function moveField(by: -1 | 1) {
@@ -303,7 +333,16 @@ export function FormDesigner({
           {content.sections.map((section, si) => (
             <div key={section.key} className="border-b border-nq-line last:border-b-0">
               <div className="flex items-center gap-2 bg-nq-page px-5 py-2">
-                <span className="flex size-5 items-center justify-center rounded-full bg-white text-xs text-nq-ink2">{si + 1}</span>
+                {board && section.look ? (
+                  <span
+                    className="flex size-6 items-center justify-center rounded-full"
+                    style={{ background: tones(section.look.colour).bg, color: tones(section.look.colour).fg }}
+                  >
+                    <RoutineIcon name={section.look.icon} />
+                  </span>
+                ) : (
+                  <span className="flex size-5 items-center justify-center rounded-full bg-white text-xs text-nq-ink2">{si + 1}</span>
+                )}
                 {renaming === si ? (
                   <Input
                     autoFocus
@@ -317,18 +356,45 @@ export function FormDesigner({
                 ) : (
                   <span className="font-medium">{section.title || "Untitled section"}</span>
                 )}
+                {(fixedSections || lockedOf(si)) && (
+                  <Lock className="size-3.5 text-nq-ink3" strokeWidth={1.75} aria-label="The app needs this section" />
+                )}
+                {board && section.look && (
+                  <span className="text-xs text-nq-ink3">
+                    {section.look.off ? "Not used" : board.ways.find((w) => w.key === section.look?.how)?.label}
+                  </span>
+                )}
                 <span className="ml-auto flex items-center gap-0.5">
+                  {board && section.look && (
+                    <IconButton label="How it looks and works" onClick={() => setLookOpen(lookOpen === si ? null : si)} icon={Palette} />
+                  )}
                   <IconButton label="Rename section" onClick={() => setRenaming(si)} icon={Pencil} />
-                  <IconButton label="Move section up" onClick={() => moveSection(si, -1)} icon={ArrowUp} disabled={si === 0} />
-                  <IconButton
-                    label="Move section down"
-                    onClick={() => moveSection(si, 1)}
-                    icon={ArrowDown}
-                    disabled={si === content.sections.length - 1}
-                  />
-                  <IconButton label="Remove section" onClick={() => removeSection(si)} icon={Trash2} />
+                  {!fixedSections && (
+                    <>
+                      <IconButton label="Move section up" onClick={() => moveSection(si, -1)} icon={ArrowUp} disabled={si === 0} />
+                      <IconButton
+                        label="Move section down"
+                        onClick={() => moveSection(si, 1)}
+                        icon={ArrowDown}
+                        disabled={si === content.sections.length - 1}
+                      />
+                      <IconButton label="Remove section" onClick={() => removeSection(si)} icon={Trash2} />
+                    </>
+                  )}
                 </span>
               </div>
+              {fixedOf(si) && <p className="px-5 pt-2 text-xs text-nq-ink3">{fixedOf(si)?.help}</p>}
+              {board && section.look && lockedOf(si) && lookOpen !== si && (
+                <p className="px-5 pt-2 text-xs text-nq-ink3">{lockedOf(si)?.help}</p>
+              )}
+              {board && section.look && lookOpen === si && (
+                <LookEditor
+                  board={board}
+                  look={section.look}
+                  locked={lockedOf(si)}
+                  onChange={(fn) => changeLook(si, fn)}
+                />
+              )}
               {sectionsByRole && (
                 <div className="flex flex-wrap items-center gap-1.5 px-5 pt-2 text-xs text-nq-ink3">
                   Only for:
@@ -392,11 +458,13 @@ export function FormDesigner({
               </div>
             </div>
           ))}
-          <div className="px-5 py-3">
-            <Button type="button" variant="outline" onClick={addSection}>
-              <Plus className="size-4" strokeWidth={1.75} /> Add a section
-            </Button>
-          </div>
+          {!fixedSections && (
+            <div className="px-5 py-3">
+              <Button type="button" variant="outline" onClick={addSection}>
+                <Plus className="size-4" strokeWidth={1.75} /> Add a section
+              </Button>
+            </div>
+          )}
         </Panel>
 
         <Panel className="space-y-4 lg:sticky lg:top-5">
@@ -445,7 +513,7 @@ export function FormDesigner({
                   onChange={(e) => setType(e.target.value as FieldType)}
                   className={selectClass}
                 >
-                  {FIELD_TYPES.filter((t) => !fieldTypes || fieldTypes.includes(t) || t === field.type).map((t) => (
+                  {FIELD_TYPES.filter((t) => !allowedTypes || allowedTypes.includes(t) || t === field.type).map((t) => (
                     <option key={t} value={t}>
                       {FIELD_TYPE_LABELS[t]}
                     </option>
@@ -463,11 +531,16 @@ export function FormDesigner({
                     disabled={alwaysRequired.includes(field.key)}
                     onChange={(v) => changeField((f) => (v ? (f.required = true) : delete f.required))}
                   />
-                  <Toggle
-                    label="Show in the list"
-                    on={Boolean(field.inList)}
-                    onChange={(v) => changeField((f) => (v ? (f.inList = true) : delete f.inList))}
-                  />
+                  {selFixed?.plain && (
+                    <p className="-mt-2 text-xs text-nq-ink3">Required: it must be written on every day of care to publish.</p>
+                  )}
+                  {!fixedSections && !board && (
+                    <Toggle
+                      label="Show in the list"
+                      on={Boolean(field.inList)}
+                      onChange={(v) => changeField((f) => (v ? (f.inList = true) : delete f.inList))}
+                    />
+                  )}
                 </>
               )}
               {field.type === "rating" && (
@@ -563,6 +636,24 @@ export function FormDesigner({
                   <div className="space-y-1.5">
                     {(field.options ?? []).map((o, oi) => (
                       <div key={o.key} className="flex items-center gap-1">
+                        {board && (
+                          <select
+                            aria-label="Icon of the answer"
+                            value={o.icon ?? ""}
+                            onChange={(e) =>
+                              changeField((f) => (e.target.value ? (f.options![oi].icon = e.target.value) : delete f.options![oi].icon))
+                            }
+                            className={cn(selectClass, "h-8 w-[92px] shrink-0 text-xs")}
+                          >
+                            <option value="">No icon</option>
+                            {board.icons.map((i) => (
+                              <option key={i} value={i}>
+                                {i}
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                        {board && <RoutineIcon name={o.icon} className="text-nq-ink2" />}
                         <Input
                           id={`d-opt-${oi}`}
                           value={o.label}
@@ -587,7 +678,7 @@ export function FormDesigner({
                   </div>
                 </Row>
               )}
-              {conditions.length > 0 ? (
+              {conditions.length > 0 && !selFixed?.plain ? (
                 <Row label="Show only if" htmlFor="d-cond">
                   <div className="flex gap-1.5">
                     <select
@@ -626,7 +717,7 @@ export function FormDesigner({
                   </div>
                 </Row>
               ) : null}
-              {content.sections.length > 1 && (
+              {content.sections.length > 1 && !fixedSections && (
                 <Row label="Section" htmlFor="d-section">
                   <select id="d-section" value={sel.s} onChange={(e) => moveFieldTo(Number(e.target.value))} className={selectClass}>
                     {content.sections.map((s, i) => (
@@ -665,6 +756,109 @@ export function FormDesigner({
         </div>
       </Modal>
     </>
+  );
+}
+
+/** How a section of a board looks and works (Daily Routine): short name, icon, colour, way of adding, checks, used. */
+function LookEditor({
+  board,
+  look,
+  locked,
+  onChange,
+}: {
+  board: BoardRules;
+  look: SectionLook;
+  locked: { help: string } | undefined;
+  onChange: (fn: (l: SectionLook) => void) => void;
+}) {
+  return (
+    <div className="mx-5 mt-2 space-y-3 rounded-lg border border-nq-line bg-white px-4 py-3 text-[13px]">
+      {locked && <p className="text-xs text-nq-ink3">{locked.help}</p>}
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Row label="Short name (on the board and the parents' tags)" htmlFor="d-short">
+          <Input
+            id="d-short"
+            value={look.short ?? ""}
+            onChange={(e) => onChange((l) => (e.target.value ? (l.short = e.target.value) : delete l.short))}
+            className="h-8"
+          />
+        </Row>
+        <Row label="How entries are added" htmlFor="d-how">
+          <select
+            id="d-how"
+            value={look.how}
+            disabled={Boolean(locked)}
+            onChange={(e) => onChange((l) => (l.how = e.target.value))}
+            className={selectClass}
+          >
+            {board.ways
+              .filter((w) => !w.lockedOnly || w.key === look.how)
+              .map((w) => (
+                <option key={w.key} value={w.key}>
+                  {w.label}
+                </option>
+              ))}
+          </select>
+          <p className="text-xs text-nq-ink3">{board.ways.find((w) => w.key === look.how)?.help}</p>
+        </Row>
+      </div>
+      <div>
+        <p className="mb-1.5 text-[13px] text-nq-ink2">Icon</p>
+        <div className="flex flex-wrap gap-1">
+          {board.icons.map((i) => (
+            <button
+              key={i}
+              type="button"
+              title={i}
+              aria-label={`Icon ${i}`}
+              onClick={() => onChange((l) => (l.icon = i))}
+              className={cn(
+                "flex size-8 items-center justify-center rounded-md border text-nq-ink2",
+                look.icon === i ? "border-nq-acc bg-nq-accbg text-nq-acc" : "border-nq-line hover:bg-nq-hover",
+              )}
+            >
+              <RoutineIcon name={i} />
+            </button>
+          ))}
+        </div>
+      </div>
+      <div>
+        <p className="mb-1.5 text-[13px] text-nq-ink2">Colour</p>
+        <div className="flex flex-wrap gap-1.5">
+          {board.colours.map((c) => (
+            <button
+              key={c}
+              type="button"
+              title={c}
+              aria-label={`Colour ${c}`}
+              onClick={() => onChange((l) => (l.colour = c))}
+              className={cn("size-7 rounded-full border-2 border-white", look.colour === c ? "ring-2 ring-nq-ink" : "ring-1 ring-nq-line")}
+              style={{ background: tones(c).fg }}
+            />
+          ))}
+        </div>
+      </div>
+      {look.how === board.every.way && (
+        <Row label="Sleep check every (minutes)" htmlFor="d-every">
+          <Input
+            id="d-every"
+            type="number"
+            min={board.every.min}
+            max={board.every.max}
+            value={look.every ?? board.every.base}
+            onChange={(e) => onChange((l) => (l.every = Number(e.target.value)))}
+            className="h-8 w-24"
+          />
+        </Row>
+      )}
+      {look.how !== "check" && (
+        <Toggle
+          label="Used by this service"
+          on={!look.off}
+          onChange={(v) => onChange((l) => (v ? delete l.off : (l.off = true)))}
+        />
+      )}
+    </div>
   );
 }
 

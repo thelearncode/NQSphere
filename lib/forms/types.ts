@@ -54,7 +54,16 @@ export const hasOptions = (t: FieldType) => t === "choice" || t === "choices";
  *  docs/base-other-adults.md). */
 export const canBeCondition = (t: FieldType) => t === "yes_no" || t === "choice" || t === "date";
 
-export type FieldOption = { key: string; label: string };
+/** `icon`: only in kinds with a board (Daily Routine: FormKind.board), a key of its list of icons. */
+export type FieldOption = { key: string; label: string; icon?: string };
+
+/**
+ * How a section looks and works on a board (only kinds with FormKind.board: Daily Routine; docs/base-daily-routine.md,
+ * NQSphere 10/12/2026). `icon` and `colour` are keys of the kind's lists; `how` is one of its ways of adding; `every`:
+ * the minutes between sleep checks; `off`: the service does not use it (nothing written is deleted, it stops showing);
+ * `short`: the short name on the board and in the parents' tags.
+ */
+export type SectionLook = { icon: string; colour: string; how: string; short?: string; every?: number; off?: true };
 
 /** The three answers of a "rating" question: fixed, the same in every service (the old Growth Plan used them for the 7 NQS areas). */
 export const RATING_OPTIONS: FieldOption[] = [
@@ -111,6 +120,8 @@ export type SectionDef = {
   title: string;
   /** Only for people with one of these role codes (kinds about a person of the team). Empty or missing = everybody. */
   roles?: string[];
+  /** Only kinds with a board (Daily Routine). */
+  look?: SectionLook;
   fields: FieldDef[];
 };
 

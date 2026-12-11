@@ -36,7 +36,8 @@ function MeetingForm({
   initial?: MeetingInput;
   onSaved: (id: string) => void;
 }) {
-  const [m, setM] = useState<MeetingInput>(initial ?? EMPTY);
+  // A new meeting starts at the office, the usual place (Irene, 10/12/2026).
+  const [m, setM] = useState<MeetingInput>(initial ?? { ...EMPTY, place: office.slice(0, PLACE_MAX) });
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const set = (change: Partial<MeetingInput>) => setM((x) => ({ ...x, ...change }));
@@ -62,7 +63,16 @@ function MeetingForm({
         />
       </Field>
       <Field label="Type" htmlFor="meet-kind" hint={initial ? undefined : "The agenda starts with the items of this type."}>
-        <select id="meet-kind" className={selectClass} value={m.kind} onChange={(e) => set({ kind: e.target.value })}>
+        {/* A new Management meeting starts Confidential (Irene, 10/12/2026): it usually deals with people, complaints
+            or money. It can still be unticked; changing an existing meeting never changes it. */}
+        <select
+          id="meet-kind"
+          className={selectClass}
+          value={m.kind}
+          onChange={(e) =>
+            set(initial ? { kind: e.target.value } : { kind: e.target.value, confidential: e.target.value === "management" })
+          }
+        >
           {Object.entries(MEETING_KINDS).map(([key, label]) => (
             <option key={key} value={key}>
               {label}
@@ -98,7 +108,7 @@ function MeetingForm({
           </label>
         )}
         {atOffice ? (
-          <p className="rounded-md bg-nq-bg px-3 py-2 text-[13px] text-nq-ink2">{office}</p>
+          <p className="rounded-md bg-nq-page px-3 py-2 text-[13px] text-nq-ink2">{office}</p>
         ) : (
           <Input id="meet-place" value={m.place} maxLength={PLACE_MAX} onChange={(e) => set({ place: e.target.value })} />
         )}

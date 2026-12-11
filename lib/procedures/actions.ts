@@ -2,10 +2,15 @@
 
 import { refresh } from "next/cache";
 import { AUTH } from "@/lib/auth/codes";
-import { getCurrentUser, hasAuth } from "@/lib/auth/current-user";
+import { getCurrentUser, hasAuth, timeZoneOf } from "@/lib/auth/current-user";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { createClient } from "@/lib/supabase/server";
-import { AREA_MAX, cleanContent, NOTE_MAX, TITLE_MAX, type Content } from "@/lib/procedures/types";
+import { AREA_MAX, cleanContent, NOTE_MAX, TITLE_MAX, type Content, type ProcedurePaper } from "@/lib/procedures/types";
+import { formatDate } from "@/lib/date-format";
+import { todayIn } from "@/lib/time-zones";
+import { readOverview } from "@/lib/procedures/overview";
+import { paperOf } from "@/lib/procedures/paper";
+import { readServiceRoles } from "@/lib/procedures/read";
 
 // Changing Procedures (docs/base-procedimientos.md). Every write goes through a function of the database (SQL in the
 // chat), which checks who may: GOVERNANCE.PROCEDURES.MANAGE in their own service. These checks give a clear message and
@@ -116,4 +121,23 @@ export async function setProcedureArchived(id: string, archived: boolean): Promi
     { p_id: id, p_archived: archived },
     archived ? "Archived: nobody but who manages sees it." : "Restored.",
   );
+}
+
+/**
+ * Every procedure the person can read, published and not archived, to print them together (Irene, 10/12/2026). The
+ * database decides what each one sees, as on the list.
+ */
+export async function proceduresToPrint(): Promise<{ serviceName: string; asAt: string; papers: ProcedurePaper[] } | { error: string }> {
+  const me = await getCurrentUser();
+  if (!me?.service || !hasAuth(me, AUTH.GOVERNANCE_PROCEDURES)) return { error: "You can't do this." };
+  const zone = timeZoneOf(me);
+  const write = (d: string) => formatDate(d, me.profile?.dateFormat ?? "dd/mm/yyyy", zone);
+  const [procedures, roleOptions] = await Promise.all([
+    readOverview(me.service.id, hasAuth(me, AUTH.GOVERNANCE_PROCEDURES_MANAGE)),
+    readServiceRoles(),
+  ]);
+  const ctx = { serviceName: me.service.name, roleOptions, write };
+  const papers = procedures.flatMap((p) => (p.published && !p.row?.archived ? [paperOf(p, p.published, ctx)] : []));
+  if (!papers.length) return { error: "Nothing is published yet." };
+  return { serviceName: me.service.name, asAt: write(todayIn(zone)), papers };
 }

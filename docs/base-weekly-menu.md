@@ -96,3 +96,111 @@ La definición de Weekly Menu puede llevar **campos extra** (la cabecera común 
 - **Nuevo (Opción)**: franja **"Food needs of your children"** con las alergias y dietas de sus niños (sale de Medical Conditions), para planear el menú.
 - **Nuevo (Opción)**: **Copy last week** (estaba en Pendiente, no pedido).
 - Se mantienen el botón de la bandera (Dietary guidelines), Add Saturday / Add Sunday y la Australian Guide to Healthy Eating al final (decidido). La columna de hoy es la que Daily Routine enseña como "On the menu today".
+
+## NQSphere (10/12/2026)
+
+Hilo "Care – Weekly Menu". Lo común del bloque está en `base-care.md` (Weekly Menu es un **registro con pantalla propia**, punto 2). Todo lo de esta sección es **Opción** de Claude salvo lo que se dice "Decidido", que son decisiones de Irene en `riskcare` y se mantienen. Irene pidió programarlo el 10/12/2026 ("codifica") sin contestar aún las preguntas: se programó con lo del boceto (ver "Construido", al final).
+
+Boceto: `docs/mockups/nqsphere-care-weekly-menu.html` (http://localhost:4317/nqsphere-care-weekly-menu.html, servidor "mockups"). Partes:
+- Educadora: `#educator` (la semana), `#copy` (copiar otra semana), `#publish` (publicar un cambio de hoy), `#print` (imprimir para colgar), `#todo` (To do y la ventana al entrar).
+- Coordinadora (y Service Admin, la misma pantalla): `#coordinator` (lista), `#coordinator-week` (un menú abierto).
+- Padre: `#parent`.
+- Servicio: `#design` (Master Data > Forms > Weekly Menu, copia de Koolanga).
+"Hoy" es el jueves 03/12/2026, como en el resto de bocetos.
+
+### Lo que se mantiene (Decidido en `riskcare`)
+- Un menú **por educadora** y por semana. Los padres lo ven en un botón suelto de su menú, sin bloque.
+- **Save draft** (solo lo ve ella) y **Publish** / **Publish changes** (lo ven los padres). Se puede preparar y publicar una semana futura, y cambiar lo ya publicado.
+- **Un cambio de hoy en una semana ya publicada** sale marcado a los padres (Changed / Added / Removed, con "Planned" tachado). Antes de publicarlo, la ventana enseña el día tal como lo verán. Los cambios de otros días y de otras semanas llegan sin marca.
+- **Sábado y domingo fuera por defecto**; se añaden si trabaja esos días.
+- **Aviso del día**: si hoy (lunes a viernes) no tiene nada publicado, fila roja en To do hasta que lo publique y una ventana al entrar, que no bloquea.
+- **Coordinadora y Service Admin**: la lista de los menús de las educadoras que ven, solo lectura; una fila abre el menú como lo leen los padres. También desde la ficha de la educadora en The Team.
+- Padres: los días en **una sola fila**; botón con la bandera (Dietary guidelines) y la Australian Guide to Healthy Eating al final. Banda sage en cada día.
+
+### Propuesta (Opción)
+
+**1. Pantalla de la educadora: una tabla, comidas en filas y días en columnas.** Es la del boceto de usabilidad del 03/12/2026, que pasa a ser la de NQSphere. Se escribe directamente en cada casilla; hoy en verde oscuro; la casilla cambiada sin publicar, en amarillo con lo publicado antes ("was …"). Arriba, el estado (Published, "N changes not published").
+- Pros: se ve la semana entera y se compara un día con otro; copiar y comprobar es más fácil.
+- Contras: con sábado y domingo añadidos, las columnas se estrechan (7 columnas caben a 1536 px; en un móvil, la tabla se desplaza de lado).
+
+**2. Lo que cambia cada servicio sale del motor de formularios** (`lib/forms`), con su base de Irene y la copia de cada servicio (Duplicate for a service → Publish), igual que cualquier formulario. Un tipo nuevo `weekly_menu` con **dos secciones de significado fijo** (con candado: se renombran, no se quitan):
+- **This week**: preguntas que se contestan una vez por semana y salen arriba (por ejemplo "Theme or celebration this week", "Notes for families"). Cualquier tipo de pregunta del motor.
+- **Each day**: **cada pregunta es una fila (una comida)** de la tabla. Solo texto corto o largo. La clave fija es la comida; el servicio renombra, ordena, quita o añade comidas. "Required" significa "hay que escribirla en cada día de cuidado para publicar" (en el boceto, Koolanga pide Lunch). La ayuda sale dentro de la casilla vacía.
+- La **base de Irene**: Breakfast, Morning Tea, Lunch, Afternoon Tea, Late Afternoon Tea y Dinner, ninguna obligatoria, sin preguntas de semana.
+- **Qué le falta al motor** (pequeño): una sección con significado fijo y los tipos de pregunta limitados **por sección** (hoy se limitan por tipo de registro, `FormKind.fieldTypes`). **No** hace falta "grupos que se repiten": los días ya son la repetición, y la pantalla es propia.
+- Una comida quitada del diseño no sale en las semanas nuevas; lo **ya publicado guarda el nombre que tenía**, así que el historial no cambia.
+- **Daily Routine** usa las preguntas de "Each day" como sus comidas (como en `riskcare`, 28/11/2026) y lee el menú publicado de hoy. Lo decide el hilo Care – Daily Routine; aquí solo se deja la pieza común (leer el menú de hoy y publicar solo hoy).
+- Pros: un solo motor (en `riskcare` eran "Complex forms" aparte); el servicio cambia comidas y preguntas sin código. Contras: el diseñador tiene que entender dos secciones especiales.
+
+**3. Datos: una fila por educadora y semana**, en vez de las tres tablas de `riskcare` (`weekly_menu_items`, `weekly_menu_published_items`, `weekly_menu_weeks`). Tabla `weekly_menus`: servicio, educadora, lunes de la semana, `draft` (respuestas de "This week" y de cada día), `published` (lo que leen los padres, con los nombres de las comidas y las marcas de hoy), `published_at`. El SQL se da en el chat cuando se apruebe.
+- Pros: guardar y publicar es una sola escritura; el motor comprueba las respuestas como en cualquier formulario; la marca "Planned" va dentro de lo publicado. Contras: contar comidas o buscar "¿hoy está publicado?" se hace leyendo el JSON (para el volumen de un servicio, sin problema).
+
+**4. Los días salen de su ficha.** Por defecto, los "Days of care" de sus Professional details (The Team); hoy, lunes a viernes. "Add Saturday" sigue para una semana suelta.
+- Pros: la educadora que trabaja los sábados no los añade cada semana, y el aviso sigue sus días (hoy no avisa los sábados aunque trabaje). Contras: "Days of care" es hoy una pregunta del diseño de partida, no del sistema: un servicio podría quitarla. Habría que ponerle candado; si no está contestada, lunes a viernes.
+
+**5. "No care this day"** en el ⋯ de cada día (festivo, vacaciones): el día sale rayado, los padres ven "No care" y no hay aviso. Era un Pendiente de `riskcare` (un festivo disparaba el aviso).
+
+**6. Copiar.**
+- **Same every day** en cada comida (copia el lunes a toda la semana) y **Copy this day to…** en el ⋯ de cada día (copia todas las comidas de ese día a los días que marque).
+- **Copy another week** (estaba Pendiente): la semana pasada u otra publicada, y "solo las casillas vacías" o "toda la semana". No se guarda hasta Save draft o Publish.
+- Alternativa no propuesta ahora: **menús rotativos** (plantillas de 4 semanas que se repiten). Pros: se planea una vez. Contras: otra pieza que mantener. Elegir "Another week…" ya cubre un menú que se repite cada 4 semanas.
+
+**7. Print to display.** La semana publicada en una hoja A4 apaisada (la hoja de papel de NQSphere, Print / Download PDF) para colgarla en casa. La Regulation 80 pide que el menú semanal esté expuesto en el servicio. **Sin nombres de niños ni necesidades**: la ven todas las familias.
+
+**8. To do y Calendar.**
+- Rojo (Decidido): "Weekly menu not published for today", en sus días de cuidado, mientras hoy no tenga nada publicado. La ventana al entrar sale una vez al día.
+- **Naranja (nuevo)**: "Menu for next week not published" desde el **viernes**, con vencimiento el lunes. Es el "los lunes son due" del primer pedido: avisa antes, no el mismo lunes.
+- **Calendar: nada.** Un vencimiento cada lunes sería ruido; To do basta.
+- Coordinadora: sin fila en To do; lo ve en su lista ("Not published" de esta semana). Ver preguntas.
+
+**9. "Food needs of your children"** encima de la tabla: alergias y dietas de sus niños, para planear. Sale de Medical Conditions y de Parent Requirements cuando esos hilos lo decidan; no se escribe aquí. No se propone comprobar el texto del menú contra las alergias (por ejemplo, avisar si pone "peanut"): da falsa seguridad y avisos falsos.
+
+**10. Lista de la coordinadora** con la lista común (`components/list/data-list.tsx`): Week, Educator, Status, Meals, Published y **Changes on the day** (nueva: cuántas comidas se cambiaron en su propio día, lo que los padres vieron marcado). Mismas filas que en `riskcare`: las semanas publicadas de las últimas 12 y las de adelante, y una fila "Not published" por educadora para la semana en curso. Un borrador nunca se ve.
+
+**11. Padres**: lo publicado, con "This week" arriba y "No care" en los días sin cuidado. Con dos educadoras, una sección por educadora (Decidido). El portal del padre aún no existe en NQSphere: esta pantalla es la primera que lo necesita.
+
+**12. Lo que no se trae de `riskcare`**: las tres tablas; la lista de comidas en el código (`lib/weekly-menu/model.ts`); la definición en Complex forms; `FloatingList` (ahora `DataList`); la paleta propia de colores (queda solo la banda sage). Sí se trae, limpia, la regla de las marcas de hoy (`planPublish`), que está bien pensada y probada en el diseño.
+
+### Pendiente
+- Irene: revisar el boceto y contestar las preguntas.
+- Claude, cuando se apruebe: la sección de significado fijo en el motor de formularios, el tipo `weekly_menu`, la tabla (SQL en el chat), las pantallas y To do.
+- Depende de otros hilos: "Food needs" (Care – Medical Conditions y Care – Parent Requirements); qué comidas y qué "Change menu" usa Daily Routine (Care – Daily Routine); el portal del padre.
+- La **asistente** (Decidido en `riskcare`: tiene las mismas pantallas si tiene autorización para esas familias). Falta decidir si lee o escribe el menú de su educadora.
+
+### Preguntas para Irene
+1. ¿La tabla (comidas en filas, días en columnas) para la educadora, en vez de las tarjetas por día de `riskcare`?
+2. ¿Los días por defecto salen de "Days of care" de su ficha? Supone poner candado a esa pregunta en The Team.
+3. ¿"No care this day" para festivos?
+4. ¿"Copy another week" basta, o quieres menús rotativos de varias semanas?
+5. ¿"Print to display" para colgar el menú en casa?
+6. ¿Aviso naranja desde el viernes para la semana siguiente? ¿La coordinadora recibe algo en To do o le basta la lista?
+7. ¿"Required" en una comida (Koolanga pide Lunch todos los días) te parece útil o sobra?
+8. La asistente: ¿solo lee el menú de su educadora o también lo escribe?
+
+### Construido (10/12/2026)
+
+**Estado: Opción** (programado con lo del boceto porque Irene dijo "codifica", 10/12/2026; las 8 preguntas siguen abiertas y cada respuesta puede cambiar una pieza). Falta el SQL y probarlo en pantalla.
+
+- **Motor de formularios: secciones fijas.** `FormKind.fixedSections` (`lib/forms/kinds.ts`): un tipo puede tener secciones con significado fijo, que se renombran pero no se quitan ni se añaden otras, cada una con sus tipos de pregunta. `plain` quita "Show only if" y "Show in the list". Lo comprueba `normalise` (`lib/forms/content.ts`) al guardar el diseño y al leerlo; el diseñador (`components/forms/form-designer.tsx`) pone candado, la ayuda de cada sección y solo los tipos permitidos. Sirve para otros tipos que lo necesiten.
+- **Tipo `weekly_menu`** ("Weekly Menu" en Master Data > Forms): "This week" (cualquier tipo) y "Each day" (texto corto o largo; cada pregunta es una comida). Base: las seis comidas, ninguna obligatoria.
+- **Datos**: tabla `weekly_menus` (una fila por educadora y semana; `draft` y `published` en JSON). RLS: lee quien ve los registros de la educadora (`can_see_team_member`); solo ella escribe; no se borra.
+- **Lógica** (`lib/weekly-menu/model.ts`, sin base de datos): días por defecto desde "Days of care" (lunes a viernes si no está contestado); comidas de la semana anterior más las obligatorias; comprobación de lo que manda el navegador (hasta 500 caracteres por casilla); para publicar, al menos una comida y las obligatorias en cada día con cuidado; las marcas de hoy con la regla de `planPublish` de `riskcare`. Se probó con un script (ver abajo).
+- **Lectura y acciones**: `lib/weekly-menu/read.ts` y `lib/weekly-menu/actions.ts` (`saveMenu`, `publishMenu`, `weekToCopy`). Solo escribe quien tiene el rol `EDUCATOR` y la autorización `CARE.WEEKLY_MENU`. Sin la tabla, la página dice "The weekly menu is not set up yet: the database update is missing."
+- **Pantallas** (`/care/weekly-menu`):
+  - Educadora (`components/weekly-menu/menu-editor.tsx`): la tabla del boceto, flechas de semana (`?week=`), estado, casillas amarillas con "was …", "This week" con los campos del motor, ⋯ de cada día (No care this day, Copy this day to…, quitar un día que no es de cuidado), Same every day, Add a meal, Add Saturday / Sunday, Copy another week, Save draft, Publish y la ventana "Change today's menu?" con el día como lo verán los padres. Print to display (`print-menu.ts`, A4 apaisado, sin datos de niños).
+  - Coordinadora y quien gestiona el equipo: la lista con `DataList` (Week, Educator, Status, Meals, Published, Changes on the day) y `/care/weekly-menu/[id]`, el menú como lo leen los padres (`menu-read.tsx`), con Print / Download PDF. `?educator=<id>` lista solo una educadora (para el botón de su ficha, todavía sin poner).
+  - Quién ve qué pantalla: tener el rol `EDUCATOR` da el editor; el resto, la lista. Una persona con los dos roles ve solo el editor.
+- **To do** (`lib/todo/providers/weekly-menu.ts`): rojo "Weekly menu not published for today" en un día de cuidado sin nada publicado hoy (un borrador no cuenta; "No care" no avisa); naranja "Menu for next week not published" desde el viernes, con vencimiento el lunes. Solo para la educadora.
+- `FieldInput` de `components/forms/form-sheet.tsx` se exporta (sin cambios) para dibujar "This week".
+
+**Sin hacer todavía** (Pendiente):
+- La **ventana al entrar** ("The menu for today is not published"): va en el marco de la app y depende de que exista un sitio para avisos al entrar.
+- El **botón Weekly Menu en la ficha de la educadora** (The Team). La página ya acepta `?educator=<id>`.
+- **Padres**: no hay portal todavía.
+- **Food needs of your children**: depende de Medical Conditions y Parent Requirements.
+- **Daily Routine** leyendo el menú de hoy: lo decide ese hilo (`lib/weekly-menu/read.ts` tiene lo necesario).
+- La **bandera de Dietary guidelines** y la imagen de la **Australian Guide to Healthy Eating** (Decidido en `riskcare`): no se trajeron; falta copiar la imagen y el botón.
+- **Candado de "Days of care"** en The Team (pregunta 2).
+- Probar lo que falta (ver "Qué se probó").
+
+**Qué se probó**: `npm run typecheck` y ESLint de los ficheros tocados, sin errores. La lógica de `model.ts` y las secciones fijas del motor, con un script: días por defecto, comprobación del borrador (casillas de más, comida desconocida, más de 500 caracteres), publicar (vacío, obligatoria que falta), las marcas de hoy (primera publicación sin marca; cambio de hoy con "Planned"; segundo cambio conserva el primer "Planned"; volver a lo previsto quita la marca), y el diseño (sección añadida, sección quitada, tipo no permitido, "Show only if" quitado). **En pantalla** (11/12/2026, tras el SQL de Irene): educadora: guardar borrador y recargar, Same every day, publicar, cambio de hoy (casilla amarilla, "1 change not published", ventana "Change today's menu?" con Changed y Planned), No care this day, Copy another week; To do sin aviso con hoy publicado. Coordinadora: la lista (Published con 1 cambio en el día, Not published de otra educadora) y el menú abierto con su marca; un clic en la fila lo abre, como en las demás listas (`components/weekly-menu/staff-menu-list.tsx`). **No probado**: imprimir, Copy this day to…, los avisos rojo y naranja de To do, una comida obligatoria, pantallas estrechas.

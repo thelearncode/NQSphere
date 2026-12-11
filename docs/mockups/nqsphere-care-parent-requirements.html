@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NQSphere – Care · Parent Requirements (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;--acc:#185FA5;--accbg:#E6F1FB;
+--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+a{color:inherit}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 4px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.who-am-i{font-size:12px;color:var(--t3);padding:0 8px 14px 52px}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.nv{display:flex;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);align-items:center;white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.ball{margin-left:auto;background:var(--warnbg);color:var(--warn);border-radius:9px;font-size:11px;padding:1px 7px}
+.ball.bad{background:var(--badbg);color:var(--bad)}
+.main{padding:28px 32px 140px;min-width:0;max-width:1200px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:18px}
+h1{font-size:24px;font-weight:500;margin:0;display:flex;align-items:center;gap:10px}
+h3{font-size:15px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:6px 0 0;max-width:720px;line-height:1.5}
+.back{color:var(--t2);font-size:13px;text-decoration:none;display:inline-flex;gap:4px;align-items:center;margin-bottom:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.muted{color:var(--t3);font-size:13px}
+.note{font-size:12.5px;color:var(--t3);line-height:1.5}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;display:inline-flex;gap:6px;align-items:center;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);border-color:var(--t1);color:#fff}
+.btn.sm{padding:4px 10px;font-size:12px}
+.btn[disabled]{opacity:.4;cursor:default}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;white-space:nowrap;display:inline-flex;gap:5px;align-items:center}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+.av{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:500;font-size:12px;flex:none}
+.pp{display:flex;gap:10px;align-items:center}
+.help{background:#FAFAF8;border-radius:8px;padding:9px 12px;font-size:12.5px;color:var(--t2);display:flex;gap:8px;line-height:1.5}
+.help i{font-size:16px;color:var(--t3)}
+.banner{border-radius:12px;padding:12px 16px;margin-bottom:16px;display:flex;gap:12px;align-items:center;font-size:13px;line-height:1.5}
+.banner i{font-size:19px}
+.b-warn{background:var(--warnbg);color:var(--warn)}.b-acc{background:var(--accbg);color:var(--acc)}.b-hl{background:var(--hl);color:var(--t1)}
+/* the common list (components/list/data-list.tsx) */
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.search{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px 7px 32px;width:280px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A8984' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 10px center no-repeat}
+.tog{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px;background:#fff}
+.tog a{padding:6px 12px;cursor:pointer;color:var(--t2);text-decoration:none}
+.tog a.on{background:var(--t1);color:#fff}
+.wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:100%}
+th,td{border-bottom:1px solid var(--line);text-align:left}
+tbody tr:last-child td{border-bottom:0}
+thead th{font-weight:400;color:var(--t3);font-size:12px;padding:0 12px;height:40px;white-space:nowrap;background:#fff}
+thead th:first-child,td:first-child{padding-left:20px}
+.hd{display:inline-flex;align-items:center;gap:3px}
+.hd .fb{font-size:12px;opacity:.55}
+td{padding:11px 12px;vertical-align:middle}
+tbody tr.cl{cursor:pointer}
+tbody tr.cl:hover td{background:#FAFAF8}
+.foot{margin-top:9px;font-size:12px;color:var(--t3)}
+.two-l{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.two-l small{font-size:12px;color:var(--t3)}
+.two-l .me{color:var(--warn);font-weight:500}
+.two-l small.bad{color:var(--bad)}
+/* the child's buttons (lib/children/buttons.ts) */
+.strip{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 22px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.sb{display:inline-flex;align-items:center;gap:7px;font-size:13px;padding:7px 12px;border-radius:9px;border:1px solid var(--line2);background:#fff;color:var(--t1);text-decoration:none;white-space:nowrap}
+.sb i{font-size:17px;color:var(--t2)}
+.sb.on{background:var(--t1);border-color:var(--t1);color:#fff}.sb.on i{color:#fff}
+.sb.off{color:var(--t3);background:#FAFAF8;border-style:dashed}.sb.off i{color:#C9C7BF}
+.bd{font-size:11px;border-radius:9px;padding:0 7px;background:#F1F0EC;color:var(--t2)}
+.sb.on .bd{background:rgba(255,255,255,.2);color:#fff}
+/* the sheet (one sheet: to write, to read, to sign and to print) */
+.doc{display:grid;grid-template-columns:minmax(0,860px) minmax(0,1fr);gap:22px;align-items:start}
+.paper{background:#fff;border:1px solid var(--line);border-radius:6px;padding:36px 46px 40px}
+.ptitle{font-size:20px;font-weight:500}
+.hdr{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 24px;font-size:13px;margin-top:18px}
+.hdr span{color:var(--t3);display:block;font-size:12px}
+.band{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:28px 0 10px}
+.band .no{width:24px;height:24px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.sr{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line);font-size:13px;line-height:1.5}
+.sr>span:first-child{color:var(--t2)}
+.sr small{display:block;color:var(--t3);font-size:12px;margin-top:2px}
+.req:after{content:" *";color:var(--bad)}
+.sr.chg{background:var(--hl);margin:0 -10px;padding:10px;border-radius:6px}
+del{color:var(--bad);background:var(--badbg);border-radius:3px;padding:0 2px}
+ins{color:var(--ok);background:var(--okbg);text-decoration:none;border-radius:3px;padding:0 2px}
+.ta,.in,select.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;width:100%;background:#fff;line-height:1.5}
+.ta{resize:vertical;min-height:62px}
+.ta:focus,.in:focus{outline:2px solid var(--acc);outline-offset:-1px}
+.rd{display:flex;gap:18px;flex-wrap:wrap;font-size:13px}
+.rd label{display:flex;gap:6px;align-items:center}
+.rd label.dis{color:var(--t3)}
+.ack{font-size:13px;color:var(--t2);line-height:1.6;margin:0 0 10px}
+.sigt th{font-weight:500;color:var(--t2);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line2);background:#FAFAF8;height:auto}
+.sigt td{padding:10px;vertical-align:middle}
+.sigt td:first-child,.sigt th:first-child{padding-left:10px}
+.sigimg{font-family:"Segoe Script","Brush Script MT",cursive;font-size:20px;color:#26215C}
+.pad{border:1px dashed var(--line2);border-radius:8px;height:62px;display:flex;align-items:center;justify-content:center;color:var(--t3);font-size:12px;background:#FCFCFA}
+.later{color:var(--t3);font-size:12px}
+.wd{color:var(--t3);text-decoration:line-through}
+/* the side of the sheet */
+.aside .card{padding:14px 16px}
+.ev{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:12.5px;line-height:1.45}
+.ev:first-of-type{border-top:0}
+.ev i{font-size:16px;color:var(--t3);margin-top:1px}
+.ev b{font-weight:500}
+/* To do and calendar */
+.todo{display:flex;align-items:center;gap:12px;padding:12px 18px;border-top:1px solid var(--line);font-size:13px}
+.todo:first-child{border-top:0}
+.todo i.ic{font-size:20px}
+/* designer (components/forms/form-designer.tsx) */
+.des{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
+.secthd{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:18px 0 6px}
+.secthd:first-of-type{margin-top:0}
+.secthd .no{width:24px;height:24px;border-radius:50%;background:#5C7A4E;color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center}
+.secthd .r{margin-left:auto;font-weight:400;font-size:12px;color:var(--t2);display:flex;gap:10px}
+.fld,.fhead{display:grid;grid-template-columns:22px minmax(0,1fr) 130px 76px 60px 22px;gap:10px;align-items:center;padding:9px 10px;font-size:13px}
+.fhead{padding:0 10px 6px;font-size:11.5px;color:var(--t3)}
+.fld{border:1px solid transparent;border-radius:8px}
+.fld.sel{border-color:var(--acc);background:var(--accbg)}
+.fld .lbl{display:flex;align-items:center;gap:6px;min-width:0}
+.fld .lbl small{display:block;color:var(--t3);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tg{width:30px;height:17px;border-radius:9px;background:#D6D4CC;position:relative;display:inline-block;flex:none}
+.tg:after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.tg.on{background:var(--ok)}.tg.on:after{left:15px}
+.tg.fixed{opacity:.5}
+.tick{width:16px;height:16px;border:1.5px solid var(--line2);border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+.tick.on{background:var(--t1);border-color:var(--t1)}
+.lock{color:var(--t3);font-size:15px}
+.panel .row{margin-top:14px}
+.panel label{display:block;font-size:12px;color:var(--t2);margin-bottom:5px}
+.set{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.set:first-of-type{border-top:0}
+.set small{display:block;color:var(--t3);font-size:12px}
+/* window */
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:flex;align-items:flex-start;justify-content:center;padding:50px 20px;z-index:20}
+.win{background:#fff;border-radius:16px;width:720px;max-width:100%;padding:20px 22px;max-height:calc(100vh - 100px);overflow:auto}
+/* the views of the mockup */
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;display:flex;gap:4px;flex-wrap:wrap;align-items:center;max-width:min(1040px,calc(100% - 32px));box-shadow:0 6px 24px rgba(0,0,0,.08);z-index:9}
+.views b{font-weight:500;color:var(--t3);margin:0 4px 0 8px}
+.views b:first-child{margin-left:0}
+.views a{color:var(--t2);text-decoration:none;padding:3px 8px;border-radius:6px}
+.views a.on{background:var(--accbg);color:var(--acc)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="views" id="views"></div>
+<div id="ov"></div>
+
+<script>
+// Proposal of 10/12/2026 (docs/base-parent-requirements.md, "NQSphere (10/12/2026)"; common part: docs/base-care.md).
+// Parent Requirements is the lightest of the child plans: one sheet, no steps, no risk table. The content (questions and
+// the acknowledgement text) comes from the forms engine (one design per service). Who writes it signs when sending it;
+// the other one reads and signs. Names and texts are examples (base-bocetos.md); "today" is Thursday 03/12/2026.
+
+const ACK=[
+ 'This form acknowledges that the family has informed the Family Day Care service and the educator about their requirements for the child listed above. The service and educator will take reasonable steps to accommodate these preferences in the day-to-day care of the child.',
+ 'Copies of this acknowledgement are provided to both the family and the educator.',
+ 'Note: this is an acknowledgement only. For allergies or medical conditions requiring risk minimisation, please ask for a Medical Condition Plan instead.'
+];
+// Status: need (marked on the child's file, no acknowledgement), wait (waiting for signatures), ok (signed), due (renewal due), arch (archived).
+const R=[
+ {k:'emma',child:'Emma White',ini:'EW',col:'#B58AC2',dob:'19/05/2024',req:'No pork (halal food)',type:'Food',add:'Halal meat comes from home on Mondays. Vegetables, eggs and fish are fine.',st:'wait',line:'Hannah signed on 02/12/2026',me:1,parent:'Hannah White (mother)',started:'Hannah White on 02/12/2026',created:'02/12/2026',renew:'02/12/2027',ed:'Sarah Jones'},
+ {k:'jack',child:'Jack Taylor',ini:'JT',col:'#7E9BB8',st:'need',line:'Ticked on his file on 01/12/2026',ed:'Sarah Jones'},
+ {k:'ava',child:'Ava Smith',ini:'AS',col:'#8DA67E',dob:'02/03/2023',req:'Vegetarian',type:'Food',add:'Eggs and dairy are fine. No gelatine sweets.',st:'due',line:'Renewal on 13/12/2026',parent:'Grace Smith (mother)',started:'Sarah Jones on 13/12/2025',created:'13/12/2025',renew:'13/12/2026',ed:'Sarah Jones'},
+ {k:'mia',child:'Mia Chen',ini:'MC',col:'#C9876C',dob:'11/08/2023',req:'Nap no longer than 1 hour',type:'Sleep',add:'Wake her gently by 2:30 pm. She has her own pillow in her bag.',st:'wait',withp:'Lily Chen',line:'Sent 2 days ago',parent:'Lily Chen (mother)',started:'Sarah Jones on 01/12/2026',created:'01/12/2026',renew:'01/12/2027',ed:'Sarah Jones'},
+ {k:'leo',child:'Leo Brown',ini:'LB',col:'#D9A441',dob:'14/02/2023',req:'Sleep on his side',type:'Sleep',add:'He settles better with his own blanket.',st:'ok',line:'Signed on 14/10/2026',parent:'Kate Brown (mother)',started:'Kate Brown on 12/10/2026',created:'12/10/2026',renew:'14/10/2027',ed:'Sarah Jones'},
+ {k:'noah',child:'Noah Reid',ini:'NR',col:'#6E9C9A',dob:'30/06/2022',req:'No screen time',type:'Other',add:'Music and audiobooks are fine.',st:'ok',line:'Signed on 08/07/2026',parent:'Sophie Reid (mother)',started:'Sarah Jones on 06/07/2026',created:'06/07/2026',renew:'08/07/2027',ed:'Sarah Jones'}
+];
+const ARCH=[
+ {k:'noah-old',child:'Noah Reid',ini:'NR',col:'#6E9C9A',req:'Dummy at nap time only',st:'arch',line:'20/11/2026 · No longer needed (Sophie Reid)',renew:'—',ed:'Sarah Jones'},
+ {k:'leo-old',child:'Leo Brown',ini:'LB',col:'#D9A441',req:'Sleep on his side',st:'arch',line:'14/10/2026 · Replaced by the renewal',renew:'—',ed:'Sarah Jones'}
+];
+// The coordinator also sees the other educators she works with.
+const OTHERS=[
+ {k:'x1',child:'Olivia Martin',ini:'OM',col:'#9C8AC9',req:'Gluten free',st:'wait',withp:'Ana Martin',line:'Sent 01/12/2026',ed:'Priya Patel'},
+ {k:'x2',child:'Lucas Green',ini:'LG',col:'#7FA37E',req:'No nap after 2 pm',st:'ok',line:'Signed on 20/09/2026',renew:'20/09/2027',ed:'Priya Patel'},
+ {k:'x3',child:'Zara Ali',ini:'ZA',col:'#C98A8A',st:'need',line:'Ticked on her file on 28/11/2026',ed:'Tom Nguyen'}
+];
+const ORDER={need:0,wait:1,due:2,ok:3,arch:4};
+const PILL={need:['p-bad','Needed'],wait:['p-acc','Waiting for signatures'],due:['p-warn','Renewal due'],ok:['p-ok','Signed'],arch:['p-mute','Archived']};
+const pill=s=>`<span class="pl ${PILL[s][0]}">${PILL[s][1]}</span>`;
+const byKey=k=>R.find(r=>r.k===k);
+const av=r=>`<span class="av" style="background:${r.col}">${r.ini}</span>`;
+const th=(l)=>`<th>${l?`<span class="hd">${l} <i class="ti ti-selector fb"></i><i class="ti ti-filter fb"></i></span>`:''}</th>`;
+
+// ---------- the list (the same one for educator, coordinator, parent and the child's page) ----------
+// "With": who has to do something now (the same column as Medical Conditions).
+function withWho(r,o){
+  if(r.st==='ok'||r.st==='arch') return '—';
+  if(o.parent) return r.st==='wait'?'You':'—';
+  if(r.me||r.st==='need'||r.st==='due') return o.educator?r.ed:'You';
+  return r.withp;
+}
+let archived=false;
+function list(o){
+  const rows=(archived?o.arch:o.rows).slice().sort((a,b)=>ORDER[a.st]-ORDER[b.st]);
+  const head=['Child','Requirement',...(o.educator?['Educator']:[]),'State','With','Renewal',''].map(th).join('');
+  const act=r=>{
+    if(o.parent) return r.st==='wait'?`<a class="btn sm pri" href="#parent-sign">Read and sign</a>`:'';
+    if(r.st==='need') return `<a class="btn sm" href="#new">Start it</a>`;
+    if(r.st==='wait'&&r.me) return `<a class="btn sm pri" href="#sign">Sign</a>`;
+    if(r.st==='due') return `<a class="btn sm" href="#renew">Renew</a>`;
+    return '';
+  };
+  const go=r=>o.parent?(r.st==='wait'?'#parent-sign':'#parent'):r.st==='need'?'#new':r.k==='mia'?'#changed':r.st==='due'?'#renew':r.st==='arch'?'#sign':'#sign';
+  const body=rows.map(r=>`<tr class="cl" onclick="location.hash='${go(r).slice(1)}'">
+    <td><div class="pp">${av(r)}<span>${r.child}</span></div></td>
+    <td>${r.req?r.req:'<span class="muted">No acknowledgement yet</span>'}</td>
+    ${o.educator?`<td>${r.ed}</td>`:''}
+    <td>${pill(r.st)}</td>
+    <td><div class="two-l"><span class="${withWho(r,o)==='You'?'me':''}">${withWho(r,o)}</span><small class="${r.st==='need'?'bad':''}">${r.line}</small></div></td>
+    <td>${r.renew||'—'}</td>
+    <td style="text-align:right" onclick="event.stopPropagation()">${act(r)}</td></tr>`).join('');
+  return `<div class="bar"><input class="search" placeholder="Search in every column">
+    <span class="tog"><a class="${archived?'':'on'}" onclick="archived=false;draw()">Active</a><a class="${archived?'on':''}" onclick="archived=true;draw()">Archived (${o.arch.length})</a></span></div>
+    <div class="wrap"><table><thead><tr>${head}</tr></thead><tbody>${body||`<tr><td colspan="6" class="muted">Nothing here.</td></tr>`}</tbody></table></div>
+    <div class="foot">${rows.length} of ${rows.length} ${o.noun||'children'}</div>`;
+}
+
+function educatorList(){
+  return `<div class="top"><div><h1>Parent Requirements</h1><p class="sub">What each family asks for in the care of their child, and the acknowledgement you both sign. For allergies and medical conditions, use Medical Conditions.</p></div>
+  <div class="acts"><a class="btn pri" href="#new"><i class="ti ti-plus"></i>New requirement</a></div></div>
+  ${list({rows:R,arch:ARCH})}
+  <p class="note" style="margin-top:14px">Usual order: what needs someone first (Needed, Waiting for signatures, Renewal due), then Signed. "With" is who has to do something now, as in Medical Conditions. "Needed" = the child's file has "Parent requirements" ticked and there is no acknowledgement yet.</p>`;
+}
+
+function coordinatorList(){
+  const rows=R.concat(OTHERS);
+  return `<div class="top"><div><h1>Parent Requirements</h1><p class="sub">The acknowledgements of the educators you work with.</p></div>
+  <div class="acts"><a class="btn pri" href="#coordinator-new"><i class="ti ti-plus"></i>New requirement</a></div></div>
+  ${list({rows,arch:ARCH,educator:true})}
+  <p class="note" style="margin-top:14px">The same list with an Educator column. The coordinator can start one (she chooses the educator), read, print, chat with the family and archive. She only signs if the service asks for her signature (Forms → Parent Requirement → Who does what).</p>`;
+}
+
+// ---------- the child's page: the same list, only this child, with the child's buttons on top ----------
+const BTN=[['File','id-badge-2'],['All About Me','mood-smile'],['Medical Conditions','heart-rate-monitor','1'],['Individual Support','puzzle'],['Parent Requirements','clipboard-list','1'],['Court Order','gavel'],['Medication','pill','1'],['Daily Routine','clock'],['Risk Assessments','shield-check'],['Emergency','flame'],['Incidents','first-aid-kit']];
+function childPage(){
+  const leo=R.filter(r=>r.k==='leo'), arch=ARCH.filter(r=>r.child==='Leo Brown');
+  return `<a class="back" href="#list"><i class="ti ti-arrow-left"></i>Children</a>
+  <div class="top"><div><h1><span class="av" style="background:#D9A441;width:38px;height:38px;font-size:14px">LB</span>Leo Brown</h1><p class="sub">3 years · Kate Brown, Mark Brown</p></div>
+  <div class="acts"><a class="btn pri" href="#new"><i class="ti ti-plus"></i>New requirement for Leo</a></div></div>
+  <div class="strip">${BTN.map(b=>`<a class="sb ${b[0]==='Parent Requirements'?'on':''}"><i class="ti ti-${b[1]}"></i>${b[0]}${b[2]?`<span class="bd">${b[2]}</span>`:''}</a>`).join('')}</div>
+  ${list({rows:leo,arch,noun:'requirements'})}
+  <p class="note" style="margin-top:14px">Leo's button "Parent Requirements" opens this: the same list, filtered by Leo, with his buttons on top (lib/children/buttons.ts: this menu only fills its line: href, count and alert).</p>`;
+}
+
+// ---------- the sheet ----------
+function header(r,o={}){
+  return `<div class="ptitle">Parent Requirement · Acknowledgement</div><div class="muted" style="margin-top:4px">Koolanga Family Day Care</div>
+  <div class="hdr"><div><span>Child</span>${r.child}</div><div><span>Date of birth</span>${r.dob}</div><div><span>Parent</span>${o.parent||r.parent}</div>
+  <div><span>Educator</span>${r.ed}</div><div><span>Created</span>${o.created||r.created}</div><div><span>Renewal</span>${o.renew||r.renew}</div></div>`;
+}
+const ackBlock=n=>`<div class="band"><span class="no">${n}</span>Acknowledgement and signatures</div>${ACK.map(p=>`<p class="ack">${p}</p>`).join('')}`;
+const sigTable=rows=>`<table class="sigt" style="margin-top:8px"><thead><tr><th style="width:32%">Who</th><th>Signature</th><th style="width:16%">Date</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
+const signed=(who,sig,date)=>`<tr><td>${who}</td><td><span class="sigimg">${sig}</span></td><td>${date}</td></tr>`;
+// btn === false: no Sign button in the row (the button under the sheet signs and sends).
+const toSign=(who,label,btn)=>`<tr><td>${who}<br><span class="muted" style="color:var(--warn)">${label}</span></td><td><div class="pad">Sign here with your finger or mouse</div></td><td>${btn===false?'':`<button class="btn pri" onclick="${btn||''}">Sign</button>`}</td></tr>`;
+const later=(who,txt)=>`<tr><td>${who}</td><td class="later">${txt}</td><td></td></tr>`;
+const answers=(r,edit)=>`<div class="sr"><span class="${edit?'req':''}">Requirement</span>${edit?`<input class="in" value="${r.req}">`:`<span>${r.req}</span>`}</div>
+  <div class="sr"><span>Type</span>${edit?`<select class="in"><option>${r.type}</option><option>Food</option><option>Sleep</option><option>Toileting</option><option>Other</option></select>`:`<span>${r.type}</span>`}</div>
+  <div class="sr"><span>Additional information<small>Further instructions, food substitutions, or notes relevant to your child's needs.</small></span>${edit?`<textarea class="ta">${r.add}</textarea>`:`<span>${r.add}</span>`}</div>`;
+const tools=(r,o={})=>`<div class="acts">${o.edit?`<button class="btn"><i class="ti ti-pencil"></i>Change it</button>`:''}<button class="btn"><i class="ti ti-message"></i>Chat with ${(r.parent||'').split(' ')[0]}</button><button class="btn" onclick="history_()"><i class="ti ti-history"></i>History</button><button class="btn"><i class="ti ti-printer"></i>Print / Download PDF</button>${o.more===false?'':'<button class="btn" title="Archive" onclick="archiveWin()"><i class="ti ti-dots"></i></button>'}</div>`;
+function aside(items,extra=''){
+  return `<div class="aside"><div class="card"><h3 style="margin-bottom:6px">What happened</h3>${items.map(e=>`<div class="ev"><i class="ti ti-${e[0]}"></i><div>${e[1]}<div class="muted" style="font-size:12px">${e[2]}</div></div></div>`).join('')}</div>${extra}</div>`;
+}
+
+// Educator: the parent started it and signed; the educator reads and signs.
+function sign(){
+  const r=byKey('emma');
+  return `<a class="back" href="#list"><i class="ti ti-arrow-left"></i>Parent Requirements</a>
+  <div class="top"><div><h1>${r.child} · ${r.req}</h1><p class="sub">Started by ${r.started}</p></div>${tools(r,{edit:true})}</div>
+  <div class="banner b-warn" style="max-width:860px"><i class="ti ti-signature"></i><div>Hannah has signed. Read it and sign in your row. If something is not clear, chat with Hannah first. If you change it, Hannah has to sign again.</div></div>
+  <div class="doc"><div class="paper">${header(r)}
+    <div class="band"><span class="no">1</span>The requirement</div>${answers(r)}
+    ${ackBlock(2)}${sigTable([signed('Hannah White (mother)','H. White','02/12/2026'),toSign('Sarah Jones (educator)','Your turn',"location.hash='signed'")])}
+  </div>${aside([['file-plus','<b>Hannah White</b> wrote it and signed','02/12/2026 19:40'],['mail','Sarah Jones was told (To do and email)','02/12/2026 19:40']],`<div class="card"><h3 style="margin-bottom:6px">After you sign</h3><p class="note" style="margin:0">It is Signed. Hannah and you get a copy (PDF) by email. The renewal goes on your calendar for 02/12/2027 and on To do a month before.</p></div>`)}</div>`;
+}
+
+// Educator: signed (what anyone sees later: just the sheet).
+function done(){
+  const r=Object.assign({},byKey('emma'));
+  return `<a class="back" href="#list"><i class="ti ti-arrow-left"></i>Parent Requirements</a>
+  <div class="top"><div><h1>${r.child} · ${r.req} ${pill('ok')}</h1><p class="sub">Started by ${r.started}</p></div>${tools(r,{edit:true})}</div>
+  <div class="doc"><div class="paper">${header(r)}
+    <div class="band"><span class="no">1</span>The requirement</div>${answers(r)}
+    ${ackBlock(2)}${sigTable([signed('Hannah White (mother)','H. White','02/12/2026'),signed('Sarah Jones (educator)','S. Jones','03/12/2026')])}
+  </div>${aside([['file-plus','<b>Hannah White</b> wrote it and signed','02/12/2026 19:40'],['signature','<b>Sarah Jones</b> signed','03/12/2026 08:12'],['mail','Copy (PDF) sent to Hannah and Sarah','03/12/2026 08:12']],`<div class="card"><h3 style="margin-bottom:6px">Changing a signed one</h3><p class="note" style="margin:0">"Change it" takes the signatures away (they stay in History) and it goes back to the other one to read and sign. The renewal date does not change.</p></div>`)}</div>`;
+}
+
+// Educator: the parent changed it before signing; what changed is marked.
+function changed(){
+  const r=byKey('mia');
+  return `<a class="back" href="#list"><i class="ti ti-arrow-left"></i>Parent Requirements</a>
+  <div class="top"><div><h1>${r.child} · Nap no longer than 45 minutes</h1><p class="sub">Started by ${r.started}</p></div>${tools(r,{edit:true})}</div>
+  <div class="banner b-hl" style="max-width:860px"><i class="ti ti-pencil" style="color:var(--warn)"></i><div><b style="font-weight:500">Lily changed it and signed.</b> What changed is marked in yellow. Your signature was taken away: read the change and sign again.</div></div>
+  <div class="doc"><div class="paper">${header(r)}
+    <div class="band"><span class="no">1</span>The requirement</div>
+    <div class="sr chg"><span>Requirement</span><span>Nap no longer than <del>1 hour</del> <ins>45 minutes</ins></span></div>
+    <div class="sr"><span>Type</span><span>${r.type}</span></div>
+    <div class="sr chg"><span>Additional information<small>Further instructions, food substitutions, or notes relevant to your child's needs.</small></span><span>Wake her gently by <del>2:30 pm</del> <ins>2:15 pm</ins>. She has her own pillow in her bag.</span></div>
+    ${ackBlock(2)}${sigTable([signed('Lily Chen (mother)','L. Chen','03/12/2026'),toSign('Sarah Jones (educator)','Signed 01/12/2026 · taken away by the change',"location.hash='list'")])}
+  </div>${aside([['file-plus','<b>Sarah Jones</b> wrote it and signed','01/12/2026 15:02'],['mail','Sent to Lily Chen','01/12/2026 15:02'],['pencil','<b>Lily Chen</b> changed the requirement and the additional information','03/12/2026 07:30'],['signature-off','Sarah\'s signature taken away (kept in History)','03/12/2026 07:30'],['signature','<b>Lily Chen</b> signed','03/12/2026 07:31']])}</div>`;
+}
+
+// Educator (or coordinator): a new one. Who writes it signs it when sending it.
+function create(coord){
+  const r={child:'Jack Taylor',dob:'21/01/2023',ed:coord?'—':'Sarah Jones',created:'03/12/2026',renew:'03/12/2027',parent:'Olivia Taylor (mother)'};
+  return `<a class="back" href="#${coord?'coordinator':'list'}"><i class="ti ti-arrow-left"></i>Parent Requirements</a>
+  <div class="top"><div><h1>New requirement</h1><p class="sub">${coord?'Write what the family told you and choose the educator. The family reads it, can change it, and signs; then the educator signs.':'Write what the family told you and sign. The family reads it, can change it, and signs.'}</p></div></div>
+  <div class="doc"><div class="paper"><div class="ptitle">Parent Requirement · Acknowledgement</div><div class="muted" style="margin-top:4px">Koolanga Family Day Care</div>
+    <div class="band"><span class="no">1</span>Child and family</div>
+    <div class="sr"><span class="req">Child</span><select class="in" style="width:280px"><option>Jack Taylor</option><option>Leo Brown</option><option>Mia Chen</option><option>Noah Reid</option><option>Ava Smith</option><option>Emma White</option></select></div>
+    ${coord?`<div class="sr"><span class="req">Educator</span><select class="in" style="width:280px"><option>Sarah Jones</option><option>Priya Patel</option><option>Tom Nguyen</option></select></div>`:''}
+    <div class="sr"><span class="req">Send it to</span><div class="rd"><label><input type="radio" name="p" checked> Olivia Taylor (mother)</label><label class="dis"><input type="radio" name="p" disabled> Ben Taylor (father) · not in the app</label></div></div>
+    <div class="band"><span class="no">2</span>The requirement</div>
+    <div class="sr"><span class="req">Requirement</span><input class="in" placeholder="For example: No screen time"></div>
+    <div class="sr"><span>Type</span><select class="in"><option></option><option>Food</option><option>Sleep</option><option>Toileting</option><option>Other</option></select></div>
+    <div class="sr"><span>Additional information<small>Further instructions, food substitutions, or notes relevant to your child's needs.</small></span><textarea class="ta"></textarea></div>
+    ${ackBlock(3)}
+    ${sigTable(coord?[later('Olivia Taylor (mother)','Signs first'),later('Sarah Jones (educator)','Signs after Olivia')]:[toSign('Sarah Jones (educator)','You wrote it: sign to send it',false),later('Olivia Taylor (mother)','Signs after you')])}
+    <div class="acts" style="justify-content:flex-end;margin-top:18px"><a class="btn" href="#${coord?'coordinator':'list'}">Cancel</a><a class="btn pri" href="#${coord?'coordinator':'list'}">${coord?'Send to Olivia':'Sign and send to Olivia'}</a></div>
+  </div>${aside([],`<div class="card"><h3 style="margin-bottom:6px">How it works</h3><p class="note" style="margin:0 0 8px">No draft and no steps: it is sent when you sign. Olivia gets To do and an email. She reads it and signs; if she changes something, it comes back to ${coord?'the educator':'you'} with the change marked.</p><p class="note" style="margin:0">Renewal: 03/12/2027 (12 months), on the calendar.</p></div>`).replace('<div class="card"><h3 style="margin-bottom:6px">What happened</h3></div>','')}</div>`;
+}
+
+// Educator: renewal due. One button if nothing changed.
+function renew(){
+  const r=byKey('ava');
+  return `<a class="back" href="#list"><i class="ti ti-arrow-left"></i>Parent Requirements</a>
+  <div class="top"><div><h1>${r.child} · ${r.req} ${pill('due')}</h1><p class="sub">Renewal on 13/12/2026. Check with Grace that it is still right.</p></div>${tools(r)}</div>
+  <div class="banner b-warn" style="max-width:860px"><i class="ti ti-refresh"></i><div style="flex:1">The renewal is a new acknowledgement with the same answers. Change what is different, then sign: Grace reads it and signs. The old one is archived when the new one is signed.</div></div>
+  <div class="doc"><div class="paper">${header(r,{created:'03/12/2026',renew:'13/12/2027'})}
+    <div class="band"><span class="no">1</span>The requirement</div>${answers(r,true)}
+    ${ackBlock(2)}${sigTable([toSign('Sarah Jones (educator)','Sign to send the renewal',false),later('Grace Smith (mother)','Signs after you')])}
+    <div class="acts" style="justify-content:flex-end;margin-top:18px"><button class="btn" onclick="archiveWin()">Not needed any more</button><a class="btn pri" href="#list">Sign and send to Grace</a></div>
+  </div>${aside([['file-plus','<b>Sarah Jones</b> wrote it and signed','13/12/2025'],['signature','<b>Grace Smith</b> signed','14/12/2025'],['calendar-due','Renewal on 13/12/2026: on To do since 13/11/2026','To do · Calendar']])}</div>`;
+}
+
+// ---------- parent ----------
+function parentList(){
+  const rows=[Object.assign({},byKey('mia'),{line:'From Sarah Jones · 01/12/2026'})];
+  const arch=[];
+  return `<div class="top"><div><h1>Parent Requirements</h1><p class="sub">What you have asked for in the care of your children, signed by you and the educator.</p></div>
+  <div class="acts"><a class="btn pri" href="#parent-new"><i class="ti ti-plus"></i>New requirement</a></div></div>
+  ${list({rows,arch,parent:true,noun:'requirements'})}
+  <p class="note" style="margin-top:14px">The same list. A parent sees only the children of their family, and only Active ones (no Archived switch in riskcare; to decide). The other parent can read what is sent to one of them.</p>`;
+}
+function parentSign(){
+  const r=byKey('mia');
+  return `<a class="back" href="#parent"><i class="ti ti-arrow-left"></i>Parent Requirements</a>
+  <div class="top"><div><h1>${r.child} · ${r.req}</h1><p class="sub">From Sarah Jones, Mia's educator.</p></div><div class="acts"><button class="btn"><i class="ti ti-message"></i>Chat with Sarah</button><button class="btn"><i class="ti ti-printer"></i>Print / Download PDF</button></div></div>
+  <div class="banner b-acc" style="max-width:860px"><i class="ti ti-info-circle"></i><div>Read it. If something is not right, change it here and then sign. Sarah will see what you changed.</div></div>
+  <div class="paper" style="max-width:860px">${header(r)}
+    <div class="band"><span class="no">1</span>The requirement</div>${answers(r,true)}
+    ${ackBlock(2)}${sigTable([signed('Sarah Jones (educator)','S. Jones','01/12/2026'),toSign('Lily Chen (mother)','Your turn',"location.hash='parent'")])}
+  </div>
+  <p class="note" style="max-width:860px;margin-top:12px">One document, no steps, no Save buttons. "Sign" saves what she wrote and signs (riskcare, Irene 23/11/2026). If she changed something, Sarah's signature is taken away and Sarah signs again (view "Changed by the parent").</p>`;
+}
+function parentNew(){
+  return `<a class="back" href="#parent"><i class="ti ti-arrow-left"></i>Parent Requirements</a>
+  <div class="top"><div><h1>New requirement</h1><p class="sub">Tell Mia's educator what you need. You sign it now; Sarah reads it and signs.</p></div></div>
+  <div class="paper" style="max-width:860px"><div class="ptitle">Parent Requirement · Acknowledgement</div><div class="muted" style="margin-top:4px">Koolanga Family Day Care</div>
+    <div class="band"><span class="no">1</span>Child</div>
+    <div class="sr"><span class="req">Child</span><select class="in" style="width:280px"><option>Mia Chen</option></select></div>
+    <div class="sr"><span>Educator</span><span>Sarah Jones<small>A child with more than one educator: choose one.</small></span></div>
+    <div class="band"><span class="no">2</span>The requirement</div>
+    <div class="sr"><span class="req">Requirement</span><input class="in" placeholder="For example: No sugary drinks"></div>
+    <div class="sr"><span>Type</span><select class="in"><option></option><option>Food</option><option>Sleep</option><option>Toileting</option><option>Other</option></select></div>
+    <div class="sr"><span>Additional information<small>Further instructions, food substitutions, or notes relevant to your child's needs.</small></span><textarea class="ta"></textarea></div>
+    ${ackBlock(3)}${sigTable([toSign('Lily Chen (mother)','You wrote it: sign to send it',false),later('Sarah Jones (educator)','Signs after you')])}
+    <div class="acts" style="justify-content:flex-end;margin-top:18px"><a class="btn" href="#parent">Cancel</a><a class="btn pri" href="#parent">Sign and send to Sarah</a></div>
+  </div>`;
+}
+
+// ---------- To do and calendar: no reminders of its own ----------
+function todo(){
+  const it=[
+   ['signature','var(--warn)','<b style="font-weight:500">Sign</b> Emma White\'s parent requirement: "No pork (halal food)"','Hannah signed on 02/12/2026','#sign','Read and sign'],
+   ['alert-circle','var(--bad)','<b style="font-weight:500">Jack Taylor</b> needs a parent requirement acknowledgement','Ticked on his file on 01/12/2026','#new','Start it'],
+   ['refresh','var(--warn)','<b style="font-weight:500">Renew</b> Ava Smith\'s parent requirement: "Vegetarian"','Renewal on 13/12/2026','#renew','Renew'],
+   ['pencil','var(--warn)','<b style="font-weight:500">Read the change</b> Lily Chen made to Mia Chen\'s requirement and sign again','03/12/2026','#changed','Open']];
+  return `<div class="top"><div><h1>To do</h1><p class="sub">Only what Parent Requirements adds (lib/todo): no reminders of its own.</p></div></div>
+  <div class="card" style="padding:0">${it.map(t=>`<div class="todo"><i class="ti ti-${t[0]} ic" style="color:${t[1]}"></i><div style="flex:1">${t[2]}<div class="muted" style="font-size:12px">${t[3]}</div></div><a class="btn sm" href="${t[4]}">${t[5]}</a></div>`).join('')}</div>
+  <h3 style="margin:22px 0 10px">Calendar (lib/calendar)</h3>
+  <div class="card" style="padding:0"><div class="todo"><i class="ti ti-calendar-due ic" style="color:var(--t2)"></i><div style="flex:1"><b style="font-weight:500">Sun 13/12</b> · Ava: parent requirement renewal<div class="muted" style="font-size:12px">Due date, all day. Button: Renew</div></div></div>
+  <div class="todo"><i class="ti ti-calendar-due ic" style="color:var(--t2)"></i><div style="flex:1"><b style="font-weight:500">Thu 08/07/2027</b> · Noah: parent requirement renewal</div></div></div>
+  <p class="note">Who gets what: the person whose signature is next (educator or parent) gets "Sign"; the educator gets "Needed" and the renewal from a month before; the coordinator sees the same for her educators in her To do only if the service wants it (to decide).</p>`;
+}
+
+// ---------- the form of the service (forms engine) ----------
+function design(){
+  const F=[
+   ['The requirement',[['Requirement','Short text',1,1,1,'Its answer is the title in lists, To do and the calendar'],['Type','One choice',0,1,0,'Food · Sleep · Toileting · Other'],['Additional information','Long text',0,0,0,'Help: Further instructions, food substitutions…']]],
+   ['Acknowledgement and signatures',[['Acknowledgement','Text to read',0,0,1,'3 paragraphs: the text that is signed']]]];
+  return `<a class="back" href="#list"><i class="ti ti-arrow-left"></i>Forms</a>
+  <div class="top"><div><h1>Parent Requirement <span class="pl p-ok">Koolanga · Published · own copy</span></h1><p class="sub">Master Data → Forms. Koolanga's copy of Irene's base (Platform → Forms → Duplicate for a service → Assigned → Publish). The same designer as every other form.</p></div>
+  <div class="acts"><button class="btn"><i class="ti ti-eye"></i>Preview</button><button class="btn">Save draft</button><button class="btn pri" disabled title="Nothing to publish: it is the same as what is published.">Publish</button></div></div>
+  <div class="des"><div class="card">
+    <div class="fhead"><span></span><span>Question</span><span>Type</span><span>Required</span><span>In list</span><span></span></div>
+    ${F.map((s,si)=>`<div class="secthd"><span class="no">${si+1}</span>${s[0]}<span class="r"><span><i class="ti ti-pencil"></i> Rename</span><span><i class="ti ti-arrows-sort"></i> Move</span></span></div>
+      ${s[1].map((f,fi)=>`<div class="fld ${si===1?'sel':''}"><i class="ti ti-grip-vertical" style="color:var(--t3)"></i><span class="lbl"><span>${f[0]}<small>${f[5]}</small></span>${f[4]?'<i class="ti ti-lock lock" title="The app needs this question: it can be renamed and moved, not removed"></i>':''}</span><span class="muted">${f[1]}</span><span><span class="tg ${f[2]?'on':''} ${f[4]&&f[2]?'fixed':''}"></span></span><span><span class="tick ${f[3]?'on':''}">${f[3]?'<i class="ti ti-check"></i>':''}</span></span><i class="ti ti-dots" style="color:var(--t3)"></i></div>`).join('')}
+      <div style="margin:8px 0 0 32px"><button class="btn sm"><i class="ti ti-plus"></i>Add a question</button></div>`).join('')}
+    <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px"><button class="btn"><i class="ti ti-plus"></i>Add a section</button></div>
+    <div class="help" style="margin-top:16px"><i class="ti ti-info-circle"></i><span>A change applies to new acknowledgements and renewals. <b style="font-weight:500">A signed acknowledgement keeps the questions and the text it was signed with.</b> The child, the parent, the educator, the dates and the signatures are not questions: the app puts them on the sheet.</span></div>
+  </div>
+  <div>
+    <div class="card panel"><div style="font-weight:500">Question</div>
+      <div class="row"><label>Question</label><input class="in" value="Acknowledgement"></div>
+      <div class="row"><label>Text</label><textarea class="ta" style="min-height:180px">${ACK.join('\n\n')}</textarea></div>
+      <div class="note" style="margin-top:8px"><i class="ti ti-lock"></i> "Text to read" with a lock: the text can change, it can't be removed (there must be something to sign).</div>
+    </div>
+    <div class="card"><div style="font-weight:500;margin-bottom:6px">Who does what</div>
+      <div class="note" style="margin-bottom:6px">The same tab as Medical Conditions, much shorter: no parts to fill in. Set by NQSphere for Koolanga; to change it, a Helpdesk ticket.</div>
+      <div class="set"><span>Who can start one<small>Educator, coordinator, parent</small></span><span class="muted">Fixed</span></div>
+      <div class="set"><span>Signatures<small>Who wrote it signs when sending it; then the other one. The coordinator only writes it.</small></span><span class="muted">Parent · Educator</span></div>
+      <div class="set"><span>The coordinator signs too<small>Last, after the educator. Off in the base.</small></span><span class="tg"></span></div>
+      <div class="set"><span>Check it again every<small>12 months after it is created (Irene, 23/11/2026). To do 30 days before, and the Calendar.</small></span><span class="muted">12 months</span></div>
+    </div>
+  </div></div>`;
+}
+
+// ---------- windows ----------
+function closeOv(){document.getElementById('ov').innerHTML=''}
+function history_(){
+  const H=[['03/12/2026 08:12','Sarah Jones','Signed'],['02/12/2026 19:40','Hannah White','Signed'],['02/12/2026 19:40','Hannah White','Wrote it: Requirement, Type, Additional information'],['02/12/2026 19:40','NQSphere','Sent to Sarah Jones (To do and email)']];
+  document.getElementById('ov').innerHTML=`<div class="ov" onclick="if(event.target===this)closeOv()"><div class="win"><div class="top" style="margin-bottom:12px"><h3>History · Emma White · No pork (halal food)</h3><button class="btn sm" onclick="closeOv()">Close</button></div>
+  <div class="bar"><input class="search" placeholder="Search in every column"></div>
+  <div class="wrap"><table><thead><tr>${['When','Who','What'].map(th).join('')}</tr></thead><tbody>${H.map(h=>`<tr>${h.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="foot">4 of 4 changes · A change shows the words before and after. Signatures taken away by a change stay here.</div></div></div>`;
+}
+function archiveWin(){
+  document.getElementById('ov').innerHTML=`<div class="ov" onclick="if(event.target===this)closeOv()"><div class="win" style="width:520px"><h3>Archive this acknowledgement?</h3>
+  <p class="sub" style="margin-bottom:12px">It stops counting for the child. It can still be read and printed in Archived.</p>
+  <label class="muted">Why? (it is written on the document)</label>
+  <select class="in" style="margin:6px 0 10px"><option>No longer needed</option><option>The child left the service</option><option>Replaced by another one</option><option>Other</option></select>
+  <textarea class="ta" placeholder="More detail (optional)"></textarea>
+  <div class="help" style="margin-top:12px"><i class="ti ti-info-circle"></i><span>If it is the child's last one, the app asks whether to untick "Parent requirements" on the child's file (riskcare, Irene 23/11/2026: reason, archive, untick).</span></div>
+  <div class="acts" style="justify-content:flex-end;margin-top:14px"><button class="btn" onclick="closeOv()">Cancel</button><button class="btn pri" onclick="closeOv()">Archive</button></div></div></div>`;
+}
+
+// ---------- frame ----------
+const SIDE={
+ educator:['Sarah Jones · Educator',[['Home','home'],['To do','checkbox','4'],['Calendar','calendar']],[['Medical Conditions','heart-rate-monitor'],['Support Plans','puzzle'],['Parent Requirements','clipboard-list','2'],['Court Order','gavel'],['Medication','pill'],['Daily Routine','clock'],['Weekly Menu','tools-kitchen-2']],'Master Data',[['Children','mood-kid']]],
+ coordinator:['Helen Clark · Coordinator',[['Home','home'],['To do','checkbox'],['Calendar','calendar']],[['Medical Conditions','heart-rate-monitor'],['Support Plans','puzzle'],['Parent Requirements','clipboard-list','3'],['Court Order','gavel'],['Medication','pill'],['Daily Routine','clock'],['Weekly Menu','tools-kitchen-2']],'Master Data',[['Children','mood-kid']]],
+ parent:['Lily Chen · Parent',[['Home','home'],['To do','checkbox','1'],['My family','users']],[['Medical Conditions','heart-rate-monitor'],['Parent Requirements','clipboard-list','1'],['Medication','pill'],['Weekly Menu','tools-kitchen-2']],'Communication',[['Chats','message']]],
+ admin:['Mary Lee · Service Admin',[['Home','home'],['To do','checkbox']],[['Parent Requirements','clipboard-list']],'Master Data',[['Children','mood-kid'],['Forms','forms']]]
+};
+const VIEWS=[
+ ['Educator',[['list','List'],['child','Leo\'s page'],['sign','Read and sign'],['signed','Signed'],['changed','Changed by the parent'],['new','New'],['renew','Renewal'],['todo','To do and calendar']]],
+ ['Coordinator',[['coordinator','List'],['coordinator-new','New']]],
+ ['Parent',[['parent','List'],['parent-sign','Read and sign'],['parent-new','New']]],
+ ['Form of the service',[['design','Design']]]];
+const SCREENS={list:[educatorList,'educator','Parent Requirements'],child:[childPage,'educator','Children'],sign:[sign,'educator','Parent Requirements'],signed:[done,'educator','Parent Requirements'],
+ changed:[changed,'educator','Parent Requirements'],new:[()=>create(false),'educator','Parent Requirements'],renew:[renew,'educator','Parent Requirements'],todo:[todo,'educator','To do'],
+ coordinator:[coordinatorList,'coordinator','Parent Requirements'],'coordinator-new':[()=>create(true),'coordinator','Parent Requirements'],
+ parent:[parentList,'parent','Parent Requirements'],'parent-sign':[parentSign,'parent','Parent Requirements'],'parent-new':[parentNew,'parent','Parent Requirements'],
+ design:[design,'admin','Forms']};
+function draw(){
+  const h=location.hash.slice(1)||'list', s=SCREENS[h]||SCREENS.list, side=SIDE[s[1]];
+  document.getElementById('main').innerHTML=s[0]();
+  const nv=n=>`<div class="nv ${n[0]===s[2]?'on':''}"><i class="ti ti-${n[1]}"></i>${n[0]}${n[2]?`<span class="ball">${n[2]}</span>`:''}</div>`;
+  document.getElementById('side').innerHTML=`<div class="brand"><div class="logo">N</div><span style="font-size:16px;font-weight:500">NQSphere</span></div><div class="who-am-i">${side[0]}</div>`
+    +side[1].map(nv).join('')+`<div class="sec">Care</div>`+side[2].map(nv).join('')+`<div class="sec">${side[3]}</div>`+side[4].map(nv).join('');
+  document.getElementById('views').innerHTML=VIEWS.map(g=>`<b>${g[0]}</b>`+g[1].map(v=>`<a class="${v[0]===h?'on':''}" href="#${v[0]}">${v[1]}</a>`).join('')).join('');
+}
+window.addEventListener('hashchange',()=>{closeOv();archived=false;draw();scrollTo(0,0)});
+draw();
+</script>
+</body>
+</html>

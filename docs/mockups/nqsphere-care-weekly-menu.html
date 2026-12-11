@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NQSphere – Care · Weekly Menu (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--hl:#FFF6D6;--sage:#DCE5D8;--sagedk:#4F6B44}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px}
+.brand{padding:0 8px 18px;font-size:16px;font-weight:500}
+.brand small{display:block;font-size:12px;color:var(--t3);font-weight:400}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.nv{display:flex;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);align-items:center}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.ball{margin-left:auto;background:var(--badbg);color:var(--bad);border-radius:9px;font-size:11px;padding:1px 7px}
+.main{padding:28px 32px 120px;min-width:0;max-width:1240px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:24px;font-weight:500;margin:0}
+h2{font-size:19px;font-weight:500;margin:0}
+h3{font-size:15px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:6px 0 0;max-width:680px;line-height:1.5}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px}
+.back{color:var(--acc);font-size:13px;text-decoration:none;display:inline-flex;gap:4px;align-items:center;margin-bottom:10px}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;display:inline-flex;gap:6px;align-items:center;text-decoration:none;white-space:nowrap}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);border-color:var(--t1);color:#fff}
+.btn.sm{padding:4px 10px;font-size:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.muted{color:var(--t3);font-size:13px}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+.lk{color:var(--acc);font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:4px;text-decoration:none}
+.help{background:#FAFAF8;border:1px dashed var(--line2);border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--t2);margin-top:16px;display:flex;gap:8px;line-height:1.5}
+.help i{font-size:16px;color:var(--t3)}
+.new{background:var(--hl);border-radius:6px}
+/* week bar */
+.wk{display:flex;align-items:center;justify-content:space-between;margin:16px 0 12px;gap:12px;flex-wrap:wrap}
+.wk .nav{display:flex;align-items:center;gap:8px}
+.ib{width:34px;height:34px;border-radius:8px;border:1px solid var(--line2);background:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.range{font-weight:500;font-size:15px;min-width:240px;text-align:center}
+/* food needs */
+.needs{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 16px;font-size:13px;flex-wrap:wrap}
+.al{font-size:12px;padding:2px 9px;border-radius:6px;background:var(--badbg);color:var(--bad);white-space:nowrap}
+/* this week (extra questions of the design) */
+.weekq{display:grid;grid-template-columns:260px minmax(0,1fr);gap:14px;padding:14px 18px;align-items:start}
+.weekq label{font-size:12px;color:var(--t2);display:block;margin-bottom:5px}
+.in{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;width:100%;background:#fff}
+/* the grid */
+.mt{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:13px}
+.mt th{background:var(--sage);color:var(--sagedk);font-weight:500;text-align:left;padding:9px 12px;border-right:1px solid #fff;position:relative}
+.mt th:first-child{background:#fff;color:var(--t2);border-bottom:1px solid var(--line);border-top-left-radius:13px}
+.mt th:last-child{border-top-right-radius:13px;border-right:0}
+.mt th small{display:block;font-weight:400;color:#6E8466;font-size:12px}
+.mt th.today{background:var(--sagedk);color:#fff}
+.mt th.today small{color:var(--sage)}
+.mt th.off{background:#EDEDE8;color:var(--t3)}
+.mt th.off small{color:var(--t3)}
+.dm{position:absolute;right:6px;top:8px;width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:inherit;opacity:.75}
+.dm:hover{background:rgba(255,255,255,.5);opacity:1}
+.mt td{border-top:1px solid var(--line);border-right:1px solid var(--line);vertical-align:top;padding:0;background:#fff}
+.mt td:last-child{border-right:0}
+.mt td.ml{padding:11px 12px;color:var(--t2)}
+.mt td.ml b{display:block;font-weight:500;color:var(--t1);margin-bottom:5px}
+.mt td.td{background:#FBFCFA}
+.mt td.closed{background:repeating-linear-gradient(-45deg,#F6F6F3,#F6F6F3 6px,#EFEFEA 6px,#EFEFEA 12px)}
+.cell{min-height:70px;padding:10px 12px;outline:none;line-height:1.45;cursor:text}
+.cell:hover{box-shadow:inset 0 0 0 1px var(--line2)}
+.cell:focus{box-shadow:inset 0 0 0 2px var(--acc);background:#fff}
+.cell:empty:before{content:attr(data-ph);color:var(--t3)}
+.cell.need:empty:before{color:var(--bad)}
+td.chg{background:var(--hl)!important}
+.mk{display:block;font-size:11px;color:var(--warn);padding:0 12px 8px}
+.req{font-size:11px;color:var(--t3);display:block;margin-top:4px}
+.add{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px;color:var(--t2);flex-wrap:wrap}
+.chip{border:1px dashed var(--line2);border-radius:8px;padding:6px 12px;font-size:13px;cursor:pointer;background:#fff;color:var(--t2);display:inline-flex;gap:5px;align-items:center}
+.chip:hover{border-style:solid}
+/* read view (parents) */
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.day{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff}
+.day .hd{background:var(--sage);color:var(--sagedk);padding:9px 14px;font-weight:500}
+.day .hd small{font-weight:400;font-size:12px;margin-left:4px}
+.day.today{border-color:var(--sagedk)}
+.day.today .hd{background:var(--sagedk);color:#fff}
+.day .it{padding:9px 14px;border-top:1px solid var(--line);font-size:13px;line-height:1.45}
+.day .it span{display:block;font-size:11px;color:var(--t3);margin-bottom:2px}
+.day .it.chg{background:var(--hl)}
+.day .none{padding:14px;color:var(--t3);font-size:13px}
+.cg{display:inline-block;font-size:11px;padding:1px 7px;border-radius:6px;background:var(--warnbg);color:var(--warn);margin-left:6px}
+.flag{display:inline-flex;align-items:center;gap:8px}
+.flag svg{border-radius:2px}
+.guide{margin-top:18px;padding:14px 18px;display:flex;align-items:center;gap:16px}
+.guide .pic{width:86px;height:64px;border-radius:8px;background:#EEF2EA;display:flex;align-items:center;justify-content:center;color:var(--sagedk)}
+/* list (components/list/data-list.tsx) */
+.search{font:inherit;border:1px solid var(--line2);border-radius:10px;padding:10px 14px;width:420px;max-width:100%;background:#fff}
+table.dl{width:100%;border-collapse:collapse;font-size:13px}
+table.dl th{text-align:left;font-weight:500;color:var(--t2);padding:9px 12px;border-bottom:1px solid var(--line2);background:#FAFAF8;white-space:nowrap}
+table.dl th i{font-size:13px;color:var(--t3);margin-left:5px}
+table.dl td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.dl tr.cl{cursor:pointer}table.dl tr.cl:hover td{background:#FAFAF8}
+.fchip{display:inline-flex;gap:6px;align-items:center;background:var(--accbg);color:var(--acc);border-radius:14px;padding:4px 10px;font-size:12px}
+/* To do */
+.todo{display:flex;align-items:center;gap:12px;padding:12px 16px;border-top:1px solid var(--line)}
+.todo:first-child{border-top:0}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+/* designer (nqsphere-forms-engine / transport #design) */
+.des{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:22px;align-items:start}
+.secthd{display:flex;align-items:center;gap:10px;background:#F6F6F3;border-radius:6px;padding:8px 12px;font-weight:500;margin:16px 0 6px;font-size:13px}
+.secthd:first-child{margin-top:0}
+.secthd small{font-weight:400;color:var(--t3)}
+.fld,.fhead{display:grid;grid-template-columns:minmax(0,1fr) 110px 70px;gap:10px;align-items:center;padding:8px 10px;font-size:13px}
+.fhead{font-size:11.5px;color:var(--t3);padding-bottom:4px}
+.fld{border:1px solid transparent;border-radius:8px}
+.fld.sel{border-color:var(--acc);background:var(--accbg)}
+.fld.gone{color:var(--t3);text-decoration:line-through}
+.tg{width:30px;height:17px;border-radius:9px;background:#D6D4CC;position:relative;display:inline-block}
+.tg:after{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#fff}
+.tg.on{background:var(--ok)}.tg.on:after{left:15px}
+.panel{padding:18px 20px}
+.panel .row{margin-top:14px}
+.panel label{display:block;font-size:12px;color:var(--t2);margin-bottom:5px}
+.opt{border:1px solid var(--line2);border-radius:8px;padding:9px 11px;margin-top:6px;font-size:13px;display:flex;gap:9px;align-items:flex-start}
+.opt.on{border-color:var(--acc);background:var(--accbg)}
+.rad{width:15px;height:15px;border-radius:50%;border:1.5px solid var(--line2);flex:none;margin-top:1px}
+.opt.on .rad{border:4.5px solid var(--acc)}
+/* paper */
+.paper{background:#fff;width:1060px;max-width:100%;margin:0 auto;padding:34px 40px;box-shadow:0 2px 14px rgba(0,0,0,.08);border-radius:4px}
+.paper table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:12.5px;margin-top:16px}
+.paper th{background:var(--sage);color:var(--sagedk);font-weight:500;padding:8px 10px;text-align:left;border:1px solid #C9D4C4}
+.paper td{border:1px solid #DADAD4;padding:8px 10px;vertical-align:top;line-height:1.45}
+.paper td.ml{background:#FAFAF8;font-weight:500}
+/* windows */
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:flex;align-items:flex-start;justify-content:center;padding:44px 20px;overflow:auto;z-index:20}
+.win{background:#fff;border-radius:16px;width:560px;max-width:100%;padding:24px 26px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.win.wide{width:1080px}
+.box{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--line2);display:inline-flex;align-items:center;justify-content:center;font-size:12px;flex:none}
+.box.on{background:var(--t1);border-color:var(--t1);color:#fff}
+.menu{position:absolute;right:4px;top:36px;background:#fff;border:1px solid var(--line2);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px;z-index:6;width:220px;color:var(--t1);font-weight:400}
+.menu div{padding:8px 10px;border-radius:6px;font-size:13px;cursor:pointer;display:flex;gap:8px;align-items:center}
+.menu div:hover{background:#F6F6F3}
+.toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);background:var(--t1);color:#fff;border-radius:10px;padding:11px 18px;font-size:13px;display:none;z-index:30}
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;display:flex;gap:4px;flex-wrap:wrap;align-items:center;max-width:calc(100% - 32px);box-shadow:0 6px 24px rgba(0,0,0,.08);z-index:9}
+.views b{font-weight:500;color:var(--t3);margin:0 4px}
+.views a{color:var(--t2);text-decoration:none;padding:3px 8px;border-radius:6px}
+.views a.on{background:var(--accbg);color:var(--acc)}
+@media print{.side,.views,.noprint{display:none!important}.app{display:block}.main{padding:0}.paper{box-shadow:none;width:auto}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<div class="views" id="views"></div>
+<div id="ov"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// Proposal of 10/12/2026 (docs/base-weekly-menu.md, section "NQSphere (10/12/2026)"). Everything here is an Option.
+// "Today" is Thursday 3 December 2026 (docs/base-bocetos.md). Example educator: Sarah Jones (Koolanga).
+
+// ---- The design of Koolanga (Master Data > Forms > Weekly Menu): two sections of the forms engine.
+// Section "This week": questions answered once a week. Section "Each day": each question is one row (a meal) of the grid.
+const WEEK_Q=[
+  {key:'theme',label:'Theme or celebration this week',type:'Short text',required:false,own:true},
+  {key:'notes',label:'Notes for families',type:'Long text',required:false,own:true}];
+const MEALS=[
+  {key:'breakfast',label:'Breakfast',icon:'coffee',help:'For example: cereal with milk, fruit'},
+  {key:'morning_tea',label:'Morning Tea',icon:'apple',help:''},
+  {key:'lunch',label:'Lunch',icon:'bowl',help:'Include a vegetable',required:true},
+  {key:'afternoon_tea',label:'Afternoon Tea',icon:'cookie',help:''},
+  {key:'late_snack',label:'Late Snack',icon:'moon',help:'',renamed:'Late Afternoon Tea'}];
+// Dinner: removed in Koolanga's copy (shown crossed out in the designer).
+
+const DAYS=[['Monday','30 Nov'],['Tuesday','1 Dec'],['Wednesday','2 Dec'],['Thursday','3 Dec'],['Friday','4 Dec']];
+const TODAY=3;
+const SAT=['Saturday','5 Dec'];
+
+const SAME='Weet-Bix with milk, sliced banana';
+const PUB_START={
+  breakfast:[SAME,SAME,SAME,SAME,'Toast with avocado, milk'],
+  morning_tea:['Apple slices, cheese cubes','Rice crackers, carrot sticks','Yoghurt, berries','Banana, rice crackers','Pikelets, pear'],
+  lunch:['Spaghetti bolognese, green beans','Chicken wraps, salad','Vegetable frittata, bread','Chicken and vegetable risotto, cucumber sticks','Fish tacos, coleslaw'],
+  afternoon_tea:['Watermelon, crackers','Banana bread','Hummus, veggie sticks','Orange slices, cheese','Popcorn, apple']};
+const LAST_WEEK={
+  breakfast:[SAME,SAME,SAME,SAME,'Toast with Vegemite, milk'],
+  morning_tea:['Pear, cheese cubes','Rice crackers, cucumber','Yoghurt, mango','Banana, pikelets','Apple, crackers'],
+  lunch:['Beef and vegetable stew, rice','Tuna pasta bake','Chicken soup, bread','Lentil curry, rice','Homemade pizza, salad'],
+  afternoon_tea:['Melon, crackers','Carrot muffins','Hummus, veggie sticks','Orange slices, cheese','Popcorn, apple']};
+const clone=o=>JSON.parse(JSON.stringify(o));
+let pub, draft, rows, closed, pubClosed={}, sat, extra, pubExtra, published;
+function reset(){
+  pub=clone(PUB_START);
+  draft=clone(PUB_START);draft.afternoon_tea[3]='Orange slices, cheese and crackers'; // one change of today, not published
+  rows=['breakfast','morning_tea','lunch','afternoon_tea'];
+  closed={};pubClosed={};sat=false;published=true;
+  extra={theme:'Summer fruits week',notes:'We are trying a new fruit every day. Tell me if your child should not have mango.'};
+  pubExtra=clone(extra);
+}
+reset();
+
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const meal=k=>MEALS.find(m=>m.key===k);
+const dayCount=()=>DAYS.length+(sat?1:0);
+const dayOf=i=>i<DAYS.length?DAYS[i]:SAT;
+const val=(o,k,i)=>(o[k]&&o[k][i])||'';
+function changes(){let n=0;rows.forEach(k=>{for(let i=0;i<dayCount();i++) if(val(draft,k,i)!==val(pub,k,i)) n++});if(extra.theme!==pubExtra.theme||extra.notes!==pubExtra.notes)n++;n+=Object.keys(closed).filter(i=>closed[i]!==pubClosed[i]).length;return n}
+function todayChanged(){return rows.some(k=>val(draft,k,TODAY)!==val(pub,k,TODAY))}
+
+const FLAG='<svg width="22" height="14" viewBox="0 0 22 14"><rect width="22" height="14" fill="#012169"/><path d="M0 0L11 7M11 0L0 7" stroke="#fff" stroke-width="1.6"/><path d="M0 0L11 7M11 0L0 7" stroke="#C8102E" stroke-width=".6"/><path d="M5.5 0V7M0 3.5H11" stroke="#fff" stroke-width="2.2"/><path d="M5.5 0V7M0 3.5H11" stroke="#C8102E" stroke-width="1.2"/><circle cx="5.5" cy="10.5" r="1.4" fill="#fff"/><circle cx="16.5" cy="3" r=".8" fill="#fff"/><circle cx="19" cy="6" r=".8" fill="#fff"/><circle cx="14.5" cy="7" r=".8" fill="#fff"/><circle cx="16.5" cy="11" r=".8" fill="#fff"/></svg>';
+const flagBtn='<button class="btn flag" title="Australian Dietary Guidelines Summary (eatforhealth.gov.au)">'+FLAG+'Dietary guidelines</button>';
+const guide='<div class="card guide"><div class="pic"><i class="ti ti-chart-pie" style="font-size:28px"></i></div><div style="flex:1"><div style="font-weight:500">Australian Guide to Healthy Eating</div><div class="muted">The five food groups to plan a balanced week. Click to see it full size.</div></div></div>';
+const weekBar=(right)=>`<div class="wk"><div class="nav"><span class="ib"><i class="ti ti-chevron-left"></i></span><span class="range">30 November – 4 December 2026</span><span class="ib"><i class="ti ti-chevron-right"></i></span><button class="btn" style="margin-left:6px">This week</button></div><div class="acts">${right||''}</div></div>`;
+
+// ================= EDUCATOR =================
+function statusPills(){
+  const n=changes();
+  return (published?'<span class="pl p-ok"><i class="ti ti-circle-check"></i>Published</span>':'<span class="pl p-mute">Not published yet</span>')
+    +(n?`<span class="pl p-warn">${n} change${n>1?'s':''} not published</span>`:'');
+}
+function grid(){
+  const nd=dayCount();
+  let h='<tr><th style="width:170px"></th>';
+  for(let i=0;i<nd;i++){const d=dayOf(i),off=closed[i];
+    h+=`<th class="${i===TODAY?'today':''} ${off?'off':''}">${d[0]}${i===TODAY?' · today':''}<small>${d[1]}${off?' · no care':''}</small>`
+      +`<span class="dm" onclick="dayMenu(event,${i})"><i class="ti ti-dots"></i></span></th>`}
+  h+='</tr>';
+  rows.forEach((k,r)=>{const m=meal(k);
+    h+=`<tr><td class="ml"><b><i class="ti ti-${m.icon}"></i> ${m.label}</b><span class="lk" onclick="same('${k}')"><i class="ti ti-copy"></i> Same every day</span>${m.required?'<span class="req">Koolanga asks for it every day</span>':''}</td>`;
+    for(let i=0;i<nd;i++){
+      if(closed[i]){h+=`<td class="closed">${r===0?'<div class="cell muted" style="cursor:default">No care this day</div>':''}</td>`;continue}
+      const t=val(draft,k,i),p=val(pub,k,i),chg=published&&t!==p;
+      const ph=m.required?'Needed to publish':(m.help||'Nothing planned');
+      h+=`<td class="${i===TODAY?'td ':''}${chg?'chg':''}"><div class="cell ${m.required?'need':''}" contenteditable data-k="${k}" data-i="${i}" data-ph="${esc(ph)}" onblur="edit(this)">${esc(t)}</div>${chg?`<span class="mk"><i class="ti ti-pencil"></i> Not published · ${p?'was "'+esc(p)+'"':'new'}</span>`:''}</td>`}
+    h+='</tr>'});
+  return h;
+}
+function educator(){
+  const missing=MEALS.filter(m=>!rows.includes(m.key));
+  return `<div class="top"><div><h1>Weekly Menu</h1><p class="sub">What you offer each day. Parents see it once you publish.</p></div>
+  <div class="acts">${flagBtn}<a class="btn" href="#print"><i class="ti ti-printer"></i>Print to display</a><button class="btn" onclick="saveDraft()">Save draft</button><button class="btn pri" onclick="publish()"><i class="ti ti-send"></i>${published?'Publish changes':'Publish menu'}</button></div></div>
+
+  <div class="needs"><i class="ti ti-alert-circle" style="color:var(--bad);font-size:18px"></i><span style="color:var(--t2)">Food needs of your children:</span><span class="al">Leo · no peanuts or tree nuts</span><span class="al">Mia · diabetes, count carbs</span><span class="al">Ava · gluten free</span><a class="lk" style="margin-left:auto">From Medical Conditions and Parent Requirements</a></div>
+
+  ${weekBar(statusPills())}
+
+  <div class="card weekq"><div><h3>This week</h3><div class="muted" style="margin-top:4px">Questions of Koolanga, once a week.</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1.6fr;gap:12px">
+      <div><label>Theme or celebration this week</label><input class="in" value="${esc(extra.theme)}" onchange="extra.theme=this.value;draw()"></div>
+      <div><label>Notes for families</label><input class="in" value="${esc(extra.notes)}" onchange="extra.notes=this.value;draw()"></div></div></div>
+
+  <div class="card" style="overflow:visible;margin-top:12px"><table class="mt">${grid()}</table></div>
+
+  <div class="add"><span>Add a meal you serve:</span>${missing.map(m=>`<span class="chip" onclick="addRow('${m.key}')"><i class="ti ti-plus"></i> ${m.label}</span>`).join('')||'<span class="muted">all the meals of Koolanga are here</span>'}
+    <span style="margin-left:auto;display:flex;gap:10px">${sat?'':'<span class="chip" onclick="sat=true;draw()"><i class="ti ti-plus"></i> Add Saturday</span>'}<button class="btn" onclick="openCopy()"><i class="ti ti-copy"></i> Copy another week</button></span></div>
+
+  <div class="help"><i class="ti ti-info-circle"></i><div><b>Days</b>: the ones in your Professional details (The Team → Days of care: Monday to Friday). Add Saturday for one week; <b>No care this day</b> (the ⋯ of a day) for a public holiday: parents see "No care" and nobody is reminded. <b>Today's column</b> is what Daily Routine shows as "On the menu today".</div></div>
+  ${guide}`;
+}
+function edit(el){const k=el.dataset.k,i=+el.dataset.i,t=el.innerText.trim();if(t===val(draft,k,i))return;(draft[k]=draft[k]||[])[i]=t;
+  setTimeout(()=>{const a=document.activeElement,ak=a&&a.dataset&&a.dataset.k,ai=a&&a.dataset&&a.dataset.i;draw();if(ak){const e=document.querySelector(`.cell[data-k="${ak}"][data-i="${ai}"]`);if(e)e.focus()}},0)}
+function same(k){const t=val(draft,k,0);for(let i=0;i<dayCount();i++) if(!closed[i]) (draft[k]=draft[k]||[])[i]=t;draw();toast(meal(k).label+': Monday copied to every day. Save or publish to keep it.')}
+function addRow(k){rows.push(k);rows.sort((a,b)=>MEALS.findIndex(m=>m.key===a)-MEALS.findIndex(m=>m.key===b));draw()}
+function dayMenu(e,i){e.stopPropagation();closeMenus();const th=e.currentTarget.parentNode;const m=document.createElement('div');m.className='menu';
+  m.innerHTML=(closed[i]?`<div onclick="closed[${i}]=false;draw()"><i class="ti ti-tools-kitchen-2"></i>We have care this day</div>`:`<div onclick="closed[${i}]=true;draw()"><i class="ti ti-calendar-off"></i>No care this day</div>`)
+   +`<div onclick="copyDay(${i})"><i class="ti ti-copy"></i>Copy this day to…</div>`+(i===5?`<div onclick="sat=false;draw()"><i class="ti ti-x"></i>Remove Saturday</div>`:'');
+  th.appendChild(m)}
+function copyDay(i){closeMenus();
+  const others=[];for(let j=0;j<dayCount();j++) if(j!==i&&!closed[j]) others.push(j);
+  win(`<h2>Copy ${dayOf(i)[0]} to…</h2><p class="muted" style="margin-top:6px">Every meal of ${dayOf(i)[0]} replaces the same meal on the days you tick. The other meals stay.</p>
+   <div style="display:flex;flex-direction:column;gap:8px;margin-top:14px">${others.map(j=>`<label style="display:flex;gap:10px;align-items:center;cursor:pointer"><input type="checkbox" class="cd" value="${j}"> ${dayOf(j)[0]} ${dayOf(j)[1]}</label>`).join('')}</div>
+   <div class="acts" style="justify-content:flex-end;margin-top:18px"><button class="btn" onclick="closeOv()">Cancel</button><button class="btn pri" onclick="doCopyDay(${i})">Copy</button></div>`)}
+function doCopyDay(i){document.querySelectorAll('.cd:checked').forEach(c=>{const j=+c.value;rows.forEach(k=>{(draft[k]=draft[k]||[])[j]=val(draft,k,i)})});closeOv();draw();toast('Copied. Save or publish to keep it.')}
+function closeMenus(){document.querySelectorAll('.menu').forEach(m=>m.remove())}
+document.addEventListener('click',e=>{if(!e.target.closest('.menu'))closeMenus()});
+function saveDraft(){draw();toast('Draft saved. Parents still see the published menu.')}
+function publish(){
+  const missing=[];rows.forEach(k=>{const m=meal(k);if(m.required) for(let i=0;i<dayCount();i++) if(!closed[i]&&!val(draft,k,i)) missing.push(dayOf(i)[0])});
+  if(missing.length){toast('Lunch is needed on '+missing.join(', ')+' (Koolanga asks for it every day).');return}
+  if(published&&todayChanged()){location.hash='publish';return}
+  doPublish('Published. Parents see the new menu.');
+}
+function doPublish(msg){pub=clone(draft);pubExtra=clone(extra);pubClosed=clone(closed);published=true;closeOv();if(location.hash!=='#educator'&&location.hash!=='')location.hash='educator';else draw();toast(msg)}
+
+// ---- Copy another week
+let copyFrom='last', copyHow='empty';
+function openCopy(){location.hash='copy'}
+function copyWin(){
+  const opt=(v,t,s)=>`<div class="opt ${copyFrom===v?'on':''}" onclick="copyFrom='${v}';copyWin()" style="cursor:pointer"><span class="rad"></span><span>${t}${s?'<br><span class="muted" style="font-size:12px">'+s+'</span>':''}</span></div>`;
+  const how=(v,t,s)=>`<div class="opt ${copyHow===v?'on':''}" onclick="copyHow='${v}';copyWin()" style="cursor:pointer"><span class="rad"></span><span>${t}${s?'<br><span class="muted" style="font-size:12px">'+s+'</span>':''}</span></div>`;
+  win(`<h2>Copy another week</h2><p class="muted" style="margin-top:6px">Into 30 November – 4 December. Nothing is saved until you press Save draft or Publish.</p>
+  <div style="margin-top:14px;font-size:12px;color:var(--t2)">Copy from</div>
+  ${opt('last','Last week · 23 – 27 November','Published · 20 meals')}
+  ${opt('other','Another week…','<select class="in" style="margin-top:6px;width:260px" onclick="event.stopPropagation()"><option>9 – 13 November · Published</option><option>2 – 6 November · Published</option><option>26 – 30 October · Published</option></select><br>Useful for a menu that turns every 4 weeks.')}
+  <div style="margin-top:14px;font-size:12px;color:var(--t2)">How</div>
+  ${how('empty','Only the empty boxes','What you already wrote this week stays.')}
+  ${how('all','Replace the whole week','')}
+  <div class="acts" style="justify-content:flex-end;margin-top:18px"><a class="btn" href="#educator">Cancel</a><button class="btn pri" onclick="doCopyWeek()">Copy</button></div>`);
+}
+function doCopyWeek(){
+  Object.keys(LAST_WEEK).forEach(k=>{if(!rows.includes(k))rows.push(k);LAST_WEEK[k].forEach((t,i)=>{if(closed[i])return;if(copyHow==='all'||!val(draft,k,i))(draft[k]=draft[k]||[])[i]=t})});
+  location.hash='educator';setTimeout(()=>toast('Last week copied. Change what you need, then publish.'),50);
+}
+
+// ---- Publish a change of today: the window with the day as parents will see it (decided 09/11/2026)
+function publishWin(){
+  const items=rows.map(k=>{const t=val(draft,k,TODAY),p=val(pub,k,TODAY);
+    if(t===p) return t?`<div class="it"><span>${meal(k).label}</span>${esc(t)}</div>`:'';
+    const what=!p?'Added':!t?'Removed':'Changed';
+    return `<div class="it chg"><span>${meal(k).label} <em class="cg" style="font-style:normal">${what}</em></span>${t?esc(t):'<span class="muted" style="display:inline">Not offered today</span>'}${p?`<div class="muted" style="font-size:12px;margin-top:3px">Planned: <s>${esc(p)}</s></div>`:''}</div>`}).join('');
+  win(`<h2>Change today's menu?</h2><p style="color:var(--t2);font-size:13px;margin:8px 0 0">You changed Thursday, and parents already saw it. They will see the change marked, with what was planned.</p>
+  <div class="day" style="margin-top:16px"><div class="hd">Thursday 3 December · as parents will see it</div>${items}</div>
+  <p class="muted" style="margin:12px 0 0">Changes to other days and other weeks arrive without a mark.</p>
+  <div class="acts" style="justify-content:flex-end;margin-top:16px"><a class="btn" href="#educator">Cancel</a><button class="btn pri" onclick="doPublish('Published. Parents see Thursday\\'s change marked.')">Publish</button></div>`);
+}
+
+// ---- Print to display (Regulation 80: the weekly menu is displayed at the service). No children's names on it.
+function printView(){
+  const nd=dayCount();let t='<tr><th style="width:150px"></th>';for(let i=0;i<nd;i++)t+=`<th>${dayOf(i)[0]}<br><span style="font-weight:400">${dayOf(i)[1]}</span></th>`;t+='</tr>';
+  rows.forEach(k=>{t+=`<tr><td class="ml">${meal(k).label}</td>`;for(let i=0;i<nd;i++)t+=`<td>${closed[i]?'<i>No care</i>':esc(val(pub,k,i))}</td>`;t+='</tr>'});
+  return `<a class="back noprint" href="#educator"><i class="ti ti-arrow-left"></i>Weekly Menu</a>
+  <div class="top noprint"><div><h1>Print to display</h1><p class="sub">The published menu, on one A4 page in landscape, to put up at home where families can see it. It shows no child's name or need.</p></div><div class="acts"><button class="btn pri" onclick="window.print()"><i class="ti ti-printer"></i>Print / Download PDF</button></div></div>
+  <div class="paper"><div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid var(--sagedk);padding-bottom:10px">
+    <div><div style="font-size:12px;color:var(--t3)">Koolanga Family Day Care</div><div style="font-size:22px;font-weight:500">Weekly Menu · Sarah Jones</div></div>
+    <div style="text-align:right"><div style="font-size:15px;font-weight:500">30 November – 4 December 2026</div><div style="font-size:12px;color:var(--t3)">Published 30/11/2026</div></div></div>
+    <div style="display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-top:14px;font-size:12.5px"><div><span style="color:var(--t3)">Theme or celebration this week</span><br>${esc(pubExtra.theme)}</div><div><span style="color:var(--t3)">Notes for families</span><br>${esc(pubExtra.notes)}</div></div>
+    <table>${t}</table>
+    <div style="font-size:11px;color:var(--t3);margin-top:14px;display:flex;justify-content:space-between"><span>Water is available at all times.</span><span>Printed from NQSphere on 03/12/2026</span></div></div>`;
+}
+
+// ---- To do and the popup of today (decided 28/11/2026; the orange row is new)
+function todoView(){
+  return `<div class="top"><div><h1>Home</h1><p class="sub">Good morning, Sarah. Thursday 3 December.</p></div></div>
+  <div class="help" style="margin-top:0;margin-bottom:14px"><i class="ti ti-info-circle"></i><div>An example: <b>if Sarah had published nothing for today</b>. The window comes up once a day when she opens the app; it does not block her. The red row stays in To do until today's menu is published.</div></div>
+  <h3 style="margin-bottom:8px">To do</h3>
+  <div class="card">
+    <div class="todo"><span class="dot" style="background:#E24B4A"></span><div style="flex:1"><div>Weekly menu not published for today</div><div class="muted">Thursday 03/12/2026 · parents can't see what you offer today</div></div><span class="muted" style="width:120px"><i class="ti ti-tools-kitchen-2"></i> Weekly Menu</span><a class="btn sm" href="#educator">Open</a></div>
+    <div class="todo new"><span class="dot" style="background:#EF9F27"></span><div style="flex:1"><div>Menu for next week not published</div><div class="muted">7 – 11 December · from Friday, due Monday</div></div><span class="muted" style="width:120px"><i class="ti ti-tools-kitchen-2"></i> Weekly Menu</span><a class="btn sm" href="#educator">Open</a></div>
+    <div class="todo"><span class="dot" style="background:#EF9F27"></span><div style="flex:1"><div>Medical condition plan to renew</div><div class="muted">Noah Reid · Asthma · due 20/12/2026</div></div><span class="muted" style="width:120px"><i class="ti ti-heart-rate-monitor"></i> Medical Cond.</span><a class="btn sm">Renew</a></div>
+  </div>
+  <div class="ov"><div class="win"><div style="display:flex;gap:12px;align-items:flex-start"><i class="ti ti-tools-kitchen-2" style="font-size:26px;color:var(--bad)"></i><div><h2>The menu for today is not published</h2><p style="color:var(--t2);font-size:13px;line-height:1.5;margin:8px 0 0">Parents can't see what you offer today, Thursday 3 December. It takes a minute: write it or copy another week, then publish.</p></div></div>
+  <div class="acts" style="justify-content:flex-end;margin-top:18px"><button class="btn" onclick="this.closest('.ov').remove()">Close</button><a class="btn pri" href="#educator">Open Weekly Menu</a></div></div></div>`;
+}
+
+// ================= COORDINATOR (and Service Admin) =================
+const LIST=[
+  ['2026-12-07','7 – 11 Dec 2026','Amy Nguyen','Published',15,'03/12/2026',''],
+  ['2026-11-30','30 Nov – 4 Dec 2026','Sarah Jones','Published',20,'30/11/2026','1 today'],
+  ['2026-11-30','30 Nov – 4 Dec 2026','Amy Nguyen','Published',15,'29/11/2026',''],
+  ['2026-11-30','30 Nov – 4 Dec 2026','Grace Wilson','Not published',0,'—',''],
+  ['2026-11-30','30 Nov – 4 Dec 2026','Lucy Martin','Published',22,'01/12/2026',''],
+  ['2026-11-23','23 – 27 Nov 2026','Sarah Jones','Published',20,'22/11/2026',''],
+  ['2026-11-23','23 – 27 Nov 2026','Amy Nguyen','Published',15,'22/11/2026',''],
+  ['2026-11-23','23 – 27 Nov 2026','Grace Wilson','Published',18,'24/11/2026','2'],
+  ['2026-11-23','23 – 27 Nov 2026','Lucy Martin','Published',21,'23/11/2026','']];
+function coordinator(){
+  const th=a=>'<tr>'+a.map(h=>`<th>${h}<i class="ti ti-selector"></i><i class="ti ti-filter" style="margin-left:2px"></i></th>`).join('')+'</tr>';
+  const st=s=>s==='Published'?'<span class="pl p-ok">Published</span>':'<span class="pl p-bad">Not published</span>';
+  return `<div class="top"><div><h1>Weekly Menu</h1><p class="sub">The menus of the educators you look after, as parents read them. A draft is the educator's own and is not shown here.</p></div></div>
+  <div class="acts" style="margin-bottom:12px"><input class="search" placeholder="Search in every column"></div>
+  <div class="card" style="overflow:auto"><table class="dl">${th(['Week','Educator','Status','Meals','Published','Changes on the day'])}
+  ${LIST.map(r=>`<tr class="cl" onclick="${r[3]==='Published'?"location.hash='coordinator-week'":"toast('Grace Wilson has not published this week yet.')"}"><td>${r[1]}${r[0]==='2026-11-30'?' <span class="pl p-acc" style="margin-left:4px">This week</span>':''}</td><td>${r[2]}</td><td>${st(r[3])}</td><td>${r[3]==='Published'?r[4]:'—'}</td><td>${r[5]}</td><td>${r[6]?'<span class="pl p-warn">'+r[6]+'</span>':'<span class="muted">—</span>'}</td></tr>`).join('')}
+  </table></div><div class="muted" style="margin-top:8px">9 of 9 menus</div>
+  <div class="help"><i class="ti ti-info-circle"></i><div>One row per educator and published week: the last 12 weeks and the ones ahead. For <b>this week</b>, also a <b>Not published</b> row for each educator who has not published it. <b>Changes on the day</b>: how many meals were changed on their own day (what parents saw marked). The same list opens from an educator's file in The Team, with only her menus.</div></div>`;
+}
+function readStrip(o,showMarks){
+  let h='<div class="strip">';
+  DAYS.forEach((d,i)=>{h+=`<div class="day ${i===TODAY?'today':''}"><div class="hd">${d[0]}${i===TODAY?' · today':''}<small>${d[1]}</small></div>`;
+    if(closed[i]){h+='<div class="none">No care this day</div></div>';return}
+    rows.forEach(k=>{const t=val(o,k,i);
+      if(showMarks&&i===TODAY&&k==='afternoon_tea') h+=`<div class="it chg"><span>${meal(k).label} <em class="cg" style="font-style:normal">Changed</em></span>Orange slices, cheese and crackers<div class="muted" style="font-size:12px;margin-top:3px">Planned: <s>Orange slices, cheese</s></div></div>`;
+      else if(t) h+=`<div class="it"><span>${meal(k).label}</span>${esc(t)}</div>`});
+    h+='</div>'});
+  return h+'</div>';
+}
+const thisWeekRead=()=>`<div class="card" style="padding:12px 18px;margin-bottom:12px;display:grid;grid-template-columns:1fr 2fr;gap:16px;font-size:13px"><div><span class="muted">Theme or celebration this week</span><br>${esc(pubExtra.theme)}</div><div><span class="muted">Notes for families</span><br>${esc(pubExtra.notes)}</div></div>`;
+function coordinatorWeek(){
+  return `<a class="back" href="#coordinator"><i class="ti ti-arrow-left"></i>Weekly Menu</a>
+  <div class="top"><div><h1>Sarah Jones · 30 Nov – 4 Dec 2026</h1><p class="sub">As parents read it. Published 30/11/2026 · changed today at 11:20 (Afternoon Tea).</p></div><div class="acts"><a class="btn" href="#print"><i class="ti ti-printer"></i>Print</a></div></div>
+  ${thisWeekRead()}${readStrip(PUB_START,true)}`;
+}
+
+// ================= PARENT =================
+function parent(){
+  return `<div class="top"><div><h1>Weekly Menu</h1><p class="sub">What Sarah Jones offers Leo each day.</p></div><div class="acts">${flagBtn}</div></div>
+  ${weekBar('')}
+  ${thisWeekRead()}
+  ${readStrip(PUB_START,true)}
+  <div class="help"><i class="ti ti-info-circle"></i><div>A meal changed <b>today</b> after it was published comes marked (Changed, Added or Removed) with what was planned. With two educators, one section per educator. Saturday and Sunday show only when they have meals.</div></div>
+  ${guide}`;
+}
+
+// ================= SERVICE: the design (Master Data > Forms > Weekly Menu) =================
+function design(){
+  const f=(q,t,req,sel,cls)=>`<div class="fld ${sel?'sel':''} ${cls||''}"><span>${q}</span><span class="muted">${t}</span><span><span class="tg ${req?'on':''}"></span></span></div>`;
+  return `<a class="back" href="#design"><i class="ti ti-arrow-left"></i>Forms</a>
+  <div class="top"><div><h1>Weekly Menu <span class="pl p-mute" style="vertical-align:4px">Koolanga's copy</span></h1><p class="sub">The same designer as every form. Two sections with a fixed meaning: <b>This week</b> is answered once a week; <b>Each day</b> gives the rows of the menu, one per question.</p></div>
+  <div class="acts"><a class="btn"><i class="ti ti-eye"></i> Preview</a><a class="btn">Save draft</a><a class="btn pri">Publish</a></div></div>
+  <div class="des"><div class="card" style="padding:16px 18px"><div class="fhead"><span>Question</span><span>Type</span><span>Required</span></div>
+    <div class="secthd"><i class="ti ti-lock" style="color:var(--t3)"></i>1. This week <small>· answered once a week, above the days</small></div>
+    ${f('Theme or celebration this week','Short text',false,false,'new')}
+    ${f('Notes for families','Long text',false,false,'new')}
+    <div style="padding:4px 10px"><span class="lk"><i class="ti ti-plus"></i>Add a question</span></div>
+    <div class="secthd"><i class="ti ti-lock" style="color:var(--t3)"></i>2. Each day <small>· one row of the menu per question; Daily Routine uses them as its meals</small></div>
+    ${f('Breakfast','Short text',false)}
+    ${f('Morning Tea','Short text',false)}
+    ${f('Lunch','Short text',true,true,'new')}
+    ${f('Afternoon Tea','Short text',false)}
+    ${f('Late Snack <span class="muted">(was Late Afternoon Tea)</span>','Short text',false,false,'new')}
+    ${f('Dinner <span class="pl p-mute" style="text-decoration:none">Removed</span>','Short text',false,false,'gone')}
+    <div style="padding:4px 10px"><span class="lk"><i class="ti ti-plus"></i>Add a meal</span></div>
+  </div>
+  <div class="card panel" style="position:sticky;top:20px"><div style="font-weight:500">Question</div>
+    <div class="row"><label>Question</label><input class="in" value="Lunch"></div>
+    <div class="row"><label>Type</label><select class="in"><option>Short text</option><option>Long text</option></select><div class="muted" style="font-size:12px;margin-top:4px">In "Each day" only text: each answer is one box of the menu.</div></div>
+    <div class="row new" style="padding:8px;display:flex;justify-content:space-between;gap:10px"><span style="font-size:13px">Required<br><span class="muted" style="font-size:12px">It must be written on every day of care before publishing.</span></span><span class="tg on"></span></div>
+    <div class="row"><label>Help (shown in the empty box)</label><input class="in" value="Include a vegetable"></div>
+    <div class="help" style="margin-top:14px"><i class="ti ti-info-circle"></i><div>Removing a meal hides it from new menus. Menus already published keep it, with the name it had: what parents read is kept as it was.</div></div>
+  </div></div>
+  <div class="help"><i class="ti ti-info-circle"></i><div>The cycle of every form: Irene's base (Breakfast, Morning Tea, Lunch, Afternoon Tea, Late Afternoon Tea, Dinner and no week questions) → Duplicate for a service → Publish → the copy is Koolanga's. Here Koolanga <b>renamed</b> Late Afternoon Tea, <b>removed</b> Dinner, made <b>Lunch required</b> and <b>added two week questions</b> (in yellow).</div></div>`;
+}
+
+// ================= frame =================
+const ROLE={educator:'educator',copy:'educator',publish:'educator',print:'educator',todo:'educator',coordinator:'coordinator','coordinator-week':'coordinator',parent:'parent',design:'admin'};
+const SCREENS={educator,copy:educator,publish:educator,print:printView,todo:todoView,coordinator,'coordinator-week':coordinatorWeek,parent,design};
+function side(role){
+  const nav=(i,l,on,b)=>`<div class="nv ${on?'on':''}"><i class="ti ti-${i}"></i>${l}${b?'<span class="ball">'+b+'</span>':''}</div>`;
+  const care=(on,b)=>'<div class="sec">Care</div>'+nav('heart-rate-monitor','Medical Conditions')+nav('heart-handshake','Support Plans')+nav('clipboard-list','Parent Requirements')+nav('gavel','Court Order')+nav('pill','Medication')+nav('sun','Daily Routine')+nav('tools-kitchen-2','Weekly Menu',on,b);
+  const brand=(who)=>`<div class="brand">NQSphere<small>Koolanga · ${who}</small></div>`;
+  if(role==='parent') return brand('Kate Brown, parent')+nav('home','Home')+nav('tools-kitchen-2','Weekly Menu',true)+nav('sun','Daily Routine')+nav('message','Chats');
+  if(role==='admin') return brand('Mary, Service Admin')+nav('home','Home')+'<div class="sec">Master Data</div>'+nav('users-group','The Team')+nav('mood-kid','Children')+nav('users','Parents')+nav('forms','Forms',true);
+  if(role==='coordinator') return brand('Helen, Coordinator')+nav('home','Home')+care(true);
+  return brand('Sarah Jones, Educator')+nav('home','Home',location.hash==='#todo')+care(location.hash!=='#todo',location.hash==='#todo'?'1':'');
+}
+function win(html,wide){document.getElementById('ov').innerHTML=`<div class="ov" onclick="if(event.target===this)closeOv()"><div class="win ${wide?'wide':''}">${html}</div></div>`}
+function closeOv(){document.getElementById('ov').innerHTML=''}
+function toast(t){const e=document.getElementById('toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2800)}
+function draw(){
+  const h=location.hash.slice(1)||'educator';
+  document.getElementById('side').innerHTML=side(ROLE[h]||'educator');
+  document.getElementById('main').innerHTML=(SCREENS[h]||educator)();
+  const v=(k,l)=>`<a class="${k===h?'on':''}" href="#${k}">${l}</a>`;
+  document.getElementById('views').innerHTML='<b>Educator</b>'+v('educator','Menu')+v('copy','Copy a week')+v('publish','Publish today')+v('print','Print')+v('todo','To do')
+   +'<b>Coordinator</b>'+v('coordinator','List')+v('coordinator-week','A menu')+'<b>Parent</b>'+v('parent','Menu')+'<b>Service</b>'+v('design','Form design');
+  if(h==='copy') copyWin(); else if(h==='publish') publishWin(); else closeOv();
+}
+window.addEventListener('hashchange',()=>{if(location.hash==='#publish'&&!todayChanged())reset();draw();scrollTo(0,0)});
+draw();
+</script>
+</body>
+</html>

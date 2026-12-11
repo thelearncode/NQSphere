@@ -29,6 +29,20 @@ Todos están en **Opción** (propuestas de Claude) mientras Irene no diga otra c
 
 ## Care
 
+**NQSphere** (nuevos, 10/12/2026; Opción): un hilo por menú, lo común en `base-care.md`.
+
+| Pantalla | Enlace | Partes (#) | Documento |
+|---|---|---|---|
+| Medical Conditions | http://localhost:4317/nqsphere-care-medical-conditions.html | `#educator`, `#read`, `#coordinator`, `#new`, `#prepare`, `#suggestion`, `#history`, `#parent`, `#parent-sign`, `#design`, `#design-plan` | `base-medical-condition.md` |
+| Support Plans | http://localhost:4317/nqsphere-care-support-plans.html | `#educator`, `#read`, `#ask`, `#assistant`, `#coordinator`, `#new`, `#prepare`, `#parent`, `#design`, `#design-plan` | `base-individual-support.md` |
+| Parent Requirements | http://localhost:4317/nqsphere-care-parent-requirements.html | `#list`, `#child`, `#sign`, `#signed`, `#changed`, `#new`, `#renew`, `#todo`, `#coordinator`, `#coordinator-new`, `#parent`, `#parent-sign`, `#parent-new`, `#design` | `base-parent-requirements.md` |
+| Court Order | http://localhost:4317/nqsphere-care-court-order.html | `#list`, `#new`, `#write`, `#history`, `#opened`, `#educator`, `#sign`, `#relief`, `#parent`, `#other-parent`, `#design`, `#design-parenting` | `base-court-order.md` |
+| Medication | http://localhost:4317/nqsphere-care-medication.html | `#list`, `#due`, `#todo`, `#form`, `#new`, `#dose`, `#receive`, `#verbal`, `#child`, `#emergency`, `#archived`, `#coordinator`, `#todo-coordinator`, `#parent`, `#sign`, `#todo-parent`, `#design` | `base-medication.md` |
+| Daily Routine | http://localhost:4317/nqsphere-care-daily-routine.html | `#educator`, `#here`, `#meals`, `#sleep`, `#check`, `#theirday`, `#calendar`, `#past`, `#edit`, `#coordinator`, `#coordinator-day`, `#parent`, `#design`, `#design-sleep` | `base-daily-routine.md` |
+| Weekly Menu | http://localhost:4317/nqsphere-care-weekly-menu.html | `#educator`, `#copy`, `#publish`, `#print`, `#todo`, `#coordinator`, `#coordinator-week`, `#parent`, `#design` | `base-weekly-menu.md` |
+
+**riskcare** (03/12/2026, rediseño de usabilidad; referencia):
+
 | Pantalla | Enlace | Partes (#) | Documento |
 |---|---|---|---|
 | Medical Conditions | http://localhost:4317/koolanga-educator-medical.html | `#plan` | `base-medical-condition.md` |

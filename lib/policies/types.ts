@@ -93,6 +93,22 @@ export function reviewState(nextReview: string | null, today: string): ReviewSta
   return nextReview <= addDays(today, REVIEW_SOON_DAYS) ? "soon" : "ok";
 }
 
+export type ReviewReason = "Overdue" | "Due soon" | "Has notes" | "Draft open" | "AI review pending";
+
+/**
+ * Why a published policy is in To review. Also a draft not published and an AI review with suggestions nobody has looked
+ * at (Irene, 10/12/2026). The tab and its count use this, so they always agree.
+ */
+export function reviewReasons(x: { review: ReviewState; notes: number; draft: boolean; aiPending: boolean }): ReviewReason[] {
+  const out: ReviewReason[] = [];
+  if (x.review === "overdue") out.push("Overdue");
+  if (x.review === "soon") out.push("Due soon");
+  if (x.notes) out.push("Has notes");
+  if (x.draft) out.push("Draft open");
+  if (x.aiPending) out.push("AI review pending");
+  return out;
+}
+
 /** The versions of one policy: the draft, the one in force today and the one that is waiting for its day. */
 export function standingOf(versions: Version[], today: string) {
   const published = versions
