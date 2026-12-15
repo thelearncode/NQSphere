@@ -13,16 +13,21 @@ import { paperOf } from "@/lib/procedures/paper";
 import { readServiceRoles } from "@/lib/procedures/read";
 
 // Changing Procedures (docs/base-procedimientos.md). Every write goes through a function of the database (SQL in the
-// chat), which checks who may: GOVERNANCE.PROCEDURES.MANAGE in their own service. These checks give a clear message and
-// decide nothing alone.
+// chat), which checks who may: GOVERNANCE.PROCEDURES.MANAGE in their own service, or NQSphere
+// (PLATFORM.SERVICES.MANAGE) in any, giving `serviceId`. These checks give a clear message and decide nothing alone.
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
-async function manages() {
+/** `serviceId`: only NQSphere gives it, working on another service. */
+async function manages(serviceId?: string) {
   const me = await getCurrentUser();
+  if (serviceId) return UUID.test(serviceId) && hasAuth(me, AUTH.PLATFORM_SERVICES_MANAGE);
   return Boolean(me?.service && hasAuth(me, AUTH.GOVERNANCE_PROCEDURES_MANAGE));
 }
+
+/** The service of the functions of the database; left out, the person's own. */
+const of = (serviceId?: string) => (serviceId ? { p_service: serviceId } : {});
 
 function said(error: { code?: string; message: string }): string {
   if (error.code === "42501") return "You can't do this.";
@@ -31,6 +36,8 @@ function said(error: { code?: string; message: string }): string {
 }
 
 export type ProcedureInput = {
+  /** Only from the platform: the service the procedure is of. */
+  serviceId?: string;
   /** null while the database has no row for it. */
   id: string | null;
   appKey: string | null;
@@ -53,13 +60,14 @@ function checked(input: ProcedureInput) {
       p_area: String(input.area ?? "").trim().slice(0, AREA_MAX),
       p_content: cleanContent(input.content),
       p_roles: (input.roles ?? []).map(String),
+      ...of(input.serviceId),
     },
   };
 }
 
 /** Keeps what is written without showing it to the team. */
 export async function saveProcedure(input: ProcedureInput): Promise<{ id: string } | { error: string }> {
-  if (!(await manages())) return { error: "You can't do this." };
+  if (!(await manages(input.serviceId))) return { error: "You can't do this." };
   const c = checked(input);
   if (!c.args) return { error: c.error };
   const supabase = await createClient();
@@ -72,7 +80,7 @@ export async function saveProcedure(input: ProcedureInput): Promise<{ id: string
 export async function publishProcedure(
   input: ProcedureInput & { note: string; reviewDate: string },
 ): Promise<{ id: string } | { error: string }> {
-  if (!(await manages())) return { error: "You can't do this." };
+  if (!(await manages(input.serviceId))) return { error: "You can't do this." };
   const c = checked(input);
   if (!c.args) return { error: c.error };
   if (!c.args.p_content.steps.some((s) => !s.hidden)) {
@@ -91,8 +99,8 @@ export async function publishProcedure(
   return { id: data as string };
 }
 
-async function run(rpc: string, args: Record<string, unknown>, done: string): Promise<ActionResult> {
-  if (!(await manages())) return fail("You can't do this.");
+async function run(rpc: string, args: Record<string, unknown>, done: string, serviceId?: string): Promise<ActionResult> {
+  if (!(await manages(serviceId))) return fail("You can't do this.");
   const supabase = await createClient();
   const { error } = await supabase.rpc(rpc, args);
   if (error) return fail(said(error));
@@ -106,12 +114,12 @@ export async function setProcedureRoles(input: Omit<ProcedureInput, "content">):
   if (!c.args) return fail(c.error);
   const { p_content, ...args } = c.args;
   void p_content;
-  return run("procedure_set_roles", args, "Saved.");
+  return run("procedure_set_roles", args, "Saved.", input.serviceId);
 }
 
-export async function discardProcedureDraft(id: string): Promise<ActionResult> {
+export async function discardProcedureDraft(id: string, serviceId?: string): Promise<ActionResult> {
   if (!UUID.test(id)) return fail("Procedure not found.");
-  return run("procedure_discard_draft", { p_id: id }, "Draft discarded.");
+  return run("procedure_discard_draft", { p_id: id }, "Draft discarded.", serviceId);
 }
 
 export async function setProcedureArchived(id: string, archived: boolean): Promise<ActionResult> {
@@ -127,17 +135,26 @@ export async function setProcedureArchived(id: string, archived: boolean): Promi
  * Every procedure the person can read, published and not archived, to print them together (Irene, 10/12/2026). The
  * database decides what each one sees, as on the list.
  */
-export async function proceduresToPrint(): Promise<{ serviceName: string; asAt: string; papers: ProcedurePaper[] } | { error: string }> {
+export async function proceduresToPrint(
+  serviceId?: string,
+): Promise<{ serviceName: string; asAt: string; papers: ProcedurePaper[] } | { error: string }> {
   const me = await getCurrentUser();
-  if (!me?.service || !hasAuth(me, AUTH.GOVERNANCE_PROCEDURES)) return { error: "You can't do this." };
-  const zone = timeZoneOf(me);
-  const write = (d: string) => formatDate(d, me.profile?.dateFormat ?? "dd/mm/yyyy", zone);
+  const platform = Boolean(serviceId);
+  const allowed = serviceId
+    ? UUID.test(serviceId) && hasAuth(me, AUTH.PLATFORM_SERVICES_MANAGE)
+    : Boolean(me?.service) && hasAuth(me, AUTH.GOVERNANCE_PROCEDURES);
+  if (!me || !allowed) return { error: "You can't do this." };
+  const supabase = await createClient();
+  const other = serviceId ? (await supabase.from("services").select("name, time_zone").eq("id", serviceId).maybeSingle()).data : null;
+  if (serviceId && !other) return { error: "Service not found." };
+  const service = other ? { id: serviceId!, name: other.name as string, timeZone: other.time_zone as string } : me.service!;
+  const write = (d: string) => formatDate(d, me.profile?.dateFormat ?? "dd/mm/yyyy", service.timeZone ?? timeZoneOf(me));
   const [procedures, roleOptions] = await Promise.all([
-    readOverview(me.service.id, hasAuth(me, AUTH.GOVERNANCE_PROCEDURES_MANAGE)),
+    readOverview(service.id, platform || hasAuth(me, AUTH.GOVERNANCE_PROCEDURES_MANAGE), platform),
     readServiceRoles(),
   ]);
-  const ctx = { serviceName: me.service.name, roleOptions, write };
+  const ctx = { serviceName: service.name, roleOptions, write };
   const papers = procedures.flatMap((p) => (p.published && !p.row?.archived ? [paperOf(p, p.published, ctx)] : []));
   if (!papers.length) return { error: "Nothing is published yet." };
-  return { serviceName: me.service.name, asAt: write(todayIn(zone)), papers };
+  return { serviceName: service.name, asAt: write(todayIn(service.timeZone)), papers };
 }

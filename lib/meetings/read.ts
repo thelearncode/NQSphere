@@ -159,7 +159,7 @@ export async function readActions(
 }
 
 const MEETING_COLUMNS =
-  "id, appointment_id, title, kind, held_on, start_time, end_time, place, status, confidential, shared_at, shared_by_name, additions, created_by, created_by_name";
+  "id, appointment_id, title, kind, held_on, start_time, end_time, place, status, confidential, shared_at, shared_by_name, additions, created_by, created_by_name, invited_at";
 
 type MeetingRow = {
   id: string;
@@ -177,6 +177,7 @@ type MeetingRow = {
   additions: Meeting["additions"] | null;
   created_by: string | null;
   created_by_name: string;
+  invited_at: string | null;
 };
 
 const toMeeting = (r: MeetingRow): Meeting => ({
@@ -192,6 +193,7 @@ const toMeeting = (r: MeetingRow): Meeting => ({
   confidential: r.confidential,
   sharedAt: r.shared_at,
   sharedByName: r.shared_by_name,
+  invitedAt: r.invited_at,
   additions: Array.isArray(r.additions) ? r.additions : [],
   createdBy: r.created_by,
   createdByName: r.created_by_name,
@@ -317,4 +319,27 @@ export async function readSharedMinutes(meetingId: string): Promise<SharedMinute
   const { data, error } = await supabase.rpc("md_minutes_read", { p_meeting: meetingId });
   if (error) throw new Error(`Could not read the minutes: ${error.message}`);
   return (data ?? null) as SharedMinutes | null;
+}
+
+/** The agenda of a meeting the person was invited to, before its minutes are shared (public.md_agenda_read). */
+export type InviteAgenda = {
+  title: string;
+  held_on: string;
+  start_time: string | null;
+  end_time: string | null;
+  place: string;
+  status: "agenda" | "minutes";
+  organiser: string;
+  appointment_id: string | null;
+  /** null for the organiser. */
+  my_answer: "waiting" | "accepted" | "declined" | null;
+  people: { id: string; name: string }[];
+  items: { id: string; title: string; detail: string; mine: boolean }[];
+};
+
+export async function readInviteAgenda(meetingId: string): Promise<InviteAgenda | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("md_agenda_read", { p_meeting: meetingId });
+  if (error) throw new Error(`Could not read the agenda: ${error.message}`);
+  return (data ?? null) as InviteAgenda | null;
 }

@@ -135,6 +135,39 @@ export async function readOwnRow(educatorId: string, weekStart: string): Promise
   return data ? { id: data.id as string, published: readPublished(data.published) } : null;
 }
 
+// ---- The parent: what the educators of her children published
+
+export type ParentMenu = {
+  educatorId: string;
+  educatorName: string;
+  /** Her children (first names) with this educator that week. */
+  children: string[];
+  published: MenuPublished | null;
+};
+
+/**
+ * One week for the parent: one entry per educator of her children. Only through the database function parent_menus,
+ * which gives what is published and never the draft (the table itself is closed to parents).
+ */
+export async function readParentMenus(weekStart: string): Promise<ParentMenu[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("parent_menus", { p_week: weekStart });
+  if (error) {
+    if (error.code === "PGRST202" || error.code === "42883") {
+      throw new Error("The weekly menu for parents is not set up yet: the database update is missing.");
+    }
+    throw failed(error);
+  }
+  return ((data ?? []) as { educator_id: string; educator_name: string | null; children: string[] | null; published: unknown }[])
+    .map((r) => ({
+      educatorId: r.educator_id,
+      educatorName: r.educator_name ?? "Educator",
+      children: r.children ?? [],
+      published: readPublished(r.published),
+    }))
+    .sort((a, b) => a.educatorName.localeCompare(b.educatorName));
+}
+
 // ---- The coordinator and who manages the team: the menus of the educators they see
 
 export type StaffRow = {
@@ -144,7 +177,7 @@ export type StaffRow = {
   weekStart: string;
   meals: number;
   publishedAt: string | null;
-  /** Meals changed on their own day (what the parents saw marked). */
+  /** Meals changed during their week (what the parents saw marked). */
   changes: number;
 };
 

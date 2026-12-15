@@ -113,7 +113,7 @@ function MeetingForm({
           <Input id="meet-place" value={m.place} maxLength={PLACE_MAX} onChange={(e) => set({ place: e.target.value })} />
         )}
       </Field>
-      <Field label="Invite" htmlFor="meet-guests" hint="It appears in their Calendar and they answer there. You are always in.">
+      <Field label="Invite" htmlFor="meet-guests" hint="They see it in their Calendar once you send the invitation. You are always in.">
         <PeoplePicker id="meet-guests" team={team} value={m.guests} onChange={(guests) => set({ guests })} />
       </Field>
       <label className="flex items-center gap-1.5 text-[13px]">

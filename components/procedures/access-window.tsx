@@ -42,7 +42,7 @@ export function RoleTicks({
 
 export const roleNames = (options: RoleOption[], codes: string[]) => options.filter((r) => codes.includes(r.code)).map((r) => r.name);
 
-type Target = { id: string | null; appKey: string | null; title: string; area: string; roles: string[] };
+type Target = { serviceId?: string; id: string | null; appKey: string | null; title: string; area: string; roles: string[] };
 
 /** The window that changes who sees one procedure, at once (no new version). */
 export function AccessWindow({ target, options, onClose }: { target: Target | null; options: RoleOption[]; onClose: () => void }) {

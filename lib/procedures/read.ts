@@ -3,7 +3,9 @@ import { createClient } from "@/lib/supabase/server";
 import { cleanContent, type Content } from "@/lib/procedures/types";
 
 // Reading Procedures (docs/base-procedimientos.md). Everything with the person's session: RLS decides what each one sees
-// (who manages: everything of the service; the others: published ones that have one of their roles).
+// (who manages: every published version of the service; the others: published ones that have one of their roles). A
+// draft is read only by its side: NQSphere's by NQSphere, the service's by who manages it (Irene, 13/12/2026: "mis
+// drafts son míos, hasta que no publico el servicio no lo ve").
 
 export type ProcedureVersion = {
   id: string;
@@ -14,6 +16,8 @@ export type ProcedureVersion = {
   content: Content;
   note: string;
   publishedAt: string | null;
+  /** Who sees it once published; only in a draft of NQSphere. */
+  roles: string[] | null;
   byName: string;
   createdAt: string;
 };
@@ -43,9 +47,10 @@ export async function readProcedures(serviceId: string): Promise<Procedure[]> {
   const supabase = await createClient();
   const [procedures, versions] = await Promise.all([
     supabase.from("procedures").select("id, app_key, title, area, roles, review_date, archived_at").eq("service_id", serviceId),
+    // Every column: the ones a SQL adds are simply missing until it is run, and nothing else stops working.
     supabase
       .from("procedure_versions")
-      .select("id, procedure_id, version, title, area, content, note, published_at, created_by_name, created_at")
+      .select("*")
       .eq("service_id", serviceId)
       .limit(2000),
   ]);
@@ -62,7 +67,8 @@ export async function readProcedures(serviceId: string): Promise<Procedure[]> {
       content: cleanContent(v.content),
       note: v.note,
       publishedAt: v.published_at,
-      byName: v.created_by_name,
+      roles: v.roles ?? null,
+      byName: v.by_nqsphere ? "NQSphere" : v.created_by_name,
       createdAt: v.created_at,
     });
     by.set(v.procedure_id, list);

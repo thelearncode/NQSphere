@@ -13,9 +13,9 @@ import {
   checkDraft,
   planPublish,
   publishProblem,
-  todayDayIn,
   weekContent,
   weekFrom,
+  weekStarted,
   type MenuDraft,
 } from "@/lib/weekly-menu/model";
 
@@ -70,7 +70,7 @@ export async function saveMenu(weekStart: string, raw: unknown): Promise<ActionR
   return ok("Draft saved. Parents still see the published menu.");
 }
 
-/** Publish: saves the draft and makes it what the parents read (a change of today is marked for them). */
+/** Publish: saves the draft and makes it what the parents read (once the week has started, changes are marked for them). */
 export async function publishMenu(weekStart: string, raw: unknown): Promise<ActionResult> {
   const me = await educator();
   if (!me?.service) return fail("Only the educator writes her weekly menu.");
@@ -83,7 +83,7 @@ export async function publishMenu(weekStart: string, raw: unknown): Promise<Acti
   const row = await readOwnRow(me.id, weekStart);
   const now = new Date().toISOString();
   const today = todayIn(timeZoneOf(me));
-  const published = planPublish(row?.published ?? null, c.draft, design, todayDayIn(weekStart, today), now);
+  const published = planPublish(row?.published ?? null, c.draft, design, weekStarted(weekStart, today), now);
   const error = await write(me, weekStart, { draft: c.draft, published, published_at: now });
   if (error) return fail(error);
   refresh();

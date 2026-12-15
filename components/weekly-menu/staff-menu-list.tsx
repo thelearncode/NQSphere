@@ -36,7 +36,7 @@ export function StaffMenuList({ rows }: { rows: StaffMenuRow[] }) {
         { key: "status", label: "Status" },
         { key: "meals", label: "Meals", type: "number" },
         { key: "published", label: "Published", type: "date" },
-        { key: "changes", label: "Changes on the day", type: "number" },
+        { key: "changes", label: "Changes in the week", type: "number" },
       ]}
       rows={rows.map((r) => ({
         id: r.id ?? `${r.educatorId}:${r.weekStart}`,

@@ -33,7 +33,7 @@ async function MenuPage({ params }: { params: Promise<{ id: string }> }) {
           <p className="mt-1 text-nq-ink2">
             As parents read it.
             {menu.publishedAt && ` Last published ${formatDateTime(menu.publishedAt, fmt, timeZone)}.`}
-            {changes > 0 && ` ${changes} meal${changes === 1 ? "" : "s"} changed on the day.`}
+            {changes > 0 && ` ${changes} meal${changes === 1 ? "" : "s"} changed during the week.`}
           </p>
         </div>
         <PrintMenuButton

@@ -22,7 +22,7 @@ import {
   removeItem,
   removeTopic,
   saveNotes,
-  sendAgenda,
+  sendInvitation,
   setActionDone,
   setAttendance,
   shareMinutes,
@@ -38,7 +38,7 @@ import type { Topic } from "@/lib/meetings/read";
 /** What is still open from earlier meetings of the same type, shown under its standard item. */
 export type OpenAction = { id: string; text: string };
 
-function AddLine({ placeholder, onAdd, pending }: { placeholder: string; onAdd: (text: string, done: () => void) => void; pending: boolean }) {
+export function AddLine({ placeholder, onAdd, pending }: { placeholder: string; onAdd: (text: string, done: () => void) => void; pending: boolean }) {
   const [text, setText] = useState("");
   const add = () => text.trim() && onAdd(text, () => setText(""));
   return (
@@ -80,6 +80,7 @@ export function AgendaBoard({
   carriedTitle,
   carried,
   invited,
+  sent,
   topics,
 }: {
   meetingId: string;
@@ -87,6 +88,8 @@ export function AgendaBoard({
   carriedTitle: string;
   carried: OpenAction[];
   invited: { id: string; name: string; answer: string }[];
+  /** The invitation has been sent. */
+  sent: boolean;
   topics: Topic[];
 }) {
   const { pending, error, run } = useAction();
@@ -127,12 +130,15 @@ export function AgendaBoard({
         <Panel>
           <p className="mb-2 text-sm font-medium">Invited</p>
           {invited.length === 0 && <p className="text-[13px] text-nq-ink3">Nobody yet: use “Edit details”.</p>}
+          {!sent && <p className="mb-1 text-xs text-nq-warn">Not sent yet: they don’t see it until you send the invitation.</p>}
           {invited.map((p) => (
             <p key={p.id} className="flex items-center justify-between gap-2 py-1 text-[13px]">
               {p.name}
-              <Pill tone={p.answer === "accepted" ? "ok" : p.answer === "declined" ? "bad" : "neutral"}>
-                {p.answer === "accepted" ? "Going" : p.answer === "declined" ? "Can’t go" : p.answer === "organiser" ? "Organiser" : "No answer"}
-              </Pill>
+              {(sent || p.answer === "organiser") && (
+                <Pill tone={p.answer === "accepted" ? "ok" : p.answer === "declined" ? "bad" : "neutral"}>
+                  {p.answer === "accepted" ? "Going" : p.answer === "declined" ? "Can’t go" : p.answer === "organiser" ? "Organiser" : "No answer"}
+                </Pill>
+              )}
             </p>
           ))}
         </Panel>
@@ -279,10 +285,12 @@ export function MinutesBoard({
 export function MeetingButtons({
   meetingId,
   status,
+  sent,
   canDelete,
 }: {
   meetingId: string;
   status: "agenda" | "minutes" | "shared";
+  sent: boolean;
   canDelete: boolean;
 }) {
   const router = useRouter();
@@ -298,11 +306,11 @@ export function MeetingButtons({
     <>
       {status === "agenda" && (
         <>
-          <Button size="sm" variant="outline" disabled={pending} onClick={() => run(() => sendAgenda(meetingId), setNotice)}>
+          <Button size="sm" variant={sent ? "outline" : "default"} disabled={pending} onClick={() => run(() => sendInvitation(meetingId), setNotice)}>
             <Send />
-            Send the agenda
+            {sent ? "Send again" : "Send invitation"}
           </Button>
-          <Button size="sm" disabled={pending} onClick={() => run(() => startMinutes(meetingId), setNotice)}>
+          <Button size="sm" variant={sent ? "default" : "outline"} disabled={pending} onClick={() => run(() => startMinutes(meetingId), setNotice)}>
             <Pencil />
             Start the minutes
           </Button>

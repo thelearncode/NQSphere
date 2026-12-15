@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Moon, Pencil, Sun, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { dayTitle } from "@/lib/calendar/days";
 import type { Answers } from "@/lib/forms/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -268,7 +269,7 @@ export function RoutineBoard({ board, sections, named, meals, planned, today, ti
         </div>
       </div>
 
-      <Modal open={hereOpen} onClose={() => setHereOpen(false)} title={`Who's here · ${isToday ? "today" : board.day}`}>
+      <Modal open={hereOpen} onClose={() => setHereOpen(false)} title={`Who's here · ${isToday ? "today" : dayTitle(board.day)}`}>
         <WhosHere board={board} onDone={(m) => { setHereOpen(false); setNotice(m); }} />
       </Modal>
       <Modal open={editing !== null} onClose={() => setEditing(null)} title="Change the entry">

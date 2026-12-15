@@ -183,7 +183,7 @@ Hilo "Care – Daily Routine". **Estado: Decidido** (Irene, 10/12/2026, después
 6. ¿Marca "Edited" para los padres cuando se corrige una fila?
 
 ### Construido (10/12/2026)
-Estado: hecho en el código, **sin probar con datos** (falta ejecutar el SQL). Sin commit.
+Estado: hecho en el código; SQL y grants ejecutados por Irene (13/12/2026); probado en parte (ver abajo). Sin commit.
 
 **Base de datos** (SQL en el chat, se puede ejecutar más de una vez):
 - `daily_routine_days`: una fila por niño y día (`unique(child_id, day)`). Es la asistencia (Who's here) y guarda quién lo tuvo (`educator_id`), las respuestas de las secciones "once a day" (`details`, por clave de sección) y, para las listas, `entries`, `last_at` y `last_section` (los pone un trigger).
@@ -191,6 +191,7 @@ Estado: hecho en el código, **sin probar con datos** (falta ejecutar el SQL). S
 - Triggers: el servicio sale del niño; la educadora de la fila es la del día; no hay días futuros (zona del servicio); el niño, el día y la sección de una fila no cambian.
 - RLS: ve quien ve al niño (`can_see_child`); el padre no ve lo borrado. Escribe `can_edit_team_member` de la educadora del día (ella, su coordinadora, quien gestiona el equipo) con acceso `edit`/`view` al niño. Un día solo se desmarca si no tiene ninguna fila (tampoco borrada).
 - `role_authorizations`: CARE.DAILY_ROUTINE para SERVICE_ADMIN, COORDINATOR, EDUCATOR y PARENT.
+- **Permisos (grant)**: el primer SQL no los llevaba y la app daba "permission denied for table daily_routine_days". Se dio el 13/12/2026 en el chat: `authenticated` lee y escribe (las entradas sin delete) y `service_role` todo.
 
 **Motor de formularios** (piezas pequeñas, solo para tipos con `board`; Weekly Menu y el resto no cambian, comprobado):
 - `lib/forms/types.ts`: `FieldOption.icon` y `SectionDef.look` (`SectionLook`: icono, color, forma de añadir, nombre corto, `every`, `off`).
@@ -208,11 +209,14 @@ Estado: hecho en el código, **sin probar con datos** (falta ejecutar el SQL). S
 
 **Ficheros**: `lib/daily-routine/look.ts`, `model.ts` (puro), `read.ts`, `actions.ts`; `components/daily-routine/icons.tsx`, `parts.tsx`, `board.tsx`, `timeline.tsx`; `app/(app)/care/daily-routine/page.tsx`.
 
+- **Nombre de la educadora para el padre** (13/12/2026): el padre no puede leer los usuarios; la función `daily_routine_educator(child, day)` da solo el nombre de quien tuvo a su hijo ese día. SQL dado en el chat y ejecutado por Irene (13/12/2026).
+
 **Probado**: `npm run typecheck` y lint de los ficheros tocados, sin errores. Un script con la lógica pura: la base pasa la validación sin cambios; quitar Sleep, cambiar la forma de Meals y "cada 2 minutos" dan error; Weekly Menu sigue igual; textos de las filas, duración del sueño, "Check due" y comida propuesta. En el navegador (sesión de una educadora) la página responde con "Daily Routine is not set up yet: the database update is missing.", lo esperado sin el SQL.
-**No probado**: nada con datos (falta el SQL), ni el diseñador en Master Data > Forms (la sesión abierta no tiene acceso), ni el móvil, ni la vista del padre ni la de la coordinadora.
+**Probado con datos** (13/12/2026, cuenta de educadora, con permiso de Irene; día de prueba: miércoles 9 de diciembre): Who's here, una comida (lee lo publicado en el Weekly Menu), un pañal, un sueño con comprobación y despertar, corregir una fila (sale "Edited"), borrar otra, la ventana "Their day" y el punto del calendario. La cuenta de padre ve las filas, "Edited", el filtro por sección y "Other days", y no ve lo borrado. Con la función ejecutada (13/12/2026) ve también el nombre de la educadora.
+**No probado**: el diseñador en Master Data > Forms, la vista de la coordinadora, guardar Day details, los paneles de Drinks, Care, Health y Notes, el aviso "Check due" (solo sale en el día de hoy) y el móvil.
 
 **Pendiente**:
-- Irene: ejecutar el SQL y probar.
+- Irene: probar el resto.
 - Alergias en Meals (aviso al lado del niño): falta la ficha médica (Care – Medical Conditions).
 - Asistente y relief: escriben cuando exista Staff Arrangements (la RLS ya los deja ver, no escribir).
 - Un niño marcado por una educadora no sale en el tablero de otra ese día (un niño, un día, una educadora).

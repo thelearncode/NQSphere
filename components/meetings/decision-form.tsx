@@ -59,6 +59,18 @@ function blank(options: DecisionOptions): DecisionInput {
   };
 }
 
+/** A field opened with its button: it can be taken off again (Irene, 13/12/2026), and what it held goes with it. */
+function Optional({ label, onRemove, children }: { label: string; onRemove: () => void; children: React.ReactNode }) {
+  return (
+    <div className="relative">
+      <button type="button" aria-label={`Remove ${label}`} className="absolute right-0 top-0 text-xs text-nq-acc hover:underline" onClick={onRemove}>
+        Remove
+      </button>
+      {children}
+    </div>
+  );
+}
+
 export function DecisionForm({
   options,
   initial,
@@ -80,6 +92,10 @@ export function DecisionForm({
   const [other, setOther] = useState("");
   const { pending, error, setError, run } = useAction();
   const set = (change: Partial<DecisionInput>) => setD((x) => ({ ...x, ...change }));
+  const takeOff = (field: keyof typeof extra, empty: Partial<DecisionInput>) => {
+    set(empty);
+    setExtra((x) => ({ ...x, [field]: false }));
+  };
 
   const talked = d.how === "phone" || d.how === "person" || d.how === "message";
   const canEmail = talked && d.people.some((p) => p.id && p.id !== options.meId);
@@ -256,33 +272,39 @@ export function DecisionForm({
       ))}
 
       {extra.person && (
-        <Field label="About this person" htmlFor="dec-about">
-          <select id="dec-about" className={selectClass} value={d.aboutId} onChange={(e) => set({ aboutId: e.target.value })}>
-            <option value="">Nobody</option>
-            {options.team.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.name}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <Optional label="the person" onRemove={() => takeOff("person", { aboutId: "" })}>
+          <Field label="About this person" htmlFor="dec-about">
+            <select id="dec-about" className={selectClass} value={d.aboutId} onChange={(e) => set({ aboutId: e.target.value })}>
+              <option value="">Nobody</option>
+              {options.team.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </Optional>
       )}
       {extra.policy && (
-        <Field label="About this policy" htmlFor="dec-policy">
-          <select id="dec-policy" className={selectClass} value={d.policyId} onChange={(e) => set({ policyId: e.target.value })}>
-            <option value="">None</option>
-            {options.policies.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.label}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <Optional label="the policy" onRemove={() => takeOff("policy", { policyId: "" })}>
+          <Field label="About this policy" htmlFor="dec-policy">
+            <select id="dec-policy" className={selectClass} value={d.policyId} onChange={(e) => set({ policyId: e.target.value })}>
+              <option value="">None</option>
+              {options.policies.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.label}
+                </option>
+              ))}
+            </select>
+          </Field>
+        </Optional>
       )}
       {extra.review && (
-        <Field label="Look at it again on" htmlFor="dec-review" hint="It comes back to your To do that day.">
-          <Input id="dec-review" type="date" value={d.reviewOn} onChange={(e) => set({ reviewOn: e.target.value })} />
-        </Field>
+        <Optional label="the review date" onRemove={() => takeOff("review", { reviewOn: "" })}>
+          <Field label="Look at it again on" htmlFor="dec-review" hint="It comes back to your To do that day.">
+            <Input id="dec-review" type="date" value={d.reviewOn} onChange={(e) => set({ reviewOn: e.target.value })} />
+          </Field>
+        </Optional>
       )}
 
       <div className="flex flex-wrap items-center gap-2">

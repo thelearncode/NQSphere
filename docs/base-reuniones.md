@@ -4,7 +4,7 @@ Creado: 08/12/2026 (hilo "Governance – Meetings and Decisions"). Estado de cad
 
 Boceto: `docs/mockups/nqsphere-meetings.html` (http://localhost:4317/nqsphere-meetings.html).
 
-**Estado (08/12/2026): programado.** SQL ejecutado por Irene sin errores. Tipos y lint limpios. Con el Service Admin cargan las tres pestañas, My actions, Home y Calendar, y se abren las ventanas de decisión, reunión y tipos de reunión. **Sin probar:** guardar cualquier cosa, la ficha de una decisión y de una reunión, las actas, correos, adjuntos, impresión y la vista de la educadora.
+**Estado (08/12/2026): programado.** SQL ejecutado por Irene sin errores. Tipos y lint limpios. Con el Service Admin cargan las tres pestañas, My actions, Home y Calendar, y se abren las ventanas de decisión, reunión y tipos de reunión. **Sin probar:** guardar cualquier cosa, la ficha de una decisión y de una reunión, las actas, correos, adjuntos, impresión y la vista de la educadora. La convocatoria del 13/12 (abajo) está sin probar en pantalla.
 
 ## Decidido (Irene, 08/12/2026)
 - El menú maneja **agenda, minutes y decisions**, para saber en el futuro por qué se hizo cada cosa. Con buscador.
@@ -35,7 +35,7 @@ Boceto: `docs/mockups/nqsphere-meetings.html` (http://localhost:4317/nqsphere-me
 - Una sola página que pasa por tres estados: **Agenda → Minutes → Shared**. Las actas se escriben encima de la agenda; se guardan solas.
 - Puntos fijos por tipo de reunión, que el servicio puede cambiar (**Meeting types**), y una lista de temas que esperan reunión.
 - En cada punto: notas, **Decision** y **Action**. La decisión entra sola en la lista de decisiones.
-- La reunión **es una cita del Calendar**: invitar y contestar ya está hecho. Se edita desde la reunión, no desde el Calendar.
+- La reunión **es una cita del Calendar**: se edita desde la reunión, no desde el Calendar. Los invitados entran al enviar la invitación (ver abajo).
 - Al compartir, las actas se bloquean; un cambio posterior se añade debajo con su fecha.
 - La educadora **no tiene el menú** (sigue lo del 04/12/2026): si está invitada, lee las actas desde la cita en su Calendar.
 
@@ -50,6 +50,18 @@ Boceto: `docs/mockups/nqsphere-meetings.html` (http://localhost:4317/nqsphere-me
 
 ### Buscador
 - La lista común (`data-list.tsx`): busca en la decisión, el porqué, las notas y el email pegado; y filtra por tema, cómo, fecha, quién y estado. En Meetings busca también en agenda y actas.
+
+## Convocatoria y agenda (Irene, 13/12/2026: "Constrúyelo"), **Decidido** y programado
+Quien convoca prepara la agenda antes de enviarla; los invitados, desde la convocatoria, ven la reunión y la agenda y añaden puntos.
+1. Al crear la reunión es un borrador ("Not sent"): solo sale en el Calendar de quien convoca; en la lista la ve quien tiene el menú. Sale en su To do ("Send the invitation") hasta que la envía.
+2. Un solo botón, **Send invitation**: entra en el Calendar de los invitados y les llega un correo. Luego se llama **Send again**.
+- (Irene, 13/12/2026) El correo **no lleva la agenda**: lleva un enlace a la reunión, donde siempre está la última versión. Y con mejor aspecto.
+- **Opción**: el correo lleva quién convoca, día, hora, sitio y el botón "See the agenda and answer". Diseño común en `lib/email/layout.ts` (vale para el resto de correos; hoy lo usan la invitación y "what we agreed"). Vista: `docs/mockups/nqsphere-email-invitation.html`.
+3. El invitado abre la reunión desde su Calendar ("See the agenda"): fecha, sitio, invitados y agenda al día, y contesta Going o Can't go. **Añade puntos** (salen con su nombre) y puede quitar los suyos, no los de los demás.
+4. Al empezar las actas ya no se añaden puntos. Las notas no se ven hasta que se comparten.
+- Si las actas se comparten sin haber enviado la invitación, la reunión entra igualmente en el Calendar de los invitados.
+- **Opción** (recomendada, sin contestar): los puntos de los invitados entran directos en la agenda, sin que quien convoca tenga que aceptarlos.
+- Segundo SQL (13/12/2026) ejecutado por Irene sin errores.
 
 ## Preguntas para Irene
 1. Si la educadora invitada puede leer las actas desde su Calendar.

@@ -22,6 +22,12 @@ export type SystemField = {
    * The app fills the options when it reads the list (lib/forms/records.ts, fillLinked).
    */
   linked?: string;
+  /** Kinds with moments (Medication): the moment it is asked in; it can't be moved to another one. */
+  moment?: string;
+  /** A "Show only if" the app needs (the last day only on set days): the design can't change it. */
+  showIf?: { field: string; equals: string };
+  /** The app reads these answers: they can be renamed, never added or removed. */
+  fixedOptions?: boolean;
 };
 
 export type FormKind = {
@@ -42,6 +48,11 @@ export type FormKind = {
    * move or add sections.
    */
   fixedSections?: readonly FixedSection[];
+  /**
+   * Its sections are asked at different moments (Medication: in the form the parent signs, when the medicine arrives, at
+   * each dose; docs/base-medication.md). The first one is where a section goes if it says none.
+   */
+  moments?: readonly { key: string; label: string }[];
   /**
    * Each section is a button of a board, with an icon, a colour and a way of adding (Daily Routine;
    * docs/base-daily-routine.md, NQSphere 10/12/2026). Answers can have an icon. `locked`: sections the app needs.
@@ -1669,6 +1680,84 @@ const DAILY_ROUTINE: FormKind = {
   },
 };
 
+/**
+ * Medication (Care; docs/base-medication.md, NQSphere; Irene, 13/12/2026: "monta medicacion"). One form per child,
+ * medicine and period. System questions: what the app needs to count doses and what the law asks for (regulations 92
+ * and 95). Who the child is, who signs, the signature, the time and the outcome of a dose are the screen's own.
+ */
+const YES_IF_SET = { field: "how", equals: "set_days" };
+const DAY_OPTIONS = [
+  { key: "mon", label: "Mon" },
+  { key: "tue", label: "Tue" },
+  { key: "wed", label: "Wed" },
+  { key: "thu", label: "Thu" },
+  { key: "fri", label: "Fri" },
+  { key: "sat", label: "Sat" },
+  { key: "sun", label: "Sun" },
+];
+const HOW_OPTIONS = [
+  { key: "set_days", label: "On set days" },
+  { key: "if_needed", label: "Only if needed" },
+];
+const MEDICATION_SYSTEM: (SystemField & { section: string })[] = [
+  { section: "medicine", moment: "form", key: "medicine", type: "short_text", label: "Medicine", alwaysRequired: true },
+  { section: "medicine", moment: "form", key: "purpose", type: "short_text", label: "What it is for", alwaysRequired: true },
+  { section: "medicine", moment: "form", key: "prescribed", type: "yes_no", label: "Prescribed by a doctor", alwaysRequired: true },
+  { section: "medicine", moment: "form", key: "expiry_date", type: "date", label: "Expiry date", alwaysRequired: true },
+  { section: "when", moment: "form", key: "how", type: "choice", label: "How will it be given", alwaysRequired: true, options: HOW_OPTIONS, fixedOptions: true },
+  { section: "when", moment: "form", key: "days", type: "choices", label: "Days", alwaysRequired: true, options: DAY_OPTIONS, fixedOptions: true, showIf: YES_IF_SET },
+  { section: "when", moment: "form", key: "start_date", type: "date", label: "Starts", alwaysRequired: true },
+  { section: "when", moment: "form", key: "end_date", type: "date", label: "Ends", alwaysRequired: true, showIf: YES_IF_SET },
+  { section: "when", moment: "form", key: "dosage", type: "short_text", label: "Dosage", alwaysRequired: true },
+  { section: "when", moment: "form", key: "times", type: "short_text", label: "Times or circumstances", alwaysRequired: true },
+  { section: "when", moment: "form", key: "times_a_day", type: "number", label: "Times a day (the most, if only if needed)", alwaysRequired: true },
+  { section: "when", moment: "form", key: "method", type: "short_text", label: "How is it given", alwaysRequired: true },
+  { section: "when", moment: "form", key: "last_home", type: "short_text", label: "Last given at home (day and time, or never)", alwaysRequired: true },
+  { section: "receiving", moment: "receipt", key: "box_expiry", type: "date", label: "Expiry on the box", alwaysRequired: true },
+  { section: "receiving", moment: "receipt", key: "original_container", type: "yes_no", label: "It is in its original container", alwaysRequired: true },
+  { section: "receiving", moment: "receipt", key: "label_name", type: "yes_no", label: "The original label has the child's name", alwaysRequired: true, showIf: { field: "prescribed", equals: "yes" } },
+  { section: "receiving", moment: "receipt", key: "label_matches", type: "yes_no", label: "The label matches the form: medicine, dose and directions", alwaysRequired: true },
+];
+
+/** The base section of the Medication form, with its system questions and the ones a service may change. */
+function medicationSection(key: string, title: string, moment: string, more: FieldDef[] = []) {
+  const own = MEDICATION_SYSTEM.filter((s) => s.section === key).map((s) => ({
+    ...systemAsField(s),
+    ...(s.showIf ? { showIf: s.showIf } : {}),
+  }));
+  return { key, title, moment, fields: [...own, ...more] };
+}
+
+const MEDICATION: FormKind = {
+  key: "medication",
+  label: "Medication",
+  describes: "The authority a parent signs for one medicine, what is checked when it arrives and what is written at each dose",
+  sheetTitle: "Medication Authority Form",
+  moments: [
+    { key: "form", label: "In the form the parent signs" },
+    { key: "receipt", label: "When the medicine arrives" },
+    { key: "dose", label: "At each dose" },
+  ],
+  system: MEDICATION_SYSTEM,
+  seed: {
+    v: 1,
+    sections: [
+      medicationSection("medicine", "The medicine", "form", [{ key: "storage", label: "How to store it", type: "long_text" }]),
+      medicationSection("when", "When and how", "form", [{ key: "instructions", label: "Special instructions", type: "long_text" }]),
+      medicationSection("doctor", "Doctor", "form", [
+        { key: "doctor", label: "Doctor", type: "short_text" },
+        { key: "doctor_phone", label: "Doctor's phone", type: "phone" },
+        { key: "files", label: "Files", type: "files" },
+      ]),
+      medicationSection("receiving", "Receiving the medication", "receipt", [
+        { key: "quantity", label: "Quantity received", type: "short_text" },
+        { key: "box_photo", label: "Photo of the box and label", type: "photos" },
+      ]),
+      medicationSection("the_dose", "The dose", "dose", [{ key: "comment", label: "Comment", type: "long_text" }]),
+    ],
+  },
+};
+
 export const FORM_KINDS: readonly FormKind[] = [
   TEAM_MEMBER,
   HOME,
@@ -1684,6 +1773,7 @@ export const FORM_KINDS: readonly FormKind[] = [
   GROWTH_FAMILY,
   WEEKLY_MENU,
   DAILY_ROUTINE,
+  MEDICATION,
 ];
 
 export function formKind(key: string): FormKind | undefined {

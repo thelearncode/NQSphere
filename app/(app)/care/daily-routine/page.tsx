@@ -147,8 +147,6 @@ async function StaffDays({ me, today, child }: { me: CurrentUser; today: string;
 }
 
 async function ParentView({ me, day, today, child }: { me: CurrentUser; day: string; today: string; child: string | undefined }) {
-  const timeZone = timeZoneOf(me);
-  const fmt = me.profile?.dateFormat ?? "dd/mm/yyyy";
   const [data, design, meals] = await Promise.all([
     readParentDay(child, day),
     routineDesign(me.service?.id ?? ""),
@@ -164,10 +162,13 @@ async function ParentView({ me, day, today, child }: { me: CurrentUser; day: str
       </>
     );
   }
-  const name = `${data.child.firstName}`;
+  const name = data.child.firstName;
   return (
     <>
-      <PageTitle title="Daily Routine" subtitle={`What ${name} did during the day.`} />
+      <PageTitle
+        title="Daily Routine"
+        subtitle={data.educatorName ? `${name}'s day with ${data.educatorName}.` : `What ${name} did during the day.`}
+      />
       {data.children.length > 1 && (
         <div className="mb-3 flex flex-wrap gap-1.5">
           {data.children.map((c) => (
@@ -192,7 +193,6 @@ async function ParentView({ me, day, today, child }: { me: CurrentUser; day: str
           written={data.past.map((p) => p.day)}
           link={{ base: "/care/daily-routine", child: data.child.id }}
         />
-        {data.educatorName && <span className="text-[13px] text-nq-ink2">With {data.educatorName}</span>}
       </div>
       <div className="grid gap-4 xl:grid-cols-[1fr_220px]">
         <ParentTimeline
@@ -222,7 +222,6 @@ async function ParentView({ me, day, today, child }: { me: CurrentUser; day: str
               </ul>
             )}
           </Panel>
-          <p className="mt-2 text-xs text-nq-ink3">{formatDate(day, fmt, timeZone)}</p>
         </div>
       </div>
     </>

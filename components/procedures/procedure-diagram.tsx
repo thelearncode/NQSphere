@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+import { Panel } from "@/components/app-shell/page-parts";
 import type { FlowLane, Words } from "@/lib/procedures/types";
 
 // The diagram of a procedure, drawn by the app, as riskcare printed it (Irene, 10/12/2026). A procedure of the app
@@ -104,6 +106,7 @@ function laneShapes(lane: FlowLane<number>, steps: Words[], top: number, shapes:
   let y = from + F.gap;
   let sideFree = top; // the side column is free below this
   let firstTop = 0;
+  const stepTop = new Map<number, number>(); // where each step starts, for the loops that go back to one
   let downLabel: string | null = null;
   let join: { y: number; after: number } | null = null;
 
@@ -117,6 +120,7 @@ function laneShapes(lane: FlowLane<number>, steps: Words[], top: number, shapes:
     let h: number;
 
     if ("step" in it) {
+      stepTop.set(it.step, y);
       const s = steps[it.step];
       const title = wrap(`${it.step + 1}. ${s.title}`, 42, 2);
       const who = s.who ? wrap(s.who, 52, 2) : [];
@@ -139,7 +143,8 @@ function laneShapes(lane: FlowLane<number>, steps: Words[], top: number, shapes:
       const left = FCX - F.askW / 2;
 
       if (it.to === "back") {
-        shapes.push({ k: "path", d: `M${left},${mid} H${F.loopX} V${firstTop - F.gap / 2} H${FCX - 1}`, color: AMBER });
+        const top = (it.back === undefined ? undefined : stepTop.get(it.back)) ?? firstTop;
+        shapes.push({ k: "path", d: `M${left},${mid} H${F.loopX} V${top - F.gap / 2} H${FCX - 1}`, color: AMBER });
         wrap(it.side, 12, 3).forEach((t, n) =>
           shapes.push({ k: "text", x: left - 6, y: mid + 13 + n * 12, t, size: 9.5, anchor: "end", color: AMBER }),
         );
@@ -312,5 +317,24 @@ function StepsDiagram({ steps, id }: { steps: Words[]; id: string }) {
         End
       </text>
     </svg>
+  );
+}
+
+/**
+ * The procedure with its diagram on screen (Irene, 10/12/2026: "no solo en la impresión"), while it is read and while
+ * it is written (13/12/2026: "no lo veo en mi pantalla", in the editor): beside it on a wide screen, under it on a
+ * narrow one. Its column is wide enough to read it at almost its real size (700 wide), never wider.
+ */
+export function WithDiagram({ steps, flow, children }: { steps: Words[]; flow: FlowLane<number>[] | null; children: ReactNode }) {
+  return (
+    <div className="grid items-start gap-4 2xl:grid-cols-[minmax(0,1fr)_44rem]">
+      <div className="min-w-0">{children}</div>
+      {steps.length > 0 && (
+        <Panel className="max-w-[44rem]">
+          <p className="mb-3 text-[13px] text-nq-ink2">Diagram of the steps</p>
+          <ProcedureDiagram steps={steps} flow={flow} id="screen" />
+        </Panel>
+      )}
+    </div>
   );
 }

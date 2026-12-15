@@ -10,8 +10,9 @@ import type { Answers, FieldDef, FormContent } from "@/lib/forms/types";
 // What the menu asks comes from the form "weekly_menu" of the service (lib/forms/kinds.ts): the questions of "Each day"
 // are the meals (the rows), the questions of "This week" are answered once a week.
 //   - The DRAFT is what the educator saves (only she sees it). PUBLISHED is what the parents read.
-//   - A change of TODAY in a week the parents already had is marked for them, with what was planned (Irene, 09/11/2026,
-//     in riskcare; the rule of riskcare's planPublish, kept). Other days and other weeks change without a mark.
+//   - ONCE THE WEEK HAS STARTED, every change to a menu the parents already had is marked for them, with what was there
+//     before, whatever the day (Irene, 13/12/2026: "el padre necesita ver el menu original, y los cambios que se hayan
+//     producido durante la semana"). Changes made before the week starts arrive without a mark.
 
 export const DAY_NAMES = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
 export const WEEKDAYS = [1, 2, 3, 4, 5];
@@ -32,12 +33,13 @@ export type MenuDraft = {
   week: Answers;
 };
 
-/** A meal changed on its own day after the parents had it. planned null = it was added that day; a mark on a meal
- *  with no text = it was removed that day. */
-export type Mark = { planned: string | null; at: string };
+/** A meal changed, with its week already started, after the parents had it. before = what they read just before this
+ *  change (null = it has just been added); first = what was there when the week started, only to drop the mark when it
+ *  goes back to that. A mark on a meal with no text = it was removed. */
+export type Mark = { before: string | null; first: string | null; at: string };
 
 /** What the parents read: the menu, with the names it had when it was published (the history does not change when
- *  the design changes), and the marks of the changes of the day. */
+ *  the design changes), and the marks of the changes made during the week. */
 export type MenuPublished = MenuDraft & {
   labels: Record<string, string>;
   /** "This week" as text, in the order of the design: what the parents read above the days. */
@@ -70,6 +72,8 @@ export const dayOfDate = (d: string) => weekdayOf(d) + 1;
 /** The week asked for (?week=): the Monday of any valid day; else the week of today. */
 export const weekFrom = (raw: string | undefined, today: string) =>
   raw && /^\d{4}-\d{2}-\d{2}$/.test(raw) && !Number.isNaN(Date.parse(raw)) ? mondayOf(raw) : mondayOf(today);
+/** Has the week (its Monday) begun? From then on, changes are marked. */
+export const weekStarted = (weekStart: string, today: string) => weekStart <= today;
 /** Today's day number when the week is the current one; null otherwise. */
 export const todayDayIn = (weekStart: string, today: string) => (mondayOf(today) === weekStart ? dayOfDate(today) : null);
 
@@ -124,7 +128,13 @@ export function readPublished(raw: unknown): MenuPublished | null {
       if (!isRecord(row)) continue;
       for (const [meal, m] of Object.entries(row)) {
         if (!isRecord(m) || typeof m.at !== "string") continue;
-        (marks[day] ??= {})[meal] = { planned: typeof m.planned === "string" ? m.planned : null, at: m.at };
+        // `planned`: the name these two had in the marks saved until 13/12/2026.
+        const text = (v: unknown) => (typeof v === "string" ? v : null);
+        (marks[day] ??= {})[meal] = {
+          before: text(m.before ?? m.planned),
+          first: text("first" in m ? m.first : m.planned),
+          at: m.at,
+        };
       }
     }
   }
@@ -228,17 +238,18 @@ export function weekViewOf(design: FormContent, answers: Answers): { label: stri
 
 /**
  * What the parents will read after publishing `draft`, given what they read before (`before`, null = never published).
- * `todayDay`: today's day number when the week is the current one, else null. `now`: the moment (it marks the changes).
- *   - The first publication of a week marks nothing. Days other than today change without a mark.
- *   - A meal of today that differs from what the parents had is marked, keeping the FIRST planned text of the day; if it
- *     goes back to the planned text, the mark goes away.
- *   - A meal that did not change keeps its mark, so publishing again tomorrow does not erase what happened today.
+ * `started`: the week has begun (weekStarted). `now`: the moment (it marks the changes).
+ *   - The first publication of a week marks nothing: it is the original. Before the week starts, nothing is marked.
+ *   - Once it has started, a meal that differs from what the parents had is marked with the LAST text they read
+ *     (Irene, 13/12/2026: "deberia poner lo ultimo publicado que habia"). If it goes back to what was there when the
+ *     week started, the mark goes away. A day turned into No care marks what was offered.
+ *   - A meal that did not change keeps its mark, so publishing again later does not erase what happened.
  */
 export function planPublish(
   before: MenuPublished | null,
   draft: MenuDraft,
   design: FormContent,
-  todayDay: number | null,
+  started: boolean,
   now: string,
 ): MenuPublished {
   const careDays = careDaysIn(draft);
@@ -264,9 +275,9 @@ export function planPublish(
       const mark = before.marks[day]?.[meal];
       let next: Mark | undefined;
       if (prev === cur) next = mark;
-      else if (Number(day) === todayDay && careDays.includes(Number(day))) {
-        const planned = mark ? mark.planned : prev;
-        if (planned !== cur) next = { planned, at: now };
+      else if (started) {
+        const first = mark ? mark.first : prev;
+        if (cur === null || cur !== first) next = { before: prev ?? mark?.before ?? null, first, at: now };
       }
       if (next) (marks[day] ??= {})[meal] = next;
     }
@@ -277,13 +288,16 @@ export function planPublish(
   return { ...draft, cells, labels, weekView: weekViewOf(design, draft.week), marks };
 }
 
-/** The meals of TODAY that publishing `draft` would mark (for the window "Change today's menu?"). */
-export function todayChanges(before: MenuPublished | null, draft: MenuDraft, todayDay: number | null): string[] {
-  if (!before || todayDay === null) return [];
-  const day = String(todayDay);
-  const care = careDaysIn(draft).includes(todayDay);
-  const keys = new Set([...draft.meals, ...Object.keys(before.cells[day] ?? {})]);
-  return [...keys].filter((k) => (care ? cellOf(draft, todayDay, k).trim() : "") !== (before.cells[day]?.[k] ?? ""));
+/** The days whose meals publishing `draft` would mark (for the window "Change this week's menu?"). */
+export function daysToMark(before: MenuPublished | null, draft: MenuDraft, started: boolean): number[] {
+  if (!before || !started) return [];
+  const care = careDaysIn(draft);
+  return [1, 2, 3, 4, 5, 6, 7].filter((day) => {
+    const had = before.cells[String(day)] ?? {};
+    return [...new Set([...draft.meals, ...Object.keys(had)])].some(
+      (k) => (care.includes(day) && draft.meals.includes(k) ? cellOf(draft, day, k).trim() : "") !== (had[k] ?? ""),
+    );
+  });
 }
 
 // ---- What changed since the last publication (the yellow boxes, "N changes not published")

@@ -29,7 +29,8 @@ export const ROUTINE_KIND = "daily_routine";
 const NOT_SET_UP = "Daily Routine is not set up yet: the database update is missing.";
 
 function failed(error: { code?: string; message: string }, what: string): Error {
-  if (error.code === "42P01" || error.code === "PGRST205" || /daily_routine_/.test(error.message)) return new Error(NOT_SET_UP);
+  // Only a missing table is "not set up": anything else says what it is.
+  if (error.code === "42P01" || error.code === "PGRST205") return new Error(`${NOT_SET_UP} (${error.message})`);
   return new Error(`Could not read ${what}: ${error.message}`);
 }
 
@@ -277,7 +278,7 @@ export async function readParentDay(childId: string | undefined, day: string): P
   const [row, entries, past] = await Promise.all([
     supabase
       .from("daily_routine_days")
-      .select("child_id, day, educator_id, details, entries, educator:app_users!daily_routine_days_educator_id_fkey(full_name)")
+      .select("child_id, day, educator_id, details, entries")
       .eq("child_id", child.id)
       .eq("day", day)
       .maybeSingle(),
@@ -293,13 +294,16 @@ export async function readParentDay(childId: string | undefined, day: string): P
   if (row.error) throw failed(row.error, "the day");
   if (entries.error) throw failed(entries.error, "the entries");
   if (past.error) throw failed(past.error, "the days");
-  const r = row.data as unknown as (DayDbRow & { educator: { full_name: string } | null }) | null;
+  const r = row.data as DayDbRow | null;
+  // A parent can't read the people of the service: a database function gives the name of who had their child that
+  // day. Without it (SQL not run yet) the page simply does not name her.
+  const who = r ? await supabase.rpc("daily_routine_educator", { p_child: child.id, p_day: day }) : null;
   return {
     child,
     children,
     day,
     row: r ? toDay(r) : null,
-    educatorName: r?.educator?.full_name ?? null,
+    educatorName: typeof who?.data === "string" ? who.data : null,
     entries: (entries.data as EntryRow[]).map(toEntry),
     past: (past.data as { day: string; entries: number }[]).map((p) => ({ day: p.day, entries: p.entries })),
   };

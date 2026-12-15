@@ -27,7 +27,7 @@ function Procedure({ paper, n }: { paper: ProcedurePaper; n: number }) {
       </td>
     </tr>
   );
-  const diagram = Boolean(paper.flow) || paper.steps.length > 1;
+  const diagram = paper.steps.length > 0;
   return (
     <table className="page">
       <thead>
@@ -166,13 +166,13 @@ export function PrintProcedureButton({ paper }: { paper: ProcedurePaper }) {
 }
 
 /** Every procedure the person can read, together (Irene, 10/12/2026), like the manual of Policies. */
-export function PrintAllProceduresButton() {
+export function PrintAllProceduresButton({ serviceId }: { serviceId?: string }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const run = () =>
     start(async () => {
       setError(null);
-      const all = await proceduresToPrint();
+      const all = await proceduresToPrint(serviceId);
       if ("error" in all) setError(all.error);
       else
         print(

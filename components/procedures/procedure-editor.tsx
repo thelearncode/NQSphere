@@ -11,6 +11,7 @@ import { Field, FormError, Notice, textareaClass } from "@/components/app-shell/
 import { Panel, Pill } from "@/components/app-shell/page-parts";
 import { NewTicketWindow } from "@/components/helpdesk/new-ticket-window";
 import { RoleTicks } from "@/components/procedures/access-window";
+import { WithDiagram } from "@/components/procedures/procedure-diagram";
 import { StepBody } from "@/components/procedures/procedure-text";
 import { discardProcedureDraft, publishProcedure, saveProcedure } from "@/lib/procedures/actions";
 import type { RoleOption } from "@/lib/procedures/read";
@@ -20,10 +21,13 @@ import {
   INTRO_MAX,
   LINE_MAX,
   NOTE_MAX,
+  changedByService,
+  flowOf,
   sameWords,
   TITLE_MAX,
   wordsOf,
   type Content,
+  type Guide,
   type Step,
   type Words,
 } from "@/lib/procedures/types";
@@ -35,8 +39,15 @@ import { APP_PROBLEM_TYPE, type Family, type HdType } from "@/lib/helpdesk/types
 type Row = Step & { uid: number };
 
 export type EditorProps = {
+  /** Where these screens live (lib/procedures/scope.ts). */
+  base: string;
+  /** Only when NQSphere writes the procedure of a service. */
+  serviceId?: string;
+  serviceName: string;
   id: string | null;
   appKey: string | null;
+  /** The guide of the app, for the flow of its diagram; null for a procedure of the service. */
+  guide: Guide | null;
   initialTitle: string;
   initialArea: string;
   content: Content;
@@ -60,7 +71,8 @@ export function ProcedureEditor(props: EditorProps) {
 }
 
 function Editor(props: EditorProps & { onLeave: () => void }) {
-  const { appKey, current, published, nextVersion, roleOptions, helpdesk } = props;
+  const { appKey, current, published, nextVersion, roleOptions, helpdesk, base, serviceId } = props;
+  const platform = serviceId !== undefined;
   const router = useRouter();
   const [id, setId] = useState(props.id);
   const [title, setTitle] = useState(props.initialTitle);
@@ -108,15 +120,46 @@ function Editor(props: EditorProps & { onLeave: () => void }) {
     if (!before) return "new";
     return before.base && !sameWords(before.base, now) ? "changed" : null;
   }
+  // The diagram of what is written now, as it will be read: without the hidden steps.
+  const drawn = steps.filter((s) => !s.hidden && wordsOf(s).title);
+  const flow = flowOf(props.guide, drawn.map((s) => s.app));
   const waiting = steps.filter((s) => ["gone", "decide"].includes(news(s) ?? "")).length;
 
+  /**
+   * What NQSphere publishes is its text for the service, so it is remembered step by step; a step the service had
+   * written or rewritten, and NQSphere leaves as it was, stays the service's.
+   */
+  const marked = (s: Row) => {
+    const { app, base: words, own, hidden } = s;
+    const step = { app, base: words, own, hidden };
+    if (!platform) return s.nq ? { ...step, nq: s.nq } : step;
+    const was = props.content.steps[s.uid];
+    const theirs = published !== null && was !== undefined && changedByService(was) && sameWords(wordsOf(was), wordsOf(s));
+    const nq = theirs ? was.nq : wordsOf(s);
+    return nq ? { ...step, nq } : step;
+  };
+
+  /** Where the text of a step of the app comes from, as the person reading the editor sees it. */
+  const origin = (s: Row) => {
+    const service = published !== null && changedByService(s);
+    if (platform) {
+      if (service) return { label: s.app ? "Changed by the service" : "Added by the service", own: true };
+      if (!s.app) return { label: "Added by you", own: true };
+      return s.own ? { label: "Changed by you", own: true } : { label: "From the app", own: false };
+    }
+    if (!s.app && !s.nq) return { label: "Added by you", own: true };
+    const changed = s.nq ? !sameWords(wordsOf(s), s.nq) : Boolean(s.own);
+    return changed ? { label: "Changed by you", own: true } : { label: "From NQSphere", own: false };
+  };
+
   const input = () => ({
+    serviceId,
     id,
     appKey,
     title,
     area,
     roles,
-    content: { intro, steps: steps.map(({ app, base, own, hidden }) => ({ app, base, own, hidden })) },
+    content: { intro, steps: steps.map(marked) },
   });
 
   const save = () =>
@@ -128,7 +171,7 @@ function Editor(props: EditorProps & { onLeave: () => void }) {
       // A new one has its own address from now on.
       if (!props.id && !appKey) {
         props.onLeave();
-        return router.replace(`/governance/procedures/${result.id}/edit`);
+        return router.replace(`${base}/${result.id}/edit`);
       }
       setId(result.id);
       setNotice(published ? "Draft saved. The team still sees the published version." : "Draft saved. The team does not see it yet.");
@@ -141,24 +184,24 @@ function Editor(props: EditorProps & { onLeave: () => void }) {
       if ("error" in result) return setError(result.error);
       setPublishing(false);
       if (!props.id && !appKey) props.onLeave();
-      router.push(`/governance/procedures/${appKey ?? result.id}`);
+      router.push(`${base}/${appKey ?? result.id}`);
     });
 
   const discard = () =>
     start(async () => {
       setError(null);
-      const result = await discardProcedureDraft(id!);
+      const result = await discardProcedureDraft(id!, serviceId);
       if (result.error !== undefined) return setError(result.error);
       setDiscarding(false);
       props.onLeave();
-      router.push("/governance/procedures");
+      router.push(base);
     });
 
   const adder = (position: number) => (
     <div className="flex justify-center py-1.5">
       <Button type="button" size="sm" variant="ghost" className="text-nq-acc" disabled={editing !== null} onClick={() => addAt(position)}>
         <Plus />
-        {appKey ? "Add your step here" : "Add a step"}
+        {appKey && !platform ? "Add your step here" : "Add a step"}
       </Button>
     </div>
   );
@@ -193,171 +236,178 @@ function Editor(props: EditorProps & { onLeave: () => void }) {
       </div>
       {!publishing && !discarding && <FormError message={error} />}
 
-      <Panel className="mb-4 space-y-3">
-        {!appKey && (
-          <div className="flex flex-wrap gap-3">
-            <Field label="Name" htmlFor="pr-title" className="min-w-[240px] flex-1">
-              <Input id="pr-title" value={title} maxLength={TITLE_MAX} onChange={(e) => setTitle(e.target.value)} />
-            </Field>
-            <Field label="Area" htmlFor="pr-area" className="w-56">
-              <Input id="pr-area" value={area} maxLength={AREA_MAX} onChange={(e) => setArea(e.target.value)} />
-            </Field>
+      <WithDiagram steps={drawn.map(wordsOf)} flow={flow}>
+        <Panel className="mb-4 space-y-3">
+          {!appKey && (
+            <div className="flex flex-wrap gap-3">
+              <Field label="Name" htmlFor="pr-title" className="min-w-[240px] flex-1">
+                <Input id="pr-title" value={title} maxLength={TITLE_MAX} onChange={(e) => setTitle(e.target.value)} />
+              </Field>
+              <Field label="Area" htmlFor="pr-area" className="w-56">
+                <Input id="pr-area" value={area} maxLength={AREA_MAX} onChange={(e) => setArea(e.target.value)} />
+              </Field>
+            </div>
+          )}
+          <Field label="What it is about" htmlFor="pr-intro">
+            <textarea id="pr-intro" className={textareaClass} maxLength={INTRO_MAX} value={intro} onChange={(e) => setIntro(e.target.value)} />
+          </Field>
+          <div>
+            <p className="mb-1.5 text-[13px] text-nq-ink2">Who can see it</p>
+            <RoleTicks options={roleOptions} value={roles} onChange={setRoles} />
+            <p className="mt-1 text-xs text-nq-ink3">
+              {platform ? `${props.serviceName} gets it when you publish.` : "Saved with the draft or when you publish."}
+            </p>
           </div>
-        )}
-        <Field label="What it is about" htmlFor="pr-intro">
-          <textarea id="pr-intro" className={textareaClass} maxLength={INTRO_MAX} value={intro} onChange={(e) => setIntro(e.target.value)} />
-        </Field>
-        <div>
-          <p className="mb-1.5 text-[13px] text-nq-ink2">Who can see it</p>
-          <RoleTicks options={roleOptions} value={roles} onChange={setRoles} />
-          <p className="mt-1 text-xs text-nq-ink3">Saved with the draft or when you publish.</p>
-        </div>
-      </Panel>
+        </Panel>
 
-      {adder(0)}
-      {steps.map((s, i) => {
-        const what = news(s);
-        const words = wordsOf(s);
-        const now = s.app && current ? current[s.app] : undefined;
-        const before = published?.steps.find((p) => p.app && p.app === s.app)?.base;
-        const writing = editing?.uid === s.uid;
-        const number = steps.slice(0, i + 1).filter((x) => !x.hidden).length;
-        return (
-          <div key={s.uid}>
-            <Panel className={cn("flex gap-3", s.hidden && "bg-nq-page")}>
-              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-nq-accbg text-xs font-medium text-nq-acc">
-                {s.hidden ? "–" : number}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <p className="flex flex-wrap items-center gap-2 font-medium">
-                    {words.title || "New step"}
-                    {appKey && (
-                      <Pill tone={s.app && !s.own ? "neutral" : "accent"}>
-                        {!s.app ? "Added by you" : s.own ? "Changed by you" : "From NQSphere"}
-                      </Pill>
-                    )}
-                    {s.hidden && <Pill>Hidden from the team</Pill>}
-                    {what === "new" && <Pill tone="warn">New in the app</Pill>}
-                    {what === "changed" && <Pill tone="warn">Changed in the app</Pill>}
-                    {what === "decide" && <Pill tone="warn">Changed in the app: choose</Pill>}
-                    {what === "gone" && <Pill tone="warn">No longer in the app</Pill>}
-                  </p>
-                  {!writing && (
-                    <div className="flex flex-wrap gap-1">
-                      <Button size="sm" variant="ghost" disabled={editing !== null} onClick={() => setEditing({ uid: s.uid, before: s })}>
-                        <Pencil />
-                        Edit
-                      </Button>
-                      {s.app ? (
-                        <>
-                          <Button size="sm" variant="ghost" onClick={() => change(s.uid, { hidden: !s.hidden })}>
-                            {s.hidden ? "Show" : "We do not do this"}
-                          </Button>
-                          {helpdesk && (
-                            <Button size="sm" variant="ghost" onClick={() => setWrong(`Procedure ${title}: ${words.title}`)}>
-                              <MessageSquareWarning />
-                              Something is wrong
+        {adder(0)}
+        {steps.map((s, i) => {
+          const what = news(s);
+          const words = wordsOf(s);
+          const now = s.app && current ? current[s.app] : undefined;
+          const before = published?.steps.find((p) => p.app && p.app === s.app)?.base;
+          const writing = editing?.uid === s.uid;
+          // The words "Back to..." returns to: the app's for NQSphere, the published ones of NQSphere for the service.
+          const back = platform ? now : s.nq;
+          const from = origin(s);
+          const number = steps.slice(0, i + 1).filter((x) => !x.hidden).length;
+          return (
+            <div key={s.uid}>
+              <Panel className={cn("flex gap-3", s.hidden && "bg-nq-page")}>
+                <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-nq-accbg text-xs font-medium text-nq-acc">
+                  {s.hidden ? "–" : number}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <p className="flex flex-wrap items-center gap-2 font-medium">
+                      {words.title || "New step"}
+                      {appKey && <Pill tone={from.own ? "accent" : "neutral"}>{from.label}</Pill>}
+                      {s.hidden && <Pill>Hidden from the team</Pill>}
+                      {what === "new" && <Pill tone="warn">New in the app</Pill>}
+                      {what === "changed" && <Pill tone="warn">Changed in the app</Pill>}
+                      {what === "decide" && <Pill tone="warn">Changed in the app: choose</Pill>}
+                      {what === "gone" && <Pill tone="warn">No longer in the app</Pill>}
+                    </p>
+                    {!writing && (
+                      <div className="flex flex-wrap gap-1">
+                        <Button size="sm" variant="ghost" disabled={editing !== null} onClick={() => setEditing({ uid: s.uid, before: s })}>
+                          <Pencil />
+                          Edit
+                        </Button>
+                        {s.app ? (
+                          <>
+                            <Button size="sm" variant="ghost" onClick={() => change(s.uid, { hidden: !s.hidden })}>
+                              {s.hidden ? "Show" : "We do not do this"}
                             </Button>
-                          )}
-                        </>
-                      ) : (
-                        <>
-                          <Button size="sm" variant="ghost" aria-label="Move up" disabled={i === 0 || editing !== null} onClick={() => move(i, -1)}>
-                            <ArrowUp />
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            aria-label="Move down"
-                            disabled={i === steps.length - 1 || editing !== null}
-                            onClick={() => move(i, 1)}
-                          >
-                            <ArrowDown />
-                          </Button>
-                          <Button size="sm" variant="ghost" aria-label="Remove this step" onClick={() => remove(s.uid)}>
-                            <Trash2 />
-                          </Button>
-                        </>
-                      )}
+                            {helpdesk && (
+                              <Button size="sm" variant="ghost" onClick={() => setWrong(`Procedure ${title}: ${words.title}`)}>
+                                <MessageSquareWarning />
+                                Something is wrong
+                              </Button>
+                            )}
+                          </>
+                        ) : (
+                          <>
+                            <Button size="sm" variant="ghost" aria-label="Move up" disabled={i === 0 || editing !== null} onClick={() => move(i, -1)}>
+                              <ArrowUp />
+                            </Button>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              aria-label="Move down"
+                              disabled={i === steps.length - 1 || editing !== null}
+                              onClick={() => move(i, 1)}
+                            >
+                              <ArrowDown />
+                            </Button>
+                            <Button size="sm" variant="ghost" aria-label="Remove this step" onClick={() => remove(s.uid)}>
+                              <Trash2 />
+                            </Button>
+                          </>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  {writing ? (
+                    <StepForm
+                      uid={s.uid}
+                      words={words}
+                      fromApp={s.app !== null}
+                      onChange={(own) => change(s.uid, { own })}
+                      backLabel={platform ? "Back to the app's words" : "Back to NQSphere's words"}
+                      onBack={
+                        back && s.own && !sameWords(s.own, back)
+                          ? () => {
+                              if (platform) change(s.uid, { own: null, base: back });
+                              else change(s.uid, { own: s.base && sameWords(back, s.base) ? null : back });
+                              setEditing(null);
+                            }
+                          : undefined
+                      }
+                      onDone={() => {
+                        // The same words as the app are not a change of the service.
+                        if (s.own && s.base && sameWords({ ...s.own, does: s.own.does.filter((d) => d.trim()) }, s.base)) {
+                          change(s.uid, { own: null });
+                        }
+                        if (!s.app && !s.own?.title && !s.own?.does.some((d) => d.trim())) remove(s.uid);
+                        setEditing(null);
+                      }}
+                      onCancel={() => {
+                        if (editing?.before) change(s.uid, editing.before);
+                        else remove(s.uid);
+                        setEditing(null);
+                      }}
+                    />
+                  ) : (
+                    <StepBody step={{ ...words, does: words.does.filter((d) => d.trim()) }} />
+                  )}
+
+                  {what === "decide" && now && !writing && (
+                    <div className="mt-3 rounded-lg bg-nq-warnbg px-3 py-2.5">
+                      <p className="text-xs font-medium text-nq-warn">The app now says:</p>
+                      <p className="text-sm font-medium">{now.title}</p>
+                      <StepBody step={now} />
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        <Button size="sm" variant="outline" onClick={() => change(s.uid, { base: now })}>
+                          Keep my words
+                        </Button>
+                        <Button size="sm" onClick={() => change(s.uid, { base: now, own: null })}>
+                          Use the new text
+                        </Button>
+                      </div>
+                    </div>
+                  )}
+                  {what === "changed" && before && !writing && (
+                    <details className="mt-2 text-sm text-nq-ink2">
+                      <summary className="cursor-pointer text-xs text-nq-acc">What the app said before</summary>
+                      <StepBody step={before} />
+                    </details>
+                  )}
+                  {what === "gone" && !writing && (
+                    <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-nq-warnbg px-3 py-2.5">
+                      <span className="text-sm">The app no longer has this step.</span>
+                      <Button size="sm" onClick={() => remove(s.uid)}>
+                        Remove it
+                      </Button>
+                      <Button size="sm" variant="outline" onClick={() => change(s.uid, { app: null, base: null, own: words })}>
+                        Keep it as ours
+                      </Button>
                     </div>
                   )}
                 </div>
-
-                {writing ? (
-                  <StepForm
-                    uid={s.uid}
-                    words={words}
-                    fromApp={s.app !== null}
-                    onChange={(own) => change(s.uid, { own })}
-                    onAppWords={
-                      now && s.own
-                        ? () => {
-                            change(s.uid, { own: null, base: now });
-                            setEditing(null);
-                          }
-                        : undefined
-                    }
-                    onDone={() => {
-                      // The same words as the app are not a change of the service.
-                      if (s.own && s.base && sameWords({ ...s.own, does: s.own.does.filter((d) => d.trim()) }, s.base)) {
-                        change(s.uid, { own: null });
-                      }
-                      if (!s.app && !s.own?.title && !s.own?.does.some((d) => d.trim())) remove(s.uid);
-                      setEditing(null);
-                    }}
-                    onCancel={() => {
-                      if (editing?.before) change(s.uid, editing.before);
-                      else remove(s.uid);
-                      setEditing(null);
-                    }}
-                  />
-                ) : (
-                  <StepBody step={{ ...words, does: words.does.filter((d) => d.trim()) }} />
-                )}
-
-                {what === "decide" && now && !writing && (
-                  <div className="mt-3 rounded-lg bg-nq-warnbg px-3 py-2.5">
-                    <p className="text-xs font-medium text-nq-warn">The app now says:</p>
-                    <p className="text-sm font-medium">{now.title}</p>
-                    <StepBody step={now} />
-                    <div className="mt-2 flex flex-wrap gap-2">
-                      <Button size="sm" variant="outline" onClick={() => change(s.uid, { base: now })}>
-                        Keep my words
-                      </Button>
-                      <Button size="sm" onClick={() => change(s.uid, { base: now, own: null })}>
-                        Use the new text
-                      </Button>
-                    </div>
-                  </div>
-                )}
-                {what === "changed" && before && !writing && (
-                  <details className="mt-2 text-sm text-nq-ink2">
-                    <summary className="cursor-pointer text-xs text-nq-acc">What the app said before</summary>
-                    <StepBody step={before} />
-                  </details>
-                )}
-                {what === "gone" && !writing && (
-                  <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-nq-warnbg px-3 py-2.5">
-                    <span className="text-sm">The app no longer has this step.</span>
-                    <Button size="sm" onClick={() => remove(s.uid)}>
-                      Remove it
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => change(s.uid, { app: null, base: null, own: words })}>
-                      Keep it as ours
-                    </Button>
-                  </div>
-                )}
-              </div>
-            </Panel>
-            {adder(i + 1)}
-          </div>
-        );
-      })}
+              </Panel>
+              {adder(i + 1)}
+            </div>
+          );
+        })}
+      </WithDiagram>
 
       <Modal open={publishing} onClose={() => setPublishing(false)} title={`Publish version ${nextVersion}`}>
         <div className="space-y-3">
-          <p className="text-sm">The team who can see it reads this version.</p>
+          <p className="text-sm">
+            {platform ? `${props.serviceName} gets this version; who can see it reads it.` : "The team who can see it reads this version."}
+          </p>
           {nextVersion > 1 && (
             <Field label="What changed (optional)" htmlFor="pr-note">
               <textarea id="pr-note" className={textareaClass} maxLength={NOTE_MAX} value={note} onChange={(e) => setNote(e.target.value)} />
@@ -422,7 +472,8 @@ function StepForm({
   words,
   fromApp,
   onChange,
-  onAppWords,
+  backLabel,
+  onBack,
   onDone,
   onCancel,
 }: {
@@ -430,7 +481,8 @@ function StepForm({
   words: Words;
   fromApp: boolean;
   onChange: (words: Words) => void;
-  onAppWords?: () => void;
+  backLabel: string;
+  onBack?: () => void;
   onDone: () => void;
   onCancel: () => void;
 }) {
@@ -479,9 +531,9 @@ function StepForm({
         <Button size="sm" variant="outline" onClick={onCancel}>
           Cancel
         </Button>
-        {onAppWords && (
-          <Button size="sm" variant="ghost" onClick={onAppWords}>
-            Back to the app&apos;s words
+        {onBack && (
+          <Button size="sm" variant="ghost" onClick={onBack}>
+            {backLabel}
           </Button>
         )}
       </div>

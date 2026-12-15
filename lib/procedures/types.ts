@@ -11,8 +11,8 @@
  */
 export type Words = { title: string; why: string; who: string; where: string; does: string[]; then: string };
 
-/** A step as a guide of the app writes it: the why can be left out. */
-export type GuideStep = Omit<Words, "why"> & { key: string; why?: string };
+/** A step as a guide of the app writes it. Every one says why (Irene, 13/12/2026). */
+export type GuideStep = Words & { key: string };
 
 export type Step = {
   /** The key of the step in the guide of the app; null for a step of the service. */
@@ -23,6 +23,11 @@ export type Step = {
   own: Words | null;
   /** "We do not do this": the team does not see it. */
   hidden: boolean;
+  /**
+   * The words NQSphere published for this service (Irene publishes each service's procedure, 13/12/2026). It tells
+   * what the service changed afterwards from what was written for it; missing in a step the service added.
+   */
+  nq?: Words | null;
 };
 
 export type Content = {
@@ -39,8 +44,8 @@ export type Guide = {
   /** Who can see it until the service changes it. */
   roles: string[];
   steps: GuideStep[];
-  /** How the steps follow each other, for the diagram. Without it, one step after the other. */
-  flow?: FlowLane[];
+  /** How the steps follow each other, for the diagram: every procedure of the app has one (Irene, 13/12/2026). */
+  flow: FlowLane[];
 };
 
 /**
@@ -48,12 +53,13 @@ export type Guide = {
  * loop over each policy; a step that is done only "if" is drawn after its question). Each lane has its own Start and
  * goes down. `step`: a step of the procedure (its key in the guide; its number in the paper). `box`: something done
  * that is not a step of its own. `ask`: a question; "down" goes on, "side" goes to the right and then to `to`:
- * "end" (an End of its own), "rejoin" (back to the line after the next item) or "back" (to the first item of the lane).
+ * "end" (an End of its own), "rejoin" (back to the line after the next item) or "back" (up again: to the step `back` of
+ * the lane, or to its first item).
  */
 export type FlowItem<S = string> =
   | { step: S }
   | { box: string }
-  | { ask: string; down: string; side: string; sideBox?: string; to: "end" | "rejoin" | "back" };
+  | { ask: string; down: string; side: string; sideBox?: string; to: "end" | "rejoin" | "back"; back?: S };
 export type FlowLane<S = string> = { start: string; items: FlowItem<S>[] };
 
 /** A procedure ready for paper (components/procedures/print-procedure.tsx). */
@@ -89,6 +95,10 @@ export const wordsOf = (s: Step): Words => s.own ?? s.base ?? EMPTY_WORDS;
 
 export const sameWords = (a: Words, b: Words) =>
   a.title === b.title && a.why === b.why && a.who === b.who && a.where === b.where && a.then === b.then && a.does.join("\n") === b.does.join("\n");
+
+/** Whether the service itself wrote or rewrote a published step, so it is not NQSphere's text. */
+// A step of the app without words of its own only follows the app: nobody in the service wrote it.
+export const changedByService = (s: Step) => (s.nq ? s.own !== null && !sameWords(s.own, s.nq) : !s.app || Boolean(s.own));
 
 /** The words of a step of a guide (or a copy of some words). */
 export const guideWords = (g: Omit<Words, "why"> & { why?: string }): Words => ({
@@ -162,6 +172,41 @@ export function bringUpToDate(content: Content, guide: Guide): Content {
   return { ...content, steps: [...head, ...groups.flatMap((g) => g.steps)] };
 }
 
+/**
+ * The flow of the guide, while the steps of the app are all there and in its order. The steps the service added are
+ * drawn after the one they follow. A service that hid or moved steps of the app gets one step after the other, because
+ * the questions of the drawing would no longer be true. Its own words in a step are fine: the diagram takes the title
+ * and who from the step as it is.
+ */
+export function flowOf(guide: Guide | null, keys: (string | null)[]): FlowLane<number>[] | null {
+  if (!guide || keys.filter(Boolean).join("|") !== guide.steps.map((s) => s.key).join("|")) return null;
+  const at = new Map<string, number>();
+  /** The steps of the service, by the step of the app they follow (null: before the first). */
+  const added = new Map<string | null, number[]>();
+  let last: string | null = null;
+  keys.forEach((key, i) => {
+    if (key) {
+      at.set(key, i);
+      last = key;
+    } else added.set(last, [...(added.get(last) ?? []), i]);
+  });
+  const own = (after: string | null) => {
+    const list = added.get(after) ?? [];
+    added.delete(after); // once, even when the flow passes by that step twice
+    return list.map((step) => ({ step }));
+  };
+  const lanes = guide.flow.map((lane): FlowLane<number> => ({
+    start: lane.start,
+    items: lane.items.flatMap((it): FlowItem<number>[] => {
+      if ("step" in it) return [{ step: at.get(it.step)! }, ...own(it.step)];
+      if ("box" in it) return [it];
+      return [{ ...it, back: it.back === undefined ? undefined : at.get(it.back) }];
+    }),
+  }));
+  lanes[0]?.items.unshift(...own(null));
+  return lanes;
+}
+
 const text = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 function cleanWords(raw: unknown): Words | null {
@@ -191,7 +236,8 @@ export function cleanContent(raw: unknown): Content {
       if (!base || seen.has(app)) continue;
       seen.add(app);
     } else if (!own || (!own.title && !own.does.length)) continue;
-    steps.push({ app, base, own, hidden: s.hidden === true });
+    const nq = cleanWords(s.nq);
+    steps.push({ app, base, own, hidden: s.hidden === true, ...(nq ? { nq } : {}) });
   }
   return { intro: text(input.intro, INTRO_MAX), steps };
 }

@@ -29,7 +29,7 @@ export function ParentTimeline({
   const shown = [...entries].filter((e) => !only || e.section === only).sort(newestFirst);
   const daySections = sections.filter((s) => s.how === "day" && detailsText(s, details[s.key]));
   return (
-    <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
+    <div className={cn("grid content-start gap-4", daySections.length > 0 && "lg:grid-cols-[1fr_300px]")}>
       <div>
         {used.length > 1 && (
           <div className="mb-3 flex flex-wrap gap-1.5">

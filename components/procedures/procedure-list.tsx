@@ -31,7 +31,20 @@ export type ProcedureRow = {
   toEdit: boolean;
 };
 
-export function ProcedureList({ rows, roleOptions, manages }: { rows: ProcedureRow[]; roleOptions: RoleOption[]; manages: boolean }) {
+export function ProcedureList({
+  rows,
+  roleOptions,
+  manages,
+  base,
+  serviceId,
+}: {
+  rows: ProcedureRow[];
+  roleOptions: RoleOption[];
+  manages: boolean;
+  /** Where these screens live, and the service when it is NQSphere looking at it (lib/procedures/scope.ts). */
+  base: string;
+  serviceId?: string;
+}) {
   const router = useRouter();
   const [access, setAccess] = useState<ProcedureRow | null>(null);
   // Active and Archived as in Policies (Irene, 10/12/2026).
@@ -56,12 +69,13 @@ export function ProcedureList({ rows, roleOptions, manages }: { rows: ProcedureR
     const names = roleNames(roleOptions, r.roles);
     return {
       id: r.ref,
-      onClick: () => router.push(`/governance/procedures/${r.ref}${r.toEdit ? "/edit" : ""}`),
+      onClick: () => router.push(`${base}/${r.ref}${r.toEdit ? "/edit" : ""}`),
       cells: {
         title: { value: r.title, show: <span className="font-medium">{r.title}</span> },
         area: { value: r.area },
         from: { value: r.from },
-        who: { value: names, show: <AccessCell names={names} onEdit={() => setAccess(r)} /> },
+        // NQSphere chooses who sees it while writing it, not from the list.
+        who: { value: names, show: serviceId ? names.join(", ") || "Nobody" : <AccessCell names={names} onEdit={() => setAccess(r)} /> },
         version: { value: r.version, show: r.version ?? <span className="text-nq-ink3">—</span> },
         state: { value: r.state.label, show: <Pill tone={r.state.tone}>{r.state.label}</Pill> },
       },
@@ -72,10 +86,10 @@ export function ProcedureList({ rows, roleOptions, manages }: { rows: ProcedureR
     <>
       {/* The buttons above the frame and Active / Archived inside it, as in Policies (Irene, 10/12/2026). */}
       <div className="mb-4 flex flex-wrap justify-end gap-2">
-        <PrintAllProceduresButton />
-        {manages && (
+        <PrintAllProceduresButton serviceId={serviceId} />
+        {manages && !serviceId && (
           <Button asChild size="sm">
-            <Link href="/governance/procedures/new">
+            <Link href={`${base}/new`}>
               <Plus />
               New procedure
             </Link>

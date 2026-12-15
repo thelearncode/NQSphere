@@ -173,6 +173,14 @@ async function ServicePage({ params }: { params: Promise<{ id: string }> }) {
         </>
       )}
 
+      {/* NQSphere publishes the procedures of each service (docs/base-procedimientos.md). */}
+      <SectionLabel label="Procedures" className="mt-7" />
+      <Panel>
+        <Link href={`/platform/services/${s.id}/procedures`} className="text-sm font-medium text-nq-acc hover:underline">
+          Publish and read the procedures →
+        </Link>
+      </Panel>
+
       {topics.length > 0 && (
         <>
           <SectionLabel label="Policies in courses" className="mt-7" />

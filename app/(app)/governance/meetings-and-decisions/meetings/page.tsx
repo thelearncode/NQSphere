@@ -38,7 +38,9 @@ async function MeetingsPage() {
         ? { label: "Minutes shared", tone: "ok" }
         : m.heldOn < today || m.status === "minutes"
           ? { label: "Minutes to finish", tone: "warn" }
-          : { label: "Agenda", tone: "accent" },
+          : !m.invitedAt
+            ? { label: "Not sent", tone: "warn" }
+            : { label: "Agenda", tone: "accent" },
     decisions: decisions.filter((d) => d.saved && d.meetingId === m.id).length,
     open: actions.filter((a) => a.meetingId === m.id && !a.doneAt).length,
     confidential: m.confidential,

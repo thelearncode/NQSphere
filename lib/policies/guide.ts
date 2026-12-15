@@ -30,7 +30,7 @@ export function policiesGuide(): Guide {
         where: POLICY,
         does: [
           'If it can wait: leave a note on the policy. The team writes it in "Suggest a change" and presses "Send"; the Service Admin or Coordinator writes it in "Notes for the next review" and presses "Add note". Say what should change and why.',
-          "If it cannot wait: change it now (step 2), and say in the Amendments why it was urgent.",
+          "If it cannot wait: change it now, without waiting for the review, and say in the Amendments why it was urgent.",
           "If somebody in the team thinks it is urgent: they leave the note and also tell the Service Admin or Coordinator.",
         ],
         then:
@@ -49,7 +49,7 @@ export function policiesGuide(): Guide {
           "Fill in every [square bracket] left in the text: the publish window warns if there are any.",
           'If the change is no longer needed: "Discard the draft". The published version stays as it was.',
         ],
-        then: "When it is ready, publish it (step 3).",
+        then: "When it is ready, publish it.",
       },
       {
         key: "publish",
@@ -77,7 +77,7 @@ export function policiesGuide(): Guide {
         who: MANAGES,
         where: `${POLICY}, "Read by N of M"`,
         does: [
-          'Only when you ticked "Ask the team to confirm they have read it" in step 3; otherwise there is nothing to check. Open the list: it shows who has read it and when.',
+          'Only when you ticked "Ask the team to confirm they have read it" when publishing; otherwise there is nothing to check. Open the list: it shows who has read it and when.',
           "If somebody has not read it near the day it is in force: remind them, or go through it in the next team meeting.",
         ],
         then: "It leaves each person's To do when they press \"I have read it\".",
@@ -93,7 +93,7 @@ export function policiesGuide(): Guide {
           `The tab lists the policies with notes and the ones whose review is due in the next ${REVIEW_SOON_DAYS} days or is overdue. Your To do shows "N policies to review" (red when one is overdue), and the review dates are on your calendar.`,
           "This is a cycle of its own: it starts when policies are due, not when somebody asks for a change. Open them one by one and, for each, read the policy and its notes.",
           'If nothing has to change: "Reviewed, no changes". Choose the next review (after today) and, if you want, a comment. The version stays the same; "History" records the review.',
-          "If something has to change: write it and publish it (steps 2 and 3), ticking the notes the new version answers, and check it was read (step 4) if the team must read it.",
+          "If something has to change: write it and publish it, ticking the notes the new version answers, and check that it was read if the team must read it.",
           'If a note will not be done: "Dismiss". Who wrote it sees "Not taken".',
           'If the policy is no longer needed: "Archive". Only the Service Admin and Coordinator see it, and it can be restored.',
         ],
@@ -117,7 +117,7 @@ export function policiesGuide(): Guide {
         start: "Policies are due for review",
         items: [
           { step: "review" },
-          { ask: "Does it need a change?", down: "No", side: "Yes", sideBox: "Write it and publish it: steps 2 and 3 (and 4 if the team must read it)", to: "rejoin" },
+          { ask: "Does it need a change?", down: "No", side: "Yes", sideBox: "Write it and publish it, as above (and check it is read if it must be)", to: "rejoin" },
           { box: '"Reviewed, no changes" and the next review date' },
           { ask: "More policies to review?", down: "No", side: "Yes: the next one", to: "back" },
         ],

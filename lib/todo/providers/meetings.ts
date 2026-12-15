@@ -9,7 +9,8 @@ import type { TodoItem } from "@/lib/todo/types";
 // To do of Meetings and Decisions (docs/base-reuniones.md):
 //   - Everyone with an action: one row each, from 30 days before (red once overdue). It belongs to the Calendar, so who
 //     has no menu Meetings and Decisions gets it too.
-//   - Who has the menu: their unfinished decisions, their minutes not shared and the decisions to review.
+//   - Who has the menu: their unfinished decisions, their invitations not sent, their minutes not shared and the
+//     decisions to review.
 
 export const myActionsTodo: TodoProvider = {
   key: "my-actions",
@@ -55,6 +56,18 @@ export const meetingsTodo: TodoProvider = {
     }
 
     for (const m of meetings) {
+      // A meeting still to come that nobody has been told about (red from a week before).
+      if (m.status === "agenda" && !m.invitedAt && m.createdBy === user.id && m.heldOn >= today) {
+        rows.push({
+          id: `meetings:invite-${m.id}`,
+          urgency: m.heldOn <= addDays(today, 7) ? "red" : "orange",
+          title: "Send the invitation",
+          detail: m.title,
+          action: "Open",
+          href: `${BASE_PATH}/meetings/${m.id}`,
+          due: m.heldOn,
+        });
+      }
       if (m.status === "shared" || m.createdBy !== user.id || m.heldOn >= today) continue;
       rows.push({
         id: `meetings:minutes-${m.id}`,

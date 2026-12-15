@@ -19,6 +19,7 @@ import type { RoleOption } from "@/lib/procedures/read";
 export type ProcedureHistoryRow = { id: string; version: number; date: string; dateText: string; by: string; note: string };
 
 export function ProcedureActions({
+  base,
   target,
   procedureRef,
   roleOptions,
@@ -28,7 +29,10 @@ export function ProcedureActions({
   history,
   paper,
 }: {
-  target: { id: string | null; appKey: string | null; title: string; area: string; roles: string[] };
+  /** Where these screens live (lib/procedures/scope.ts). */
+  base: string;
+  /** With `serviceId` when it is NQSphere looking at a service. */
+  target: { serviceId?: string; id: string | null; appKey: string | null; title: string; area: string; roles: string[] };
   procedureRef: string;
   roleOptions: RoleOption[];
   manages: boolean;
@@ -41,6 +45,9 @@ export function ProcedureActions({
   const [ask, setAsk] = useState<"history" | "access" | "archive" | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const { pending, error, run } = useAction();
+  // NQSphere writes the ones of the app and only reads the service's own.
+  const platform = target.serviceId !== undefined;
+  const writes = manages && (!platform || target.appKey !== null);
   const done = (message: string) => {
     setNotice(message);
     setAsk(null);
@@ -57,27 +64,27 @@ export function ProcedureActions({
           </Button>
         )}
         {paper && <PrintProcedureButton paper={paper} />}
-        {manages && !archived && (
+        {writes && !archived && (
           <>
             <Button size="sm" variant="outline" onClick={() => setAsk("access")}>
               <Eye />
               Who can see it
             </Button>
             <Button asChild size="sm">
-              <Link href={`/governance/procedures/${procedureRef}/edit`}>
+              <Link href={`${base}/${procedureRef}/edit`}>
                 <Pencil />
                 {hasDraft ? "Continue the draft" : "Edit"}
               </Link>
             </Button>
           </>
         )}
-        {manages && !target.appKey && target.id && !archived && (
+        {manages && !platform && !target.appKey && target.id && !archived && (
           <Button size="sm" variant="ghost" onClick={() => setAsk("archive")}>
             <Archive />
             Archive
           </Button>
         )}
-        {manages && archived && target.id && (
+        {manages && !platform && archived && target.id && (
           <Button size="sm" variant="outline" disabled={pending} onClick={() => run(() => setProcedureArchived(target.id!, false), done)}>
             <RotateCcw />
             Restore
@@ -101,7 +108,7 @@ export function ProcedureActions({
             id: h.id,
             onClick: () => {
               setAsk(null);
-              router.push(`/governance/procedures/${procedureRef}?v=${h.id}`);
+              router.push(`${base}/${procedureRef}?v=${h.id}`);
             },
             cells: {
               version: { value: h.version },

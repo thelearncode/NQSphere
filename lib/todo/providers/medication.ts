@@ -1,0 +1,137 @@
+import "server-only";
+import { formatDate } from "@/lib/date-format";
+import { boxState, isSetDay, missedDays, statusOf, TODAY_LABELS, todayState } from "@/lib/medication/model";
+import { NOT_SET_UP, nowIn, peopleOf, readForms, type MedicationForm } from "@/lib/medication/read";
+import type { TodoProvider } from "@/lib/todo/provider";
+import type { TodoItem } from "@/lib/todo/types";
+
+// To do of Medication (docs/base-medication.md, NQSphere; Opción): calculated now, never stored. Red = it blocks today.
+//   - The educator (and her assistant or relief): medicine not received, doses to give today (red when late), signature
+//     still missing, box expiring (red when expired), a past dose with no record.
+//   - The parent: a form to sign.
+//   - The coordinator: a past dose with no record.
+
+export const medicationTodo: TodoProvider = {
+  key: "medication",
+  entryKey: "medication",
+  async load({ user, today, timeZone }) {
+    let forms: MedicationForm[];
+    try {
+      forms = await readForms(user);
+    } catch (error) {
+      // Before the database update the rest of To do still works.
+      if (error instanceof Error && error.message === NOT_SET_UP) return [];
+      throw error;
+    }
+    const active = forms.filter((f) => statusOf(f, today) !== "archived");
+    if (active.length === 0) return [];
+
+    const day = (d: string) => formatDate(d, user.profile.dateFormat, timeZone);
+    const now = nowIn(timeZone);
+    const items: TodoItem[] = [];
+    const due: MedicationForm[] = [];
+
+    const toSign = active.filter((f) => f.role === "parent" && !f.signedDay);
+    const mine = await peopleOf([...new Set(toSign.map((f) => f.childId))], user.id);
+
+    for (const f of active) {
+      const s = f.schedule;
+      const who = `${f.childName} · ${s.medicine}`;
+      const link = `/care/medication/${f.id}`;
+      const started = s.start <= today;
+      const needsToday = started && (s.how === "if_needed" || isSetDay(s, today));
+
+      if (f.role === "parent") {
+        const me = mine.get(f.childId)?.find((p) => p.isMe && p.canAuthorise);
+        if (!f.signedDay && me && (f.askedContactId === me.contactId || f.createdByName === user.profile.fullName)) {
+          items.push({
+            id: `medication:sign:${f.id}`,
+            urgency: started ? "red" : "orange",
+            title: `Sign the medication form · ${f.childName.split(" ")[0]}`,
+            detail: `${s.medicine} · starts ${day(s.start)}`,
+            action: "Sign",
+            href: `${link}?do=sign`,
+            due: s.start,
+          });
+        }
+        continue;
+      }
+
+      const missed = missedDays(f, today);
+      if (missed.length && (f.role === "carer" || f.role === "coordinator")) {
+        items.push({
+          id: `medication:missed:${f.id}`,
+          urgency: "orange",
+          title: `Dose not recorded · ${f.childName}`,
+          detail: `${s.medicine} · ${day(missed[missed.length - 1])}${missed.length > 1 ? ` and ${missed.length - 1} more` : ""}`,
+          action: "Open",
+          href: link,
+          due: missed[0],
+        });
+      }
+      if (f.role !== "carer") continue;
+
+      const box = boxState(f, today);
+      if (!f.signedDay) {
+        items.push({
+          id: `medication:signature:${f.id}`,
+          urgency: needsToday ? "red" : "orange",
+          title: `Waiting for the parent's signature · ${f.childName}`,
+          detail: `${s.medicine} · starts ${day(s.start)}`,
+          action: "Open",
+          href: link,
+          due: s.start,
+        });
+      }
+      if (box.state === "none") {
+        items.push({
+          id: `medication:receive:${f.id}`,
+          urgency: needsToday ? "red" : "orange",
+          title: `Medication not received · ${f.childName}`,
+          detail: `${s.medicine} · starts ${day(s.start)}`,
+          action: "Receive",
+          href: `${link}?do=receive`,
+          due: s.start,
+        });
+      } else if (box.state === "expired" || box.state === "soon") {
+        items.push({
+          id: `medication:expiry:${f.id}`,
+          urgency: box.state === "expired" ? "red" : "orange",
+          title: box.state === "expired" ? `Medication expired · ${f.childName}` : `Medication expires in ${box.days} days · ${f.childName}`,
+          detail: `${s.medicine} · expiry ${day(box.expiry!)} · ask the parent for a new one`,
+          action: "Open",
+          href: link,
+          due: box.expiry!,
+        });
+      }
+      const state = todayState(f, today, now, day);
+      if ((f.signedDay || f.verbalDay) && box.state !== "none" && box.state !== "expired") {
+        if (state.key === "late") {
+          items.push({
+            id: `medication:late:${f.id}:${today}`,
+            urgency: "red",
+            title: `Dose late · ${f.childName}`,
+            detail: `${who} · ${state.text}`,
+            action: "Give dose",
+            href: `${link}?do=dose`,
+            due: today,
+          });
+        } else if (state.key === "due") due.push(f);
+      }
+    }
+
+    if (due.length) {
+      items.push({
+        id: `medication:due:${today}`,
+        urgency: "orange",
+        title: due.length === 1 ? "1 dose to give today" : `${due.length} doses to give today`,
+        detail: due.map((f) => `${f.childName}: ${f.schedule.medicine}`).join(" · "),
+        action: "Open the list",
+        href: `/care/medication?medication.f.today=${TODAY_LABELS.due}&medication.f.today=${TODAY_LABELS.late}`,
+        due: today,
+        count: due.length,
+      });
+    }
+    return items;
+  },
+};

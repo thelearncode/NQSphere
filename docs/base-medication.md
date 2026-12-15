@@ -188,11 +188,11 @@ Leído en el texto consolidado de Western Australia de las Education and Care Se
 - **Reg. 178 y 183**: en FDC la educadora lleva el registro, lo da al padre si lo pide y se guarda 3 años desde el último día del niño (hasta los 25 años del niño si se refiere a una enfermedad o lesión: **sin confirmar** si aplica a la medicación).
 
 ### Pendiente
-- **El motor aún no tiene "cuándo se pregunta" en las secciones** ni el tipo de pregunta "fecha y hora" (hoy hay fecha; la hora iría aparte). Se añade al construir, si Irene aprueba.
+- El tipo de pregunta "fecha y hora" sigue sin existir en el motor: la última toma en casa es un texto en el formulario y, cada día, una nota con día y hora.
 - **La pregunta del plan médico** ("Medical condition plan", que enlaza con el plan del niño) usaría la pregunta enlazada del motor (`SystemField.linked`, como Car seat → Used in). Depende de cómo lo dibuje Care – Medical Conditions.
 - Comprobar con el texto nacional vigente lo leído en el texto de WA (reg. 92, 94 y 183).
 - La "Emergency dose" toca Incident y Emergency, que no están construidos.
-- Nada programado; ningún SQL.
+- **SQL de Medication** (dado en el chat el 13/12/2026): pendiente de que Irene lo ejecute.
 
 ### Preguntas para Irene
 1. ¿Te vale **una lista sin cajas arriba**, con lo del día en To do y To do abriendo la lista filtrada? (La otra opción es volver a "Today's doses" arriba, como en el boceto de riskcare del 03/12.)
@@ -203,3 +203,13 @@ Leído en el texto consolidado de Western Australia de las Education and Care Se
 6. Aviso al padre de cada dosis: ¿un **email por dosis** (propuesta) o **un resumen al final del día**?
 7. ¿Te vale que **"Change" en un formulario con dosis lo cierre hoy y abra una copia** para firmar?
 8. ¿Desaparecen las **medicinas guardadas del niño** como pieza aparte y pasan a ser formularios "only if needed"?
+
+### Construido (13/12/2026)
+**Decidido** (Irene, 13/12/2026, en el chat): "monta medicacion y lo pruebo". Con eso se construyó la propuesta de arriba. Sus puntos y las 8 preguntas **siguen como Opción**: Irene no los ha contestado y se aplicó lo que Claude recomendaba.
+
+- **Pantallas**: `/care/medication` (lista), `/care/medication/new` y `/care/medication/<id>` (la hoja, lo que se puede hacer con ella, "Medication received" y "Doses"). Código en `lib/medication/`, `components/medication/` y `lib/todo/providers/medication.ts`.
+- **Motor de formularios**: tipo nuevo `medication`; las secciones dicen **cuándo se preguntan** (`SectionDef.moment`, con su desplegable "Asked" en el diseñador); las preguntas del sistema pueden tener momento, "Show only if" y respuestas fijas; `FormSheet` admite guardar por su cuenta (`onSave`) y verse dentro de una ventana (`bare`). El botón Medication del niño ya enlaza.
+- **Quién escribe** (lo comprueba la base de datos): la educadora del niño, o su assistant o relief, crea, recibe y apunta dosis; el padre crea, firma y apunta la última toma en casa; coordinadora y Service Admin solo leen e imprimen.
+- **Cambios respecto al boceto**: (a) el formulario nuevo se guarda primero y la firma se pide desde su hoja; (b) "Brought by" es texto con los nombres propuestos; (c) "The label matches the form" también lleva candado; (d) la hora de cada dosis se lee de "Times or circumstances" (12:00) y sirve para "Late"; (e) "What you need to know" enseña medicina, instrucciones y caducidad, sin la marca Quick guide; (f) el botón del niño no lleva número (los botones de Care aún no lo admiten).
+- **Sin construir**: "Emergency dose" sin formulario (reg. 94: necesita Incidents), la pregunta "Medical condition plan" (necesita Medical Conditions), "Something is wrong" del padre, niños que se toman solos la medicación (reg. 96) y el aviso a la educadora cuando el padre firma (decidido en riskcare el 09/11/2026 en morado; en NQSphere la línea de To do desaparece sola: **a confirmar**).
+- **Probado**: tipos, lint, las reglas (fechas, estados, diseño del formulario) con un script, y con datos inventados en pantalla la lista, la hoja, las ventanas de recibir, firmar y dar dosis y el formulario nuevo. **Sin probar**: el SQL, guardar de verdad (firmar, recibir, dosis), los emails, To do con datos, imprimir, el diseñador con "Asked" y las vistas de padre y coordinadora.

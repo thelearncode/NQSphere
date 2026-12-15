@@ -1,14 +1,16 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { refresh } from "next/cache";
 import { AUTH } from "@/lib/auth/codes";
 import { getCurrentUser, hasAuth, timeZoneOf, type CurrentUser } from "@/lib/auth/current-user";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { createClient } from "@/lib/supabase/server";
 import { emailConfigurationProblem, sendEmail } from "@/lib/email/resend";
+import { emailLayout, type EmailContent } from "@/lib/email/layout";
 import { formatDate } from "@/lib/date-format";
 import type { StoredFile } from "@/lib/files/upload";
-import { readAttendees, readItems, readMeeting, readStandardItems } from "@/lib/meetings/read";
+import { readAttendees, readMeeting, readStandardItems } from "@/lib/meetings/read";
 import {
   ACTION_MAX,
   EVIDENCE_MAX,
@@ -21,6 +23,7 @@ import {
   NOTES_MAX,
   PEOPLE_MAX,
   PLACE_MAX,
+  timeText,
   TITLE_MAX,
   TOPICS,
   WHY_MAX,
@@ -58,22 +61,17 @@ async function run(rpc: string, args: Record<string, unknown>, done: string): Pr
   return ok(done);
 }
 
-const escape = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/+$/, "");
 
-/** One email to each address with the same lines; says how it went. */
-async function emailEach(to: string[], subject: string, lines: string[], key: string, link?: { href: string; label: string }) {
+/** One email to each address, with the common look (lib/email/layout.ts); says how it went. */
+async function emailEach(to: string[], subject: string, content: EmailContent, key: string) {
   const problem = emailConfigurationProblem();
   if (problem) return { sent: 0, said: `The email was not sent. ${problem}` };
   if (!to.length) return { sent: 0, said: "Nobody with an email address: nothing was sent." };
-  const site = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "";
-  const url = site && link ? `${site}${link.href}` : "";
-  const body = [...lines, ...(url ? [`${link!.label}: ${url}`] : [])].join("\n\n");
-  const html =
-    lines.map((l) => `<p style="white-space:pre-line">${escape(l)}</p>`).join("") +
-    (url ? `<p><a href="${escape(url)}">${escape(link!.label)}</a></p>` : "");
+  const { html, text: plain } = emailLayout(content);
   let sent = 0;
   for (const address of to) {
-    const result = await sendEmail({ to: address, subject, text: body, html, idempotencyKey: `${key}-${address}` });
+    const result = await sendEmail({ to: address, subject, text: plain, html, idempotencyKey: `${key}-${address}` });
     if (result.ok) sent++;
   }
   const failed = to.length - sent;
@@ -190,12 +188,17 @@ async function emailAgreement(me: CurrentUser, decisionId: string): Promise<stri
   const result = await emailEach(
     list.map((r) => r.email),
     `${service}: what we agreed`,
-    [
-      `This is what we agreed on ${formatDate(d.decided_on, "dd/mm/yyyy", timeZoneOf(me))}:`,
-      d.title,
-      `Why: ${d.why}`,
-      `Decided by ${d.decided_by_name}. If something is not right, reply to ${me.profile?.fullName ?? "your service"}.`,
-    ],
+    {
+      from: service,
+      title: d.title,
+      intro: "This is what we agreed.",
+      facts: [
+        { label: "Decided on", value: formatDate(d.decided_on, "dd/mm/yyyy", timeZoneOf(me)) },
+        { label: "Decided by", value: d.decided_by_name },
+      ],
+      paragraphs: [`Why: ${d.why}`],
+      note: `If something is not right, tell ${me.profile?.fullName ?? "your service"}.`,
+    },
     `decision-${decisionId}`,
   );
   if (result.sent) {
@@ -341,24 +344,61 @@ export async function addLaterNote(meetingId: string, note: string): Promise<Act
   return run("md_meeting_addition", { p_id: meetingId, p_text: clean }, "Added under the minutes.");
 }
 
-export async function sendAgenda(meetingId: string): Promise<ActionResult> {
+/**
+ * Puts the meeting in the Calendar of who is invited and emails them a link to it. The agenda is not in the email: the
+ * page of the link always shows the latest one (Irene, 13/12/2026). Pressed again, it sends it again.
+ */
+export async function sendInvitation(meetingId: string): Promise<ActionResult> {
   const me = await manager();
   if (!me || !id(meetingId)) return fail("You can't do this.");
-  const [meeting, items, people] = await Promise.all([readMeeting(meetingId), readItems(meetingId), readAttendees(meetingId)]);
+  const [meeting, people] = await Promise.all([readMeeting(meetingId), readAttendees(meetingId)]);
   if (!meeting) return fail("Meeting not found.");
-  if (!people.length) return fail("Nobody is invited yet.");
+  // The organiser is always one of the people: somebody else is needed.
+  if (people.length < 2) return fail("Nobody is invited yet: use “Edit details”.");
   const supabase = await createClient();
+  const invited = await supabase.rpc("md_meeting_invite", { p_id: meetingId });
+  if (invited.error) return fail(said(invited.error));
+  refresh();
+  // Without the address of the app the email would have no link, which is all it is for.
+  if (!siteUrl()) return ok("It is in their Calendar. The email was not sent: NEXT_PUBLIC_SITE_URL is missing.");
   const { data, error } = await supabase.rpc("md_meeting_emails", { p_id: meetingId });
-  if (error) return fail(said(error));
-  const when = [formatDate(meeting.heldOn, "dd/mm/yyyy", timeZoneOf(me)), meeting.start, meeting.place].filter(Boolean).join(" · ");
-  const result = await emailEach(
-    (data ?? []) as string[],
-    `${me.service.name}: agenda of ${meeting.title}`,
-    [`${meeting.title}`, when, items.map((i, n) => `${n + 1}. ${i.title}`).join("\n")],
-    `agenda-${meetingId}-${items.length}-${meeting.heldOn}`,
-    { href: "/calendar", label: "Open your Calendar to answer" },
+  if (error) return ok("It is in their Calendar. The email could not be prepared.");
+  const day = new Intl.DateTimeFormat("en-AU", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(`${meeting.heldOn}T12:00:00Z`),
   );
-  return result.sent ? ok(result.said) : fail(result.said);
+  const subject = `${me.service.name}: invitation to ${meeting.title}`;
+  const content: EmailContent = {
+    from: me.service.name,
+    title: meeting.title,
+    intro: `${meeting.createdByName || me.profile?.fullName || me.service.name} invites you to a meeting.`,
+    facts: [
+      { label: "When", value: day },
+      { label: "Time", value: timeText(meeting.start, meeting.end) },
+      { label: "Where", value: meeting.place },
+    ],
+    button: { label: "See the agenda and answer", href: `${siteUrl()}/calendar/meetings/${meetingId}` },
+    note: "The agenda there is always the latest one. You can add your points until the meeting starts.",
+  };
+  // The email provider refuses a key it has seen with other words, and does not send twice with the same key (for
+  // 24 h): so the key carries the words and the minute, which only stops a repeat of the same email within a minute.
+  const words = createHash("sha256").update(JSON.stringify([subject, content])).digest("hex").slice(0, 12);
+  const result = await emailEach((data ?? []) as string[], subject, content, `agenda-${meetingId}-${words}-${Math.floor(Date.now() / 60_000)}`);
+  return ok(`It is in their Calendar. ${result.said}`);
+}
+
+/** Who was invited adds a point to the agenda, or takes one of theirs off: no menu needed (public.md_agenda_*). */
+export async function addAgendaPoint(meetingId: string, title: string): Promise<ActionResult> {
+  const me = await getCurrentUser();
+  if (!me?.service || !hasAuth(me, AUTH.CALENDAR) || !id(meetingId)) return fail("You can't do this.");
+  const clean = text(title, ITEM_MAX);
+  if (!clean) return fail("Write the point.");
+  return run("md_agenda_add", { p_meeting: meetingId, p_title: clean }, "Added to the agenda.");
+}
+
+export async function removeAgendaPoint(itemId: string): Promise<ActionResult> {
+  const me = await getCurrentUser();
+  if (!me?.service || !hasAuth(me, AUTH.CALENDAR) || !id(itemId)) return fail("You can't do this.");
+  return run("md_agenda_remove", { p_item: itemId }, "Removed.");
 }
 
 export async function addTopic(title: string): Promise<ActionResult> {

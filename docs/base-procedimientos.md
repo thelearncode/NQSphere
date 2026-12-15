@@ -109,6 +109,35 @@ Mirando qué pantallas existen en el código; no se han abierto en la app.
 - **Cambios en piezas comunes:** la ventana de ticket de Helpdesk admite venir con tipo y asunto puestos.
 - **Probado:** tipos y lint; en pantalla, con datos de prueba, la lista y el editor (elegir en un paso cambiado, quitar uno que ya no existe, añadir uno propio). **Sin probar:** el SQL, guardar y publicar, lo que ve cada rol, el To do, imprimir y el ticket.
 
+## Quién publica los procedimientos de la app (Decidido; Irene, 13/12/2026)
+- "La creación automática no puede dejarse al usuario porque no lo haces bien sin supervisión. Yo debería crearlo y publicarlo y el usuario del servicio puede cambiar pasos o crear nuevos procedimientos."
+- **Los borradores de Irene son solo suyos**: "mis drafts son míos, hasta que no publico el servicio no lo ve. Una vez lo haga será raro que lo toque, pero mis versiones son mías".
+- **Uno por servicio, no uno común**: "cada uno tiene su procedimiento, por eso nos costó tanto, porque se tiene que personalizar".
+- Sustituye a "los de la app salen solos como To review a quien gestiona" (abajo en "Lo programado", "Cambios respecto a lo propuesto") y a la tarea "The app changed" en el To do del servicio.
+
+### Cómo se ha programado (Claude, 13/12/2026) — Opción hasta que Irene lo vea
+- **Platform > Services > el servicio > Procedures.** Las mismas pantallas que usa el servicio (`components/procedures/*-screen.tsx`, `lib/procedures/scope.ts`). Permiso: `PLATFORM.SERVICES.MANAGE`. Irene escribe y publica los de la app; los propios del servicio solo los lee. Imprime uno o todos.
+- El servicio **no ve** un procedimiento de la app hasta que Irene lo publica. Después, quien gestiona lo cambia, oculta o añade pasos, y crea los suyos.
+- **Los cambios de la app esperan a Irene** ("Change waiting" en su lista); el servicio ya no recibe aviso ni tarea. Irene no tiene tarea en su To do: **Pendiente** decidir si la quiere.
+- Cada paso guarda lo que publicó NQSphere (`nq`), para que el servicio vea "From NQSphere" o "Changed by you", e Irene "Changed by the service" / "Added by the service". Al publicar Irene una versión nueva se conservan los cambios del servicio.
+- **Un borrador por lado**: el de Irene solo lo lee ella y el del servicio solo quien lo gestiona. Lo que Irene elige en "Who can see it" dentro del editor también espera a que publique. Si el otro lado publica después de guardar un borrador, el editor lo avisa.
+- Las versiones publicadas no se cambian; las de Irene salen como "by NQSphere" (en Versions y en el impreso), sin su nombre.
+- La base de datos lo comprueba: un usuario del servicio no puede guardar ni publicar un procedimiento de la app sin versión de NQSphere. SQL dado en el chat.
+- **Probado:** tipos y lint; las etiquetas de los pasos con datos inventados. **Sin probar:** el SQL y las pantallas nuevas con sesión.
+
+## Diagrama de Growth Plan (Irene, 13/12/2026: "añádeme el diagrama a growth plan") — el dibujo es Opción hasta que lo vea
+- Inicio "A new plan starts": autoevaluación y metas (en el orden del servicio) → acuerdo → ¿lo acepta la coordinadora? (no: vuelve a las metas) → check-ins → ¿han cambiado las metas? (sí: se envía y se firma otra vez) → ¿toca cerrar? (no: otro check-in) → cierre → empezar el siguiente plan con las metas sin terminar.
+- Inicio aparte, si el servicio lo tiene activo: la opinión de las familias, cuando la coordinadora quiera.
+- Sigue los pasos activos, nombres y orden de cada servicio. Añadida una línea "If…" al texto del acuerdo para que texto y diagrama digan lo mismo.
+- El diagrama sale también en el **editor** (Irene, 13/12/2026: "no lo veo en mi pantalla"): un procedimiento sin publicar se abre editando. Se redibuja con lo que se va escribiendo.
+
+## Regla para todos los procedimientos de la app (Decidido; Irene, 13/12/2026)
+- "A partir de ahora hazlo todo igual. No puede ser que un procedimiento tenga el gráfico y otro no. Y el why."
+- Todo procedimiento de la app lleva **"Why" en cada paso** y **su flujo** (inicios, preguntas, bucles), además de las líneas "If…". Lo exigen los tipos (`lib/procedures/types.ts`): sin ellos la app no compila.
+- Todos enseñan gráfico, también los escritos por un servicio (una caja por paso). Los pasos que añade un servicio a uno de la app se dibujan dentro del flujo, detrás del paso al que siguen. Si **oculta o mueve** pasos de la app, pasa al gráfico simple (Opción de Claude: las preguntas dejarían de ser ciertas).
+- En los textos no se citan pasos por número: cambian si el servicio añade uno.
+- **Hecho (13/12/2026), textos Opción hasta que Irene los lea:** "Why" de Growth Plan; "Why", "If…" y flujo de Meetings and Decisions (tres inicios). Las normas citadas en Growth (NQS 7.2.3 y área 6) hay que comprobarlas.
+
 ## Fuera de la primera versión (Opción)
 - Diagrama y botón para generar con IA dentro de la app.
 - IA que lea el código en cada servicio: descartada (coste, puede inventar y el texto cambiaría solo).

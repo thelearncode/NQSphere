@@ -112,7 +112,7 @@ async function MeetingPage({ params }: Props) {
             }}
           />
         )}
-        <MeetingButtons meetingId={id} status={meeting.status} canDelete={canDelete} />
+        <MeetingButtons meetingId={id} status={meeting.status} sent={meeting.invitedAt !== null} canDelete={canDelete} />
       </div>
 
       {meeting.status === "agenda" ? (
@@ -122,6 +122,7 @@ async function MeetingPage({ params }: Props) {
           carriedTitle={LAST_ACTIONS_ITEM}
           carried={carried}
           invited={people.map((p) => ({ id: p.id, name: p.name, answer: p.id === meeting.createdBy ? "organiser" : (answers.get(p.id) ?? "waiting") }))}
+          sent={meeting.invitedAt !== null}
           topics={topics}
         />
       ) : meeting.status === "minutes" ? (

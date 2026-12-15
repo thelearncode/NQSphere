@@ -76,7 +76,15 @@ function normalise(kind: FormKind, raw: unknown, publishedTypes: Map<string, Fie
     }
     total += fields.length;
     const look = kind.board ? normaliseLook(kind, key, title, s.look, problems) : undefined;
-    sections.push({ key, title: title.slice(0, LIMITS.title), ...(roles?.length ? { roles } : {}), ...(look ? { look } : {}), fields });
+    const moment = kind.moments ? (kind.moments.find((m) => m.key === str(s.moment)) ?? kind.moments[0]).key : undefined;
+    sections.push({
+      key,
+      title: title.slice(0, LIMITS.title),
+      ...(roles?.length ? { roles } : {}),
+      ...(look ? { look } : {}),
+      ...(moment ? { moment } : {}),
+      fields,
+    });
   }
 
   // A board (Daily Routine): the sections the app needs are there; at least one button is used.
@@ -124,12 +132,32 @@ function normalise(kind: FormKind, raw: unknown, publishedTypes: Map<string, Fie
     sections.splice(0, sections.length, ...fixed);
   }
 
+  // A kind with moments (Medication): a system question is asked in its moment, never in another one.
+  const home = (moment: string | undefined) => {
+    let found = sections.find((s) => !moment || s.moment === moment);
+    if (!found) {
+      found = moment
+        ? { key: `main_${moment}`, title: kind.moments?.find((m) => m.key === moment)?.label ?? "Details", moment, fields: [] }
+        : { key: "main", title: "Details", fields: [] };
+      sections.push(found);
+    }
+    return found;
+  };
+  for (const s of kind.system) {
+    if (!s.moment) continue;
+    for (const sec of sections) {
+      const at = sec.fields.findIndex((f) => f.key === s.key);
+      if (at < 0 || sec.moment === s.moment) continue;
+      problems.push(`"${s.label}" has to stay where it is asked: the app needs it there.`);
+      home(s.moment).fields.push(...sec.fields.splice(at, 1));
+    }
+  }
+
   // Every system question is there, with its type.
   for (const s of kind.system) {
     if (fieldKeys.has(s.key)) continue;
     problems.push(`"${s.label}" can't be removed: the app needs it.`);
-    if (sections.length === 0) sections.push({ key: "main", title: "Details", fields: [] });
-    sections[0].fields.push(systemAsField(s));
+    home(s.moment).fields.push({ ...systemAsField(s), ...(s.showIf ? { showIf: s.showIf } : {}) });
     fieldKeys.add(s.key);
   }
 
@@ -231,6 +259,7 @@ function normaliseField(
   const field: FieldDef = { key, label: label.slice(0, max), type };
   if (help && type !== "info") field.help = help.slice(0, LIMITS.help);
   if (type !== "info" && (f.required === true || sys?.alwaysRequired)) field.required = true;
+  const fixed = sys?.fixedOptions ? (sys.options ?? []) : null;
   if (type !== "info" && f.inList === true) field.inList = true;
 
   // A linked question (Car seat -> "Used in"): its answers are her records, filled when the list is read.
@@ -251,6 +280,11 @@ function normaliseField(
       optionKeys.add(ok);
       const icon = str(o.icon);
       options.push({ key: ok, label: ol.slice(0, LIMITS.optionLabel), ...(icon && kind.board?.icons.includes(icon) ? { icon } : {}) });
+    }
+    if (fixed && (options.length !== fixed.length || fixed.some((o) => !optionKeys.has(o.key)))) {
+      problems.push(`"${label}": its answers can be renamed, not added or removed.`);
+      const renamed = new Map(options.map((o) => [o.key, o.label]));
+      options.splice(0, options.length, ...fixed.map((o) => ({ key: o.key, label: renamed.get(o.key) || o.label })));
     }
     if (options.length === 0) problems.push(`"${label}": add at least one answer to choose from.`);
     if (optionsIn.length > LIMITS.options) problems.push(`"${label}": at most ${LIMITS.options} answers.`);
@@ -285,6 +319,12 @@ function normaliseField(
     const target = str(f.showIf.field);
     const equals = str(f.showIf.equals);
     if (target && equals) field.showIf = { field: target, equals };
+  }
+  if (sys?.showIf) {
+    if (field.showIf?.field !== sys.showIf.field || field.showIf.equals !== sys.showIf.equals) {
+      problems.push(`"${label}": the app needs its "Show only if" as it is.`);
+      field.showIf = { ...sys.showIf };
+    }
   }
   return field;
 }

@@ -1,20 +1,19 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
-import { CalendarOff, ChevronLeft, ChevronRight, Copy, MoreHorizontal, Plus, Printer, Send, UtensilsCrossed, X } from "lucide-react";
+import { CalendarOff, Copy, Eye, MoreHorizontal, Plus, Printer, Send, Undo2, UtensilsCrossed, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { addDays, dayNumber, monthShort, weekTitle } from "@/lib/calendar/days";
+import { dayNumber, monthShort, weekTitle } from "@/lib/calendar/days";
 import type { Answers, FormContent } from "@/lib/forms/types";
 import { DAY_SECTION } from "@/lib/forms/kinds";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { FormError, Notice, selectClass } from "@/components/app-shell/form-parts";
+import { FormError, Notice, selectClass, textareaClass } from "@/components/app-shell/form-parts";
 import { Modal } from "@/components/app-shell/modal";
 import { Pill } from "@/components/app-shell/page-parts";
 import { useAction } from "@/components/app-shell/use-action";
 import { FieldInput } from "@/components/forms/form-sheet";
-import { DayCard, SAGE, SAGE_DARK } from "@/components/weekly-menu/menu-read";
+import { ChangeNote, DayCard, MenuRead, SAGE, SAGE_DARK } from "@/components/weekly-menu/menu-read";
 import { printMenu } from "@/components/weekly-menu/print-menu";
 import { publishMenu, saveMenu, weekToCopy } from "@/lib/weekly-menu/actions";
 import {
@@ -22,20 +21,24 @@ import {
   cellOf,
   dateOfDay,
   DAY_NAMES,
+  daysToMark,
   diffOf,
   MEAL_TEXT_MAX,
   planPublish,
-  todayChanges,
+  weekStarted,
   todayDayIn,
   type MealDef,
   type MenuDraft,
   type MenuPublished,
 } from "@/lib/weekly-menu/model";
+import { WeekNav } from "@/components/weekly-menu/week-nav";
 
 // The Weekly Menu of the educator (docs/base-weekly-menu.md, NQSphere 10/12/2026; mockup
 // docs/mockups/nqsphere-care-weekly-menu.html #educator). ONE table: the meals she serves in rows, the days in
 // columns, today in dark sage; she writes in each box. Save draft (only she sees it) and Publish (the parents read it).
-// A box changed since it was published is yellow, with what the parents still read.
+// A box changed since it was published is yellow, with what the parents still read and "Put back" to write it again
+// (Irene, 13/12/2026). A change made during the week keeps its mark in her table too, the same line the parents see, and
+// "What parents see" shows the published menu as they read it (Irene, 13/12/2026: "ella también lo debe ver").
 
 type Props = {
   weekStart: string;
@@ -63,11 +66,15 @@ export function MenuEditor(p: Props) {
   const [saved, setSaved] = useState(() => JSON.stringify(p.initial));
   const [notice, setNotice] = useState<string | null>(null);
   const [confirmToday, setConfirmToday] = useState(false);
+  const [asParents, setAsParents] = useState(false);
   const [copyDay, setCopyDay] = useState<number | null>(null);
+  const [sameMeal, setSameMeal] = useState<string | null>(null);
   const [copyWeek, setCopyWeek] = useState(false);
   const { pending, error, setError, run } = useAction();
 
   const todayDay = todayDayIn(p.weekStart, p.today);
+  const started = weekStarted(p.weekStart, p.today);
+  const marked = daysToMark(p.published, draft, started);
   const diff = diffOf(draft, p.published);
   const dirty = JSON.stringify(draft) !== saved;
   const careDays = careDaysIn(draft);
@@ -93,12 +100,12 @@ export function MenuEditor(p: Props) {
       else delete row[meal];
     });
 
-  function sameEveryDay(meal: string) {
-    const first = careDays[0];
-    if (first === undefined) return;
-    const text = cellOf(draft, first, meal);
+  // "Same every day": she writes what goes on every day with care (Irene, 13/12/2026). Before, it copied Monday without
+  // asking, and an empty Monday wiped the other days.
+  function writeEveryDay(meal: string, text: string) {
     change((d) => careDays.forEach((day) => ((d.cells[String(day)] ??= {})[meal] = text)));
-    setNotice(`${byKey.get(meal)?.label}: ${DAY_NAMES[first - 1]} copied to every day. Save or publish to keep it.`);
+    setSameMeal(null);
+    setNotice(`${byKey.get(meal)?.label} written on every day. Save or publish to keep it.`);
   }
 
   function save() {
@@ -111,7 +118,7 @@ export function MenuEditor(p: Props) {
     );
   }
   function publish(confirmed = false) {
-    if (!confirmed && p.published && todayChanges(p.published, draft, todayDay).length > 0) {
+    if (!confirmed && marked.length > 0) {
       setError(null);
       setConfirmToday(true);
       return;
@@ -126,7 +133,6 @@ export function MenuEditor(p: Props) {
     );
   }
 
-  const nav = (w: string) => `/care/weekly-menu?week=${w}`;
   const missingMeals = p.meals.filter((m) => !rows.includes(m.key));
   const weekend = [6, 7].filter((d) => !draft.days.includes(d));
 
@@ -134,18 +140,7 @@ export function MenuEditor(p: Props) {
     <>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Link href={nav(addDays(p.weekStart, -7))} aria-label="Previous week" className="rounded-lg border border-nq-line2 bg-white p-2 hover:bg-nq-hover">
-            <ChevronLeft className="size-4" strokeWidth={1.75} />
-          </Link>
-          <span className="min-w-[190px] text-center text-[15px] font-medium">{weekTitle(p.weekStart)}</span>
-          <Link href={nav(addDays(p.weekStart, 7))} aria-label="Next week" className="rounded-lg border border-nq-line2 bg-white p-2 hover:bg-nq-hover">
-            <ChevronRight className="size-4" strokeWidth={1.75} />
-          </Link>
-          {todayDay === null && (
-            <Button asChild variant="outline" size="sm" className="ml-1">
-              <Link href="/care/weekly-menu">This week</Link>
-            </Button>
-          )}
+          <WeekNav weekStart={p.weekStart} current={todayDay !== null} />
           <span className="ml-2 flex items-center gap-1.5">
             {p.published ? <Pill tone="ok">Published {p.publishedOn}</Pill> : <Pill>Not published yet</Pill>}
             {diff.count > 0 && (
@@ -173,6 +168,15 @@ export function MenuEditor(p: Props) {
             }
           >
             <Printer strokeWidth={1.75} /> Print to display
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={!p.published}
+            title={p.published ? "The published menu, as parents read it" : "Publish the menu first"}
+            onClick={() => setAsParents(true)}
+          >
+            <Eye strokeWidth={1.75} /> What parents see
           </Button>
           <Button type="button" variant="outline" disabled={pending || !dirty} onClick={save}>
             Save draft
@@ -306,19 +310,30 @@ export function MenuEditor(p: Props) {
                       )}
                     </div>
                     {careDays.length > 1 && (
-                      <button type="button" onClick={() => sameEveryDay(key)} className="mt-1 flex items-center gap-1 text-xs text-nq-acc hover:underline">
+                      <button type="button" onClick={() => setSameMeal(key)} className="mt-1 flex items-center gap-1 text-xs text-nq-acc hover:underline">
                         <Copy className="size-3" strokeWidth={1.75} /> Same every day
                       </button>
                     )}
                     {meal.required && <p className="mt-1 text-[11px] text-nq-ink3">Your service asks for it every day</p>}
                   </td>
                   {draft.days.map((day) => {
-                    if (draft.noCare.includes(day)) {
-                      return <td key={day} className="border-l border-t border-nq-line bg-[repeating-linear-gradient(-45deg,#F6F6F3,#F6F6F3_6px,#EFEFEA_6px,#EFEFEA_12px)]" />;
-                    }
                     const text = cellOf(draft, day, key);
                     const changed = diff.cells.has(`${day}:${key}`);
                     const before = p.published ? cellOf(p.published, day, key) : "";
+                    // The change already published this week, as the parents see it marked.
+                    const mark = p.published?.marks[String(day)]?.[key];
+                    const markNote = mark && (
+                      <div className="px-3 pb-2 text-[11px]">
+                        <ChangeNote mark={mark} text={before} />
+                      </div>
+                    );
+                    if (draft.noCare.includes(day)) {
+                      return (
+                        <td key={day} className="border-l border-t border-nq-line bg-[repeating-linear-gradient(-45deg,#F6F6F3,#F6F6F3_6px,#EFEFEA_6px,#EFEFEA_12px)] pt-2 align-top">
+                          {markNote}
+                        </td>
+                      );
+                    }
                     return (
                       <td key={day} className={cn("border-l border-t border-nq-line align-top", changed ? "bg-[#FFF6D6]" : day === todayDay && "bg-[#FBFCFA]")}>
                         <textarea
@@ -333,8 +348,21 @@ export function MenuEditor(p: Props) {
                             meal.required && "placeholder:text-nq-bad",
                           )}
                         />
+                        {markNote}
                         {changed && (
-                          <p className="px-3 pb-2 text-[11px] text-nq-warn">Not published · {before ? `was "${before}"` : "new"}</p>
+                          <div className="break-words px-3 pb-2 text-[11px] text-nq-warn">
+                            {before ? `Parents still see: ${before}` : "Parents don't see it yet"}
+                            {before && (
+                              <button
+                                type="button"
+                                aria-label={`Put back ${DAY_NAMES[day - 1]}, ${meal.label}`}
+                                onClick={() => setCell(day, key, before)}
+                                className="mt-0.5 flex items-center gap-1 font-medium text-nq-acc hover:underline"
+                              >
+                                <Undo2 className="size-3" strokeWidth={1.75} /> Put back
+                              </button>
+                            )}
+                          </div>
                         )}
                       </td>
                     );
@@ -389,21 +417,25 @@ export function MenuEditor(p: Props) {
         ⋯ of the day): parents see &quot;No care&quot; and you are not reminded.
       </p>
 
-      <Modal open={confirmToday} onClose={() => setConfirmToday(false)} title="Change today's menu?">
+      <Modal open={confirmToday} onClose={() => setConfirmToday(false)} title="Change this week's menu?" wide={marked.length > 2}>
         <div className="space-y-3">
           <p className="text-sm text-nq-ink2">
-            You changed {todayDay ? DAY_NAMES[todayDay - 1] : "today"}, and parents already saw it. They will see the change
-            marked, with what was planned.
+            This week has already started and parents saw the menu. They will see each change marked, with what it was before.
           </p>
-          {todayDay && p.published && (
-            <DayCard
-              menu={planPublish(p.published, draft, previewDesign, todayDay, new Date().toISOString())}
-              day={todayDay}
-              weekStart={p.weekStart}
-              today
-            />
+          {p.published && marked.length > 0 && (
+            <div className={cn("grid gap-2.5", marked.length > 1 && "sm:grid-cols-2", marked.length > 2 && "lg:grid-cols-3")}>
+              {marked.map((day) => (
+                <DayCard
+                  key={day}
+                  menu={planPublish(p.published, draft, previewDesign, true, new Date().toISOString())}
+                  day={day}
+                  weekStart={p.weekStart}
+                  today={day === todayDay}
+                />
+              ))}
+            </div>
           )}
-          <p className="text-xs text-nq-ink3">Changes to other days and other weeks arrive without a mark.</p>
+          <p className="text-xs text-nq-ink3">Changes made before a week starts arrive without a mark.</p>
           <FormError message={error} />
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setConfirmToday(false)}>
@@ -414,6 +446,15 @@ export function MenuEditor(p: Props) {
             </Button>
           </div>
         </div>
+      </Modal>
+
+      <Modal open={asParents} onClose={() => setAsParents(false)} title="What parents see" wide>
+        {p.published && (
+          <div className="max-h-[70vh] overflow-y-auto">
+            {diff.count > 0 && <p className="mb-3 text-sm text-nq-ink2">Your changes not published yet are not here.</p>}
+            <MenuRead menu={p.published} weekStart={p.weekStart} todayDay={todayDay} />
+          </div>
+        )}
       </Modal>
 
       <CopyDayWindow
@@ -430,6 +471,17 @@ export function MenuEditor(p: Props) {
           setNotice("Copied. Save or publish to keep it.");
         }}
       />
+
+      <Modal open={sameMeal !== null} onClose={() => setSameMeal(null)} title={`${byKey.get(sameMeal ?? "")?.label ?? "Meal"}, every day`}>
+        {sameMeal !== null && (
+          <SameDayForm
+            label={byKey.get(sameMeal)?.label ?? "Meal"}
+            written={careDays.map((day) => ({ day, text: cellOf(draft, day, sameMeal).trim() }))}
+            onClose={() => setSameMeal(null)}
+            onWrite={(text) => writeEveryDay(sameMeal, text)}
+          />
+        )}
+      </Modal>
 
       <CopyWeekWindow
         open={copyWeek}
@@ -453,6 +505,53 @@ export function MenuEditor(p: Props) {
         }}
       />
     </>
+  );
+}
+
+/** The text for every day of one meal: it starts with the first day that has something, and says what it replaces. */
+function SameDayForm({
+  label,
+  written,
+  onClose,
+  onWrite,
+}: {
+  label: string;
+  written: { day: number; text: string }[];
+  onClose: () => void;
+  onWrite: (text: string) => void;
+}) {
+  const [text, setText] = useState(() => written.find((w) => w.text)?.text ?? "");
+  const clean = text.trim();
+  const replaced = written.filter((w) => w.text && w.text !== clean).map((w) => DAY_NAMES[w.day - 1]);
+  return (
+    <form
+      className="space-y-3"
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (clean) onWrite(clean);
+      }}
+    >
+      <textarea
+        aria-label={`${label} for every day`}
+        value={text}
+        maxLength={MEAL_TEXT_MAX}
+        rows={3}
+        autoFocus
+        onChange={(e) => setText(e.target.value)}
+        className={textareaClass}
+      />
+      {clean && replaced.length > 0 && (
+        <p className="text-sm text-nq-warn">This replaces what is written on {replaced.join(", ")}.</p>
+      )}
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="outline" onClick={onClose}>
+          Cancel
+        </Button>
+        <Button type="submit" disabled={!clean}>
+          Write in every day
+        </Button>
+      </div>
+    </form>
   );
 }
 

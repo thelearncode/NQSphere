@@ -83,18 +83,18 @@ export function AppointmentWindow({
 
       <FormError message={error} />
 
-      {a.meeting && (a.meeting.manages || a.meeting.shared) && (
+      {a.meeting && (
         <div className="flex justify-end">
           <Button asChild variant={a.meeting.shared ? "default" : "outline"}>
             <Link
               href={
                 a.meeting.manages
                   ? `/governance/meetings-and-decisions/meetings/${a.meeting.id}`
-                  : `/calendar/minutes/${a.meeting.id}`
+                  : `/calendar/meetings/${a.meeting.id}`
               }
             >
               <FileText />
-              {a.meeting.manages ? "Open the meeting" : "Read the minutes"}
+              {a.meeting.manages ? "Open the meeting" : a.meeting.shared ? "Read the minutes" : "See the agenda"}
             </Link>
           </Button>
         </div>

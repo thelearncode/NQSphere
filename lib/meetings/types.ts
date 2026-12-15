@@ -127,6 +127,8 @@ export type Meeting = {
   confidential: boolean;
   sharedAt: string | null;
   sharedByName: string;
+  /** When the invitation was sent; null while it is a draft only the organiser has in their Calendar. */
+  invitedAt: string | null;
   additions: { text: string; by: string; at: string }[];
   createdBy: string | null;
   createdByName: string;

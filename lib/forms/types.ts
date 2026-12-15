@@ -122,6 +122,8 @@ export type SectionDef = {
   roles?: string[];
   /** Only kinds with a board (Daily Routine). */
   look?: SectionLook;
+  /** Only kinds asked in several moments (Medication: the form, on receiving, at each dose). */
+  moment?: string;
   fields: FieldDef[];
 };
 

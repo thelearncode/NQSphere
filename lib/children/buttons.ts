@@ -26,7 +26,7 @@ export const CHILD_BUTTONS: ChildButton[] = [
   { key: "individual-support", label: "Individual Support", icon: "puzzle", forCare: false },
   { key: "parent-requirements", label: "Parent Requirements", icon: "clipboard-list", forCare: false },
   { key: "court-order", label: "Court Order", icon: "gavel", forCare: false },
-  { key: "medication", label: "Medication", icon: "pill", forCare: true },
+  { key: "medication", label: "Medication", icon: "pill", forCare: true, href: (id) => `/care/medication?child=${id}` },
   { key: "daily-routine", label: "Daily Routine", icon: "clock", forCare: false, href: (id) => `/care/daily-routine?child=${id}` },
   { key: "risk-assessments", label: "Risk Assessments", icon: "shield-check", forCare: false },
   { key: "emergency", label: "Emergency", icon: "flame", forCare: false },

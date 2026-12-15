@@ -119,7 +119,7 @@ Boceto: `docs/mockups/nqsphere-care-weekly-menu.html` (http://localhost:4317/nqs
 
 ### Propuesta (Opción)
 
-**1. Pantalla de la educadora: una tabla, comidas en filas y días en columnas.** Es la del boceto de usabilidad del 03/12/2026, que pasa a ser la de NQSphere. Se escribe directamente en cada casilla; hoy en verde oscuro; la casilla cambiada sin publicar, en amarillo con lo publicado antes ("was …"). Arriba, el estado (Published, "N changes not published").
+**1. Pantalla de la educadora: una tabla, comidas en filas y días en columnas.** Es la del boceto de usabilidad del 03/12/2026, que pasa a ser la de NQSphere. Se escribe directamente en cada casilla; hoy en verde oscuro; la casilla cambiada sin publicar, en amarillo con lo que los padres siguen viendo (ver "Casilla cambiada sin publicar", Decidido). Arriba, el estado (Published, "N changes not published").
 - Pros: se ve la semana entera y se compara un día con otro; copiar y comprobar es más fácil.
 - Contras: con sábado y domingo añadidos, las columnas se estrechan (7 columnas caben a 1536 px; en un móvil, la tabla se desplaza de lado).
 
@@ -177,6 +177,46 @@ Boceto: `docs/mockups/nqsphere-care-weekly-menu.html` (http://localhost:4317/nqs
 7. ¿"Required" en una comida (Koolanga pide Lunch todos los días) te parece útil o sobra?
 8. La asistente: ¿solo lee el menú de su educadora o también lo escribe?
 
+### Casilla cambiada sin publicar (13/12/2026)
+
+**Estado: Decidido** (Irene, 13/12/2026: "Sí, hazlo"). Irene no entendía la casilla vacía con "was …" abajo.
+- Debajo de la casilla en amarillo: **"Parents still see: …"** con lo publicado, o **"Parents don't see it yet"** si es nuevo. Sustituye a "Not published · was …" y "Not published · new".
+- **Put back**: enlace que vuelve a escribir en la casilla lo que los padres siguen viendo. Solo sale si había algo publicado. Como cualquier cambio, se guarda con Save draft o Publish.
+
+### Cambios durante la semana (13/12/2026)
+
+**Estado: Decidido** (Irene, 13/12/2026: "se tiene que mantener el cambio, o sea si se cambia algo se debe poder ver qué había antes y que algo cambió. El padre necesita ver el menú original, y los cambios que se hayan producido durante la semana"). **Sustituye** a la marca solo del día de hoy (Decidido en `riskcare`, 09/11/2026).
+- Con la semana ya empezada, **todo cambio publicado** se marca con lo que había antes, sea de un día pasado, de hoy o de uno que aún no ha llegado. Un día que pasa a "No care" enseña las comidas que se quitan.
+- Las marcas se quedan en el menú de esa semana.
+- **Opción** (de Claude): antes de que empiece la semana los cambios no se marcan (el original es lo que estaba publicado al empezar); si la primera publicación es a mitad de semana, esa es la original; "This week" (tema, notas) no se marca.
+- **Volver al original quita la marca** (Irene, 13/12/2026: "Sí, quítala"): si la casilla vuelve a lo que había al empezar la semana, desaparece la marca.
+- **Una sola línea** (Irene, 13/12/2026: "qué significa planned, qué significa then? porque tan complicado todo. Está el menú actual y el que tendrán los niños y el menú original, cambiado de o algo así"): debajo de la comida, **"Changed from: …"**, **"Removed: …"** o **"Added"**. Sin etiquetas, sin "Planned" ni cambios intermedios. Igual para el padre y la educadora.
+- **Lo último publicado** (Irene, 13/12/2026: "debería poner lo último publicado que había"): "Changed from" y "Removed" enseñan lo que los padres leían justo antes del cambio, no el texto de principio de semana. El de principio de semana se guarda solo para quitar la marca si se vuelve a él.
+- La ventana antes de publicar se llama "Change this week's menu?" y enseña cada día cambiado. La lista de la coordinadora dice "Changes in the week".
+
+### Pantalla del padre (13/12/2026)
+
+**Estado: Opción** (construida porque Irene entró como padre y no veía el menú, 13/12/2026). SQL ejecutado por Irene y **probada en pantalla como padre** (13/12/2026): el menú publicado de una educadora con la comida cambiada el jueves y "Planned", y la otra educadora como no publicada. En una pantalla de móvil, las flechas de semana ya caben en una línea y los días van apilados (ver "Los días en el móvil"). Las marcas en una sola línea ("Changed from", "Added") vistas como padre tras publicar Irene como Adriana (13/12/2026).
+- La misma entrada Care > Weekly Menu (como Daily Routine; en `riskcare` era un botón suelto sin bloque). Flechas de semana, "This week", los días en una fila y las marcas. Con dos educadoras, una sección por educadora.
+- El padre **no lee la tabla** (tiene dentro el borrador): solo la función `parent_menus(semana)`, que da lo publicado de las educadoras de sus niños (parent or guardian). Necesita además `CARE.WEEKLY_MENU` para el rol PARENT.
+
+### Los días en el móvil (13/12/2026)
+
+**Estado: Decidido** (Irene, 13/12/2026: "Sí, apílalos"). En una pantalla de móvil (menos de 768 px) los días del menú que se lee van **uno debajo de otro, con hoy arriba** y los demás en su orden. En ordenador y tableta siguen en una fila (Decidido, 20/11/2026). Vale para el padre y para quien abre un menú publicado. Probado como padre (13/12/2026): apilados en estrecho y en fila en ancho; "hoy arriba" sin probar (era domingo).
+
+### La educadora también ve los cambios (13/12/2026)
+
+**Estado: Decidido** (Irene, 13/12/2026: "pero la educadora cómo ve los cambios? ella también lo debe ver").
+- **Opción** (de Claude, el cómo): en su tabla, cada casilla con un cambio ya publicado lleva la misma etiqueta que ven los padres (Changed, Added, Removed) y "Planned" tachado. El amarillo sigue siendo solo "sin publicar".
+- **Opción** (de Claude): botón **What parents see** (el mismo nombre que en Daily Routine) con el menú publicado tal como lo leen los padres; ahí salen también las filas de comidas que se quitaron.
+
+### Same every day (13/12/2026)
+
+**Estado: Decidido** (Irene, 13/12/2026: "Sí, ponla"). Irene preguntó de dónde copiaba. Antes copiaba el lunes sin preguntar y, con el lunes vacío, borraba los demás días.
+- Abre una ventana "Lunch, every day" con el texto para todos los días (viene el del primer día que tenga algo; se puede cambiar o escribir otro).
+- Avisa de los días en los que sustituye un texto distinto. Sin texto, no hace nada.
+- **Copy this day to…** se queda como está: una comida vacía del día de origen vacía la de los días marcados (Irene, 13/12/2026: "Déjalo así").
+
 ### Construido (10/12/2026)
 
 **Estado: Opción** (programado con lo del boceto porque Irene dijo "codifica", 10/12/2026; las 8 preguntas siguen abiertas y cada respuesta puede cambiar una pieza). Falta el SQL y probarlo en pantalla.
@@ -187,7 +227,7 @@ Boceto: `docs/mockups/nqsphere-care-weekly-menu.html` (http://localhost:4317/nqs
 - **Lógica** (`lib/weekly-menu/model.ts`, sin base de datos): días por defecto desde "Days of care" (lunes a viernes si no está contestado); comidas de la semana anterior más las obligatorias; comprobación de lo que manda el navegador (hasta 500 caracteres por casilla); para publicar, al menos una comida y las obligatorias en cada día con cuidado; las marcas de hoy con la regla de `planPublish` de `riskcare`. Se probó con un script (ver abajo).
 - **Lectura y acciones**: `lib/weekly-menu/read.ts` y `lib/weekly-menu/actions.ts` (`saveMenu`, `publishMenu`, `weekToCopy`). Solo escribe quien tiene el rol `EDUCATOR` y la autorización `CARE.WEEKLY_MENU`. Sin la tabla, la página dice "The weekly menu is not set up yet: the database update is missing."
 - **Pantallas** (`/care/weekly-menu`):
-  - Educadora (`components/weekly-menu/menu-editor.tsx`): la tabla del boceto, flechas de semana (`?week=`), estado, casillas amarillas con "was …", "This week" con los campos del motor, ⋯ de cada día (No care this day, Copy this day to…, quitar un día que no es de cuidado), Same every day, Add a meal, Add Saturday / Sunday, Copy another week, Save draft, Publish y la ventana "Change today's menu?" con el día como lo verán los padres. Print to display (`print-menu.ts`, A4 apaisado, sin datos de niños).
+  - Educadora (`components/weekly-menu/menu-editor.tsx`): la tabla del boceto, flechas de semana (`?week=`), estado, casillas amarillas con "Parents still see" y "Put back", "This week" con los campos del motor, ⋯ de cada día (No care this day, Copy this day to…, quitar un día que no es de cuidado), Same every day, Add a meal, Add Saturday / Sunday, Copy another week, Save draft, Publish y la ventana "Change today's menu?" con el día como lo verán los padres. Print to display (`print-menu.ts`, A4 apaisado, sin datos de niños).
   - Coordinadora y quien gestiona el equipo: la lista con `DataList` (Week, Educator, Status, Meals, Published, Changes on the day) y `/care/weekly-menu/[id]`, el menú como lo leen los padres (`menu-read.tsx`), con Print / Download PDF. `?educator=<id>` lista solo una educadora (para el botón de su ficha, todavía sin poner).
   - Quién ve qué pantalla: tener el rol `EDUCATOR` da el editor; el resto, la lista. Una persona con los dos roles ve solo el editor.
 - **To do** (`lib/todo/providers/weekly-menu.ts`): rojo "Weekly menu not published for today" en un día de cuidado sin nada publicado hoy (un borrador no cuenta; "No care" no avisa); naranja "Menu for next week not published" desde el viernes, con vencimiento el lunes. Solo para la educadora.
@@ -196,11 +236,11 @@ Boceto: `docs/mockups/nqsphere-care-weekly-menu.html` (http://localhost:4317/nqs
 **Sin hacer todavía** (Pendiente):
 - La **ventana al entrar** ("The menu for today is not published"): va en el marco de la app y depende de que exista un sitio para avisos al entrar.
 - El **botón Weekly Menu en la ficha de la educadora** (The Team). La página ya acepta `?educator=<id>`.
-- **Padres**: no hay portal todavía.
+- **Padres**: ver "Pantalla del padre (13/12/2026)"; no hay portal completo todavía.
 - **Food needs of your children**: depende de Medical Conditions y Parent Requirements.
 - **Daily Routine** leyendo el menú de hoy: lo decide ese hilo (`lib/weekly-menu/read.ts` tiene lo necesario).
 - La **bandera de Dietary guidelines** y la imagen de la **Australian Guide to Healthy Eating** (Decidido en `riskcare`): no se trajeron; falta copiar la imagen y el botón.
 - **Candado de "Days of care"** en The Team (pregunta 2).
 - Probar lo que falta (ver "Qué se probó").
 
-**Qué se probó**: `npm run typecheck` y ESLint de los ficheros tocados, sin errores. La lógica de `model.ts` y las secciones fijas del motor, con un script: días por defecto, comprobación del borrador (casillas de más, comida desconocida, más de 500 caracteres), publicar (vacío, obligatoria que falta), las marcas de hoy (primera publicación sin marca; cambio de hoy con "Planned"; segundo cambio conserva el primer "Planned"; volver a lo previsto quita la marca), y el diseño (sección añadida, sección quitada, tipo no permitido, "Show only if" quitado). **En pantalla** (11/12/2026, tras el SQL de Irene): educadora: guardar borrador y recargar, Same every day, publicar, cambio de hoy (casilla amarilla, "1 change not published", ventana "Change today's menu?" con Changed y Planned), No care this day, Copy another week; To do sin aviso con hoy publicado. Coordinadora: la lista (Published con 1 cambio en el día, Not published de otra educadora) y el menú abierto con su marca; un clic en la fila lo abre, como en las demás listas (`components/weekly-menu/staff-menu-list.tsx`). **No probado**: imprimir, Copy this day to…, los avisos rojo y naranja de To do, una comida obligatoria, pantallas estrechas.
+**Qué se probó**: `npm run typecheck` y ESLint de los ficheros tocados, sin errores. La lógica de `model.ts` y las secciones fijas del motor, con un script: días por defecto, comprobación del borrador (casillas de más, comida desconocida, más de 500 caracteres), publicar (vacío, obligatoria que falta), las marcas de hoy (primera publicación sin marca; cambio de hoy con "Planned"; segundo cambio conserva el primer "Planned"; volver a lo previsto quita la marca; el 13/12/2026, con la regla de la semana: día pasado y futuro, No care, fila de comida quitada y antes de empezar la semana), y el diseño (sección añadida, sección quitada, tipo no permitido, "Show only if" quitado). **En pantalla** (11/12/2026, tras el SQL de Irene): educadora: guardar borrador y recargar, Same every day, publicar, cambio de hoy (casilla amarilla, "1 change not published", ventana "Change today's menu?" con Changed y Planned), No care this day, Copy another week; To do sin aviso con hoy publicado. Coordinadora: la lista (Published con 1 cambio en el día, Not published de otra educadora) y el menú abierto con su marca; un clic en la fila lo abre, como en las demás listas (`components/weekly-menu/staff-menu-list.tsx`). **No probado**: imprimir, Copy this day to…, los avisos rojo y naranja de To do, una comida obligatoria, pantallas estrechas.

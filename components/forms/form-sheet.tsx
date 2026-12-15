@@ -103,6 +103,13 @@ export type FormSheetProps = {
   onSaved?: (message: string) => void;
   /** Cancel while editing (a window of a new record closes). */
   onCancel?: () => void;
+  /**
+   * The screen saves the answers itself, in its own table (Medication: the form, what is checked when the medicine
+   * arrives, each dose). Save calls this instead of the records of the forms.
+   */
+  onSave?: (draft: Record<string, unknown>) => Promise<ActionResult>;
+  /** Inside a window: the questions and the buttons only, without the frame and the header of a sheet. */
+  bare?: boolean;
 };
 
 export function FormSheet(props: FormSheetProps) {
@@ -136,7 +143,7 @@ export function FormSheet(props: FormSheetProps) {
 
   useImperativeHandle(props.handle, () => ({
     async saveIfEditing() {
-      if (!editing || !props.recordId) return null;
+      if (!editing || !props.recordId || props.onSave) return null;
       if (uploading > 0) return fail("Wait for the files to finish uploading.");
       const result = await saveAnswers(props.kindKey, props.recordId, draft);
       if (result.error === undefined) setEditing(false);
@@ -151,9 +158,11 @@ export function FormSheet(props: FormSheetProps) {
     }
     const recordId = props.recordId;
     const createFor = props.createFor;
-    if (!recordId && !createFor) return;
+    const own = props.onSave;
+    if (!own && !recordId && !createFor) return;
     run(
-      () => (recordId ? saveAnswers(props.kindKey, recordId, draft) : createRecord(props.kindKey, createFor!, draft)),
+      () =>
+        own ? own(draft) : recordId ? saveAnswers(props.kindKey, recordId, draft) : createRecord(props.kindKey, createFor!, draft),
       (message) => {
         setNotice(message);
         setEditing(false);
@@ -248,8 +257,8 @@ export function FormSheet(props: FormSheetProps) {
     <div>
       <Notice message={notice} onClose={() => setNotice(null)} />
       {props.top}
-      <div className="overflow-hidden rounded-[14px] border border-nq-line bg-white">
-        <div className="flex items-start gap-3 border-b border-nq-line px-6 py-4">
+      <div className={props.bare ? undefined : "overflow-hidden rounded-[14px] border border-nq-line bg-white"}>
+        <div className={props.bare ? "hidden" : "flex items-start gap-3 border-b border-nq-line px-6 py-4"}>
           <div className="min-w-0 flex-1">
             <h2 className="text-lg font-medium">{props.title}</h2>
             {props.subtitle && <p className="text-[13px] text-nq-ink2">{props.subtitle}</p>}
@@ -269,7 +278,7 @@ export function FormSheet(props: FormSheetProps) {
           </div>
         </div>
 
-        {sections.length === 0 && <p className="px-6 py-5 text-sm text-nq-ink3">This form has no questions for this person.</p>}
+        {sections.length === 0 && !props.bare && <p className="px-6 py-5 text-sm text-nq-ink3">This form has no questions for this person.</p>}
 
         {sections.map((section, index) => {
           const writes = !props.editSections || props.editSections.includes(section.key);

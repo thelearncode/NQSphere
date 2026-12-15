@@ -7,8 +7,8 @@ import type { TodoProvider } from "@/lib/todo/provider";
 import type { TodoItem } from "@/lib/todo/types";
 
 // To do of Procedures (docs/base-procedimientos.md), for who manages them:
-//   - The app changed something a published procedure says: one row each.
 //   - A procedure the service wrote reaches its review date: one row each (red once overdue).
+// What the app changes in its own procedures waits for NQSphere, not for the service (Irene, 13/12/2026).
 
 export const proceduresTodo: TodoProvider = {
   key: "procedures",
@@ -19,18 +19,6 @@ export const proceduresTodo: TodoProvider = {
     const soon = addDays(today, REVIEW_SOON_DAYS);
     return (await readOverview(user.service.id, true)).flatMap((p): TodoItem[] => {
       if (!p.published || p.row?.archived) return [];
-      if (p.changes) {
-        return [
-          {
-            id: `procedures:change:${p.ref}`,
-            urgency: "orange",
-            title: "The app changed: review the procedure",
-            detail: p.title,
-            action: "Review",
-            href: `/governance/procedures/${p.ref}/edit`,
-          },
-        ];
-      }
       const due = p.appKey ? null : p.row?.reviewDate;
       if (!due || due > soon) return [];
       return [

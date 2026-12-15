@@ -56,6 +56,7 @@ export function FormDesigner({
   fieldTypes,
   fixedSections,
   board,
+  moments,
 }: {
   id: string;
   /** The draft if there is one, else what is published. */
@@ -84,6 +85,8 @@ export function FormDesigner({
   fixedSections?: { key: string; help: string; fieldTypes: FieldType[]; plain?: boolean }[];
   /** Each section is a button of a board (Daily Routine, lib/forms/kinds.ts BoardRules): icon, colour, way of adding. */
   board?: BoardRules;
+  /** Each section says when it is asked (Medication, lib/forms/kinds.ts moments). */
+  moments?: { key: string; label: string }[];
 }) {
   const [content, setContent] = useState<FormContent>(() => clone(initial));
   const [saved, setSaved] = useState(() => JSON.stringify(initial));
@@ -131,7 +134,10 @@ export function FormDesigner({
       colour: board.colours.find((c) => !used.has(c)) ?? board.colours[0],
       how: board.ways.find((w) => !w.lockedOnly)?.key ?? "tick",
     };
-    change((c) => c.sections.push({ key: newKey("s"), title: "New section", ...(look ? { look } : {}), fields: [] }));
+    const moment = moments?.[0]?.key;
+    change((c) =>
+      c.sections.push({ key: newKey("s"), title: "New section", ...(look ? { look } : {}), ...(moment ? { moment } : {}), fields: [] }),
+    );
     setRenaming(content.sections.length);
   }
   function moveSection(i: number, by: -1 | 1) {
@@ -384,6 +390,24 @@ export function FormDesigner({
                 </span>
               </div>
               {fixedOf(si) && <p className="px-5 pt-2 text-xs text-nq-ink3">{fixedOf(si)?.help}</p>}
+              {moments && (
+                <label className="flex items-center gap-2 px-5 pt-2 text-xs text-nq-ink3">
+                  Asked:
+                  <select
+                    className="rounded-md border border-nq-line bg-white px-2 py-1 text-xs text-nq-ink2"
+                    value={section.moment ?? moments[0].key}
+                    // The app's questions stay where they are asked.
+                    disabled={section.fields.some((f) => system.has(f.key))}
+                    onChange={(e) => change((c) => (c.sections[si].moment = e.target.value))}
+                  >
+                    {moments.map((m) => (
+                      <option key={m.key} value={m.key}>
+                        {m.label}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
               {board && section.look && lockedOf(si) && lookOpen !== si && (
                 <p className="px-5 pt-2 text-xs text-nq-ink3">{lockedOf(si)?.help}</p>
               )}

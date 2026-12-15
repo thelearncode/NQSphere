@@ -84,6 +84,7 @@ export async function DesignPage({
             plain: f.plain,
           }))}
           board={kind.board}
+          moments={kind.moments ? [...kind.moments] : undefined}
         />
       ) : (
         <>
