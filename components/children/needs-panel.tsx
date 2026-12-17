@@ -9,6 +9,7 @@ import { Panel, Pill } from "@/components/app-shell/page-parts";
 import { useAction } from "@/components/app-shell/use-action";
 import { formatDate } from "@/lib/date-format";
 import { setChildNeed } from "@/lib/children/actions";
+import { builtPlanKinds } from "@/lib/care-plans/kinds";
 import type { Dates } from "@/components/children/children-screen";
 import { NEEDS, type ChildNeed, type NeedKey } from "@/lib/children/types";
 
@@ -93,7 +94,10 @@ export function NeedsPanel({
           <Field label="Why" htmlFor="need-why">
             <textarea id="need-why" value={reason} onChange={(e) => setReason(e.target.value)} className={textareaClass} maxLength={500} />
           </Field>
-          <p className="text-xs text-nq-ink3">The reason is kept with the date.</p>
+          <p className="text-xs text-nq-ink3">
+            The reason is kept with the date.
+            {builtPlanKinds().some((k) => k.archivesWithNeed && k.need === removing) && " What is open for it is archived with this reason."}
+          </p>
           <FormError message={untick.error} />
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setRemoving(null)} disabled={untick.pending}>

@@ -10,6 +10,7 @@ import { Modal } from "@/components/app-shell/modal";
 import { useAction } from "@/components/app-shell/use-action";
 import { FormSheet } from "@/components/forms/form-sheet";
 import { RoutineIcon, tones } from "@/components/daily-routine/icons";
+import { BoardPreview } from "@/components/daily-routine/design-preview";
 import type { BoardRules } from "@/lib/forms/kinds";
 import { cn } from "@/lib/utils";
 import type { DateFormat } from "@/lib/date-format";
@@ -24,7 +25,9 @@ import {
   type FieldDef,
   type FieldType,
   type FormContent,
+  type PlanSigner,
   type SectionLook,
+  type TableColumn,
 } from "@/lib/forms/types";
 
 // The designer of a form: the same for Irene (the base, the copies before they are published) and for a service (its
@@ -57,6 +60,7 @@ export function FormDesigner({
   fixedSections,
   board,
   moments,
+  plan,
 }: {
   id: string;
   /** The draft if there is one, else what is published. */
@@ -87,6 +91,8 @@ export function FormDesigner({
   board?: BoardRules;
   /** Each section says when it is asked (Medication, lib/forms/kinds.ts moments). */
   moments?: { key: string; label: string }[];
+  /** A plan of the child (Medical Conditions...): who fills each part, the signers, the review. locked = only Irene changes them. */
+  plan?: { locked: boolean };
 }) {
   const [content, setContent] = useState<FormContent>(() => clone(initial));
   const [saved, setSaved] = useState(() => JSON.stringify(initial));
@@ -206,6 +212,8 @@ export function FormDesigner({
         ];
       }
       if (!hasOptions(type)) delete f.options;
+      if (type === "table" && !f.table) f.table = { columns: [{ key: newKey("c"), label: "Column 1", type: "short_text" }] };
+      if (type !== "table") delete f.table;
       if (type !== "date") delete f.expires;
       if (type !== "rating") {
         delete f.qa;
@@ -286,6 +294,9 @@ export function FormDesigner({
             </span>
           )}
         </div>
+        {board ? (
+          <BoardPreview content={content} />
+        ) : (
         <FormSheet
           kindKey=""
           title={sheetTitle}
@@ -301,6 +312,7 @@ export function FormDesigner({
           dateFormat={dateFormat}
           timeZone={timeZone}
         />
+        )}
       </>
     );
   }
@@ -333,6 +345,14 @@ export function FormDesigner({
       <div className="mb-3">
         <FormError message={error} />
       </div>
+
+      {plan && content.plan && (
+        <PlanSettingsPanel
+          settings={content.plan}
+          locked={plan.locked}
+          onChange={(fn) => change((c) => c.plan && fn(c.plan))}
+        />
+      )}
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
         <Panel className="px-0 py-2">
@@ -418,6 +438,26 @@ export function FormDesigner({
                   locked={lockedOf(si)}
                   onChange={(fn) => changeLook(si, fn)}
                 />
+              )}
+              {plan && section.key !== "signatures" && content.plan?.serviceSigns === undefined && (
+                <label className="flex items-center gap-2 px-5 pt-2 text-xs text-nq-ink3">
+                  Filled in by:
+                  <select
+                    className="rounded-md border border-nq-line bg-white px-2 py-1 text-xs text-nq-ink2 disabled:opacity-60"
+                    value={section.who ?? "staff"}
+                    disabled={plan.locked}
+                    onChange={(e) =>
+                      change((c) => {
+                        if (e.target.value === "parent") c.sections[si].who = "parent";
+                        else delete c.sections[si].who;
+                      })
+                    }
+                  >
+                    <option value="staff">The staff</option>
+                    <option value="parent">The parent (their turn)</option>
+                  </select>
+                  {plan.locked && <Lock className="size-3.5" strokeWidth={1.75} aria-label="Only the platform team changes this" />}
+                </label>
               )}
               {sectionsByRole && (
                 <div className="flex flex-wrap items-center gap-1.5 px-5 pt-2 text-xs text-nq-ink3">
@@ -558,6 +598,13 @@ export function FormDesigner({
                   {selFixed?.plain && (
                     <p className="-mt-2 text-xs text-nq-ink3">Required: it must be written on every day of care to publish.</p>
                   )}
+                  {plan && content.plan?.serviceSigns === undefined && field.type !== "table" && field.type !== "files" && (
+                    <Toggle
+                      label="Quick guide"
+                      on={Boolean(field.quick)}
+                      onChange={(v) => changeField((f) => (v ? (f.quick = true) : delete f.quick))}
+                    />
+                  )}
                   {!fixedSections && !board && (
                     <Toggle
                       label="Show in the list"
@@ -566,6 +613,16 @@ export function FormDesigner({
                     />
                   )}
                 </>
+              )}
+              {field.type === "table" && field.table && !system.has(field.key) && (
+                <TableEditor
+                  columns={field.table.columns}
+                  suggest={field.table.suggest}
+                  onChange={(fn) => changeField((f) => f.table && fn(f.table))}
+                />
+              )}
+              {field.type === "table" && system.has(field.key) && (
+                <p className="text-xs text-nq-ink3">The app needs this table: its columns can&apos;t change.</p>
               )}
               {field.type === "rating" && (
                 // Growth Plan (docs/base-growth-plan.md, point 2): the area, and "Improving" offers a goal.
@@ -947,3 +1004,181 @@ function Toggle({
   );
 }
 
+
+const SIGNER_LABELS: Record<PlanSigner, string> = { parent: "Parent", educator: "Educator", service: "Service" };
+
+/** The settings of a plan: the order of the signatures, the months of the review and the title of the quick guide. */
+function PlanSettingsPanel({
+  settings,
+  locked,
+  onChange,
+}: {
+  settings: NonNullable<FormContent["plan"]>;
+  locked: boolean;
+  onChange: (fn: (p: NonNullable<FormContent["plan"]>) => void) => void;
+}) {
+  const move = (i: number, d: -1 | 1) =>
+    onChange((p) => {
+      const j = i + d;
+      if (j < 0 || j >= p.signers.length) return;
+      [p.signers[i], p.signers[j]] = [p.signers[j], p.signers[i]];
+    });
+  return (
+    <Panel className="mb-4 space-y-3 text-[13px]">
+      <p className="flex items-center gap-1.5 font-medium">
+        Who does what {locked && <Lock className="size-3.5 text-nq-ink3" strokeWidth={1.75} aria-label="Only the platform team changes this" />}
+      </p>
+      {locked && <p className="text-xs text-nq-ink3">The platform team sets who fills each part, the signatures and the review. You change the questions.</p>}
+      {settings.serviceSigns !== undefined && (
+        <div className="space-y-1">
+          <p className="text-nq-ink2">Signatures: whoever writes it signs when sending it, then the other one (parent or educator).</p>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={settings.serviceSigns}
+              disabled={locked}
+              onChange={(e) => onChange((p) => (p.serviceSigns = e.target.checked))}
+              className="size-4 accent-nq-acc"
+            />
+            The coordinator signs too, last
+          </label>
+        </div>
+      )}
+      <div className={settings.serviceSigns !== undefined ? "hidden" : undefined}>
+        <p className="mb-1 text-nq-ink2">Order of the signatures</p>
+        <ol className="space-y-1">
+          {settings.signers.map((r, i) => (
+            <li key={r} className="flex items-center gap-2">
+              <span className="w-5 text-nq-ink3">{i + 1}</span>
+              <span className="w-24">{SIGNER_LABELS[r]}</span>
+              <IconButton label="Move up" onClick={() => move(i, -1)} icon={ArrowUp} disabled={locked || i === 0} />
+              <IconButton label="Move down" onClick={() => move(i, 1)} icon={ArrowDown} disabled={locked || i === settings.signers.length - 1} />
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Row label={settings.serviceSigns !== undefined ? "Renewal every (months)" : "Review the plan every (months)"} htmlFor="p-months">
+          <Input
+            id="p-months"
+            type="number"
+            min={1}
+            max={60}
+            value={settings.reviewMonths}
+            disabled={locked}
+            onChange={(e) => onChange((p) => (p.reviewMonths = Number(e.target.value)))}
+          />
+        </Row>
+        {settings.serviceSigns === undefined && (
+          <Row label="Title of the quick guide (the red box)" htmlFor="p-quick">
+            <Input id="p-quick" value={settings.quickTitle} disabled={locked} maxLength={60} onChange={(e) => onChange((p) => (p.quickTitle = e.target.value))} />
+          </Row>
+        )}
+      </div>
+    </Panel>
+  );
+}
+
+const COLUMN_TYPES: { key: TableColumn["type"]; label: string }[] = [
+  { key: "short_text", label: "Short text" },
+  { key: "long_text", label: "Long text" },
+  { key: "choice", label: "Choose one" },
+  { key: "date", label: "Date" },
+  { key: "phone", label: "Phone" },
+  { key: "email", label: "Email" },
+  { key: "risk", label: "Risk level" },
+];
+
+/** The columns of a Table question: label, type and, for "Choose one", its answers. */
+function TableEditor({
+  columns,
+  suggest,
+  onChange,
+}: {
+  columns: TableColumn[];
+  suggest?: string;
+  onChange: (fn: (t: { columns: TableColumn[]; suggest?: string }) => void) => void;
+}) {
+  return (
+    <div className="space-y-2 text-[13px]">
+      <p className="text-nq-ink2">Columns</p>
+      {columns.map((c, i) => (
+        <div key={c.key} className="space-y-1 rounded-md border border-nq-line p-2">
+          <div className="flex items-center gap-1.5">
+            <Input
+              value={c.label}
+              maxLength={60}
+              aria-label={`Column ${i + 1} name`}
+              onChange={(e) => onChange((t) => (t.columns[i].label = e.target.value))}
+            />
+            <IconButton
+              label="Remove column"
+              icon={Trash2}
+              disabled={columns.length <= 1}
+              onClick={() => onChange((t) => t.columns.splice(i, 1))}
+            />
+          </div>
+          <select
+            className={selectClass}
+            value={c.type}
+            aria-label={`Column ${i + 1} type`}
+            onChange={(e) =>
+              onChange((t) => {
+                const col = t.columns[i];
+                col.type = e.target.value as TableColumn["type"];
+                if (col.type === "choice" && !col.options?.length) col.options = [{ key: newKey("o"), label: "Option 1" }, { key: newKey("o"), label: "Option 2" }];
+                if (col.type !== "choice") delete col.options;
+              })
+            }
+          >
+            {COLUMN_TYPES.map((t) => (
+              <option key={t.key} value={t.key}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+          {c.type === "choice" && (
+            <textarea
+              className={textareaClass}
+              aria-label={`Column ${i + 1} answers`}
+              placeholder="One answer per line"
+              value={(c.options ?? []).map((o) => o.label).join("\n")}
+              onChange={(e) =>
+                onChange((t) => {
+                  const labels = e.target.value.split("\n");
+                  const old = t.columns[i].options ?? [];
+                  t.columns[i].options = labels.map((label, k) => ({ key: old[k]?.key ?? newKey("o"), label }));
+                })
+              }
+            />
+          )}
+        </div>
+      ))}
+      {columns.length < 10 && (
+        <Button
+          type="button"
+          size="sm"
+          variant="outline"
+          onClick={() => onChange((t) => t.columns.push({ key: newKey("c"), label: `Column ${t.columns.length + 1}`, type: "short_text" }))}
+        >
+          <Plus className="size-4" strokeWidth={1.75} /> Add a column
+        </Button>
+      )}
+      <Row label="The educator can suggest a change in" htmlFor="t-suggest">
+        <select
+          id="t-suggest"
+          className={selectClass}
+          value={suggest ?? ""}
+          onChange={(e) => onChange((t) => (e.target.value ? (t.suggest = e.target.value) : delete t.suggest))}
+        >
+          <option value="">No column</option>
+          {columns.filter((c) => c.type === "short_text" || c.type === "long_text").map((c) => (
+            <option key={c.key} value={c.key}>
+              {c.label}
+            </option>
+          ))}
+        </select>
+      </Row>
+    </div>
+  );
+}

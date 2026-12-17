@@ -42,6 +42,12 @@ async function PlatformFormsPage() {
         title="Forms"
         subtitle="The questions each screen asks. You design the base; a service can get its own copy and adapt it."
       />
+      <p className="mb-3 text-[13px]">
+        <Link href="/platform/forms/templates" className="text-nq-acc">
+          Plan templates
+        </Link>
+        <span className="text-nq-ink3"> · the base templates of the plans of the child</span>
+      </p>
       <DataList
         id="forms"
         noun={["design", "designs"]}

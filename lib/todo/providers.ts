@@ -18,6 +18,7 @@ import { proceduresTodo } from "@/lib/todo/providers/procedures";
 import { meetingsTodo, myActionsTodo } from "@/lib/todo/providers/meetings";
 import { weeklyMenuTodo } from "@/lib/todo/providers/weekly-menu";
 import { medicationTodo } from "@/lib/todo/providers/medication";
+import { carePlansTodos } from "@/lib/todo/providers/care-plans";
 
 // EVERY source of To do, in one place (like the menu). A module with things to do adds its provider here: nothing else
 // changes (Home, the bell, the menu numbers and the /todo page read them all). docs/base-todo-aprobaciones.md.
@@ -62,4 +63,6 @@ export const TODO_PROVIDERS: TodoProvider[] = [
   weeklyMenuTodo,
   // Medication: doses to give, medicine not received, forms to sign (docs/base-medication.md).
   medicationTodo,
+  // The plans of the child (Medical Conditions, Support Plans...): one line for each pending thing (docs/base-medical-condition.md).
+  ...carePlansTodos,
 ];

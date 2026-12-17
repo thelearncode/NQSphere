@@ -9,7 +9,10 @@ import { todayIn } from "@/lib/time-zones";
 import { checkAnswers } from "@/lib/forms/answers";
 import type { Answers } from "@/lib/forms/types";
 import { teamAccess } from "@/lib/team/links";
-import { mealsOfService, readDayRow, readEntries, routineDesign } from "@/lib/daily-routine/read";
+import { mondayOf } from "@/lib/calendar/days";
+import { dayOfDate, MEAL_TEXT_MAX, mealsOf, planPublish, weekStarted, type MenuDraft } from "@/lib/weekly-menu/model";
+import { isEducator, menuDesign, readMyWeek, readOwnRow } from "@/lib/weekly-menu/read";
+import { mealsOfService, plannedOn, readDayRow, readEntries, routineDesign, writtenDays } from "@/lib/daily-routine/read";
 import {
   allSections,
   checkSectionOf,
@@ -21,6 +24,7 @@ import {
   MEAL_KEY,
   nowIn,
   perChildField,
+  perChildText,
   routineSections,
   TIME_RE,
   UUID_RE,
@@ -88,6 +92,19 @@ export async function setHere(educatorId: string, day: string, here: unknown, aw
       });
     if (error) return dbError("who's here", error);
   }
+  // One child, one day, one educator: a child marked by another is left with them, and the screen says so.
+  let elsewhere = "";
+  if (add.length) {
+    const mine = await supabase.from("daily_routine_days").select("child_id").eq("day", day).eq("educator_id", educatorId).in("child_id", add);
+    if (mine.error) return dbError("who's here", mine.error);
+    const got = new Set((mine.data as { child_id: string }[]).map((r) => r.child_id));
+    const other = add.filter((id) => !got.has(id));
+    if (other.length) {
+      const { data } = await supabase.from("children").select("first_name").in("id", other);
+      const names = ((data ?? []) as { first_name: string }[]).map((k) => k.first_name).join(", ") || `${other.length} child(ren)`;
+      elsewhere = ` ${names}: already with another educator that day.`;
+    }
+  }
   let kept = 0;
   if (drop.length) {
     // A child with any entry that day (also a deleted one: the team keeps it) stays here.
@@ -107,11 +124,10 @@ export async function setHere(educatorId: string, day: string, here: unknown, aw
     }
   }
   refresh();
-  return ok(
-    kept
-      ? `Saved. ${kept} child${kept === 1 ? " stays" : "ren stay"} here: something was written for them that day (delete it first).`
-      : "Who's here is saved.",
-  );
+  const saved = kept
+    ? `Saved. ${kept} child${kept === 1 ? " stays" : "ren stay"} here: something was written for them that day (delete it first).`
+    : "Who's here is saved.";
+  return ok(saved + elsewhere);
 }
 
 // ---- Entries
@@ -121,8 +137,10 @@ export type NewEntries = {
   day: string;
   section: string;
   at: string;
-  /** The children, each with their own answer to the first one-choice question ("One row per child"). */
-  children: { childId: string; answer?: string }[];
+  /** Sleep written afterwards (a past day): when they woke up. */
+  end?: string;
+  /** The children, each with their own answer to the first one-choice question ("One row per child") and comment. */
+  children: { childId: string; answer?: string; comment?: string }[];
   /** The answers shared by every child. */
   answers: Answers;
   /** Meals: the meal (a meal of the Weekly Menu). */
@@ -160,7 +178,21 @@ export async function addEntries(input: NewEntries): Promise<ActionResult> {
   if (!section || section.how === "check" || section.how === "day") return fail("That section can't be added like this.");
   const kids = (Array.isArray(input.children) ? input.children : []).filter((k) => UUID_RE.test(k?.childId ?? ""));
   if (!kids.length) return fail("Tick at least one child.");
+  let end: string | null = null;
+  if (isSleep(section) && input.end) {
+    if (!TIME_RE.test(input.end) || input.end < input.at) return fail("Woke up must be after fell asleep.");
+    if (input.day === c.today && input.end > c.now) return fail("That time has not come yet.");
+    end = input.end;
+  }
+  // Today, a meal that is not on the menu can't be written (Irene, 28/11/2026): the menu is filled in first.
+  if (isMeals(section) && input.day === c.today) {
+    const meals = await mealsOfService(c.serviceId);
+    if (input.meal && meals.keys.includes(input.meal) && !(await plannedOn(input.educatorId, input.day))[input.meal]) {
+      return fail(`There is no menu for ${meals.names[input.meal]} today: it has to be filled in the Weekly Menu first.`);
+    }
+  }
   const perChild = section.how === "child" ? perChildField(section) : null;
+  const ownText = section.how === "child" ? perChildText(section) : null;
   const rows: Record<string, unknown>[] = [];
   for (const k of kids) {
     const raw: Answers = { ...(input.answers ?? {}) };
@@ -168,6 +200,7 @@ export async function addEntries(input: NewEntries): Promise<ActionResult> {
       if (!k.answer) continue; // a row left empty: no entry for that child
       raw[perChild.key] = k.answer;
     }
+    if (ownText && k.comment?.trim()) raw[ownText.key] = k.comment;
     const a = await checkedAnswers(c, section, raw, input.meal);
     if ("error" in a) return fail(a.error);
     rows.push({
@@ -175,13 +208,14 @@ export async function addEntries(input: NewEntries): Promise<ActionResult> {
       day: input.day,
       section: section.key,
       at_time: input.at,
+      ...(end ? { end_time: end } : {}),
       answers: a.answers,
       educator_id: input.educatorId,
       service_id: c.serviceId,
     });
   }
   if (!rows.length) return fail(`Choose "${perChild?.label ?? "an answer"}" for at least one child.`);
-  if (isSleep(section)) {
+  if (isSleep(section) && !end) {
     // Not asleep twice: a child still asleep has to wake up first.
     const supabase = await createClient();
     const { data } = await supabase
@@ -201,32 +235,36 @@ export async function addEntries(input: NewEntries): Promise<ActionResult> {
   return ok(`${section.short}: ${rows.length === 1 ? "1 entry" : `${rows.length} entries`} added at ${input.at}.`);
 }
 
-/** A sleep check of the children asleep (their open Sleep entries). */
-export async function checkSleep(entryIds: unknown, at: string, raw: Answers): Promise<ActionResult> {
+/** A sleep check of the children asleep (their open Sleep entries): each child their own answers. */
+export async function checkSleep(items: { id: string; answers: Answers }[], at: string): Promise<ActionResult> {
   const c = await context();
   if (!c) return fail("You can't do that.");
-  const entries = (await readEntries(ids(entryIds))).filter((e) => e.end === null);
+  const given = new Map((Array.isArray(items) ? items : []).map((i) => [i?.id, i?.answers ?? {}]));
+  const entries = (await readEntries(ids([...given.keys()]))).filter((e) => e.end === null);
   if (!entries.length) return fail("Nobody to check: they are all awake.");
   const when = whenProblem(c, entries[0].day, at);
   if (when) return fail(when);
-  const sections = routineSections(await routineDesign(c.serviceId));
-  const checkSection = checkSectionOf(sections);
-  let answers: Answers = {};
-  if (checkSection) {
-    const r = checkAnswers(contentOf(checkSection), raw, {}, c.serviceId);
-    if (!r.ok) return fail(r.error);
-    answers = r.answers;
-  }
-  const supabase = await createClient();
+  const checkSection = checkSectionOf(routineSections(await routineDesign(c.serviceId)));
+  // Everything is checked before anything is saved: no half check.
+  const rows: { id: string; checks: Check[] }[] = [];
   for (const e of entries) {
     if (!(await mayWrite(c.me, e.educatorId))) return fail("You can't write on this board.");
     if (at < e.at) return fail(`The check can't be before they fell asleep (${e.at}).`);
-    const checks: Check[] = [...e.checks, { at, answers, by: c.byName }].sort((a, b) => a.at.localeCompare(b.at));
-    const { error } = await supabase.from("daily_routine_entries").update({ checks }).eq("id", e.id);
+    let answers: Answers = {};
+    if (checkSection) {
+      const r = checkAnswers(contentOf(checkSection), given.get(e.id) ?? {}, {}, c.serviceId);
+      if (!r.ok) return fail(r.error);
+      answers = r.answers;
+    }
+    rows.push({ id: e.id, checks: [...e.checks, { at, answers, by: c.byName }].sort((a, b) => a.at.localeCompare(b.at)) });
+  }
+  const supabase = await createClient();
+  for (const row of rows) {
+    const { error } = await supabase.from("daily_routine_entries").update({ checks: row.checks }).eq("id", row.id);
     if (error) return dbError("the check", error);
   }
   refresh();
-  return ok(`Sleep check at ${at}: ${entries.length === 1 ? "1 child" : `${entries.length} children`}.`);
+  return ok(`Sleep check at ${at}: ${rows.length === 1 ? "1 child" : `${rows.length} children`}.`);
 }
 
 /** Woke up: the end of the Sleep entries. */
@@ -322,4 +360,57 @@ export async function saveDetails(childId: string, day: string, sectionKey: stri
   if (error) return dbError(section.title, error);
   refresh();
   return ok(`${section.short} saved.`);
+}
+
+// ---- Today's menu, from Meals
+
+/**
+ * "Change menu" (Irene, 28/11/2026): what the educator writes here is her Weekly Menu as if she did it on its screen,
+ * but only TODAY is published: the other days, published or not, are not touched. The parents see the change marked.
+ */
+export async function changeTodayMenu(texts: Record<string, string>): Promise<ActionResult> {
+  const c = await context();
+  if (!c || !hasAuth(c.me, AUTH.CARE_WEEKLY_MENU) || !(await isEducator(c.me.id))) return fail("Only the educator changes her menu.");
+  const design = await menuDesign(c.serviceId);
+  const meals = mealsOf(design);
+  const today: Record<string, string> = {};
+  for (const m of meals) {
+    const t = typeof texts?.[m.key] === "string" ? texts[m.key].trim().slice(0, MEAL_TEXT_MAX) : "";
+    if (t) today[m.key] = t;
+  }
+  if (!Object.keys(today).length) return fail("Write at least one meal.");
+  const missing = meals.filter((m) => m.required && !today[m.key]).map((m) => m.label);
+  if (missing.length) return fail(`Write ${missing.join(", ")}: your service asks for it every day.`);
+
+  const week = mondayOf(c.today);
+  const day = dayOfDate(c.today);
+  const mine = await readMyWeek(c.me, week);
+  const withToday = (m: MenuDraft): MenuDraft => ({
+    ...m,
+    days: [...new Set([...m.days, day])].sort((a, b) => a - b),
+    noCare: m.noCare.filter((d) => d !== day),
+    meals: meals.filter((x) => m.meals.includes(x.key) || today[x.key]).map((x) => x.key),
+    cells: { ...m.cells, [String(day)]: today },
+  });
+  const now = new Date().toISOString();
+  const base: MenuDraft = mine.published ?? { ...mine.draft, cells: {} };
+  const published = planPublish(mine.published, withToday(base), design, weekStarted(week, c.today), now);
+  const values = { draft: withToday(mine.draft), published, published_at: now, updated_at: now };
+  const row = await readOwnRow(c.me.id, week);
+  const supabase = await createClient();
+  const { error } = row
+    ? await supabase.from("weekly_menus").update(values).eq("id", row.id)
+    : await supabase.from("weekly_menus").insert({ ...values, service_id: c.serviceId, educator_id: c.me.id, week_start: week });
+  if (error) return dbError("the menu", error);
+  refresh();
+  return ok("Published. Parents see today's menu.");
+}
+
+// ---- The calendar
+
+/** The days with something written in another month of the calendar. */
+export async function monthMarks(who: { educatorId?: string; childId?: string }, month: string): Promise<string[]> {
+  const c = await context();
+  if (!c || !DAY_RE.test(month) || !UUID_RE.test(who?.childId ?? who?.educatorId ?? "")) return [];
+  return writtenDays(who, month);
 }

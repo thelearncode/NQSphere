@@ -8,6 +8,7 @@ import { DEFINITION_COLUMNS, effectiveForm, type DefinitionRow } from "@/lib/for
 import { BackLink, PageLoading, PageTitle } from "@/components/app-shell/page-parts";
 import { DesignPage } from "@/components/forms/design-page";
 import { FormSheet } from "@/components/forms/form-sheet";
+import { BoardPreview } from "@/components/daily-routine/design-preview";
 
 const BACK = { href: "/master-data/forms", label: "Forms" };
 
@@ -37,21 +38,25 @@ async function ServiceFormPage({ params }: { params: Promise<{ kind: string }> }
         Your service uses the {form.source === "base" ? "NQSphere base" : "Standard design"} of this form. To adapt the
         questions to your service, ask NQSphere for your own copy.
       </p>
-      <FormSheet
-        kindKey={kind.key}
-        title={kind.sheetTitle}
-        subtitle="The questions, without answers."
-        content={form.content}
-        answers={{}}
-        links={{}}
-        ctx={{}}
-        serviceId={me.service.id}
-        canEdit={false}
-        preview
-        startEditing
-        dateFormat={me.profile?.dateFormat ?? "dd/mm/yyyy"}
-        timeZone={timeZoneOf(me)}
-      />
+      {kind.board ? (
+        <BoardPreview content={form.content} />
+      ) : (
+        <FormSheet
+          kindKey={kind.key}
+          title={kind.sheetTitle}
+          subtitle="The questions, without answers."
+          content={form.content}
+          answers={{}}
+          links={{}}
+          ctx={{}}
+          serviceId={me.service.id}
+          canEdit={false}
+          preview
+          startEditing
+          dateFormat={me.profile?.dateFormat ?? "dd/mm/yyyy"}
+          timeZone={timeZoneOf(me)}
+        />
+      )}
     </>
   );
 }

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Ban } from "lucide-react";
+import { Ban, DoorOpen } from "lucide-react";
 import { AUTH } from "@/lib/auth/codes";
 import { hasAuth, timeZoneOf, type CurrentUser } from "@/lib/auth/current-user";
 import { formatDate } from "@/lib/date-format";
@@ -14,6 +14,7 @@ import { PeoplePanel } from "@/components/children/people-panel";
 import { NeedsPanel } from "@/components/children/needs-panel";
 import { DeleteChildButton, LeavingButton } from "@/components/children/child-actions";
 import { Initials } from "@/components/children/children-screen";
+import { PlanAlerts } from "@/components/care-plans/child-alerts";
 
 /**
  * The file of a child, a hub (docs/base-ninos-padres.md, point 4): what you need to know, the Child Registration Form,
@@ -80,7 +81,7 @@ export function ChildFileView({ child, me }: { child: ChildFile; me: CurrentUser
       <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_300px]">
         <div className="min-w-0">
           <SectionLabel label="What you need to know" />
-          <NeedToKnow child={child} />
+          <NeedToKnow child={child} me={me} />
 
           <SectionLabel label="Documents it needs" note={askNote} className="mt-7" />
           <NeedsPanel childId={child.id} firstName={child.firstName} needs={child.needs} canEdit={edit} dates={dates} />
@@ -169,7 +170,7 @@ function Row({ label, value }: { label: string; value: string }) {
  * Order... when they are built: lib/children/buttons.ts). Nothing ticked by hand. Who must not collect shows here too,
  * because it may be the person at the door.
  */
-function NeedToKnow({ child }: { child: ChildFile }) {
+function NeedToKnow({ child, me }: { child: ChildFile; me: CurrentUser }) {
   const mustNot = child.people.filter((p) => p.link.mustNotCollect);
   const items: { key: string; tone: "bad" | "warn"; icon: React.ReactNode; text: React.ReactNode }[] = [
     ...mustNot.map((p) => ({
@@ -184,15 +185,42 @@ function NeedToKnow({ child }: { child: ChildFile }) {
       ),
     })),
   ];
-  if (items.length === 0) {
-    return (
-      <Panel className="py-3 text-sm text-nq-ink3">
-        Nothing yet. Medical Conditions and Court Order write here when they have something.
-      </Panel>
-    );
+  const door = (key: string, label: string, text: string) => {
+    if (!text) return;
+    items.push({
+      key,
+      tone: "bad",
+      icon: <DoorOpen className="size-4 shrink-0 text-nq-bad" strokeWidth={1.75} />,
+      text: (
+        <span className="whitespace-pre-line">
+          <b className="font-medium">{label}:</b> {text}
+        </span>
+      ),
+    });
+  };
+  door("arrives", "If that person arrives", child.pickup?.ifArrives ?? "");
+  door("days", "Pick-up days", child.pickup?.arrangement ?? "");
+  if (child.pickup?.photos.length) {
+    items.push({
+      key: "photo",
+      tone: "bad",
+      icon: <DoorOpen className="size-4 shrink-0 text-nq-bad" strokeWidth={1.75} />,
+      text: (
+        <span className="flex flex-wrap items-center gap-2">
+          <b className="font-medium">Photo of the person who must not collect:</b>
+          {child.pickup.photos.map((url) => (
+            // eslint-disable-next-line @next/next/no-img-element -- a signed link of the private bucket
+            <img key={url} src={url} alt="The person who must not collect" className="h-24 rounded-md border border-nq-line object-cover" />
+          ))}
+        </span>
+      ),
+    });
   }
+  // Under the warnings of the people: the quick guide of the child's plans (or "Nothing yet" if there is nothing at all).
+  if (items.length === 0) return <PlanAlerts childId={child.id} me={me} empty />;
   return (
     <div className="space-y-2">
+      <PlanAlerts childId={child.id} me={me} empty={false} />
       {items.map((i) => (
         <div
           key={i.key}

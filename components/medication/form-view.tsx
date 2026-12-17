@@ -3,12 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Package, Pencil, Phone, Pill as PillIcon, Printer, Send, Signature, Square } from "lucide-react";
+import { HeartPulse, Package, Pencil, Phone, Pill as PillIcon, Printer, Send, Signature, Square } from "lucide-react";
 import { formatDate, formatDateTime } from "@/lib/date-format";
 import { answerText, visibleKeys } from "@/lib/forms/answers";
 import { printHtml, type PrintInput } from "@/lib/forms/print-html";
 import type { Answers, FormContent } from "@/lib/forms/types";
-import { saveMedication, stopMedication } from "@/lib/medication/actions";
+import { saveMedication, signMedication, stopMedication } from "@/lib/medication/actions";
 import {
   archivedWhy,
   authorisationText,
@@ -29,7 +29,16 @@ import { useAction } from "@/components/app-shell/use-action";
 import { FormSheet } from "@/components/forms/form-sheet";
 import { printDocument } from "@/components/forms/print-document";
 import { DataList } from "@/components/list/data-list";
-import { AskWindow, DoseWindow, HomeWindow, ReceiveWindow, SignWindow, VerbalWindow, type SheetBasics } from "@/components/medication/windows";
+import {
+  AskWindow,
+  AuthoriseBox,
+  DoseWindow,
+  HomeWindow,
+  ReceiveWindow,
+  SignWindow,
+  VerbalWindow,
+  type SheetBasics,
+} from "@/components/medication/windows";
 import { Button } from "@/components/ui/button";
 
 // The page of one medication form (docs/base-medication.md, NQSphere): the same paper for every role, what can be done
@@ -47,6 +56,7 @@ export function MedicationView({
   now,
   serviceName,
   born,
+  allowVerbal,
   open: openAtStart,
 }: {
   form: MedicationForm;
@@ -58,12 +68,15 @@ export function MedicationView({
   now: string;
   serviceName: string;
   born: string | null;
+  /** The service accepts a verbal authorisation in an emergency (the wheel of Medication). */
+  allowVerbal: boolean;
   open: FormOpen;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState<FormOpen | "here" | "verbal" | "change" | "stop">(openAtStart);
   const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  const [image, setImage] = useState<string | null>(null);
   const { pending, error, run } = useAction();
 
   const day = (d: string) => formatDate(d, sheet.dateFormat, sheet.timeZone);
@@ -78,6 +91,9 @@ export function MedicationView({
   const authorisers = people.filter((p) => p.canAuthorise);
   const me = authorisers.filter((p) => p.isMe);
   const askable = authorisers.filter((p) => p.inApp && !p.isMe);
+  // A parent who changes the form signs it again in the same Save (as when they write it).
+  const signer = parent ? (me[0] ?? null) : null;
+  const received = form.receipts.at(-1);
   const firstName = form.childName.split(" ")[0];
   const homeDose = form.home.find((h) => h.day === sheet.today);
   const lastHome = homeDose ? `today ${homeDose.time} (${homeDose.byName})` : s.lastHome || "not noted";
@@ -186,7 +202,7 @@ export function MedicationView({
         : status === "verbal"
           ? {
               tone: "warn",
-              text: `Verbal authorisation from ${form.verbal!.name} at ${form.verbal!.calledAt}: ${form.verbal!.agreed} (recorded by ${form.verbal!.recordedBy}). Still to be signed.`,
+              text: `Verbal authorisation from ${form.verbal!.name}, by phone${form.verbal!.calledOn ? ` on ${form.verbal!.calledOn}` : ""} at ${form.verbal!.calledAt}: ${form.verbal!.agreed} (recorded by ${form.verbal!.recordedBy}). Still to be signed.`,
             }
           : { tone: "warn", text: "Waiting for signatures. It can't be given until a parent signs." };
 
@@ -221,13 +237,36 @@ export function MedicationView({
       </div>
 
       <div className="mb-4 flex flex-wrap gap-2">
+        {form.carePlanId && !parent && (
+          <Button asChild size="sm" variant="outline">
+            <Link href={`/care/medical-conditions/${form.carePlanId}`}>
+              <HeartPulse className="size-4" strokeWidth={1.75} /> Medical condition plan
+            </Link>
+          </Button>
+        )}
         {unsigned && parent && me.length > 0 && (
           <Button size="sm" onClick={() => setOpen("sign")}>
             <Signature className="size-4" strokeWidth={1.75} /> Sign
           </Button>
         )}
+        {unsigned && parent && (
+          <Button asChild size="sm" variant="outline">
+            <Link href="/chats">Something is wrong? Chat with the educators</Link>
+          </Button>
+        )}
         {!archived && carer && (form.signedDay || form.verbalDay) && (
-          <Button size="sm" onClick={() => setOpen("dose")}>
+          <Button
+            size="sm"
+            disabled={box.state === "none" || box.state === "expired"}
+            title={
+              box.state === "none"
+                ? "Receive the medicine first."
+                : box.state === "expired"
+                  ? "The box has expired: receive a new one."
+                  : undefined
+            }
+            onClick={() => setOpen("dose")}
+          >
             <PillIcon className="size-4" strokeWidth={1.75} /> Record a dose
           </Button>
         )}
@@ -244,7 +283,7 @@ export function MedicationView({
             <Button size="sm" variant="outline" onClick={() => setOpen("ask")}>
               <Send className="size-4" strokeWidth={1.75} /> {form.askedContactId ? "Remind" : "Send to sign"}
             </Button>
-            {!form.verbal && (
+            {allowVerbal && !form.verbal && (
               <Button size="sm" variant="outline" onClick={() => setOpen("verbal")}>
                 <Phone className="size-4" strokeWidth={1.75} /> Verbal authorisation
               </Button>
@@ -273,6 +312,9 @@ export function MedicationView({
         className={`mb-4 rounded-lg px-3.5 py-2.5 text-sm ${strip.tone === "ok" ? "bg-nq-okbg text-nq-ok" : strip.tone === "warn" ? "bg-nq-warnbg text-nq-warn" : "bg-nq-page text-nq-ink2"}`}
       >
         {strip.text}
+        {!archived && received
+          ? ` Received on ${formatDateTime(received.at, sheet.dateFormat, sheet.timeZone)} by ${received.byName}.`
+          : ""}
       </p>
       {form.home.length > 0 && !archived && (
         <p className="mb-4 text-[13px] text-nq-ink2">
@@ -297,13 +339,18 @@ export function MedicationView({
             canEdit
             startEditing
             noPrint
+            saveLabel={signer ? "Save and sign" : "Save"}
+            beforeSave={signer && <AuthoriseBox signer={signer} childName={form.childName} onChange={setImage} />}
             onSave={async (draft) => {
+              if (signer && !image) return { error: "Sign the form before saving." };
               const result = await saveMedication(form.id, form.childId, draft);
-              if (result.error === undefined) {
-                setEditing(false);
-                if (result.id && result.id !== form.id) router.push(`/care/medication/${result.id}`);
-                else setNotice(result.ok);
-              }
+              if (result.error !== undefined || !result.id) return result;
+              // Saved. If the signature fails, the form is there and can be signed from its page.
+              const signed = signer && result.needsSignature ? await signMedication(result.id, signer.contactId, image) : null;
+              const toSign = signed && signed.error !== undefined ? "?do=sign" : "";
+              setEditing(false);
+              if (result.id !== form.id || toSign) router.push(`/care/medication/${result.id}${toSign}`);
+              else setNotice(signed ? "Saved and signed." : result.ok);
               return result;
             }}
             onCancel={() => setEditing(false)}
@@ -419,7 +466,7 @@ export function MedicationView({
         onDone={done}
       />
       <AskWindow open={open === "ask"} formId={form.id} signers={askable} askedContactId={form.askedContactId} onClose={close} onDone={done} />
-      <VerbalWindow open={open === "verbal"} formId={form.id} parents={authorisers} now={now} onClose={close} onDone={done} />
+      <VerbalWindow open={open === "verbal"} formId={form.id} parents={authorisers} today={sheet.today} now={now} onClose={close} onDone={done} />
       <ReceiveWindow
         open={open === "receive" && carer && !archived}
         formId={form.id}

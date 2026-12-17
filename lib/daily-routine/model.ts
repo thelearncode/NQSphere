@@ -58,6 +58,8 @@ export const isMeals = (s: Pick<RoutineSection, "key">) => s.key === MEALS_SECTI
 export const isSleep = (s: Pick<RoutineSection, "key">) => s.key === SLEEP_SECTION;
 /** The question each child answers on their own row ("One row per child"): the first "One choice". */
 export const perChildField = (s: RoutineSection) => s.fields.find((f) => f.type === "choice") ?? null;
+/** The first written question of a section: the comment each child can have of their own ("One row per child"). */
+export const perChildText = (s: RoutineSection) => s.fields.find((f) => f.type === "short_text" || f.type === "long_text") ?? null;
 /** The design with one section only: what the engine checks for one entry. */
 export const contentOf = (s: Pick<RoutineSection, "key" | "title" | "fields">): FormContent => ({
   v: 1,

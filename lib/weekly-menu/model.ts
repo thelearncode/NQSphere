@@ -169,6 +169,15 @@ export const careDaysIn = (m: Pick<MenuDraft, "days" | "noCare">) => m.days.filt
 export const hasMealOn = (m: MenuDraft, day: number) =>
   !m.noCare.includes(day) && m.days.includes(day) && Object.values(m.cells[String(day)] ?? {}).some((t) => t.trim());
 
+/** Is today's menu due? A day of care with nothing PUBLISHED for it: a saved draft does not count, "No care" asks
+ *  nothing (To do and the window when she comes in). */
+export function missingToday(draft: MenuDraft | null, published: MenuPublished | null, careDays: number[], day: number) {
+  const plan = published ?? draft;
+  const care = plan ? plan.days.includes(day) : careDays.includes(day);
+  const noCare = Boolean(published?.noCare.includes(day) || draft?.noCare.includes(day));
+  return care && !noCare && !(published && hasMealOn(published, day));
+}
+
 /** How many meals are written (the list of the coordinator). */
 export const mealCount = (m: MenuDraft) =>
   careDaysIn(m).reduce((n, d) => n + m.meals.filter((k) => cellOf(m, d, k).trim()).length, 0);

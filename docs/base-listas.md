@@ -27,6 +27,7 @@ Irene: "me parece bien la excepción de las cuadrículas, pero todo lo que parez
 - **Llevan la cabecera de ordenar y filtrar:** todo lo que sea una lista (una fila por cosa y columnas), también las tablas pequeñas dentro de una ficha, como los módulos de un servicio o los documentos de una persona.
 - **Quedan fuera solo las cuadrículas de casillas**, como "Who works with whom" o la comprobación de documentos por persona, que tienen su propio buscador y sus filtros.
 - Claude propuso dejar fuera también las tablas pequeñas, pero Irene no lo aceptó.
+- **Otra cuadrícula fuera** (Decidido, Irene, 16/12/2026): la de **Care > SAFE care** (niños en columnas, documentos y Risk Assessments en filas, una celda de color por niño y fila). Irene la quiere cuadrícula para ver de un vistazo lo que no está hecho, y una educadora tiene unos 10 niños. Ver `base-safe-care.md`.
 
 ## Listas que ya existen y se cambiarían
 

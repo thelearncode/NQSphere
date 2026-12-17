@@ -1,7 +1,7 @@
 "use client";
 
 import { useImperativeHandle, useState } from "react";
-import { Camera, FileText, Paperclip, Pencil, Printer, X } from "lucide-react";
+import { Camera, FileText, Paperclip, Pencil, Plus, Printer, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AddressFields, emptyAddress, type AddressValue } from "@/components/address-fields";
@@ -12,8 +12,10 @@ import { fail, type ActionResult } from "@/lib/action-result";
 import { formatDate, type DateFormat } from "@/lib/date-format";
 import { createClient } from "@/lib/supabase/client";
 import { createRecord, saveAnswers } from "@/lib/forms/answer-actions";
-import { printHtml } from "@/lib/forms/print-html";
+import { printHtml, type PrintInput } from "@/lib/forms/print-html";
 import { printDocument } from "@/components/forms/print-document";
+import { TableInput, TableView } from "@/components/forms/table-field";
+import { rowsOf } from "@/lib/forms/table";
 import { answerText, sectionShows, visibleKeys } from "@/lib/forms/answers";
 import { expiryAfterText, expiryOf, expiryState, expiryText, localToday } from "@/lib/forms/dates";
 import {
@@ -80,12 +82,24 @@ export type FormSheetProps = {
    * button at the top lets one choose what goes on paper; Irene, 05/12/2026).
    */
   noPrint?: boolean;
+  /** Ids of the table rows that are new or changed: shown in yellow when the sheet is read (the plans of the child). */
+  freshRows?: string[];
   /** The Save button (lists with approval: "Save and send for approval" or "Save and approve"). */
   saveLabel?: string;
   /** A line next to the Save button. */
   saveNote?: string;
   /** Above the sheet: the approval strip of a list with approval (components/forms/record-approval.tsx). */
   top?: React.ReactNode;
+  /** While editing, just above Save and Cancel (e.g. the signature of the person who writes it). */
+  beforeSave?: React.ReactNode;
+  /** Inside the sheet, under its title: who it is about (Parent Requirements). */
+  header?: React.ReactNode;
+  /** Inside the sheet, at the end, when it is read: the signatures table. While editing, use beforeSave. */
+  footer?: React.ReactNode;
+  /** What the Edit button says ("Change it"). */
+  editLabel?: string;
+  /** Signatures for the printed sheet. */
+  printSignatures?: PrintInput["signatures"];
   /** A new record of a list (an animal...): Save creates it for this person. */
   createFor?: string;
   /**
@@ -191,6 +205,7 @@ export function FormSheet(props: FormSheetProps) {
         dateFormat: props.dateFormat,
         timeZone: props.timeZone,
         compare: props.compare,
+        signatures: props.printSignatures,
       }),
     );
   }
@@ -239,6 +254,7 @@ export function FormSheet(props: FormSheetProps) {
 
   const buttons = editing && (
     <div className="space-y-3 border-t border-nq-line px-6 py-4">
+      {props.beforeSave}
       <FormError message={error} />
       <div className="flex flex-wrap items-center justify-end gap-2">
         {uploading > 0 && <span className="mr-auto text-xs text-nq-ink3">Uploading...</span>}
@@ -272,11 +288,13 @@ export function FormSheet(props: FormSheetProps) {
             )}
             {!editing && (canEdit || preview) && (
               <Button type="button" size="sm" onClick={() => setEditing(true)}>
-                <Pencil className="size-4" strokeWidth={1.75} /> Edit
+                <Pencil className="size-4" strokeWidth={1.75} /> {props.editLabel ?? "Edit"}
               </Button>
             )}
           </div>
         </div>
+
+        {props.header}
 
         {sections.length === 0 && !props.bare && <p className="px-6 py-5 text-sm text-nq-ink3">This form has no questions for this person.</p>}
 
@@ -316,6 +334,7 @@ export function FormSheet(props: FormSheetProps) {
                     />
                   ) : (
                     <FieldView
+                fresh={props.freshRows}
                       key={field.key}
                       field={field}
                       value={answers[field.key]}
@@ -333,13 +352,14 @@ export function FormSheet(props: FormSheetProps) {
         })}
 
         {saveAfter === -1 && buttons}
+        {!editing && props.footer}
       </div>
     </div>
   );
 }
 
 const wide = (field: FieldDef) =>
-  field.type === "long_text" || field.type === "address" || field.type === "files" || field.type === "photos" ||
+  field.type === "long_text" || field.type === "table" || field.type === "address" || field.type === "files" || field.type === "photos" ||
   field.type === "info" ||
   field.type === "choices" || (field.type === "choice" && (field.options?.length ?? 0) > 3);
 
@@ -359,7 +379,9 @@ function FieldView({
   dateFormat,
   timeZone,
   extra,
+  fresh,
 }: {
+  fresh?: string[];
   field: FieldDef;
   value: AnswerValue | undefined;
   links: Record<string, string>;
@@ -384,6 +406,15 @@ function FieldView({
         </span>
         <span className={on ? "" : "text-nq-ink3"}>{field.label}</span>
       </p>
+    );
+  }
+  if (field.type === "table" && field.table) {
+    return (
+      <div className="min-w-0 sm:col-span-2">
+        {field.label && (field.table.columns[0]?.label !== field.label || rowsOf(value).length === 0) && <Label field={field} />}
+        <TableView table={field.table} value={value} dateFormat={dateFormat} timeZone={timeZone} fresh={fresh ? new Set(fresh) : undefined} />
+        {extra}
+      </div>
     );
   }
   let shown: React.ReactNode = answerText(field, value) || <span className="text-nq-ink3">—</span>;
@@ -599,6 +630,53 @@ export function FieldInput({
       );
       break;
     }
+    case "times": {
+      const list = Array.isArray(value) ? (value as string[]) : [];
+      const shown = list.length ? list : [""];
+      control = (
+        <div className="space-y-1.5">
+          {shown.map((t, i) => (
+            <div key={i} className="flex items-center gap-1.5">
+              <Input
+                id={i === 0 ? id : undefined}
+                type="time"
+                aria-label={`${field.label}, time ${i + 1}`}
+                value={t}
+                onChange={(e) => onChange(shown.map((x, j) => (j === i ? e.target.value : x)))}
+                className="w-32 bg-white"
+              />
+              {shown.length > 1 && (
+                <button
+                  type="button"
+                  aria-label={`Remove time ${i + 1}`}
+                  onClick={() => onChange(shown.filter((_, j) => j !== i))}
+                  className="rounded p-0.5 text-nq-ink3 hover:bg-nq-hover hover:text-nq-ink2"
+                >
+                  <X className="size-4" strokeWidth={1.75} />
+                </button>
+              )}
+            </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => onChange([...shown, ""])}
+            className="inline-flex items-center gap-1 rounded-md border border-dashed border-nq-line2 px-2.5 py-1 text-[13px] text-nq-ink2 hover:bg-nq-hover"
+          >
+            <Plus className="size-3.5" strokeWidth={1.75} /> Add a time
+          </button>
+        </div>
+      );
+      break;
+    }
+    case "table":
+      if (!field.table) return null;
+      return (
+        <div className="min-w-0 space-y-1.5 sm:col-span-2">
+          {field.table.columns[0]?.label !== field.label && <Label field={field} />}
+          <TableInput table={field.table} label={field.label} value={value} onChange={onChange} />
+          {field.help && <p className="text-xs text-nq-ink3">{field.help}</p>}
+        </div>
+      );
     case "address": {
       const a = typeof value === "object" && value !== null && !Array.isArray(value) ? (value as AddressValue) : emptyAddress;
       control = <AddressFields idPrefix={id} value={{ ...emptyAddress, ...a }} onChange={onChange} />;

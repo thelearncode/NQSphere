@@ -10,17 +10,19 @@ import { isTeamRole, STATUS, type UserStatus } from "@/lib/people/types";
 import { BackLink, Panel, Pill, SectionLabel } from "@/components/app-shell/page-parts";
 import { ChangeHistory } from "@/components/auth/change-history";
 import { ResendButton } from "@/components/people/resend-button";
+import { EducatorButtons, type HomeButton } from "@/components/people/educator-buttons";
+import { FileSection } from "@/components/people/file-section";
+import { FileNotices, type FileNotice } from "@/components/people/file-notices";
 import { PersonDetails, PersonStatus } from "@/components/people/person-details";
 import { PersonExceptions, type ExceptionRow } from "@/components/people/person-exceptions";
-import Link from "next/link";
-import { Car, ChevronRight, House, PawPrint, Smartphone, UserPlus, type LucideIcon } from "lucide-react";
 import { readList, readRecord, type ListView, type RecordView } from "@/lib/forms/records";
 import { expiryOf, expiryState } from "@/lib/forms/dates";
+import type { AnswerValue } from "@/lib/forms/types";
 import { FormSheet } from "@/components/forms/form-sheet";
 import { printInputOf, printInputsOfList, printListOf, sheetProps } from "@/components/forms/record-sheet";
 import { PrintChoice, type PrintOption } from "@/components/forms/print-choice";
 import { TeamLinks } from "@/components/team/her-team";
-import { PersonDocumentsSection } from "@/components/documents/person-section";
+import { PersonDocumentsSection, readPersonDocuments } from "@/components/documents/person-section";
 import { AiCreditSection } from "@/components/ai-credit/ai-credit-section";
 import { readAiCredit } from "@/lib/ai-credit/read";
 import { linksOf, peopleForLinks } from "@/lib/team/links";
@@ -91,10 +93,20 @@ export async function PersonFile({ id, me, mode }: { id: string; me: CurrentUser
   const showAiCredit = platform && hasAuth(me, AUTH.PLATFORM_BILLING_MANAGE);
   const aiCredit = showAiCredit ? await readAiCredit(p.id, me) : null;
 
+  const details = (
+    <PersonDetails
+      userId={p.id}
+      initial={{ fullName: p.full_name, phone: p.phone ?? "", serviceId: p.service_id }}
+      services={services ? (services.data ?? []).map((s) => ({ value: s.id, label: s.name })) : null}
+      readOnly={!canManage}
+      roles={{ options: roleOptions, current: roleCodes, readOnly: !canRoles || isMe, note: rolesNote }}
+    />
+  );
+
   return (
     <>
       <BackLink href={BACK[mode].href} label={BACK[mode].label} />
-      <div className="mb-[26px] flex items-center gap-4 pr-28">
+      <div className="mb-[26px] flex flex-wrap items-center gap-4 sm:pr-28">
         <span className="flex size-12 shrink-0 items-center justify-center rounded-full bg-nq-accbg text-base font-medium text-nq-acc">
           {initialsOf(p.full_name)}
         </span>
@@ -118,13 +130,27 @@ export async function PersonFile({ id, me, mode }: { id: string; me: CurrentUser
         </div>
       </div>
 
-      <PersonDetails
-        userId={p.id}
-        initial={{ fullName: p.full_name, phone: p.phone ?? "", serviceId: p.service_id }}
-        services={services ? (services.data ?? []).map((s) => ({ value: s.id, label: s.name })) : null}
-        readOnly={!canManage}
-        roles={{ options: roleOptions, current: roleCodes, readOnly: !canRoles || isMe, note: rolesNote }}
-      />
+      {/* All that is hers, one click away (Irene, 16/12/2026): her home, her children's care and Safety. Only for who
+          works with her. */}
+      {team?.visible && (team.isEducator || team.isAssistant) && (
+        <EducatorButtons me={me} educatorId={p.id} home={homeButtons(p.id, team)} care={team.isEducator} />
+      )}
+      {team?.visible && <Notices personId={p.id} me={me} team={team} />}
+
+      {/* In The Team the file folds; on Platform -> Users it stays as it was (name and roles are most of it). */}
+      {platform ? (
+        details
+      ) : (
+        <FileSection
+          id="contact"
+          title="Contact and roles"
+          summary={[roleOptions.filter((r) => roleCodes.includes(r.value)).map((r) => r.label).join(", "), p.phone]
+            .filter(Boolean)
+            .join(" · ")}
+        >
+          {details}
+        </FileSection>
+      )}
 
       {team && <TeamExtras id={p.id} name={p.full_name} me={me} team={team} />}
 
@@ -145,12 +171,18 @@ export async function PersonFile({ id, me, mode }: { id: string; me: CurrentUser
         />
       )}
 
-      {canManage && !isMe && (
-        <>
-          <SectionLabel label="Status" className="mt-7" />
-          <PersonStatus userId={p.id} status={p.status} />
-        </>
-      )}
+      {canManage &&
+        !isMe &&
+        (platform ? (
+          <>
+            <SectionLabel label="Status" className="mt-7" />
+            <PersonStatus userId={p.id} status={p.status} />
+          </>
+        ) : (
+          <FileSection id="status" title="Status" summary={STATUS[p.status].label}>
+            <PersonStatus userId={p.id} status={p.status} />
+          </FileSection>
+        ))}
     </>
   );
 }
@@ -181,19 +213,6 @@ type TeamRecords = {
   canManage: boolean;
   dates: { dateFormat: DateFormat; timeZone: string; today: string };
 };
-
-/**
- * "Her records" of an educator, in this order (Irene, 04/12/2026: the masters of the educator are seen from her file,
- * not from the menu of the admin and the coordinator). Each one opens when its master is built; until then it shows,
- * without a link, so the file already has its place. homeOnly: not for a relief educator (no home of her own).
- */
-const HER_RECORDS: { key: string; label: string; describes: string; icon: LucideIcon; homeOnly: boolean }[] = [
-  { key: "home", label: "Home Registration Form", describes: "The address, the emergency things and the floor plan.", icon: House, homeOnly: true },
-  { key: "animals", label: "Animals", describes: "The animals at the home.", icon: PawPrint, homeOnly: true },
-  { key: "transport", label: "Transport", describes: "Vehicles and car seats used to take children.", icon: Car, homeOnly: false },
-  { key: "other_adults", label: "Other Adults", describes: "Adults who live at or visit the home.", icon: UserPlus, homeOnly: true },
-  { key: "digital_devices", label: "Digital Devices", describes: "Devices for photos and videos of the children.", icon: Smartphone, homeOnly: false },
-];
 
 /**
  * Only on The Team: the professional details (the form of the service, lib/forms) and the records of an educator
@@ -288,20 +307,18 @@ function TeamExtras({ id, name, me, team }: { id: string; name: string; me: Curr
   return (
     <>
       {!team.visible && (
-        <p className="mt-7 rounded-lg bg-nq-page px-3.5 py-2.5 text-sm text-nq-ink2">
+        <p className="mb-2.5 rounded-lg bg-nq-page px-3.5 py-2.5 text-sm text-nq-ink2">
           You don&apos;t work with this person, so their details and records are not shown.
         </p>
       )}
       {team.profile && (
-        <>
-          <SectionLabel label="Professional details" className="mt-7" />
+        <FileSection id="professional" title="Professional details" summary={profileText(team.profile, team.dates)}>
           {/* Printed from "Print / Download PDF" at the top, choosing "Professional details" (Irene, 05/12/2026). */}
           <FormSheet {...sheetProps("team_member", id, team.profile, me, ["Team member", name])} noPrint />
-        </>
+        </FileSection>
       )}
       {(team.isEducator || team.isAssistant) && (
-        <>
-          <SectionLabel label="Her team" note={team.isEducator ? "Who works with her" : "Her coordinators"} className="mt-7" />
+        <FileSection id="team" title="Her team" summary={teamText(team)}>
           <TeamLinks
             side="educator"
             personId={id}
@@ -311,15 +328,14 @@ function TeamExtras({ id, name, me, team }: { id: string; name: string; me: Curr
             canManage={team.canManage}
             dates={team.dates}
           />
-        </>
+        </FileSection>
       )}
       {team.memberKinds.length > 0 && (
-        <>
-          <SectionLabel
-            label="Works with"
-            note={team.memberKinds.includes("coordinator") ? "Her educators and assistants" : "Her educators"}
-            className="mt-7"
-          />
+        <FileSection
+          id="works-with"
+          title="Works with"
+          summary={[...new Set(team.links.sheWorksWith.map((l) => l.educatorName))].join(", ") || "Nobody yet"}
+        >
           <TeamLinks
             side="member"
             personId={id}
@@ -329,71 +345,7 @@ function TeamExtras({ id, name, me, team }: { id: string; name: string; me: Curr
             canManage={team.canManage}
             dates={team.dates}
           />
-        </>
-      )}
-      {(team.isEducator || team.isAssistant) && team.visible && (
-        <>
-          <SectionLabel label="Her records" className="mt-7" />
-          <Panel className="divide-y divide-nq-line px-0 py-0">
-            {/* An assistant has only her Digital Devices (Irene, 05/12/2026: "no, en su lista"). */}
-            {HER_RECORDS.filter((r) =>
-              team.isEducator ? !(r.homeOnly && team.relief) : r.key === "digital_devices",
-            ).map((r) => {
-              const Icon = r.icon;
-              const href =
-                r.key === "home" && team.home
-                  ? `/master-data/the-team/${id}/home`
-                  : r.key === "animals" && team.animals
-                    ? `/master-data/the-team/${id}/animals`
-                    : r.key === "digital_devices" && team.devices
-                      ? `/master-data/the-team/${id}/digital-devices`
-                      : r.key === "other_adults" && team.adults
-                        ? `/master-data/the-team/${id}/other-adults`
-                        : r.key === "transport" && team.transport
-                          ? `/master-data/the-team/${id}/transport`
-                          : null;
-              const inner = (
-                <>
-                  <Icon className="size-5 shrink-0 text-nq-ink3" strokeWidth={1.75} />
-                  <span className="flex-1">
-                    <span className="font-medium">{r.label}</span>
-                    <span className="block text-[13px] text-nq-ink3">
-                      {r.key === "home" && team.home && !team.home.exists
-                        ? "Not filled in yet."
-                        : r.key === "animals" && team.animals
-                          ? countText(team.animals)
-                          : r.key === "digital_devices" && team.devices
-                            ? countText(team.devices, waitingOf(team.devices))
-                            : r.key === "other_adults" && team.adults
-                              ? countText(team.adults, waitingOf(team.adults))
-                              : r.key === "transport" && team.transport
-                                ? transportText(team.transport, team.dates.today)
-                                : r.describes}
-                    </span>
-                  </span>
-                </>
-              );
-              return href ? (
-                <Link
-                  key={r.key}
-                  href={href}
-                  className="flex items-center gap-3 px-5 py-3.5 first:rounded-t-[14px] last:rounded-b-[14px] hover:bg-nq-page"
-                >
-                  {inner}
-                  <ChevronRight className="size-4 text-nq-ink3" strokeWidth={1.75} />
-                </Link>
-              ) : (
-                <div key={r.key} className="flex items-center gap-3 px-5 py-3.5 opacity-70">
-                  {inner}
-                  <Pill>Not built yet</Pill>
-                </div>
-              );
-            })}
-          </Panel>
-          {team.relief && (
-            <p className="mt-2 text-xs text-nq-ink3">Relief educator: no home of her own, so no Home, Animals or Other Adults.</p>
-          )}
-        </>
+        </FileSection>
       )}
       {/* Documents thread (05/12/2026): only for herself and who can check her documents. */}
       <PersonDocumentsSection personId={id} me={me} />
@@ -401,53 +353,113 @@ function TeamExtras({ id, name, me, team }: { id: string; name: string; me: Curr
   );
 }
 
-/** "3 animals · 1 archived" (Her records); with approval, "· 1 waiting for approval". */
-function countText(list: ListView, waiting = 0): string {
-  const archived = list.items.filter((i) => i.archived).length;
-  const active = list.items.length - archived;
-  const [one, many] = list.shape.noun;
-  const main = active === 0 ? `No ${many} yet` : `${active} ${active === 1 ? one : many}`;
-  return [main, waiting ? `${waiting} waiting for approval` : "", archived ? `${archived} archived` : ""]
+/** The line of "Professional details": her qualification and when she started. */
+function profileText(profile: RecordView, dates: TeamRecords["dates"]): string {
+  if (!profile.exists) return "Not filled in yet";
+  const fields = profile.form.content.sections.flatMap((s) => s.fields);
+  const qualification = fields.find((f) => f.key === "qualification");
+  const chosen = qualification?.options?.find((o) => o.key === profile.answers.qualification);
+  const started: AnswerValue | undefined = profile.answers.start_date;
+  return [
+    chosen?.label,
+    typeof started === "string" && started ? `started ${formatDate(started, dates.dateFormat, dates.timeZone)}` : null,
+  ]
     .filter(Boolean)
     .join(" · ");
 }
 
-/**
- * Transport in "Her records": "2 vehicles · 4 car seats", and a red "1 expired" when a date of an active one has
- * expired (docs/base-transport.md, point 6).
- */
-function transportText(t: { vehicles: ListView; seats: ListView }, today: string): React.ReactNode {
-  const count = (l: ListView) => {
-    const n = l.items.filter((i) => !i.archived).length;
-    return `${n} ${n === 1 ? l.shape.noun[0] : l.shape.noun[1]}`;
-  };
-  const expired = [t.vehicles, t.seats].reduce((sum, l) => {
+/** The line of "Her team": who works with her, by kind. */
+function teamText(team: TeamRecords): string {
+  const names = (kind: LinkKind) => team.links.withHer.filter((l) => l.kind === kind).map((l) => l.memberName);
+  const part = (kind: LinkKind, none: string) => names(kind).join(", ") || none;
+  const coordinators = part("coordinator", "No coordinator yet");
+  if (!team.isEducator) return coordinators;
+  return [coordinators, part("assistant", "no assistant"), part("relief", "no relief")].join(" · ");
+}
+
+const activeOf = (list: ListView) => list.items.filter((i) => !i.archived);
+const waitingOf = (list: ListView) => activeOf(list).filter((i) => i.approval?.status === "waiting").length;
+
+/** How many dates of the active vehicles and car seats have expired (docs/base-transport.md, point 6). */
+function expiredOf(t: { vehicles: ListView; seats: ListView }, today: string): number {
+  return [t.vehicles, t.seats].reduce((sum, l) => {
     const dates = l.form.content.sections.flatMap((s) => s.fields).filter((f) => f.type === "date" && f.expires);
     return (
       sum +
-      l.items
-        .filter((i) => !i.archived)
-        .reduce((n, i) => {
-          return n + dates.filter((f) => {
+      activeOf(l).reduce(
+        (n, i) =>
+          n +
+          dates.filter((f) => {
             const at = expiryOf(f, i.answers[f.key]);
             return at !== null && expiryState(at, today).state === "expired";
-          }).length;
-        }, 0)
+          }).length,
+        0,
+      )
     );
   }, 0);
-  return (
-    <>
-      {count(t.vehicles)} · {count(t.seats)}
-      {expired > 0 && (
-        <span className="ml-2 inline-block rounded-full bg-nq-badbg px-2 py-0.5 text-xs font-medium text-nq-bad">
-          {expired} expired
-        </span>
-      )}
-    </>
-  );
 }
 
-const waitingOf = (list: ListView) => list.items.filter((i) => !i.archived && i.approval?.status === "waiting").length;
+/**
+ * "Her home" among her buttons (Irene, 04/12/2026: the masters of the educator are seen from her file, not from the menu
+ * of the admin and the coordinator). The number: how many there are; in colour, how many ask for something. A relief
+ * educator has no home of her own; an assistant only has her Digital Devices (Irene, 05/12/2026: "no, en su lista").
+ */
+function homeButtons(id: string, team: TeamRecords): HomeButton[] {
+  const base = `/master-data/the-team/${id}`;
+  const buttons: HomeButton[] = [];
+  const listed = (key: string, label: string, icon: HomeButton["icon"], page: string, list: ListView | null) => {
+    if (!list) return;
+    const waiting = waitingOf(list);
+    buttons.push({ key, label, icon, href: `${base}/${page}`, count: waiting || activeOf(list).length, tone: waiting ? "warn" : undefined });
+  };
+  if (team.home) buttons.push({ key: "home", label: "Home", icon: "home", href: `${base}/home` });
+  listed("animals", "Animals", "paw", "animals", team.animals);
+  listed("other-adults", "Other Adults", "user-plus", "other-adults", team.adults);
+  if (team.transport) {
+    const expired = expiredOf(team.transport, team.dates.today);
+    const total = activeOf(team.transport.vehicles).length + activeOf(team.transport.seats).length;
+    buttons.push({ key: "transport", label: "Transport", icon: "car", href: `${base}/transport`, count: expired || total, tone: expired ? "bad" : undefined });
+  }
+  listed("digital-devices", "Digital Devices", "smartphone", "digital-devices", team.devices);
+  return buttons;
+}
+
+/** What asks for something, above the sections, so nobody has to open them to find out. */
+async function Notices({ personId, me, team }: { personId: string; me: CurrentUser; team: TeamRecords }) {
+  const notices: FileNotice[] = [];
+  const documents = await readPersonDocuments(personId, me);
+  if (documents) {
+    const expired = documents.items.filter((i) => !i.standing.waiting && i.standing.state === "expired");
+    const toCheck = documents.items.filter((i) => i.standing.waiting);
+    const names = (list: typeof expired) => list.map((i) => i.rule.name).join(", ");
+    if (expired.length) {
+      notices.push({ tone: "bad", text: `${expired.length === 1 ? "1 document" : `${expired.length} documents`} expired: ${names(expired)}` });
+    }
+    if (toCheck.length && !documents.forMe) {
+      notices.push({ tone: "warn", text: `${toCheck.length === 1 ? "1 document" : `${toCheck.length} documents`} to check: ${names(toCheck)}` });
+    }
+  }
+  const base = `/master-data/the-team/${personId}`;
+  if (team.transport) {
+    const expired = expiredOf(team.transport, team.dates.today);
+    if (expired) {
+      notices.push({ tone: "bad", text: `Transport: ${expired === 1 ? "1 date has" : `${expired} dates have`} expired`, href: `${base}/transport`, link: "Transport" });
+    }
+  }
+  const waiting = [
+    { list: team.adults, label: "Other Adults", page: "other-adults" },
+    { list: team.devices, label: "Digital Devices", page: "digital-devices" },
+    { list: team.animals, label: "Animals", page: "animals" },
+  ];
+  for (const w of waiting) {
+    const n = w.list ? waitingOf(w.list) : 0;
+    if (n) notices.push({ tone: "warn", text: `${w.label}: ${n} waiting for approval`, href: `${base}/${w.page}`, link: w.label });
+  }
+  if (team.home && !team.home.exists) {
+    notices.push({ tone: "warn", text: "Home Registration Form not filled in yet", href: `${base}/home`, link: "Home" });
+  }
+  return <FileNotices notices={notices} />;
+}
 
 /** Only on Platform -> Users: exceptions, what they can open today and the history of authorizations. */
 async function PlatformAuthorizations({

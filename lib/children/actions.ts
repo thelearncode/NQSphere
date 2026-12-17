@@ -9,6 +9,7 @@ import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { storedAnswers } from "@/lib/forms/read";
 import { FILES_BUCKET, type FileAnswer } from "@/lib/forms/types";
 import { DAY_KEYS, NEEDS, RELATIONSHIPS, TICKS, type ChildLink, type NeedKey } from "@/lib/children/types";
+import { archivePlansOfNeed } from "@/lib/care-plans/need";
 
 // What changes children and their adults (docs/base-ninos-padres.md). The database checks who may do each thing
 // (RLS and the functions add_child, add_child_contact, child_leaving, link_contact_login): the checks here are only
@@ -164,6 +165,11 @@ export async function setChildNeed(childId: string, need: NeedKey, on: boolean, 
   if (!UUID.test(childId)) return fail("Child not found.");
   if (!NEEDS.some((n) => n.key === need)) return fail("This document does not exist.");
   if (!on && !reason.trim()) return fail("Write why the child no longer needs it.");
+  // The open support plans go to the archive first: if one can not, the check stays (Irene, 16/12/2026).
+  if (!on) {
+    const problem = await archivePlansOfNeed(childId, need, reason.trim(), (await getCurrentUser())?.profile?.fullName ?? "Someone");
+    if (problem) return fail(problem);
+  }
   const supabase = await createClient();
   const { error } = await supabase.rpc("set_child_need", {
     p_child: childId,
@@ -212,6 +218,9 @@ function checkLink(link: ChildLink): string | null {
   if (!RELATIONSHIPS.some((r) => r.key === link.relationship)) return "Choose the relationship.";
   if (link.relationship === "other" && !link.relationshipOther?.trim()) return "Write the relationship.";
   if (link.mustNotCollect && link.can_collect) return "Someone who must not collect can't be ticked as Can collect.";
+  if (link.mustNotCollect && link.parent_guardian && typeof link.seesChild !== "boolean") {
+    return "Answer if they can still see information about the child in the app.";
+  }
   return null;
 }
 
@@ -221,6 +230,8 @@ const linkPayload = (link: ChildLink) => ({
   lives_with: link.livesWith,
   must_not_collect: link.mustNotCollect,
   must_not_collect_note: link.mustNotCollect ? link.mustNotCollectNote?.trim() || null : null,
+  // Only when asked: the database gives the access back by itself when "Must not collect" is unticked.
+  ...(link.mustNotCollect && link.parent_guardian ? { sees_child: link.seesChild !== false } : {}),
   ...Object.fromEntries(TICKS.map((t) => [t.key, Boolean(link[t.key])])),
 });
 

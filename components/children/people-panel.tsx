@@ -22,6 +22,7 @@ const EMPTY_LINK: ChildLink = {
   livesWith: false,
   mustNotCollect: false,
   mustNotCollectNote: null,
+  seesChild: true,
   parent_guardian: false,
   emergency_contact: false,
   can_collect: false,
@@ -85,6 +86,7 @@ export function PeoplePanel({
             <span className="mt-0.5 flex items-center gap-1 text-xs text-nq-bad">
               <Ban className="size-3.5" strokeWidth={1.75} />
               Must not collect {childName}.{p.link.mustNotCollectNote ? ` ${p.link.mustNotCollectNote}` : ""}
+              {p.link.seesChild === false ? ` Can't see ${childName} in the app.` : ""}
             </span>
           )}
         </span>
@@ -227,7 +229,10 @@ function LinkFields({ childName, link, onChange }: { childName: string; link: Ch
             <input
               type="checkbox"
               checked={link.mustNotCollect}
-              onChange={(e) => set({ mustNotCollect: e.target.checked, can_collect: e.target.checked ? false : link.can_collect })}
+              // Ticking it asks about the app again (no answer yet); unticking it gives the access back.
+              onChange={(e) =>
+                set({ mustNotCollect: e.target.checked, can_collect: e.target.checked ? false : link.can_collect, seesChild: e.target.checked ? null : true })
+              }
               className="mt-0.5 size-4"
             />
             <span className="text-sm text-nq-bad">
@@ -242,6 +247,23 @@ function LinkFields({ childName, link, onChange }: { childName: string; link: Ch
               placeholder="Why, or who asked (e.g. Kate asked on 03/03/2026)"
               maxLength={300}
             />
+          )}
+          {/* A court order may also forbid information about the child (Irene, 16/12/2026). Only parents use the app. */}
+          {link.mustNotCollect && link.parent_guardian && (
+            <div className="rounded-md border border-nq-line px-3 py-2">
+              <p className="text-sm">Can they still see information about {childName} in the app?</p>
+              <p className="mb-2 text-xs text-nq-ink3">
+                No: {childName} disappears from their app (days, educator, chats and menus). Choose it if a court order says so.
+              </p>
+              <div className="flex gap-1.5">
+                <button type="button" aria-pressed={link.seesChild === true} className={chip(link.seesChild === true)} onClick={() => set({ seesChild: true })}>
+                  Yes
+                </button>
+                <button type="button" aria-pressed={link.seesChild === false} className={chip(link.seesChild === false)} onClick={() => set({ seesChild: false })}>
+                  No
+                </button>
+              </div>
+            </div>
           )}
         </div>
       </div>
@@ -410,15 +432,18 @@ function AddPersonForm({
   );
 }
 
-function EditLinkForm({
+export function EditLinkForm({
   childId,
   childName,
   person,
+  inFile,
   onDone,
 }: {
   childId: string;
   childName: string;
   person: PersonOfChild;
+  /** Opened from the adult's own file: no link to it. */
+  inFile?: boolean;
   onDone: (message: string | null) => void;
 }) {
   const [link, setLink] = useState<ChildLink>(person.link);
@@ -427,9 +452,11 @@ function EditLinkForm({
     <div className="space-y-4">
       <p className="text-sm text-nq-ink2">
         {[person.phone, person.email].filter(Boolean).join(" · ") || "No phone or email."}{" "}
-        <Link href={`/master-data/parents/${person.contactId}`} className="text-nq-acc hover:underline">
-          Open their file
-        </Link>
+        {!inFile && (
+          <Link href={`/master-data/parents/${person.contactId}`} className="text-nq-acc hover:underline">
+            Open their file
+          </Link>
+        )}
       </p>
       <LinkFields childName={childName} link={link} onChange={setLink} />
       <FormError message={error} />

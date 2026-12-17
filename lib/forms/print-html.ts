@@ -1,6 +1,7 @@
 import { formatDate, type DateFormat } from "@/lib/date-format";
 import { answerText, isEmpty, sectionShows, visibleKeys } from "@/lib/forms/answers";
 import { expiryOf, expiryState, localToday } from "@/lib/forms/dates";
+import { cellText, rowIsEmpty, rowsOf } from "@/lib/forms/table";
 import { RATING_OPTIONS, type AddressAnswer, type AnswerValue, type Answers, type FieldDef, type FileAnswer, type FormContent, type FormContext } from "@/lib/forms/types";
 
 // The printed sheet of a form (Print / Download PDF): a document of its own, made for paper, not a copy of the screen
@@ -97,6 +98,19 @@ function answerHtml(
         return (value as FileAnswer[]).map((f) => `<span class="nqp-file">${esc(f.name)}</span>`).join("");
       }
       return `<span class="nqp-none">No file attached</span>`;
+    case "table": {
+      const t = field.table;
+      const rows = rowsOf(value).filter((r) => t && !rowIsEmpty(t, r));
+      if (!t || rows.length === 0) return `<span class="nqp-none">Nothing here</span>`;
+      return `<table class="nqp-table"><thead><tr>${t.columns.map((c) => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${rows
+        .map(
+          (r) =>
+            `<tr>${t.columns
+              .map((c) => `<td>${esc(c.type === "date" && r[c.key] ? formatDate(r[c.key], dateFormat, timeZone) : cellText(c, r)).replace(/\n/g, "<br>")}</td>`)
+              .join("")}</tr>`,
+        )
+        .join("")}</tbody></table>`;
+    }
     case "photos":
       if (Array.isArray(value) && value.length) {
         return `<span class="nqp-photos">${(value as FileAnswer[])

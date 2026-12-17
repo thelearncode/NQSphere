@@ -1,5 +1,6 @@
 import { AU_STATES } from "@/lib/address-lookup/au-states";
 import { ageConditionMet, localToday } from "@/lib/forms/dates";
+import { parseTable } from "@/lib/forms/table";
 import {
   MAX_FILES_PER_FIELD,
   MAX_FILE_BYTES,
@@ -146,6 +147,11 @@ function parse(field: FieldDef, raw: unknown, serviceId: string): Parsed {
       const picked = [...new Set(raw.filter((v): v is string => typeof v === "string" && keys.has(v)))];
       return picked.length ? { value: picked } : {};
     }
+    case "times": {
+      if (!Array.isArray(raw)) return {};
+      const times = [...new Set(raw.filter((v): v is string => typeof v === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(v)))].sort();
+      return times.length ? { value: times } : {};
+    }
     case "phone":
       if (!text) return {};
       return PHONE_PATTERN.test(text) ? { value: text } : { error: "not a valid phone number" };
@@ -158,6 +164,10 @@ function parse(field: FieldDef, raw: unknown, serviceId: string): Parsed {
       return parseFiles(raw, serviceId);
     case "photos":
       return parseFiles(raw, serviceId, true);
+    case "table": {
+      const { value, error } = parseTable(field, raw);
+      return error ? { error } : { value };
+    }
   }
 }
 
@@ -211,6 +221,10 @@ export function answerText(field: FieldDef, value: AnswerValue | undefined): str
       return Array.isArray(value)
         ? (value as string[]).map((k) => field.options?.find((o) => o.key === k)?.label).filter(Boolean).join(", ")
         : "";
+    case "times":
+      return Array.isArray(value) ? (value as string[]).join(", ") : "";
+    case "table":
+      return Array.isArray(value) ? `${value.length} row${value.length === 1 ? "" : "s"}` : "";
     case "address": {
       const a = value as AddressAnswer;
       return [a.line1, [a.suburb, a.state, a.postcode].filter(Boolean).join(" ")].filter(Boolean).join(", ");
@@ -232,7 +246,7 @@ export function answerText(field: FieldDef, value: AnswerValue | undefined): str
 export function listFields(content: FormContent, skip: string[]): FieldDef[] {
   const fields = content.sections
     .flatMap((s) => s.fields)
-    .filter((f) => !["info", "agree", "files", "photos"].includes(f.type) && !skip.includes(f.key));
+    .filter((f) => !["info", "agree", "files", "photos", "table"].includes(f.type) && !skip.includes(f.key));
   const marked = fields.filter((f) => f.inList);
   return marked.length ? marked : fields.slice(0, 3);
 }

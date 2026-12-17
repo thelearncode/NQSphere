@@ -2,25 +2,31 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { HeartPulse, Plus } from "lucide-react";
 import { AUTH } from "@/lib/auth/codes";
-import { requireAuth, timeZoneOf, type CurrentUser } from "@/lib/auth/current-user";
+import { hasAuth, requireAuth, timeZoneOf, type CurrentUser } from "@/lib/auth/current-user";
 import { formatDate, formatDateTime } from "@/lib/date-format";
 import { todayIn } from "@/lib/time-zones";
 import { createClient } from "@/lib/supabase/server";
 import type { ChildAccess } from "@/lib/children/types";
 import { archivedWhy, periodText, statusOf } from "@/lib/medication/model";
-import { NOT_SET_UP, readForms, readWritableChildren, type MedicationForm } from "@/lib/medication/read";
+import { NOT_SET_UP, nowIn, readEmergencies, readForms, readWritableChildren, type MedicationForm } from "@/lib/medication/read";
 import { PageLoading, PageTitle, Panel } from "@/components/app-shell/page-parts";
 import { ChildButtons } from "@/components/children/child-buttons";
+import { EducatorTop } from "@/components/people/educator-top";
+import { childrenOfEducator } from "@/lib/children/of-educator";
+import { EmergencyDoseButton } from "@/components/medication/emergency";
 import { activeColumns, activeRows, formHref } from "@/components/medication/list";
+import { MedicationSettings } from "@/components/medication/medication-settings";
+import { readSettings } from "@/lib/medication/settings";
 import { DataList, type ListColumn, type ListRow } from "@/components/list/data-list";
 import { Button } from "@/components/ui/button";
 
 // Care -> Medication (docs/base-medication.md, NQSphere; mockup nqsphere-care-medication.html; Irene, 13/12/2026:
 // "monta medicacion"). ONE list for every role, one row per form, with the next thing to do on the right. No boxes on
 // top: what has to be done is in To do, which opens this list filtered. ?child=<id> comes from the buttons of a child;
-// ?view=archived, the forms that ended.
+// ?view=archived, the forms that ended; ?view=emergency, the emergency doses given without a form; ?educator=<id>, from the
+// file of an educator (Irene, 16/12/2026).
 
-type Search = { child?: string; view?: string };
+type Search = { child?: string; view?: string; educator?: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -66,13 +72,14 @@ async function MedicationPage({ searchParams }: { searchParams: Promise<Search> 
   const params = await searchParams;
   const childId = params.child && UUID.test(params.child) ? params.child : undefined;
   const archived = params.view === "archived";
+  const emergency = params.view === "emergency";
   const timeZone = timeZoneOf(me);
   const fmt = me.profile?.dateFormat ?? "dd/mm/yyyy";
   const today = todayIn(timeZone);
   const day = (d: string) => formatDate(d, fmt, timeZone);
   let data;
   try {
-    data = await Promise.all([readForms(me, { childId }), readWritableChildren(me)]);
+    data = await Promise.all([readForms(me, { childId }), readWritableChildren(me), readSettings(), readEmergencies(childId)]);
   } catch (error) {
     if (!(error instanceof Error) || error.message !== NOT_SET_UP) throw error;
     return (
@@ -84,14 +91,40 @@ async function MedicationPage({ searchParams }: { searchParams: Promise<Search> 
       </>
     );
   }
-  const [forms, writable] = data;
+  const [everyForm, everyWritable, settings, everyEmergency] = data;
+  const educator = params.educator && UUID.test(params.educator) ? params.educator : undefined;
+  const hers = educator
+    ? await childrenOfEducator(
+        [...everyForm, ...everyEmergency].map((f) => f.childId).concat(everyWritable.map((c) => c.id)),
+        educator,
+        today,
+      )
+    : null;
+  const forms = hers ? everyForm.filter((f) => hers.has(f.childId)) : everyForm;
+  const writable = hers ? everyWritable.filter((c) => hers.has(c.id)) : everyWritable;
+  const emergencies = hers ? everyEmergency.filter((e) => hers.has(e.childId)) : everyEmergency;
+  const cared = writable.filter((c) => c.role === "carer");
 
   const shown = forms.filter((f) => (statusOf(f, today) === "archived") === archived);
   const archivedCount = forms.length - forms.filter((f) => statusOf(f, today) !== "archived").length;
   const parentOnly = forms.length > 0 ? forms.every((f) => f.role === "parent") : writable.every((c) => c.role === "parent");
   const showEducator = forms.some((f) => f.role !== "carer" && f.role !== "parent");
 
-  const columns: ListColumn[] = archived
+  const columns: ListColumn[] = emergency
+    ? [
+        { key: "child", label: "Child" },
+        { key: "day", label: "Day", type: "date" },
+        { key: "time", label: "Time" },
+        { key: "medicine", label: "Medicine" },
+        { key: "dose", label: "Dose" },
+        { key: "method", label: "How" },
+        { key: "called", label: "000 called" },
+        { key: "told", label: "Parent told" },
+        { key: "notes", label: "What happened" },
+        { key: "by", label: "By" },
+        { key: "signature", label: "" },
+      ]
+    : archived
     ? [
         { key: "child", label: "Child" },
         { key: "medicine", label: "Medicine" },
@@ -102,7 +135,29 @@ async function MedicationPage({ searchParams }: { searchParams: Promise<Search> 
       ]
     : activeColumns(parentOnly, showEducator);
 
-  const rows: ListRow[] = archived
+  const rows: ListRow[] = emergency
+    ? emergencies.map((e) => ({
+        id: e.id,
+        cells: {
+          child: { value: e.childName },
+          day: { value: e.day, text: day(e.day), show: day(e.day) },
+          time: { value: e.time },
+          medicine: { value: e.medicine },
+          dose: { value: e.dose },
+          method: { value: e.method },
+          called: { value: e.called000 },
+          told: { value: [e.parentTold, e.parentToldName].filter(Boolean).join(" · ") || null },
+          notes: { value: e.notes },
+          by: { value: e.byName },
+          signature: {
+            show: e.signature ? (
+              // eslint-disable-next-line @next/next/no-img-element -- a data URL
+              <img src={e.signature} alt={`Signature of ${e.byName}`} className="h-8" />
+            ) : null,
+          },
+        },
+      }))
+    : archived
     ? shown.map((f) => ({
         id: f.id,
         cells: {
@@ -123,7 +178,7 @@ async function MedicationPage({ searchParams }: { searchParams: Promise<Search> 
       }))
     : activeRows(me, shown, today);
 
-  const base = childId ? `?child=${childId}` : "";
+  const base = childId ? `?child=${childId}` : educator ? `?educator=${educator}` : "";
   const toggle = (on: boolean) =>
     on
       ? "rounded-full bg-nq-ink px-3 py-1 text-[13px] text-white"
@@ -131,30 +186,45 @@ async function MedicationPage({ searchParams }: { searchParams: Promise<Search> 
 
   return (
     <>
+      {educator && <EducatorTop me={me} educatorId={educator} current="medication" />}
       <PageTitle
         title="Medication"
+        beside={hasAuth(me, AUTH.CARE_MEDICATION_MANAGE) ? <MedicationSettings allowVerbal={settings.allowVerbal} /> : undefined}
         subtitle={parentOnly ? "The medication forms of your children." : "The medication forms: signed once, then each dose."}
       />
       {childId && <ChildTop childId={childId} forms={forms} me={me} today={today} />}
       <div className="mb-3 flex flex-wrap items-center gap-1.5">
-        <Link href={`/care/medication${base}`} className={toggle(!archived)}>
+        <Link href={`/care/medication${base}`} className={toggle(!archived && !emergency)}>
           Active
         </Link>
         <Link href={`/care/medication${base ? `${base}&` : "?"}view=archived`} className={toggle(archived)}>
           Archived ({archivedCount})
         </Link>
-        {writable.length > 0 && (
-          <Button asChild size="sm" className="ml-auto">
-            <Link href={`/care/medication/new${base}`}>
-              <Plus className="size-4" strokeWidth={1.75} /> New medication form
-            </Link>
-          </Button>
-        )}
+        <Link href={`/care/medication${base ? `${base}&` : "?"}view=emergency`} className={toggle(emergency)}>
+          Emergency doses ({emergencies.length})
+        </Link>
+        <div className="ml-auto flex flex-wrap gap-2">
+          {cared.length > 0 && (
+            <EmergencyDoseButton
+              childOptions={cared.map((c) => ({ id: c.id, name: c.name }))}
+              childId={childId}
+              today={today}
+              now={nowIn(timeZone)}
+            />
+          )}
+          {writable.length > 0 && (
+            <Button asChild size="sm">
+              <Link href={`/care/medication/new${base}`}>
+                <Plus className="size-4" strokeWidth={1.75} /> New medication form
+              </Link>
+            </Button>
+          )}
+        </div>
       </div>
       <DataList
-        id={archived ? "medication-archived" : "medication"}
-        noun={["form", "forms"]}
-        empty={archived ? "Nothing archived." : "No medication forms."}
+        id={emergency ? "medication-emergency" : archived ? "medication-archived" : "medication"}
+        noun={emergency ? ["dose", "doses"] : ["form", "forms"]}
+        empty={emergency ? "No emergency doses." : archived ? "Nothing archived." : "No medication forms."}
         columns={columns}
         rows={rows}
       />

@@ -161,15 +161,18 @@ Lo que dijo Irene (03/12/2026): la coordinadora tiene el workflow y lo necesita;
 - Enlace con Medication (medicación "solo si hace falta" ligada al plan; ver `base-medication.md`). Después del workflow.
 - Procedimiento informativo (después de todo lo anterior).
 
-## NQSphere (10/12/2026)
+## NQSphere (10/12/2026, puesto al día el 16/12/2026)
 
 Hilo "Care – Medical Conditions". **Estado: todo en Opción** (propuesta de Claude). No se programa nada hasta que Irene apruebe el boceto. Todo lo de arriba cuenta cómo se hizo en `riskcare`: es referencia, no el diseño de NQSphere.
 
-Boceto: http://localhost:4317/nqsphere-care-medical-conditions.html (`docs/mockups/nqsphere-care-medical-conditions.html`). Partes:
-- Educadora: `#educator` (lista: "Needs you" y una tarjeta por niño, con All / Here today) y `#read` (el plan para leer y firmar, con lo que ha cambiado en amarillo y la propuesta de cambio en una estrategia).
-- Coordinadora: `#coordinator` (lista común `data-list` de todos los planes y el niño que necesita plan y no lo tiene), `#new` (ventana New plan), `#prepare` (el plan en borrador: cajas de partes arriba y la misma hoja, editable), `#suggestion` (decidir la propuesta de la educadora), `#history` (revisiones y todo lo que ha pasado).
-- Padre: `#parent` (rellena su parte del plan) y `#parent-sign` (lee y firma).
-- Diseño por servicio: `#design` (preguntas y tabla de riesgos) y `#design-plan` (quién hace qué y firmas).
+Irene explicó el 16/12/2026 el modelo de plantillas, el enganche con Medication y el To do. Está recogido aquí como Opción hasta que confirme el boceto.
+
+Boceto: http://localhost:4317/nqsphere-care-medical-conditions.html (`docs/mockups/nqsphere-care-medical-conditions.html`). Partes (`#`):
+- Educadora: `#educator` (lista: "Needs you", botón New plan y una tarjeta por niño, con All / Here today), `#read` (el plan para leer y firmar: diagrama de pasos, hoja con la medicación, lo que ha cambiado en amarillo y la propuesta de cambio en una estrategia) y `#todo` (su To do y quién ve cada cosa pendiente).
+- Coordinadora: `#coordinator` (lista común `data-list`, con la columna "Missing"), `#new` (New plan: plantilla o en blanco; la educadora usa la misma ventana), `#prepare` (el plan en borrador: diagrama, cajas de partes y la hoja editable), `#request` (pedir un Medication form desde el plan), `#suggestion`, `#history`.
+- Padre: `#parent` (rellena su parte) y `#parent-sign` (lee y firma).
+- Service Admin (Master Data > Forms): `#templates` (lista de plantillas), `#template` (editar una plantilla: communication plan y riesgos), `#design` (el marco del plan: preguntas) y `#design-plan` (quién hace qué, firmas y cuándo se cierra el plan).
+- Irene (Platform > Forms): `#platform` (la base, "Duplicate for a service" y las copias de cada servicio).
 
 ### Lo que se queda de lo ya decidido en riskcare
 - Un plan por condición, siempre de un niño (09/11/2026).
@@ -181,101 +184,177 @@ Boceto: http://localhost:4317/nqsphere-care-medical-conditions.html (`docs/mocku
 - Tablas con cabecera, papelera a la derecha, siempre una línea vacía al final y celdas que crecen con el texto (22/11/2026).
 - Hoja tipo PDF con Print / Download PDF; firma al final de la hoja (22/11/2026).
 - Quién rellena cada parte cambia por servicio, con turnos ("testigo") (21/11/2026), y lo configura Irene.
+- **Plantillas** (el modelo de `riskcare`, que Irene quiere igual aunque se programe distinto): Irene da al servicio una plantilla de minimisation plan **por condición**; el admin del servicio la cambia y la publica; quien crea un plan la elige y la adapta en su plan. Lo puede crear la educadora o la coordinadora.
+
+### El modelo: tres piezas (Opción)
+
+**A. El marco del plan** (uno por servicio): las cinco partes (General information, About the condition, Communication plan, Risk minimisation plan, Signatures), sus preguntas, quién rellena cada parte (turnos), el orden de las firmas, cada cuántos meses se revisa, el título de la guía rápida y **cuándo se cierra el plan** (punto C). Es del motor de formularios, con el ciclo normal. "Who does what" lo cambia solo Irene (sale bloqueado para el Service Admin: 21/11/2026).
+
+**B. Las plantillas** (muchas por servicio). Una sola clase: **Medical Condition**. Cada una lleva **su communication plan y su tabla de riesgos**, porque los textos de comunicación cambian según la condición (Irene, 16/12/2026). Se edita cada una una vez por servicio; en el plan real se cambia lo que haga falta.
+- Una por condición (Allergy 29 filas, Asthma 28, Diabetes 26, Epilepsy 25, General 16; contenido completo en `docs/plantillas-medical-conditions.md`). Lleva nombre, para qué sirve (lo ve quien elige), las líneas del communication plan (Who / Will, con `{child}` y `{service}`) y las filas del minimisation plan (riesgo, estrategia, quién; el nivel va vacío y se pone en el plan).
+- Ya no hay una plantilla de Communication Plan aparte (primera propuesta del 16/12/2026, descartada por Irene). En `riskcare` cada plantilla de riesgos ya llevaba su communication plan dentro.
+- Ciclo de cada plantilla, el de todos los formularios (`base-formularios.md`): Irene crea la base en Platform > Forms → "Duplicate for a service" (la copia nace Assigned) → la adapta → Publish → el Service Admin la cambia y la publica en **Master Data > Forms** (`MASTER_DATA.FORMS`). Un servicio solo ve lo publicado a su nombre (sin base de reserva). **No hay asignar**: publicar la deja disponible para quien cree un plan en ese servicio. Archive la quita de la lista; los planes ya hechos no cambian.
+- **Dónde las ve el admin** (la pregunta de Irene): Master Data > Forms, la lista común con desplegable de tipo. Abre una, edita las líneas de comunicación y las filas de riesgos y publica. **El Service Admin también puede crear plantillas nuevas** (Irene, 16/12/2026), con "New template". En el boceto: `#templates` y `#template`.
+- Cada plantilla se edita **una vez** por servicio. En el plan real se adapta lo que haga falta (filas, estrategias, líneas de comunicación) sin tocar la plantilla.
+
+**C. El plan**, que nace de una plantilla (o en blanco) y se queda con su propia copia.
+- **New plan** (educadora o coordinadora, la misma ventana): niño (la educadora, solo los suyos), nombre de la condición (obligatorio) y **plantilla**: las publicadas del servicio **o "Blank: no template"**. **En blanco, todo en blanco**: ni filas de riesgo ni líneas de communication plan (Irene, 16/12/2026). General information empieza con los padres y contactos de la ficha del niño.
+- El plan recuerda de qué plantilla salió, pero no depende de ella: cambiar la plantilla solo cambia los planes nuevos.
+- Si la pregunta "Takes medication for this condition?" es Yes, aparece la tabla de medicinas (punto de abajo).
+
+### Diagrama de vida del plan (Opción; lo que Irene pidió ver "claro y pendiente")
+Una tira de pasos en la parte de arriba del plan (en `#read`, `#prepare` y `#suggestion`), con cada paso en **hecho / ahora / pendiente**, quién lo hace y cuándo:
+1. Created and prepared (coordinadora o educadora, y el padre su parte).
+2. Parent reads and signs.
+3. Educator signs.
+4. Service signs (Approvals).
+5. **Medication form signed** (solo si hay medicación).
+6. **Medicine received** (solo si hay medicación).
+7. Closed.
+- Sobre la tira, "Not closed yet · N steps left". Los pasos 5 y 6 pueden pasar mientras se firma el plan.
+- Debajo del diagrama, las cajas de partes (1 a 5) del plan en borrador, como en `riskcare` y Growth Plan. Son dos cosas distintas: las cajas son las partes del documento; la tira es la vida del plan hasta cerrarse.
+- En la lista de la coordinadora, la columna **Missing** resume lo que falta ("2 signatures", "4 things", "Medicine received").
+
+### Enganche con Medication (Opción)
+Medication ya existe: un formulario = un niño, una medicina, un periodo, firmado una vez por el padre; "Only if needed" es justo para condiciones médicas (EpiPen, inhalador) y la recepción de la medicina se registra ahí.
+- En About the condition: pregunta del sistema **"Takes medication for this condition?"** (Yes / No). Con Yes, una tabla (pregunta ligada a otra lista, `SystemField.linked`) con los Medication forms de ese niño ligados a este plan: medicina, cómo, estado del formulario y "Medicine received".
+- Botón **Request a Medication form**: abre `/care/medication/new` con niño, para qué (la condición, desde el plan) y "Only if needed" ya puestos, y el id del plan. Quien lo pide elige entre "pedir al padre que lo rellene y firme" o "lo relleno yo y el padre firma" (como ya permite Medication).
+- **Regla (Irene, 16/12/2026; pendiente de que apruebe el boceto)**: el orden es crear el plan; en él se pregunta si hay medicación; con Yes, en el mismo plan hay un botón para crear el Medication form. **No hay restricciones de firma**: el padre puede firmar primero el formulario de Medication y luego el plan, o firmar el plan y rellenar la medicación después. Mientras falte el formulario, la firma del padre o la medicina recibida, ese paso queda **pendiente** en la tira de vida, en "Missing" y en To do, y todos lo ven. El plan se **cierra** cuando todo está hecho. Si se añade una medicina a un plan firmado, se abre una revisión nueva.
+- Pro: se sabe qué medicina tiene el niño sin escribirla dos veces y la medicación pendiente se ve en todas partes. Contra: el plan puede estar firmado y seguir "abierto" mientras falte la medicina; por eso el estado sigue siendo "Signed" y lo pendiente sale aparte ("Missing").
+- Hace falta en Medication (hilo `care-medication`): una pregunta/enlace "Medical condition plan" en el formulario y una forma de abrirlo desde el plan. `base-medication.md` ya lo anotaba como pendiente.
+- **Hoy en Medication** (lo dijo el hilo Medication el 16/12/2026): `/care/medication/new` solo acepta `?child=<id>`; no hay "para qué" ni "Only if needed" precargados, ni id de plan, ni pregunta ligada (`SystemField.linked` solo existe para "choices"). Estado que se puede leer del formulario: **firmado** (`signed_at` / `signature_id`, o verbal) y **recibida** (`medication_receipts`: una fila por caja, la última manda), siempre por funciones de la base de datos (`medication_people`, `medication_role`…). El hilo Medication no lo construye hasta que Irene apruebe el boceto; entonces hay que darle los parámetros de la URL (niño, condición, tipo, id del plan) y el estado que el plan necesita de vuelta (formulario creado, firmado, medicina recibida).
+- **Regla de Medication que afecta al boceto**: crear y firmar solo quien tiene "Can authorise medication"; el padre firma al crear con "Save and sign", o la educadora crea y el padre firma después. Por eso "Request a Medication form" debe ofrecer lo que Medication ya permite; la opción "pedir al padre que lo rellene" del boceto es **Pendiente de confirmar** con ese hilo.
+
+### To do mientras no esté cerrado (Opción)
+Mientras falta algo, el plan está en To do, **una fila por cada cosa pendiente y para quien la tiene que hacer**: el padre (rellenar su parte, firmar el plan, firmar el Medication form), la educadora (firmar, recibir la medicina, revisión cerca), la coordinadora (parte que le toca, propuesta por decidir, firma del servicio, niño que necesita plan y no lo tiene, en rojo). Un proveedor común para los cuatro planes. Las mismas filas salen en "Needs you" de la educadora.
 
 ### Lo que propongo hacer mejor que en riskcare (Opción, con pros y contras)
 
 **1. Todo el contenido sale del motor de formularios; nada en el código.**
-En `riskcare` las preguntas de General information y de Information about the condition estaban en el código, había tres tipos de formulario aparte (Communication Plan, Medical Condition de riesgos, Individual Support) y unos 60 textos por tipo de plan en `lib/medical-plan/kinds.ts`. Un servicio con otra pregunta obligaba a programar.
-- Pro: un servicio cambia preguntas, filas y textos (incluido lo que firma el padre) sin programar. Los otros tres planes (Support Plans, Parent Requirements, Court Order) son solo otro diseño.
-- Contra: el motor tiene que aprender la tabla (punto 3). Hoy no la tiene.
+En `riskcare` las preguntas de General information y de Information about the condition estaban en el código, había tres tipos de formulario aparte y unos 60 textos por tipo de plan en `lib/medical-plan/kinds.ts`.
+- Pro: un servicio cambia preguntas, filas y textos (incluido lo que firma el padre) sin programar. Los otros tres planes (Support Plans, Parent Requirements, Court Order) son solo otro marco con sus plantillas.
+- Contra: el motor tiene que aprender la tabla (punto 2).
 - Fijo en el código solo: los datos del niño, la tabla de padres y contactos (sale de la ficha), las firmas y el historial.
 
-**2. Un solo formulario por tipo de plan y servicio, no uno por condición.**
-Una pregunta del sistema (con candado) "Type of condition" (Allergy, Asthma, Diabetes, Epilepsy, General) decide las **filas de partida** de la tabla de riesgos y, con "Show only if", las preguntas que solo valen para un tipo (por ejemplo, el rango de azúcar solo en Diabetes). Coincide con lo que propone el hilo Support Plans (ADHD, Autism, Additional Needs).
-- Pro: el communication plan, la información general y el texto de las firmas se escriben una vez, no cinco. Añadir un tipo de condición es añadir una respuesta y sus filas.
-- Contra: el diseño de Medical Condition es más largo (lleva las filas de cinco tipos). Se ve bien porque el diseñador enseña las filas de un tipo cada vez.
-- Sustituye a "la educadora elige UN formulario de riesgos al empezar" (09/11/2026, Opción C): ahora elige el tipo de condición.
-
-**3. La tabla en el motor de formularios ("grupos que se repiten", pendiente de `base-care.md`).**
-Un tipo de pregunta nuevo, **Table**, que vale para todo lo que es una lista de filas dentro de un formulario:
-- **Columnas**, cada una con su tipo: texto corto, texto largo, elegir una, fecha, teléfono, email y **Risk level** (la bola de la matriz; guarda consecuencia y probabilidad, el nivel se calcula).
-- **Filas de partida**: fijas, o **según la respuesta** a una pregunta de elegir una (punto 2). Se pueden usar `{child}` y `{service}`.
+**2. La tabla en el motor ("grupos que se repiten", pendiente de `base-care.md`).**
+Un tipo de pregunta nuevo, **Table**, para toda lista de filas dentro de un formulario:
+- **Columnas**, cada una con su tipo: texto corto, texto largo, elegir una, fecha, teléfono, email y **Risk level** (la matriz ACECQA; guarda consecuencia y probabilidad, el nivel se calcula).
+- **Filas de partida**: de la plantilla elegida al crear el plan (o vacías), o fijas. Se pueden usar `{child}`, `{condition}` y `{service}`.
 - **Empieza con datos del niño** (solo preguntas del sistema): los padres y los contactos de emergencia de su ficha. Después son del plan.
 - Ajustes: si se pueden **añadir y quitar filas**, y en qué columna la educadora puede **proponer un cambio** (en Medical Condition: Strategy).
 - En la hoja: tabla con cabecera, papelera, línea vacía al final y celdas que crecen. En papel: tabla. No sale como columna de las listas.
-- La misma pieza sirve para: padres y contactos, detonantes, communication plan, tabla de riesgos y, quizá, las dosis de Medication.
-- Pro: una pieza para todos los planes y para otros menús. Contra: es la parte más grande del trabajo del motor (diseñador, hoja, papel y comprobación en el servidor).
+- La misma pieza sirve para padres y contactos, communication plan, tabla de riesgos y las plantillas.
+- Pro: una pieza para todos los planes. Contra: es la parte más grande del trabajo del motor (diseñador, hoja, papel y comprobación en el servidor).
+- **Cambio respecto a la primera propuesta (10/12)**: las filas de partida **no** dependen de una pregunta "Type of condition" dentro de un solo formulario. Eso tenía un fallo real: un servicio con su copia no recibía las filas nuevas o corregidas. Con una plantilla por condición, cada una sigue el ciclo normal (base → copia del servicio → publicar).
 
-**4. Marca "Quick guide" en cada pregunta** (como "Show in the list").
-Lo marcado forma el recuadro rojo de arriba del plan (en Medical Condition se titula "In an emergency"), las tarjetas de la educadora, el "What you need to know" de la ficha del niño y "Medical needs today" del inicio. Resuelve el pendiente del 03/12/2026 ("qué campos forman el recuadro"). Coincide con el hilo Support Plans.
+**3. Marca "Quick guide" en cada pregunta** (como "Show in the list").
+Lo marcado forma el recuadro rojo de arriba del plan (en Medical Condition, "In an emergency"), las tarjetas de la educadora, el "What you need to know" de la ficha del niño y "Medical needs today" del inicio. Resuelve el pendiente del 03/12/2026. Coincide con el hilo Support Plans.
 
-**5. Quién hace qué, dentro del diseño del plan (pestaña "Who does what"), no en una pantalla aparte.**
-En `riskcare` había dos ciclos de copia por servicio: el de los formularios (Master Data > Forms) y el del flujo (Services > Processes, con su "own copy"). Propongo uno: el diseño del plan lleva sus preguntas **y** quién rellena cada parte (turnos en orden: "Parent → Coordinator checks"), el orden de las firmas, cada cuántos meses se revisa, si las partes van en orden o libres, y el título de la guía rápida.
-- Pro: un sitio y una copia por servicio; el procedimiento de Governance se puede generar del mismo diseño.
-- Contra: el motor de formularios tiene ajustes que solo usan los planes (se enseñan solo en los diseños de tipo plan).
-- Para respetar lo decidido el 21/11/2026 (solo Irene configura el flujo), en la copia del servicio la pestaña "Who does what" sale **bloqueada** para el Service Admin; él cambia preguntas y filas.
-- Simplificación propuesta: las partes se trabajan **libres** por defecto (cada una con su turno) y las firmas esperan a que todas estén hechas. La coordinadora puede "Take it back" de una parte que tiene el padre, y "Remind".
+**4. Quién hace qué, dentro del marco del plan (pestaña "Who does what"), no en una pantalla aparte.**
+En `riskcare` había dos ciclos de copia por servicio: formularios (Master Data > Forms) y flujo (Services > Processes, "own copy"). Propongo uno: el marco lleva preguntas **y** turnos, orden de firmas, meses de revisión, partes en orden o libres, título de la guía rápida y cuándo se cierra el plan.
+- Pro: un sitio y una copia por servicio; el procedimiento de Governance se puede generar del mismo marco.
+- Contra: el formulario tiene ajustes que solo usan los planes (solo se enseñan en diseños de tipo plan).
+- Partes **libres** por defecto (cada una con su turno); las firmas esperan a que todas estén hechas. La coordinadora puede "Take it back" de una parte que tiene el padre, y "Remind".
 
-**6. Revisiones guardadas tal como se firmaron, en vez de eventos con "antes y después".**
-Cada revisión firmada se guarda entera (respuestas, diseño y firmas). Un cambio en un plan firmado abre la revisión siguiente.
-- "What changed since you signed" se calcula comparando con la revisión que firmó esa persona: filas nuevas en amarillo, texto cambiado marcado.
-- History: lista de revisiones (abrir, comparar) y, debajo, todo lo que ha pasado.
-- Pro: se puede enseñar exactamente qué firmó cada uno; el "qué ha cambiado" sale solo. Contra: se guarda más (una copia por revisión; son pocas al año).
-- Quién firma otra vez: todos los que habían firmado antes del cambio.
+**5. Revisiones guardadas tal como se firmaron.**
+Cada revisión firmada se guarda entera (respuestas, marco y firmas). Un cambio en un plan firmado abre la revisión siguiente. "What changed since you signed" se calcula comparando con la revisión que firmó esa persona (filas nuevas en amarillo). Firman otra vez todos los que habían firmado antes del cambio.
+- Pro: se ve exactamente qué firmó cada uno. Contra: se guarda más (una copia por revisión; son pocas al año).
 
-**7. Firmas con la pieza común; la del servicio por Approvals.**
-Firma dibujada con `components/signature` y la tabla `signatures` (la de Growth Plan). La firma del servicio va por **Approvals** (un tipo `care_plan`, un nivel: cualquier coordinadora de la educadora o quien tenga la autorización), y la coordinadora firma en el plan, como en el acuerdo de Growth Plan (`decidesOnRecord`).
-- Pro: no hay cadena propia (`medical_plan` en `riskcare`, con varios niveles); la bandeja de Approvals y To do ya cuentan.
-- Contra: se pierde la firma en varios niveles. Si un servicio la necesita, se añade a Approvals para todos, no solo aquí.
+**6. Firmas con la pieza común; la del servicio por Approvals.**
+Firma dibujada con `components/signature` y la tabla `signatures` (la de Growth Plan). La firma del servicio va por **Approvals** (un tipo `care_plan`, un nivel) y la coordinadora firma en el plan, como el acuerdo de Growth Plan (`decidesOnRecord`).
+- Pro: sin cadena propia (`medical_plan` en `riskcare`). Contra: se pierde la firma en varios niveles; si un servicio la necesita, se añade a Approvals para todos.
 
-**8. Los mensajes van por Chat, no por un historial de comunicaciones propio.**
-En `riskcare` el plan tenía su propio registro de comunicaciones, con avisos propios (AL-E40, AL-P07) y reglas de quién ve cada mensaje. En NQSphere ya existe Chat (`base-chat.md`), donde cada uno ve solo sus conversaciones. "Chat with Helen" abre la conversación con un enlace al plan.
-- Pro: no se repite un sistema de mensajes ni sus reglas de privacidad.
-- Contra: lo que no es un mensaje dentro de la app (una llamada al médico, una visita) no tiene sitio en Chat. Propuesta: "Add a note" en History, que ve solo el personal.
+**7. Los mensajes van por Chat, no por un historial de comunicaciones propio.**
+"Chat with Helen" abre la conversación con un enlace al plan. Lo que no es un mensaje (una llamada al médico, una visita): "Add a note" en History, que ve solo el personal.
 
-**9. Avisos: To do, Calendar y los botones del niño; nada propio.**
-`riskcare` tenía unos diez avisos propios del plan (AL-E32 a AL-E36, AL-E40, AL-C02, AL-C03, AL-P05 a AL-P07). En NQSphere:
-- **To do** (`lib/todo/providers/care-plans.ts`, uno para los cuatro planes): padre (rellenar su parte, firmar), educadora (firmar, revisión cerca), coordinadora (niño que necesita plan y no lo tiene, en rojo; parte que le toca; propuesta de la educadora por decidir; revisión cerca). La firma de la coordinadora sale por Approvals, que ya cuenta en To do.
-- **Calendar** (`lib/calendar/sources/care-plans.ts`): la revisión del plan y la renovación del plan del médico (la pregunta de fecha con "Does it expire?", que ya existe en el motor).
-- **Botones del niño** (`lib/children/buttons.ts`): Medical Conditions rellena `href`, `count` y `alert` (la guía rápida).
-- "Needs you" de la educadora son **las mismas filas de su To do** de este menú, no otro cálculo.
+**8. Avisos: To do, Calendar y botones del niño; nada propio** (`riskcare` tenía unos diez).
+To do: ver arriba. **Calendar**: revisión del plan y renovación del plan del médico (fecha con "Does it expire?"). **Botones del niño**: Medical Conditions rellena `href`, `count` y `alert` (la guía rápida).
 
-**10. La propuesta de la educadora: cómo la decide la coordinadora** (pendiente del 03/12/2026).
-La ve en el mismo plan, en su fila: el texto actual tachado, el propuesto y el motivo, con **Accept**, **Change it and accept** y **Decline** (con motivo, que la educadora lee en To do). Aceptar cambia el plan y piden firma otra vez quienes ya habían firmado.
+**9. La propuesta de la educadora: cómo la decide la coordinadora** (pendiente del 03/12/2026).
+En el mismo plan, en su fila: texto actual tachado, el propuesto y el motivo, con **Accept**, **Change it and accept** y **Decline** (con motivo). Aceptar cambia el plan y piden firma otra vez quienes ya habían firmado.
 
-**11. El plan guarda una copia del diseño con el que empezó.**
-Es una excepción a "todos los registros se adaptan al diseño nuevo" (07/11/2026), igual que Growth Plan (`formColumn`): un plan firmado no puede cambiar porque alguien cambie el formulario. Al revisar el plan (cada 12 meses) se ofrece "Update to the current design".
+**10. El plan guarda una copia del marco con el que empezó** (excepción a "todos los registros se adaptan al diseño nuevo", 07/11/2026, igual que Growth Plan con `formColumn`). Al revisar el plan se ofrece "Update to the current design".
 
-**12. Listas.**
-- Coordinadora y admin: la lista común (`components/list/data-list.tsx`): Child, Condition, Level, Educator, State, With (quién tiene que hacer algo ahora), Next check.
-- Educadora: las tarjetas decididas el 03/12/2026. No son una lista con columnas (son pocos niños y se lee lo que hay que hacer), así que no usan `data-list`. Confirmar.
-- Estados (los de `base-care.md`): Draft, Waiting for signatures, Signed, Renewal due, Archived.
+**11. Listas.** Coordinadora y admin: la lista común (`components/list/data-list.tsx`): Child, Condition, Level, Educator, State, With, Missing, Next check. Plantillas (`#templates`): también `data-list`. Educadora: tarjetas (03/12/2026), no lista con columnas: confirmar. Estados (los de `base-care.md`): Draft, Waiting for signatures, Signed, Renewal due, Archived.
 
 ### Datos (para cuando se apruebe; Opción)
-- Una tabla para los cuatro planes, `care_plans`: servicio, niño, tipo (`medical_condition`, `support`, `parent_requirement`, `court_order`), título (nombre de la condición), estado, número de revisión, copia del diseño, respuestas (`answers`), en qué turno está cada parte, padre que recibe el plan, fecha de revisión, motivo de archivo. Seguridad: quien ve al niño (las mismas reglas de Children and Parents); Court Order añade sus reglas en su hilo.
-- `care_plan_revisions` (cada revisión como se firmó), `care_plan_events` (lo que ha pasado), `care_plan_suggestions` (propuestas de la educadora). Las firmas en `signatures`.
-- Motor: tipo `table` (columnas, filas de partida, "según la respuesta a", añadir y quitar filas, columna con propuesta, "empieza con datos del niño"), marca `quick` en la pregunta y, en los diseños de tipo plan, los ajustes de "Who does what".
-- Diseño base de NQSphere (Irene): "Medical Condition plan" con las filas de Allergy (29), Asthma (28), Diabetes, Epilepsy y General que ya existían en `riskcare` (los niveles y los textos de Epilepsy y Diabetes los propuso Claude el 22/11/2026; siguen pendientes de revisión).
+- `care_plans` (los cuatro planes): servicio, niño, tipo (`medical_condition`, `support`, `parent_requirement`, `court_order`), título, estado, revisión, **plantilla de la que salió** (o ninguna), copia del marco, respuestas, turno de cada parte, padre que recibe el plan, fecha de revisión, motivo de archivo. Seguridad: quien ve al niño; Court Order añade sus reglas en su hilo.
+- `care_plan_revisions`, `care_plan_events`, `care_plan_suggestions`. Firmas en `signatures`.
+- Medication: columna o enlace `care_plan_id` en el formulario de medicación (lo concreta el hilo Medication).
+- Plantillas: formularios del motor de un tipo propio (`care_template`), con dos tablas (`comm` y `risks`) y el ciclo normal (base, copia del servicio, publicar). El marco es otro formulario de tipo plan.
+- Motor: tipo `table`, marca `quick` en la pregunta, ajustes de plan (turnos, firmas, meses, cierre) y la pregunta ligada a Medication.
+- Base de NQSphere (Irene): las cinco plantillas de `docs/plantillas-medical-conditions.md` (Allergy, Asthma y General vienen de `riskcare`; Diabetes y Epilepsy son nuevas).
 
 ### Lo común de los cuatro planes (para `base-care.md`, punto 1)
-Lo paso a quien lleva `base-care.md` (este hilo no lo edita): pantalla del plan única (lista, plan por partes con cajas arriba, hoja para leer y firmar, historial por revisiones, vista del padre); tabla en el motor; "Type of …" con filas de partida; marca "Quick guide"; "Who does what" dentro del diseño; firma del servicio por Approvals; mensajes por Chat; To do y Calendar con un proveedor común `care-plans`.
+Lo paso a quien lleva `base-care.md` (este hilo no lo edita): pantalla del plan única (lista, plan por partes, hoja para leer y firmar, historial por revisiones, vista del padre); **marco + plantillas con ciclo de formularios y "New plan: plantilla o en blanco"**; tabla en el motor; marca "Quick guide"; "Who does what" en el marco; **tira de vida del plan (hecho / ahora / pendiente) con "Missing" y To do por cada pendiente**; firma del servicio por Approvals; mensajes por Chat; To do y Calendar con un proveedor común `care-plans`.
 
 ### Pendiente
 - Irene: revisar el boceto y contestar las preguntas de abajo.
-- Irene: revisar el contenido médico de las filas base (sobre todo Epilepsy y Diabetes) y el formulario "Other medical conditions", que nunca llegó.
-- Enlace con Medication (medicación "solo si hace falta" ligada al plan): después.
-- Procedimiento de Governance generado del diseño del plan: después, con Procedures.
+- Irene: revisar `docs/plantillas-medical-conditions.md` (escrito por Claude como experto; revisión clínica antes de publicar).
+- Hilo Medication: el enlace "Medical condition plan" en su formulario.
+- Procedimiento de Governance generado del marco del plan: después, con Procedures.
 - ¿Se traen a NQSphere los planes ya hechos en `riskcare`? Sin decidir.
 
 ### Preguntas para Irene
-1. **Quién hace qué**: ¿vale que esté en el mismo diseño del plan (pestaña "Who does what") y que solo tú lo cambies, mientras el Service Admin cambia preguntas y filas? Pro: un solo sitio y una sola copia. Contra: el formulario gana ajustes que solo usan los planes.
-2. **Firma del servicio**: ¿un nivel por Approvals (cualquier coordinadora de la educadora), o necesitas la cadena de varios niveles de `riskcare`? Pro de un nivel: se reutiliza Approvals sin tocar nada. Contra: si algún servicio pide dos niveles, hay que añadirlo a Approvals.
-3. **Cambio en un plan firmado**: ¿firman otra vez todos los que ya habían firmado (propuesta), o solo algunos?
-4. **Mensajes por Chat** en vez del historial de comunicaciones propio, más "Add a note" en History para llamadas y visitas: ¿vale?
-5. **Un formulario por tipo de plan** con la pregunta "Type of condition", en vez de un formulario por condición: ¿vale?
-6. **Partes libres** por defecto (cada una con su turno, las firmas esperan a todas): ¿vale, o las quieres en orden?
-7. **La educadora con tarjetas** (decidido el 03/12/2026) aunque la regla de listas pide `data-list`: ¿vale como excepción? La coordinadora sí usa la lista común.
+**Contestadas el 16/12/2026**: Communication Plan dentro de cada plantilla; plan en blanco, todo en blanco; el Service Admin puede crear plantillas nuevas; la medicación no bloquea ninguna firma (queda como paso pendiente).
+1. ~~Mandar a firmar con la medicación~~ **Contestada el 16/12/2026**: sin restricciones. El plan se manda a firmar y se firma en cualquier orden respecto al Medication form; lo que falta queda como paso pendiente a la vista de todos.
+2. **Quién hace qué** en el mismo marco (solo tú lo cambias; el admin cambia preguntas y filas): ¿vale?
+3. **Firma del servicio**: ¿un nivel por Approvals, o necesitas varios niveles?
+4. **Cambio en un plan firmado**: ¿firman otra vez todos los que ya habían firmado?
+5. **Mensajes por Chat** y "Add a note" en History: ¿vale?
+6. **Partes libres** por defecto (cada una con su turno; las firmas esperan a todas): ¿vale?
+7. **La educadora con tarjetas** (03/12/2026) aunque la regla de listas pide `data-list`: ¿vale como excepción?
 
-### Qué se probó y qué no (10/12/2026)
-- Probado: el boceto en el servidor "mockups" a 1536 × 864, parte por parte (las 11), sin errores en la consola: filtro Here today, la barra de propuesta al escribir en una estrategia, la matriz de riesgo, Accept de la propuesta, y el cambio de filas de partida por tipo en el diseñador.
-- No probado: el boceto en móvil ni la impresión. No hay código: nada contra Supabase.
+### Qué se probó y qué no (16/12/2026)
+- Probado: el boceto en el servidor "mockups" a 1536 × 864, sin errores en la consola. Se abrieron **las 17 partes**: educadora (`#educator`, `#read`, `#todo`), coordinadora (`#coordinator`, `#new`, `#prepare`, `#request`, `#suggestion`, `#history`), padre (`#parent`, `#parent-sign`), Service Admin (`#templates`, `#template`, `#design`, `#design-plan`) e Irene (`#platform`). De la primera ronda, con funciones propias: filtro Here today, barra de propuesta al escribir en una estrategia, matriz de riesgo y Accept de la propuesta.
+- No probado: el cambio de plantilla en `#template` solo compara filas; los botones Publish, Save y Request it no hacen nada; la tira de vida no sale en la vista del padre; móvil ni impresión. No hay código: nada contra Supabase.
+
+### Programación de la fase 1 (16/12/2026, hilo "Care – Medical Conditions"; todo en Opción hasta que Irene diga "Decidido")
+
+Irene aprobó el boceto el 16/12/2026 ("codifica todo para que pueda probarlo"). Fase 1 programada: base probable, sin flujo de turnos ni firmas todavía. Decisiones tomadas por Claude al programar, **configurables y sin confirmar**:
+
+- **Plantillas en tabla propia `care_templates`**, no en `form_definitions`. Motivo: `form_definitions` solo admite un diseño por tipo y servicio, y aquí hay muchas plantillas por servicio. El ciclo es el mismo (base de Irene → copia del servicio → publicar). Mientras Irene no publique nada, **se ofrecen directamente las cinco plantillas del código** (`lib/care-plans/template-seed.ts`, generado de `docs/plantillas-medical-conditions.md`): orden de uso = copia propia publicada, base publicada, código. Esto **cambia lo dicho arriba** ("un servicio solo ve lo publicado a su nombre, sin base de reserva"): vale solo para probar. Cuando se haga Master Data > Forms, se decide si se quita la reserva.
+- **Firmas en tabla propia `care_plan_signatures`** (fase 2), como Medication (`medication_signatures`), en vez de la tabla `signatures` de Growth Plan: no he podido ver sus columnas. Si Irene pega su definición se cambia.
+- **El marco del plan** es un formulario del motor, tipo `plan_medical_condition` (Platform > Forms), con cinco partes. Cada plan guarda su copia del marco (punto 10).
+- **Borrador sin obligatorios**: al guardar un borrador no se exige ninguna pregunta; las obligatorias se exigirán al mandar a firmar (fase 2).
+- **Quién ve qué (fase 1)**: la educadora (acceso `view` al niño) ve tarjetas; coordinadora y admin (`edit`), la lista `data-list`. Cualquiera de los dos crea y edita planes en borrador.
+- **Tabla en el motor**: tipo `table` con columnas tipadas (texto corto/largo, elegir una, fecha, teléfono, email, Risk level ACECQA y un radio "Gets the plan"), filas de partida con `{child}`, `{condition}`, `{service}`, "empieza con datos del niño" (padres y contactos de emergencia) y marca `quick` en la pregunta. Hecho el motor, la hoja, el papel y la comprobación en el servidor; **falta en el diseñador** el editor de columnas de la tabla (hoy solo los marcos del código las llevan).
+- **Plan en blanco**: sin filas de riesgo ni líneas de comunicación; sí empieza con los padres y los contactos de emergencia de la ficha del niño. Va al primer padre/tutor con acceso a la app.
+- **Fase 1 no incluye**: turnos del padre, firmas, estados Waiting/Signed, historial por revisiones, To do, Calendar, botón del niño, Chat, enlace con Medication, gestión de plantillas, "Who does what", propuestas de la educadora.
+
+### Programación de las fases 2 a 4 (16/12/2026, mismo hilo; todo en Opción hasta que Irene diga "Decidido")
+
+Irene pidió ("quiero todas las fases construidas y pruebo al final") tenerlo todo programado. Decisiones tomadas al programar, **configurables y sin confirmar**:
+
+- **Estados y firmas**: Draft → (Send for signatures) Waiting for signatures → Signed. Firman por orden del marco (padre, educadora, servicio); cada firma es el dibujo de `components/signature`. Todos los cambios de estado van por funciones de la base de datos (`care_plan_send`, `care_plan_sign`, `care_plan_withdraw`, `care_plan_change`, `care_plan_archive`, `care_plan_parent_save`) y un disparador impide cambiar estado o versión por otra vía y editar un plan ya enviado.
+- **Firma del servicio: la hace la coordinadora o el admin dentro del propio plan** (acceso `edit`), con su dibujo, **sin pasar por Approvals**. Cambia lo dicho (un tipo `care_plan` en Approvals) porque no he podido ver el SQL de Approvals ni su disparador; en To do la coordinadora recibe "Sign the plan as the service". Si Irene lo quiere en Approvals, se añade después.
+- **Un cambio en un plan firmado** abre la versión siguiente como borrador ("Change the plan"): firman otra vez los tres. "Take back to draft" (plan esperando firmas) retira las firmas de esa versión; pide motivo.
+- **Versiones**: cada versión se guarda tal como se firmó (`care_plan_revisions`) y se puede leer (`?v=n`). La caja "What changed since the last signed version" lista preguntas cambiadas y filas nuevas, cambiadas o quitadas (no las pinta en amarillo en la hoja).
+- **Turnos**: la coordinadora o la educadora pasan "About the condition" al padre ("Give to the parent": le llega un email); el padre rellena solo esa parte (obligatorios exigidos) y la devuelve; "Take it back" la recupera. Un plan solo se envía con las cinco partes hechas y un padre elegido ("Gets the plan").
+- **Padre**: necesita el código `CARE.MEDICAL_CONDITIONS` (hay que dárselo al rol Parent). Ve el plan cuando le toca o está enviado; nunca Court Order. Ve sus tarjetas con "Needs you".
+- **To do** (proveedor común `care-plans` para cada tipo de plan): una fila por pendiente y por rol (padre: su parte, firmar, formulario de Medication; educadora: partes, enviar, firmar, recibir la medicina, revisión; coordinadora: partes, enviar, firma del servicio). Rojo: niño que necesita plan y no lo tiene, y revisión vencida. **Calendar**: día de revisión (12 meses) y toda fecha que caduca (plan del médico). **Botón del niño**: `href` puesto; no he puesto contador ni "What you need to know" de la ficha ni "Medical needs today" del inicio.
+- **Chat**: "Chat with <padre>" abre el chat de padre con `chat_open_parent` usando el usuario del contacto (**sin verificar** que `p_parent` sea ese id).
+- **Medication**: tabla "Medication for this condition" con la función `public.care_plan_medication(p_plan)` y botón "Request a Medication form" con `?child=&plan=&condition=&type=if_needed`. Hasta que Medication la construya, el plan dice "No Medication form yet" y los dos pasos quedan pendientes. Acordado con el hilo Medication (nombres en `docs/base-medication.md`).
+- **Plantillas**: Master Data > Forms > Plan templates (servicio: editar su copia, New template, publicar, archivar) y Platform > Forms > Plan templates (Irene: base, Duplicate for a service, copias de los servicios). Mismo ciclo que los formularios.
+- **Marco**: en el diseñador, panel "Who does what" (orden de firmas, meses de revisión, título de la guía rápida) y "Filled in by" por parte, **bloqueados para el Service Admin** (también en el servidor); marca "Quick guide" por pregunta; editor de columnas para preguntas Table nuevas.
+- **Propuestas de la educadora**: "Suggest a change" (columna Strategy) y la coordinadora decide en el plan: Accept, Change it and accept o Decline con motivo; aceptar en un plan firmado abre la versión siguiente.
+- **Asistente y relief** (acceso `care`): leen el plan entero sin escribir (la RLS lo permite si tienen el código).
+- **Qué se probó**: tipos y lint limpios; las reglas puras (marco, tablas, tira de vida, pendientes, diferencias, estados) con un guion de Node; **nada contra Supabase ni en pantalla** (faltaban las tablas y el login).
+
+### Repaso completo de la sección (16/12/2026, tarde; todo en Opción para que Irene lo revise al probar)
+
+Irene, en el hilo principal: "quiero la sección care terminada totalmente". Comparado el boceto con el código y programado lo que faltaba. Opciones que ha elegido Claude:
+
+- **Lo que rellena el padre queda "To check"**: la coordinadora o la educadora lo revisan y pulsan "Mark as done" (antes quedaba hecho solo). Necesita el SQL de la fase 5.
+- **Amarillo**: en la hoja, las filas nuevas o cambiadas desde la última versión firmada.
+- **"Remind <padre>"** (email, como mucho uno por hora) y **"Add a note"** en History (solo personal).
+- **Propuestas de la educadora**: aviso en la lista de la coordinadora y en su To do ("Decide a suggested change").
+- **Lista**: la educadora tiene "Needs you" arriba y el filtro "Here today"; asistente y relief ven tarjetas.
+- **Ficha del niño** ("What you need to know"): el recuadro de la guía rápida de sus planes médicos y de apoyo. **Inicio**: "Medical needs today" para quien cuida (niños con condición que hoy tienen cuidado según "Cared for by"; no mira asistencia).
+- **Update to the current design**: botón en el borrador cuando el servicio ha publicado un marco nuevo; lo escrito se conserva.
+- **Revisión**: al abrir la versión nueva de un plan con "Renewal due", la siguiente revisión pasa a 12 meses desde ese día.
+- **Quitar "Medical condition" de la ficha** archiva sus planes (SQL fase 5; solo este tipo de plan).
+- **Impresión**: la hoja sale con las firmas y el número de versión.
+- **Versiones**: columnas "What changed" y "Signed by". **Plantillas**: columna "Plans" (cuántos planes salieron de cada una).
+- **Procedimiento** "Medical Condition Plan" en Governance > Procedures (`lib/care-plans/guide.ts`).
+- **No hecho**: el padre no puede guardar a medias su parte (solo "Save and send back"); el chat no lleva un enlace al plan; la educadora no tiene botón de chat con la coordinadora; la firma del servicio no pasa por Approvals.

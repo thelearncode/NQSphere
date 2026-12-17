@@ -187,3 +187,13 @@ Pedido: "en riskcare en los niños teníamos unos checks para indicar si hay med
 - Cuando cambia el email en el Parent Registration Form de alguien que ya tiene app, su login no cambia.
 - Los números de los botones y los avisos de cada menú llegan cuando se construya cada menú.
 - La foto del niño.
+
+## Lo que puede hacer un adulto, también desde Parents (16/12/2026)
+**Decidido** (Irene, 16/12/2026: "no tiene sentido que no se abra desde el menú Parents también"). Los seis checks, la relación, "lives with" y "must not collect" se cambian desde la ficha del niño (People) **y** desde la ficha del adulto en Parents: un lápiz en cada fila de sus niños abre la misma ventana y usa la misma acción (`updatePersonLink`), así que valen las mismas reglas de quién puede cambiar a qué niño. **Sustituye** a "se cambia desde la ficha del niño". Código: `components/children/edit-link-button.tsx`, `parent-file.tsx`, `EditLinkForm` exportado de `people-panel.tsx`. Tipos y lint limpios; sin probar en pantalla. **Pendiente**: la tabla de la ficha del adulto no usa `DataList` (regla de listas); no se cambió aquí.
+
+## Una orden puede quitar el acceso a la información del niño (16/12/2026, hilo "Care – Court Order")
+**Decidido** (Irene, 16/12/2026: "Sí, hazlo"). Al marcar **"Must not collect"** a un padre o tutor, la app pregunta "Can they still see information about <niño> in the app?". Con **No**, ese niño desaparece de su app: la ficha, Daily Routine, los planes, Medication, el menú semanal, el tablón, los chats con sus educadoras y los emails sobre él. Sus otros niños no cambian. Al desmarcar "Must not collect", vuelve el acceso.
+- Se guarda en `child_contacts.sees_child` y lo aplica la base de datos (`child_access` y las funciones que miran a los padres). **Toda función nueva que mire a los padres por `child_contacts` tiene que exigir `sees_child`.**
+- **Opción** (de Claude): la respuesta es obligatoria (sin valor de partida) al marcar "Must not collect"; a quien ya estaba marcado no se le cambia nada.
+- **Opción**: lo que ya se habló en su propio chat lo sigue leyendo.
+- Construido: solo `tsc` y eslint; sin probar en pantalla ni contra Supabase. **Pendiente**: ejecutar el SQL (en el chat).

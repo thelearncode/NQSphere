@@ -63,6 +63,8 @@ export type ChildLink = {
   livesWith: boolean;
   mustNotCollect: boolean;
   mustNotCollectNote: string | null;
+  /** false = a court order: they see nothing of this child in the app (child_contacts.sees_child). null = not answered yet. */
+  seesChild: boolean | null;
 } & Record<TickKey, boolean>;
 
 export function relationshipLabel(l: Pick<ChildLink, "relationship" | "relationshipOther">): string {

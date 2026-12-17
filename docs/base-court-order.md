@@ -58,7 +58,7 @@ Creado: 30/11/2026. Estado de cada punto: **Decidido** (lo dijo Irene), **Opció
 
 ## NQSphere (10/12/2026)
 
-Hilo "Care – Court Order". **Todo es Opción** (propuesta de Claude) hasta que Irene lo diga. No se programa nada hasta que Irene apruebe el boceto. Lo de arriba (riskcare, 30/11 y 03/12/2026) es la referencia, no el diseño de NQSphere.
+Hilo "Care – Court Order". **Decidido** (Irene, 16/12/2026: "codifica si puedes ya"): se programa. **El detalle sigue siendo Opción** (propuesta de Claude) hasta que Irene lo diga. Lo de arriba (riskcare, 30/11 y 03/12/2026) es la referencia, no el diseño de NQSphere.
 
 Boceto: `docs/mockups/nqsphere-care-court-order.html` (http://localhost:4317/nqsphere-care-court-order.html, con el servidor "mockups"). Partes:
 - Coordinadora (Helen Clark): `#list`, `#new` (nuevo plan), `#write` (borrador de Emma), `#history`, `#opened` (quién lo abrió).
@@ -143,3 +143,64 @@ Boceto: `docs/mockups/nqsphere-care-court-order.html` (http://localhost:4317/nqs
 4. **"Pick-up days"** (semana A y B) **o solo un texto** "Pick-up arrangement", sin el "Today: Tom collects". El texto es más sencillo. La cuadrícula es más útil para la educadora y la relief, pero es un tipo nuevo del motor.
 5. **¿Ven la assistant y la relief la foto de la persona restringida** en "At pick-up"? Propuesta: sí, porque son quienes más la necesitan.
 6. **"Who opened it"**, ¿sí o no?
+
+### Revisión de lo que hacía riskcare (16/12/2026, a petición de Irene: "¿has mirado bien lo que estaba en riskcare?")
+La primera versión de arriba (10/12/2026) salió de `base-court-order.md` y de `kinds.ts`, sin leer a fondo `lib/medical-plan/server.ts` ni `components/medical-plan/`. Revisado ahora, esto es lo que riskcare ofrecía y **no estaba en la propuesta** (o estaba a medias). **Opción** de Claude, a confirmar:
+
+| Funcionalidad de riskcare | Estado en la propuesta de NQSphere |
+|---|---|
+| **Reabrir con motivo**: retira las firmas, el plan vuelve a borrador (revisión +1) y avisa al padre. | **Añadido al boceto** (`#history`, "Reopen for changes"). |
+| **Archivar con motivo** (se guardan firmas, ficheros e historial). | **Añadido** la ventana con motivo. La foto se borra al archivar. |
+| **Recordar la firma** a quien tiene el turno (email y To do, queda en el historial). | **Añadido** ("Remind"). |
+| **Avisos**: sin plan (AL-E33), firma pendiente del servicio (C02), "te toca" (C03), firma pendiente y "te toca" del padre (P05, P06), revisión anual (E34). | En NQSphere serán **To do y Calendar** (esqueleto común). Faltaban los de **firma pendiente** para educadora, coordinadora y padre. Quedan en Opción; los pone la pieza común. |
+| **Pasos con turnos configurables por servicio**: "About the order" y "Minimisation plan", cada uno con sus roles y turnos (educadora, coordinadora, admin; el padre solo lee y firma). Se puede **devolver un paso con comentario**. Modo libre u ordenado. | El boceto dibuja **una sola hoja** que escribe la coordinadora. Los pasos con turnos son lo común: lo decide Medical Conditions. Court Order solo pide que, de base, **rellenen la coordinadora, la educadora o el admin** y que el padre solo firme (como en riskcare). |
+| **Firma del servicio = cadena de supervisores**: varios niveles, cada uno firma tras el anterior (cadena `medical_plan` de la educadora). | El boceto pone **un solo** "Koolanga (coordinator)". Pregunta 7. |
+| **Empezar un plan**: en riskcare podían la educadora, la coordinadora y el admin. | El boceto solo deja a la coordinadora (por la propuesta del 03/12/2026, que era Opción). Pregunta 8. |
+| **Al desmarcar la casilla del niño** se pide motivo y se **archivan los planes** y los Risk Assessments antiguos abiertos. | NQSphere ya pide el motivo (`child_needs`). Falta decir que **también archiva el plan de Court Order**. Añadido como Opción. |
+| **Hoja con todos los padres** (Mother / Father…), no solo el que firma. | El boceto solo nombra al que firma. Pregunta 9. |
+| **El plan guarda una copia de las preguntas y del texto al empezar**, para que cambiar el formulario no cambie un plan firmado. | Ya estaba: "los planes empezados guardan lo que tenían". |
+| **Procedimiento informativo** (Governance > Procedures, "Court Order Plan") generado desde Services > Processes (Decidido, 30/11/2026). | **No lo había puesto.** En NQSphere es el menú Procedures (`base-procedimientos.md`): Irene envía el procedimiento del plan y el Service Admin lo completa y lo publica. Añadido como Pendiente. |
+| **Safe Control**: línea Court order en rojo si hay marca y no hay plan. | Safe Control no existe todavía en NQSphere. Queda Pendiente, enganchado a `child_needs`. |
+| **Lista**: tarjetas con "Here today" y "Today: Peter collects"; recuadro "At pick-up" también en el inicio de la educadora cuando el niño está presente (por decidir el 03/12/2026). | La lista común tiene la columna "Today" y el filtro "Here today" sale de los días de "Cared for by". **El recuadro en el inicio de la educadora sigue por decidir.** |
+| **Comunicación** con el padre, copia del médico y fecha del médico. | No aplican a Court Order (ya era así en riskcare). |
+
+**Preguntas nuevas para Irene** (siguen a las seis de arriba):
+7. **La firma del servicio, ¿un nivel o varios?** En riskcare era una cadena por educadora (coordinadora y luego admin, por ejemplo). Propuesta: la misma que ya usan los otros planes, con la pieza común de aprobación (`lib/approvals`).
+8. **¿Puede la educadora empezar un plan de Court Order**, o solo la coordinadora? En riskcare podía. Propuesta: la educadora ve el aviso "no plan" y se lo pide a la coordinadora, porque un plan con una orden suele llegar con papeles que tiene la coordinadora. Contra: una petición más.
+9. **La hoja impresa, ¿nombra solo al padre que firma o a todos los padres del niño?** En riskcare salían todos ("Mother / Father"). Propuesta: solo el que firma, porque la hoja impresa la guarda la educadora y la ve el padre que firma, y el nombre del otro padre ya sale en "At pick-up" cuando es la persona restringida.
+10. **Un niño con dos educadoras** (los viernes con otra): ¿de quién es el plan y quién firma? Propuesta: de la que figura primero en "Cared for by"; la otra lo ve y no firma, pero la relief y la segunda educadora ven "At pick-up".
+
+### Programado (16/12/2026; solo `tsc`, eslint y una prueba de las reglas sin base de datos; sin probar en pantalla ni contra Supabase)
+Court Order usa la pieza común "plan del niño" (`components/care-plans`, `lib/care-plans`). Propio: `lib/care-plans/court-order-frame.ts` (el formulario), `court-order-seed.ts` (dos plantillas: Court or intervention order, 5 riesgos; Parenting arrangement, 4) y `app/(app)/care/court-order/`. **Todo lo de esta lista es Opción**:
+- Un formulario por servicio con "Kind of order"; la plantilla elegida lo rellena. Los "Pick-up days" son un texto, no la cuadrícula de semanas A y B (pregunta 4).
+- "Who can collect" y "Who must not collect" son dos tablas del plan que **empiezan con lo que dice la ficha del niño** (como los padres y los contactos de emergencia), no una lectura en vivo: así quedan en lo que se firma. No se puede enviar a firmar si falta en la tabla alguien marcado "Must not collect". Escribir a alguien en la tabla **no** lo marca en la ficha.
+- **"Copies of the order" es una pregunta del plan**: con el plan enviado o firmado, añadir o quitar un fichero pide "Change the plan" y firmar otra vez. Cambia el punto 8 de la propuesta.
+- "At pick-up" sale en el plan y en las tarjetas; en la ficha del niño (también assistant y relief) salen "If that person arrives" y "Pick-up days", junto al "must not collect" que ya salía. La foto solo está dentro del plan.
+- Lo ven: coordinadora, Service Admin, las educadoras del niño y el padre que firma (30/11/2026). No lo ven los otros padres, quien esté marcado "Must not collect", ni assistant y relief.
+- Solo la coordinadora o el Service Admin empiezan un plan (pregunta 8).
+- La hoja lista a todos los padres que no estén marcados, no solo al que firma (pregunta 9).
+- "Ends on" va a Calendar y a To do 30 días antes (lo hace la pieza común).
+
+**Pendiente**
+- Irene: ejecutar el SQL de los planes (fases 1, 2 y 4) y después el de Court Order (en el chat); dar el código `CARE.COURT_ORDER` a Service Admin, coordinadora, educadora y al rol Parent.
+- "Who opened it" (pregunta 6).
+- El acceso a la app del padre con la orden (pregunta 1): afecta a Children and Parents.
+- Al desmarcar la casilla del niño, archivar su plan.
+- Procedimiento informativo en Governance > Procedures.
+
+### El padre con la orden y la app (16/12/2026)
+La pregunta 1 queda **Decidida** (Irene, 16/12/2026: "Sí, hazlo"): la app pregunta al marcar "Must not collect" y, con "No", el niño desaparece de su app. Detalle en `base-ninos-padres.md`.
+
+### Terminado de programar (16/12/2026; solo `tsc` y eslint; sin probar en pantalla ni contra Supabase)
+Irene (16/12/2026, hilo principal): "dejame todo programado y luego probare". Lo que faltaba del boceto. **Todo Opción**, para revisar al probar:
+- "New plan" pregunta quién firma y ve el plan; los padres con "Must not collect" salen en gris y no se pueden elegir. Si el padre elegido queda marcado después, el plan lo avisa en rojo.
+- Lista propia: Order, Educator, Signs for the family, State, With, Missing, Next check, Order ends.
+- "Change the plan" pide el motivo, lo apunta en el historial y avisa al padre; "Take back to draft" también avisa.
+- "Remind" avisa a quien tiene el turno: el padre o la educadora.
+- Con dos educadoras firma la primera de "Cared for by" (pregunta 10).
+- **Copies of the order** se añaden y quitan también con el plan enviado o firmado, sin volver a firmar (Decidido el 30/11 que se suben; que no formen parte de lo firmado es Opción). Se corrige lo apuntado arriba en "Programado".
+- La foto de la persona restringida sale en "At pick-up" (plan y ficha del niño, también assistant y relief; pregunta 5) y se borra al archivar.
+- **Who opened it** (pregunta 6: sí): el plan y el "At pick-up" de la ficha, como mucho una línea por persona y hora. Los ficheros abiertos no se apuntan.
+- Al desmarcar la casilla del niño se archivan sus planes de Court Order.
+- Procedimiento "Court Order Plan" en Governance > Procedures. La plantilla de Court Order no tiene Communication plan.
+- **No hecho**: la cuadrícula "Pick-up days" con "Today: Tom collects" (queda como texto, pregunta 4); la firma del servicio en varios niveles (un nivel, como los demás planes, pregunta 7); Safe Control (no existe todavía).

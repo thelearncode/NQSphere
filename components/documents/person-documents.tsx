@@ -4,6 +4,7 @@ import { useState } from "react";
 import { FileText, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Pill } from "@/components/app-shell/page-parts";
+import { Segmented } from "@/components/app-shell/segmented";
 import { DataList, type ListColumn, type ListRow } from "@/components/list/data-list";
 import { FormError, Notice } from "@/components/app-shell/form-parts";
 import { useAction } from "@/components/app-shell/use-action";
@@ -59,6 +60,9 @@ function describe(item: DocItem, dates: Dates): { tone: Tone; text: string; butt
     : { tone: "neutral", text: "Optional · not uploaded", button: "Upload", strong: false };
 }
 
+/** A line that asks for something: missing, expired, about to, sent back or waiting to be checked. */
+const needsAction = (item: DocItem, dates: Dates) => Boolean(item.standing.waiting) || describe(item, dates).strong;
+
 /**
  * The documents of one person: what the service asks of her and her other documents. The SAME list for My Documents
  * (forMe) and for her file in The Team (who can check her documents uploads for her and checks there too). Irene,
@@ -75,6 +79,7 @@ export function PersonDocuments({
   serviceId,
   dates,
   exceptions,
+  focus = false,
 }: {
   items: DocItem[];
   links: Record<string, string>;
@@ -91,7 +96,10 @@ export function PersonDocuments({
    * her for one (Irene, 05/12/2026: exceptions person by person, both ways, by the FDC admin).
    */
   exceptions?: ExceptionView;
+  /** In her file: first only what asks for something, with "All" beside it (Irene, 16/12/2026: she may have 30). */
+  focus?: boolean;
 }) {
+  const [show, setShow] = useState<"todo" | "all">("todo");
   const [upload, setUpload] = useState<{ rule: DocRule | null; correct?: TeamDocument } | null>(null);
   const [adding, setAdding] = useState("");
   const [addingRequired, setAddingRequired] = useState(true);
@@ -101,6 +109,9 @@ export function PersonDocuments({
   const { pending, error, run } = useAction();
   const canUpload = forMe || canCheck;
   const asked = items.filter((i) => !i.other);
+  const toDo = asked.filter((i) => needsAction(i, dates));
+  // Nothing to do: the whole list, without the choice.
+  const listed = focus && show === "todo" && toDo.length > 0 ? toDo : asked;
   const others = items.filter((i) => i.other);
 
   function done(message: string) {
@@ -214,7 +225,19 @@ export function PersonDocuments({
       <DataList
         id="docs"
         columns={COLUMNS}
-        rows={asked.map(row)}
+        rows={listed.map(row)}
+        actions={
+          focus && toDo.length > 0 ? (
+            <Segmented
+              value={show}
+              onChange={setShow}
+              options={[
+                { key: "todo", label: "Needs action", count: toDo.length },
+                { key: "all", label: "All", count: asked.length },
+              ]}
+            />
+          ) : undefined
+        }
         noun={["document", "documents"]}
         empty={forMe ? "Nothing is asked of you for now." : "Nothing is asked of this person for now."}
         search={asked.length > 8}

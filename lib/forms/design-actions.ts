@@ -6,7 +6,8 @@ import { getCurrentUser, hasAuth, type CurrentUser } from "@/lib/auth/current-us
 import { createClient } from "@/lib/supabase/server";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { checkDesign, readContent } from "@/lib/forms/content";
-import { formKind } from "@/lib/forms/kinds";
+import { formKind, type FormKind } from "@/lib/forms/kinds";
+import type { FormContent } from "@/lib/forms/types";
 import { DEFINITION_COLUMNS, mayEditDesign, type DefinitionRow } from "@/lib/forms/read";
 
 // The life of a design (docs/base-formularios.md, "NQSphere: un solo motor de campos por servicio"):
@@ -31,6 +32,21 @@ async function editable(id: string): Promise<{ me: CurrentUser; row: DefinitionR
 
 const problem = (message: string) =>
   /42501|row-level security/i.test(message) ? NOT_ALLOWED : `Could not save: ${message}`;
+
+/**
+ * "Who does what" of a plan (who fills each part, the order of the signatures, the months of the review, the title of the
+ * quick guide) is changed only by Irene: it comes locked for the Service Admin (docs/base-medical-condition.md, 21/11/2026).
+ * The screen locks it; this is the check.
+ */
+function whoDoesWhat(kind: FormKind, me: CurrentUser, row: DefinitionRow, next: FormContent): string | null {
+  if (!kind.plan || hasAuth(me, AUTH.PLATFORM_FORMS_MANAGE)) return null;
+  const before = readContent(kind, row.draft ?? row.content ?? kind.seed);
+  const who = (c: FormContent) => JSON.stringify(c.sections.map((x) => [x.key, x.who ?? ""]));
+  if (JSON.stringify(before.plan) !== JSON.stringify(next.plan) || who(before) !== who(next)) {
+    return "Who does what (the parts, the signatures and the review) is changed by the platform team only.";
+  }
+  return null;
+}
 
 /** Irene: the base of a kind, starting from the Standard design. */
 export async function createBase(kindKey: string): Promise<ActionResult & { id?: string }> {
@@ -83,6 +99,8 @@ export async function saveDraft(id: string, raw: unknown): Promise<ActionResult>
   const published = row.content === null ? null : readContent(kind, row.content);
   const checked = checkDesign(row.kind, raw, published);
   if (!checked.ok) return fail(checked.error);
+  const locked = whoDoesWhat(kind, me, row, checked.content);
+  if (locked) return fail(locked);
   const supabase = await createClient();
   const { error } = await supabase
     .from("form_definitions")
@@ -103,6 +121,8 @@ export async function publishDraft(id: string, raw: unknown): Promise<ActionResu
   const published = row.content === null ? null : readContent(kind, row.content);
   const checked = checkDesign(row.kind, raw, published);
   if (!checked.ok) return fail(checked.error);
+  const locked = whoDoesWhat(kind, me, row, checked.content);
+  if (locked) return fail(locked);
   // The same design again: nothing to publish, so no new version (Irene, 06/12/2026). Both are read the same way.
   if (published && JSON.stringify(checked.content) === JSON.stringify(published)) {
     return fail("Nothing to publish: it is the same as what is published.");

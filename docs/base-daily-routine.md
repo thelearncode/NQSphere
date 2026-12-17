@@ -1,6 +1,6 @@
 # base-daily-routine — formulario Daily Routine (el día a día de los niños)
 
-Creado: 09/11/2026. Última actualización: 10/12/2026 (secciones "NQSphere" y "Construido")
+Creado: 09/11/2026. Última actualización: 16/12/2026 (sección "Completado (16/12/2026)")
 
 ## Decidido (Irene, 09/11/2026, en el chat)
 - Daily Routine **no usa el motor de formularios** (`lib/record-forms`): es más completo que un formulario simple, tiene pantalla propia.
@@ -215,9 +215,44 @@ Estado: hecho en el código; SQL y grants ejecutados por Irene (13/12/2026); pro
 **Probado con datos** (13/12/2026, cuenta de educadora, con permiso de Irene; día de prueba: miércoles 9 de diciembre): Who's here, una comida (lee lo publicado en el Weekly Menu), un pañal, un sueño con comprobación y despertar, corregir una fila (sale "Edited"), borrar otra, la ventana "Their day" y el punto del calendario. La cuenta de padre ve las filas, "Edited", el filtro por sección y "Other days", y no ve lo borrado. Con la función ejecutada (13/12/2026) ve también el nombre de la educadora.
 **No probado**: el diseñador en Master Data > Forms, la vista de la coordinadora, guardar Day details, los paneles de Drinks, Care, Health y Notes, el aviso "Check due" (solo sale en el día de hoy) y el móvil.
 
-**Pendiente**:
+**Pendiente** (de este apartado; lo que se completó después está en el siguiente):
 - Irene: probar el resto.
-- Alergias en Meals (aviso al lado del niño): falta la ficha médica (Care – Medical Conditions).
 - Asistente y relief: escriben cuando exista Staff Arrangements (la RLS ya los deja ver, no escribir).
-- Un niño marcado por una educadora no sale en el tablero de otra ese día (un niño, un día, una educadora).
+- Un niño marcado por una educadora no sale en el tablero de otra ese día (un niño, un día, una educadora). Desde el 16/12/2026 el aviso dice quién está ya con otra educadora.
+
+### Completado (16/12/2026)
+Irene (16/12/2026, hilo principal): «dejame todo programado y luego probare. quiero la seccion care terminada totalmente». Se comparó el boceto y este documento con el código y se programó lo que faltaba. **Sin SQL nuevo.** Sin commit.
+
+**Lo que faltaba y ya está** (todo ello ya Decidido arriba):
+- **Change menu** en Meals: ventana con las comidas de hoy; publica solo hoy en el Weekly Menu. Sin menú de esa comida no se guarda (también lo comprueba el servidor), y al publicar desde ese aviso la fila se guarda sola.
+- **Food offered** en las filas de Meals (tablero, «Their day» y padres), leído del menú publicado.
+- **Comprobación del sueño niño a niño** (antes una sola respuesta para todos), con las respuestas de cada comprobación visibles al abrir la fila. «Asleep since … · 1 h 05».
+- **Alergias / condiciones** junto a cada niño en Meals y en «Here today» (de los planes de Medical Conditions).
+- **Meals**: comentario por niño.
+- **Tablero**: contador en cada sección; la lista de abajo es la de la sección abierta; «Here today» con el último pañal y la última comida; un tablero abierto de otro día se recarga solo; aviso de «día pasado».
+- **Día pasado**: un sueño se escribe entero (hora de dormirse y de despertarse).
+- **Day details**: todos los niños presentes, cada uno con su Save.
+- **Calendario**: los puntos salen en cualquier mes, no solo en el del día abierto.
+- **Coordinadora**: selector de educadora en el tablero.
+- **Padres**: «Past days» con la lista común (Day, Child, Entries), de todos sus hijos.
+- **Diseño**: «Preview» enseña los botones del tablero y lo que se pregunta (también cuando el servicio solo mira el diseño).
+
+**Opciones de Claude (16/12/2026), estado: Opción, para que Irene las revise al probar**:
+1. «Their day» es exactamente lo que ven los padres (solo lectura). Los Day details se rellenan con su botón de sección; las filas se corrigen en la lista del tablero.
+2. Al guardar, el panel de la sección se queda abierto y vacío.
+3. «Change menu» solo lo tiene la educadora, en su tablero de hoy. Si la semana no se había publicado, los padres ven la semana con solo el día de hoy.
+4. Sin menú de esa comida no la puede guardar nadie hoy (tampoco la coordinadora). En días pasados no se exige. Consecuencia: un servicio que no use Weekly Menu no podría anotar comidas en el día.
+5. Junto al niño salen los nombres de sus planes de Medical Conditions no archivados (también los que aún no están firmados), con la guía rápida al pasar el ratón.
+6. El botón «Daily Routine» de un niño (personal) abre la lista de todos sus días.
+7. La coordinadora o admin que además es educadora ve su tablero y un enlace «Days of my team».
+8. «Past days» del padre va debajo del día, no al lado como en el boceto.
+9. Sin avisos en To do ni Calendar (decidido «sin alertas»); el único aviso es «Check due» en el tablero.
+10. Los cambios de la coordinadora quedan en la propia fila (quién y qué ponía): NQSphere todavía no tiene registro de auditoría (lo decidido el 29/11/2026 pedía uno).
+
+**No hecho**:
+- Asistente: falta Staff Arrangements (decidido el 09/11/2026) y sus permisos.
+- «Who's here» en Home: es la pantalla de inicio, no este menú.
+
+**Probado (16/12/2026)**: `npm run typecheck` y lint de los ficheros tocados, sin errores. En el navegador, con una cuenta que ve a todo el equipo y sin guardar nada: el listado, el tablero de un día pasado (Meals, Sleep, «Their day», calendario y cambio de mes), la lista de días de un niño, la vista previa del diseño y el móvil.
+**No probado**: nada que escriba datos (guardar filas, comprobaciones, Change menu, comentario por niño, Day details), la pantalla de la educadora en el día de hoy, la del padre, las etiquetas de alergia (el niño de prueba no se ha visto con plan), el selector de educadora (solo hay una con días) y el diseñador de una copia propia.
 

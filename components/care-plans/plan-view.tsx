@@ -1,0 +1,763 @@
+"use client";
+
+import { useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Check, Circle, CircleDot, Compass, Siren } from "lucide-react";
+import { formatDate, formatDateTime, type DateFormat } from "@/lib/date-format";
+import { planKind } from "@/lib/care-plans/kinds";
+import { addNote, archivePlan, changePlan, openPlanChat, parentSave, remindParent, savePlan, sendPlan, setPart, signPlan, updateDesign, withdrawPlan } from "@/lib/care-plans/actions";
+import {
+  PART_LABELS,
+  partsOf,
+  quickItems,
+  SIGNATURES_SECTION,
+  staffSections,
+  STATE_LABELS,
+  STATE_TONES,
+  type LifeStep,
+  type PartState,
+  type Parts,
+  type PlanState,
+  type PlanStatus,
+} from "@/lib/care-plans/model";
+import type { PlanSigner } from "@/lib/forms/types";
+import type { Answers, FormContent } from "@/lib/forms/types";
+import { BackLink, Panel, Pill, SectionLabel } from "@/components/app-shell/page-parts";
+import { FormError, Notice, textareaClass } from "@/components/app-shell/form-parts";
+import { Modal } from "@/components/app-shell/modal";
+import { useAction } from "@/components/app-shell/use-action";
+import { FormSheet } from "@/components/forms/form-sheet";
+import { DataList } from "@/components/list/data-list";
+import { Suggestions, type SuggestTarget } from "@/components/care-plans/suggestions";
+import type { Suggestion } from "@/lib/care-plans/read";
+import { SignatureBox } from "@/components/signature/signature-box";
+import { OpenedMark, OrderFiles, WhoOpened } from "@/components/care-plans/order-extras";
+import type { StoredFile } from "@/lib/files/upload";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+
+// The page of one plan (docs/base-medical-condition.md, NQSphere; mockup nqsphere-care-medical-conditions.html): the
+// life strip, the five parts, the sheet, the signatures and the history. The same page for every kind of plan and for
+// every role: the staff prepare and send it, the parent fills in their part and signs, the educator and the service sign.
+
+export type PlanSheetBasics = { serviceId: string; dateFormat: DateFormat; timeZone: string; today: string; serviceName: string };
+
+export type SignatureShown = { id: string; role: PlanSigner; name: string; at: string; revision: number; image?: string };
+export type EventShown = { id: string; revision: number; text: string; byName: string; at: string };
+export type VersionShown = { revision: number; savedAt: string; savedBy: string; changed: string; signedBy: string };
+
+const PART_TONES: Record<PartState, "neutral" | "accent" | "ok"> = { open: "neutral", with_parent: "accent", done: "ok" };
+const ROLE_LABELS: Record<PlanSigner, string> = { parent: "Parent", educator: "Educator", service: "Service" };
+
+function Strip({ steps }: { steps: LifeStep[] }) {
+  return (
+    <ol className="mb-4 flex flex-wrap gap-2">
+      {steps.map((s) => (
+        <li
+          key={s.key}
+          className={cn(
+            "flex min-w-[150px] flex-1 items-start gap-2 rounded-[12px] border px-3 py-2 text-[13px]",
+            s.state === "done" && "border-nq-ok/30 bg-nq-okbg",
+            s.state === "now" && "border-nq-acc bg-nq-accbg",
+            s.state === "wait" && "border-nq-line bg-white text-nq-ink3",
+          )}
+        >
+          {s.state === "done" ? (
+            <Check className="mt-0.5 size-4 shrink-0 text-nq-ok" strokeWidth={2} />
+          ) : s.state === "now" ? (
+            <CircleDot className="mt-0.5 size-4 shrink-0 text-nq-acc" strokeWidth={1.75} />
+          ) : (
+            <Circle className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />
+          )}
+          <span>
+            <span className="block font-medium">{s.title}</span>
+            {s.who && <span className="block text-xs">{s.who}</span>}
+            {s.detail && <span className="block text-xs">{s.detail}</span>}
+          </span>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** A window that asks for a reason (take it back, archive). */
+function ReasonWindow({
+  open,
+  title,
+  question,
+  button,
+  onClose,
+  onDone,
+}: {
+  open: boolean;
+  title: string;
+  question: string;
+  button: string;
+  onClose: () => void;
+  onDone: (reason: string) => Promise<{ ok?: string; error?: string }>;
+}) {
+  return (
+    <Modal open={open} onClose={onClose} title={title}>
+      <ReasonForm question={question} button={button} onClose={onClose} onDone={onDone} />
+    </Modal>
+  );
+}
+
+function ReasonForm({
+  question,
+  button,
+  onClose,
+  onDone,
+}: {
+  question: string;
+  button: string;
+  onClose: () => void;
+  onDone: (reason: string) => Promise<{ ok?: string; error?: string }>;
+}) {
+  const [reason, setReason] = useState("");
+  const { pending, error, run } = useAction();
+  return (
+    <div className="space-y-3">
+      <label className="block text-[13px] text-nq-ink2">{question}</label>
+      <textarea className={textareaClass} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
+      <FormError message={error} />
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="outline" disabled={pending} onClick={onClose}>
+          Cancel
+        </Button>
+        <Button
+          type="button"
+          disabled={pending}
+          onClick={() =>
+            run(
+              async () => {
+                const result = await onDone(reason);
+                return result.error !== undefined ? { error: result.error } : { ok: result.ok ?? "" };
+              },
+              () => onClose(),
+            )
+          }
+        >
+          {pending ? "Saving..." : button}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function SignWindow({
+  open,
+  sentence,
+  onClose,
+  onSign,
+}: {
+  open: boolean;
+  sentence: string;
+  onClose: () => void;
+  onSign: (image: string | null) => Promise<{ ok?: string; error?: string }>;
+}) {
+  return (
+    <Modal open={open} onClose={onClose} title="Sign the plan" reading>
+      <SignForm sentence={sentence} onClose={onClose} onSign={onSign} />
+    </Modal>
+  );
+}
+
+function SignForm({ sentence, onClose, onSign }: { sentence: string; onClose: () => void; onSign: (image: string | null) => Promise<{ ok?: string; error?: string }> }) {
+  const [image, setImage] = useState<string | null>(null);
+  const { pending, error, run } = useAction();
+  return (
+    <div className="space-y-3">
+      <p className="whitespace-pre-line text-sm leading-relaxed">{sentence}</p>
+      <SignatureBox onChange={setImage} label="Sign here with your finger or mouse" />
+      <FormError message={error} />
+      <div className="flex justify-end gap-2">
+        <Button type="button" variant="outline" disabled={pending} onClick={onClose}>
+          Cancel
+        </Button>
+        <Button
+          type="button"
+          disabled={pending || !image}
+          onClick={() =>
+            run(
+              async () => {
+                const result = await onSign(image);
+                return result.error !== undefined ? { error: result.error } : { ok: result.ok ?? "" };
+              },
+              () => onClose(),
+            )
+          }
+        >
+          {pending ? "Signing..." : "Sign"}
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export function PlanView({
+  kindKey,
+  frameKind,
+  backHref,
+  backLabel,
+  planId,
+  childName,
+  born,
+  title,
+  templateName,
+  status,
+  state,
+  revision,
+  frame,
+  answers,
+  parts,
+  steps,
+  links,
+  sheet,
+  access,
+  isParent,
+  myRole,
+  signatures,
+  events,
+  versions,
+  changes,
+  reading,
+  updatedAt,
+  createdByName,
+  archivedReason,
+  parentName,
+  medication,
+  medicationHref,
+  suggestions,
+  targets,
+  confidential,
+  warning,
+  opened,
+  orderFiles,
+  freshRows,
+  newDesign,
+}: {
+  /** The kind of plan (what the actions get). */
+  kindKey: string;
+  /** The kind of its frame, a form of the engine (the folder of its files). */
+  frameKind: string;
+  backHref: string;
+  backLabel: string;
+  planId: string;
+  childName: string;
+  born: string | null;
+  title: string;
+  templateName: string | null;
+  status: PlanStatus;
+  state: PlanState;
+  revision: number;
+  frame: FormContent;
+  answers: Answers;
+  parts: Parts;
+  steps: LifeStep[];
+  links: Record<string, string>;
+  sheet: PlanSheetBasics;
+  /** edit = coordinator or admin, view = educator, parent. */
+  access: "edit" | "view" | "parent" | "care";
+  /** The parent logged in is the one the plan goes to. */
+  isParent: boolean;
+  myRole: PlanSigner | null;
+  signatures: SignatureShown[];
+  events: EventShown[];
+  versions: VersionShown[];
+  /** What changed since the last signed version. */
+  changes: string[];
+  /** Reading an old version: its number. */
+  reading: number | null;
+  updatedAt: string;
+  createdByName: string;
+  archivedReason: string | null;
+  parentName: string | null;
+  /** null = the plan does not say the child takes medication. */
+  medication: { id: string; medicine: string; signed: boolean; received: boolean }[] | null;
+  /** Request a Medication form for this plan (Medication opens with the child, the condition and "Only if needed"). */
+  medicationHref: string;
+  suggestions: Suggestion[];
+  /** The rows an educator can suggest a change in. */
+  targets: SuggestTarget[];
+  /** Only the staff who care for the child and the parent who signs read it (Court Order). */
+  confidential: boolean;
+  /** Court Order: the plan does not agree with the child's People (shown to the staff). */
+  warning?: string | null;
+  /** Court Order: who opened it (only for the coordinator). */
+  opened?: { id: string; at: string; when: string; byName: string; role: string; what: string }[] | null;
+  /** Court Order: the copies of the order, managed here once the plan was sent. */
+  orderFiles?: { folder: string; files: StoredFile[] } | null;
+  /** Ids of the rows new or changed since the last signed version (in yellow). */
+  freshRows: string[];
+  /** The service published a newer design than the one this draft keeps. */
+  newDesign: boolean;
+}) {
+  const router = useRouter();
+  const [notice, setNotice] = useState<string | null>(null);
+  const [win, setWin] = useState<"sign" | "withdraw" | "archive" | "note" | "reopen" | null>(null);
+  const { pending, error, run } = useAction();
+  const staff = access === "edit" || access === "view";
+  const current = reading === null;
+  // Court Order: the photo of the person who must not collect, in the "At pick-up" box.
+  const photos = (Array.isArray(answers.person_photo) ? (answers.person_photo as { path?: string }[]) : [])
+    .map((f) => f.path)
+    .filter((p): p is string => typeof p === "string" && Boolean(links[p]));
+  const draft = status === "draft" && current;
+  const quick = quickItems(frame, answers);
+  // Support Plans: the Quick guide is not an emergency (Irene, 16/12/2026).
+  const calm = Boolean(planKind(kindKey)?.calmGuide);
+  const GuideIcon = calm ? Compass : Siren;
+  // The signatures are not a part to fill in: they come with the signing.
+  const content: FormContent = { ...frame, sections: frame.sections.filter((s) => s.key !== SIGNATURES_SECTION) };
+  const rows = partsOf(frame, parts);
+  const withParent = rows.filter((r) => r.state === "with_parent");
+  const parentTurn = access === "parent" && isParent && draft && withParent.length > 0;
+  const staffCanWrite = staff && draft;
+  const signNow = current && status === "waiting" && myRole !== null && (myRole !== "parent" || isParent) && steps.some((s) => s.key === `sign_${myRole}` && s.state === "now");
+  // What is read before signing: the texts of the Signatures part and its sentence to agree with.
+  const sentence =
+    (frame.sections.find((s) => s.key === SIGNATURES_SECTION)?.fields ?? [])
+      .filter((f) => f.type === "info" || f.type === "agree")
+      .map((f) => f.label)
+      .join("\n\n") || "I have read the whole plan and I agree to it";
+  const signers = frame.plan?.signers ?? (["parent", "educator", "service"] as PlanSigner[]);
+  const allDone = rows.every((r) => r.state === "done");
+  const parentsTurn = current && ((status === "draft" && withParent.length > 0) || (status === "waiting" && steps.some((s) => s.key === "sign_parent" && s.state === "now")));
+  const openChatButton = (label: string) => (
+    <Button
+      type="button"
+      variant="outline"
+      disabled={pending}
+      onClick={() =>
+        run(
+          async () => {
+            const result = await openPlanChat(kindKey, planId);
+            return result.error !== undefined ? { error: result.error } : { ok: result.ok };
+          },
+          (id) => router.push(`/chats?c=${id}`),
+        )
+      }
+    >
+      {label}
+    </Button>
+  );
+  const day = (iso: string) => formatDate(iso, sheet.dateFormat, sheet.timeZone);
+  const dayTime = (iso: string) => formatDateTime(iso, sheet.dateFormat, sheet.timeZone);
+  const act = (fn: () => Promise<{ ok?: string; error?: string }>) =>
+    run(async () => {
+      const result = await fn();
+      return result.error !== undefined ? { error: result.error } : { ok: result.ok ?? "" };
+    }, (message) => setNotice(message));
+
+  return (
+    <>
+      <BackLink href={backHref} label={backLabel} />
+      <div className="mb-4 flex flex-wrap items-center gap-3 pr-28">
+        <h1 className="text-2xl font-medium">
+          {childName} · {title}
+        </h1>
+        <Pill tone={STATE_TONES[state]}>{STATE_LABELS[state]}</Pill>
+        {confidential && <Pill tone="bad">Confidential</Pill>}
+        <span className="text-[13px] text-nq-ink3">Version {reading ?? revision}</span>
+      </div>
+      <Notice message={notice} onClose={() => setNotice(null)} />
+      {confidential && <OpenedMark kindKey={kindKey} planId={planId} />}
+      {warning && current && (
+        <Panel className="mb-4 max-w-4xl border-nq-bad/30 bg-nq-badbg text-[13px] text-nq-bad">{warning}</Panel>
+      )}
+
+      {reading !== null && (
+        <Panel className="mb-4 flex max-w-4xl flex-wrap items-center justify-between gap-2 border-nq-warn/40 bg-nq-warnbg text-[13px]">
+          <span>You are reading version {reading}, saved as it was signed. It can&apos;t be changed.</span>
+          <Link href={`${backHref}/${planId}`} className="font-medium text-nq-acc">
+            Back to the current version
+          </Link>
+        </Panel>
+      )}
+      {status === "archived" && (
+        <Panel className="mb-4 max-w-4xl text-[13px] text-nq-ink2">Archived{archivedReason ? `: ${archivedReason}` : ""}.</Panel>
+      )}
+
+      {current && status !== "archived" && (
+        <div className="mb-4 flex flex-wrap items-center gap-2">
+          {signNow && (
+            <Button type="button" onClick={() => setWin("sign")}>
+              Read and sign
+            </Button>
+          )}
+          {staff && status === "draft" && (
+            <Button type="button" disabled={pending || !allDone || withParent.length > 0} onClick={() => act(() => sendPlan(kindKey, planId))}>
+              Send for signatures
+            </Button>
+          )}
+          {staff && status === "waiting" && (
+            <Button type="button" variant="outline" disabled={pending} onClick={() => setWin("withdraw")}>
+              Take back to draft
+            </Button>
+          )}
+          {staff && status === "signed" && (
+            <Button type="button" variant="outline" disabled={pending} onClick={() => (confidential ? setWin("reopen") : act(() => changePlan(kindKey, planId)))}>
+              {state === "renewal" ? "Review the plan (new version)" : "Change the plan"}
+            </Button>
+          )}
+          {access === "edit" && (
+            <Button type="button" variant="outline" disabled={pending} onClick={() => setWin("archive")}>
+              Archive
+            </Button>
+          )}
+          {staff && parentName && openChatButton(`Chat with ${parentName.split(" ")[0]}`)}
+          {access === "parent" && openChatButton("Chat with the educators")}
+          {staff && ((parentName && parentsTurn) || (confidential && status === "waiting" && steps.some((s) => s.key === "sign_educator" && s.state === "now"))) && (
+            <Button type="button" variant="outline" disabled={pending} onClick={() => act(() => remindParent(kindKey, planId))}>
+              Remind {parentName && parentsTurn ? parentName.split(" ")[0] : "the educator"}
+            </Button>
+          )}
+          {staff && draft && newDesign && (
+            <Button type="button" variant="outline" disabled={pending} onClick={() => act(() => updateDesign(kindKey, planId))}>
+              Update to the current design
+            </Button>
+          )}
+          {staff && status === "draft" && !allDone && <span className="text-[13px] text-nq-ink3">Mark every part as done to send it.</span>}
+          {staff && status === "draft" && allDone && withParent.length > 0 && <span className="text-[13px] text-nq-ink3">The parent is filling in a part.</span>}
+        </div>
+      )}
+      <FormError message={error} />
+
+      {access === "care" && (
+        <Panel className="mb-4 max-w-4xl text-[13px] text-nq-ink2">
+          <span className="font-medium text-nq-ink">Read only.</span> You see the whole plan of the children you work with. You do not sign or change it.
+        </Panel>
+      )}
+
+      {parentTurn && (
+        <Panel className="mb-4 max-w-4xl border-nq-acc bg-nq-accbg text-[13px]">
+          <span className="font-medium">Your turn:</span> fill in {withParent.map((r) => r.section.title).join(", ")} and save it. The staff do the rest.
+        </Panel>
+      )}
+      {signNow && myRole === "parent" && (
+        <Panel className="mb-4 max-w-4xl border-nq-acc bg-nq-accbg text-[13px]">
+          <span className="font-medium">Your turn:</span> read the whole plan below and sign it at the end.
+        </Panel>
+      )}
+
+      {changes.length > 0 && current && (
+        <Panel className="mb-4 max-w-4xl border-nq-warn/40 bg-nq-warnbg text-[13px]">
+          <p className="mb-1 font-medium">What changed since the last signed version</p>
+          <ul className="list-disc pl-5">
+            {changes.map((c) => (
+              <li key={c}>{c}</li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+
+      {quick.length > 0 && (
+        <div className={cn("mb-4 max-w-4xl rounded-[14px] border px-5 py-3 text-[13px]", calm ? "border-nq-acc/30 bg-nq-accbg" : "border-nq-bad/30 bg-nq-badbg")}>
+          <p className={cn("mb-1 flex items-center gap-1.5 font-medium", calm ? "text-nq-acc" : "text-nq-bad")}>
+            <GuideIcon className="size-4" strokeWidth={1.75} /> {frame.plan?.quickTitle ?? "In an emergency"}
+          </p>
+          {quick.map((q) => (
+            <p key={q.key} className="whitespace-pre-line">
+              <span className="font-medium">{q.label}:</span> {q.text}
+            </p>
+          ))}
+          {confidential && photos.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-2">
+              {photos.map((p) => (
+                // eslint-disable-next-line @next/next/no-img-element -- a signed link of the private bucket
+                <img key={p} src={links[p]} alt="The person who must not collect" className="h-24 rounded-md border border-nq-line object-cover" />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {current && staff && (
+        <>
+          <SectionLabel label="Life of the plan" />
+          <Strip steps={steps} />
+          <SectionLabel label="Parts" note={`${rows.filter((r) => r.state === "done").length} of ${rows.length} done`} />
+          <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            {rows.map((r) => (
+              <div key={r.section.key} className="flex flex-col gap-2 rounded-[14px] border border-nq-line bg-white px-4 py-3">
+                <p className="text-[13px] font-medium">{r.section.title}</p>
+                <p className="text-xs text-nq-ink3">{r.section.who === "parent" ? "Filled in by the parent" : "Filled in by the staff"}</p>
+                <div>
+                  {r.state === "open" && r.returned ? <Pill tone="warn">To check</Pill> : <Pill tone={PART_TONES[r.state]}>{PART_LABELS[r.state]}</Pill>}
+                  {r.state === "open" && r.returned && <span className="ml-1.5 text-xs text-nq-ink3">Filled in by {r.returned}</span>}
+                  {r.by && r.state === "done" && <span className="ml-1.5 text-xs text-nq-ink3">{r.by}</span>}
+                </div>
+                {staffCanWrite && (
+                  <div className="mt-auto flex flex-col gap-1.5">
+                    {r.state === "open" && (
+                      <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => act(() => setPart(kindKey, planId, r.section.key, "done"))}>
+                        Mark as done
+                      </Button>
+                    )}
+                    {r.state === "open" && r.section.who === "parent" && (
+                      <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => act(() => setPart(kindKey, planId, r.section.key, "with_parent"))}>
+                        Give to the parent
+                      </Button>
+                    )}
+                    {r.state === "with_parent" && (
+                      <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => act(() => setPart(kindKey, planId, r.section.key, "open"))}>
+                        Take it back
+                      </Button>
+                    )}
+                    {r.state === "done" && (
+                      <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => act(() => setPart(kindKey, planId, r.section.key, "open"))}>
+                        Open again
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        </>
+      )}
+
+      <div className="max-w-4xl">
+        <FormSheet
+          // New answers from the server: the sheet starts again from them.
+          key={`${planId}:${reading ?? "now"}:${updatedAt}:${parentTurn ? "parent" : ""}`}
+          kindKey={frameKind}
+          title={title}
+          subtitle={`${childName}${born ? ` · born ${born}` : ""}`}
+          note={`Started by ${createdByName}${templateName ? ` from the ${templateName} template` : " blank"}${parentName ? ` · goes to ${parentName}` : ""}.`}
+          content={content}
+          answers={answers}
+          links={links}
+          ctx={{ today: sheet.today }}
+          serviceId={sheet.serviceId}
+          serviceName={sheet.serviceName}
+          dateFormat={sheet.dateFormat}
+          timeZone={sheet.timeZone}
+          canEdit={staffCanWrite || parentTurn}
+          startEditing={parentTurn}
+          editSections={parentTurn ? withParent.map((r) => r.section.key) : staffSections(frame, parts)}
+          lockedNote="With the parent"
+          saveLabel={parentTurn ? "Save and send back" : undefined}
+          freshRows={freshRows}
+          printLines={[["Child", childName], ["Version", String(reading ?? revision)]]}
+          printSignatures={signers.map((role) => {
+            const sig = signatures.find((s) => s.role === role && s.revision === (reading ?? revision));
+            return { title: ROLE_LABELS[role], name: sig?.name ?? null, when: sig ? day(sig.at) : null, image: sig?.image ?? null };
+          })}
+          onSave={(draft) => (parentTurn ? parentSave(kindKey, planId, draft) : savePlan(kindKey, planId, draft))}
+          onSaved={(message) => setNotice(message)}
+        />
+      </div>
+
+      {medication && current && status !== "archived" && (
+        <div className="mt-4 max-w-4xl">
+          <SectionLabel
+            label="Medication for this condition"
+            note={
+              <Link href={medicationHref} className="text-nq-acc">
+                Request a Medication form
+              </Link>
+            }
+          />
+          <DataList
+            id="plan-medication"
+            noun={["form", "forms"]}
+            empty="No Medication form yet. The plan stays open until the form is signed and the medicine is received."
+            columns={[
+              { key: "medicine", label: "Medicine" },
+              { key: "signed", label: "Form signed" },
+              { key: "received", label: "Medicine received" },
+              { key: "open", label: "" },
+            ]}
+            rows={medication.map((m) => ({
+              id: m.id,
+              cells: {
+                medicine: { value: m.medicine },
+                signed: { value: m.signed ? "Yes" : "No" },
+                received: { value: m.received ? "Yes" : "No" },
+                open: {
+                  value: "",
+                  show: (
+                    <Link href={`/care/medication/${m.id}`} className="text-nq-acc">
+                      Open
+                    </Link>
+                  ),
+                },
+              },
+            }))}
+          />
+        </div>
+      )}
+
+      {staff && current && orderFiles && (status === "waiting" || status === "signed") && (
+        <OrderFiles kindKey={kindKey} planId={planId} folder={orderFiles.folder} files={orderFiles.files} links={links} />
+      )}
+
+      <div className="mt-4 max-w-4xl">
+        <SectionLabel label="Signatures" note={`Version ${reading ?? revision}`} />
+        <div className="grid gap-3 sm:grid-cols-3">
+          {signers.map((role) => {
+            const sig = signatures.find((s) => s.role === role && s.revision === (reading ?? revision));
+            return (
+              <Panel key={role} className="space-y-1">
+                <p className="text-[13px] font-medium">{ROLE_LABELS[role]}</p>
+                {sig ? (
+                  <>
+                    {sig.image ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- a data URL
+                      <img src={sig.image} alt={`Signature of ${sig.name}`} className="h-14" />
+                    ) : (
+                      <p className="text-xs text-nq-ink3">Signed</p>
+                    )}
+                    <p className="text-xs text-nq-ink3">
+                      {sig.name} · {day(sig.at)}
+                    </p>
+                  </>
+                ) : (
+                  <p className="text-xs text-nq-ink3">{status === "draft" ? "Not sent yet" : "Waiting"}</p>
+                )}
+              </Panel>
+            );
+          })}
+        </div>
+      </div>
+
+      {opened && current && <WhoOpened rows={opened} />}
+
+      {staff && current && (
+        <Suggestions
+          kindKey={kindKey}
+          planId={planId}
+          canSuggest={access === "view" && status !== "archived"}
+          canDecide={access === "edit" && (status === "draft" || status === "signed")}
+          targets={targets}
+          suggestions={suggestions}
+          day={day}
+        />
+      )}
+
+      {staff && (
+        <div className="mt-6 max-w-4xl space-y-6">
+          <div>
+            <SectionLabel label="Versions" note="Each one is saved as it was signed" />
+            <DataList
+              id="plan-versions"
+              noun={["version", "versions"]}
+              empty="No version was signed yet."
+              columns={[
+                { key: "version", label: "Version", type: "number" },
+                { key: "saved", label: "Signed by everybody", type: "date" },
+                { key: "changed", label: "What changed" },
+                { key: "signed", label: "Signed by" },
+                { key: "open", label: "" },
+              ]}
+              rows={versions.map((v) => ({
+                id: String(v.revision),
+                cells: {
+                  version: { value: v.revision },
+                  saved: { value: v.savedAt.slice(0, 10), text: day(v.savedAt), show: day(v.savedAt) },
+                  changed: { value: v.changed },
+                  signed: { value: v.signedBy || v.savedBy },
+                  open: {
+                    value: "",
+                    show: (
+                      <Link href={`${backHref}/${planId}?v=${v.revision}`} className="text-nq-acc">
+                        Read
+                      </Link>
+                    ),
+                  },
+                },
+              }))}
+            />
+          </div>
+          <div>
+            <SectionLabel
+              label="History"
+              note={
+                <button type="button" className="text-nq-acc" onClick={() => setWin("note")}>
+                  Add a note
+                </button>
+              }
+            />
+            <DataList
+              id="plan-history"
+              noun={["line", "lines"]}
+              empty="Nothing yet."
+              columns={[
+                { key: "when", label: "When", type: "date" },
+                { key: "version", label: "Version", type: "number" },
+                { key: "who", label: "Who" },
+                { key: "what", label: "What" },
+              ]}
+              rows={events.map((e) => ({
+                id: e.id,
+                cells: {
+                  when: { value: e.at.slice(0, 10), text: dayTime(e.at), show: dayTime(e.at) },
+                  version: { value: e.revision },
+                  who: { value: e.byName },
+                  what: { value: e.text },
+                },
+              }))}
+            />
+          </div>
+        </div>
+      )}
+
+      <SignWindow open={win === "sign"} sentence={sentence} onClose={() => setWin(null)} onSign={async (image) => {
+        const result = await signPlan(kindKey, planId, image);
+        if (result.error === undefined) setNotice(result.ok);
+        return result;
+      }} />
+      <ReasonWindow
+        open={win === "withdraw"}
+        title="Take back to draft"
+        question="Why do you take it back? The signatures of this version are withdrawn."
+        button="Take it back"
+        onClose={() => setWin(null)}
+        onDone={async (reason) => {
+          const result = await withdrawPlan(kindKey, planId, reason);
+          if (result.error === undefined) setNotice(result.ok);
+          return result;
+        }}
+      />
+      <ReasonWindow
+        open={win === "note"}
+        title="Add a note"
+        question="A call, a visit, an email outside the app: what happened? Only the staff read it."
+        button="Add the note"
+        onClose={() => setWin(null)}
+        onDone={async (text) => {
+          const result = await addNote(kindKey, planId, text);
+          if (result.error === undefined) setNotice(result.ok);
+          return result;
+        }}
+      />
+      <ReasonWindow
+        open={win === "reopen"}
+        title="Reopen for changes"
+        question="Why do you change it? It is kept in the history, the signatures are asked again and the parent is told."
+        button="Reopen the plan"
+        onClose={() => setWin(null)}
+        onDone={async (reason) => {
+          const result = await changePlan(kindKey, planId, reason);
+          if (result.error === undefined) setNotice(result.ok);
+          return result;
+        }}
+      />
+      <ReasonWindow
+        open={win === "archive"}
+        title="Archive the plan"
+        question="Why do you archive it?"
+        button="Archive"
+        onClose={() => setWin(null)}
+        onDone={async (reason) => {
+          const result = await archivePlan(kindKey, planId, reason);
+          if (result.error === undefined) setNotice(result.ok);
+          return result;
+        }}
+      />
+    </>
+  );
+}

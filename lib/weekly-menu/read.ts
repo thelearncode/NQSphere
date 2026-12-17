@@ -20,7 +20,8 @@ import {
 // Weekly Menu, reading (docs/base-weekly-menu.md, NQSphere 10/12/2026). Table weekly_menus: one row per educator and
 // week, with the draft and what is published. Everything with the session of the person (RLS): the educator reads and
 // writes her own; who sees her records (her coordinators, who manages the team, SERVICE.ALL_DATA) reads them
-// (public.can_see_team_member). Her assistant and her reliefs see nothing of hers (docs/base-the-team.md).
+// (public.can_see_team_member). Parents, assistants and reliefs never read the table: they get only what is published,
+// through parent_menus and shared_menus.
 
 export const MENU_KIND = "weekly_menu";
 const NOT_SET_UP = "The weekly menu is not set up yet: the database update is missing.";
@@ -163,6 +164,27 @@ export async function readParentMenus(weekStart: string): Promise<ParentMenu[]> 
       educatorId: r.educator_id,
       educatorName: r.educator_name ?? "Educator",
       children: r.children ?? [],
+      published: readPublished(r.published),
+    }))
+    .sort((a, b) => a.educatorName.localeCompare(b.educatorName));
+}
+
+/**
+ * The same for the assistant and the relief: what the educators they work with published (Opción: they read, only the
+ * educator writes). Through the database function shared_menus; null = that database update is missing.
+ */
+export async function readSharedMenus(weekStart: string): Promise<ParentMenu[] | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("shared_menus", { p_week: weekStart });
+  if (error) {
+    if (error.code === "PGRST202" || error.code === "42883") return null;
+    throw failed(error);
+  }
+  return ((data ?? []) as { educator_id: string; educator_name: string | null; published: unknown }[])
+    .map((r) => ({
+      educatorId: r.educator_id,
+      educatorName: r.educator_name ?? "Educator",
+      children: [],
       published: readPublished(r.published),
     }))
     .sort((a, b) => a.educatorName.localeCompare(b.educatorName));

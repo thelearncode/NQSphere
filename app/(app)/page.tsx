@@ -8,6 +8,7 @@ import { hasEnvVars } from "@/lib/utils";
 import { PageLoading, PageTitle, Panel, SectionLabel } from "@/components/app-shell/page-parts";
 import { TodoCard, TodoCardLoading } from "@/components/todo/todo-card";
 import { ComingUp, ComingUpLoading } from "@/components/calendar/coming-up";
+import { MedicalToday } from "@/components/care-plans/medical-today";
 
 // Home, the same page for every role (docs/base-menu-basico.md): in the middle what is for TODAY (each module adds its
 // part when it is built), on the right To do and Coming up. Today the middle only has the Platform summary of the master.
@@ -96,6 +97,9 @@ async function HomeContent() {
               <Panel>
                 <p className="text-nq-ink2">What you need today will show here as each menu is built.</p>
               </Panel>
+              <Suspense fallback={null}>
+                <MedicalToday me={user} />
+              </Suspense>
             </>
           )}
         </div>

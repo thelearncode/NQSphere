@@ -1,14 +1,17 @@
 import { notFound } from "next/navigation";
-import { timeZoneOf, type CurrentUser } from "@/lib/auth/current-user";
+import { AUTH } from "@/lib/auth/codes";
+import { hasAuth, timeZoneOf, type CurrentUser } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { readContent, typesOf } from "@/lib/forms/content";
 import { formKind } from "@/lib/forms/kinds";
+import { FIELD_TYPES } from "@/lib/forms/types";
 import { mayEditDesign, type DefinitionRow } from "@/lib/forms/read";
 import { designStatus } from "@/lib/forms/status";
 import { isTeamRole } from "@/lib/people/types";
 import { BackLink, Pill } from "@/components/app-shell/page-parts";
 import { FormDesigner } from "@/components/forms/form-designer";
 import { FormSheet } from "@/components/forms/form-sheet";
+import { BoardPreview } from "@/components/daily-routine/design-preview";
 
 /**
  * The page of one design, the same for Irene (Platform -> Forms) and a service (Master Data -> Forms): the designer if
@@ -76,7 +79,13 @@ export async function DesignPage({
           dateFormat={dateFormat}
           timeZone={timeZone}
           intro={intro}
-          fieldTypes={kind.fieldTypes ? [...kind.fieldTypes] : undefined}
+          fieldTypes={
+            kind.fieldTypes
+              ? [...kind.fieldTypes]
+              : kind.plan
+                ? undefined
+                : FIELD_TYPES.filter((t) => t !== "table")
+          }
           fixedSections={kind.fixedSections?.map((f) => ({
             key: f.key,
             help: f.help,
@@ -85,6 +94,7 @@ export async function DesignPage({
           }))}
           board={kind.board}
           moments={kind.moments ? [...kind.moments] : undefined}
+          plan={kind.plan ? { locked: !hasAuth(me, AUTH.PLATFORM_FORMS_MANAGE) } : undefined}
         />
       ) : (
         <>
@@ -93,6 +103,9 @@ export async function DesignPage({
               ? "Published: from now on the service changes it. You see the questions only."
               : "You can look at this form, not change it."}
           </p>
+          {kind.board ? (
+            <BoardPreview content={published ?? initial} />
+          ) : (
           <FormSheet
             kindKey={kind.key}
             title={kind.sheetTitle}
@@ -108,6 +121,7 @@ export async function DesignPage({
             dateFormat={dateFormat}
             timeZone={timeZone}
           />
+          )}
         </>
       )}
     </>

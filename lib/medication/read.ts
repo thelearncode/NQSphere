@@ -38,7 +38,7 @@ export type Dose = {
 
 export type HomeDose = { day: string; time: string; byName: string };
 
-export type Verbal = { from: "parent" | "doctor"; name: string; calledAt: string; phone: string; agreed: string; recordedBy: string };
+export type Verbal = { from: "parent" | "doctor"; name: string; calledOn: string; calledAt: string; phone: string; agreed: string; recordedBy: string };
 
 export type MedicationForm = FormFacts & {
   id: string;
@@ -55,6 +55,8 @@ export type MedicationForm = FormFacts & {
   verbal: Verbal | null;
   createdByName: string;
   replacesId: string | null;
+  /** The Medical Conditions plan this form was asked by (docs/base-medication.md); null = none. */
+  carePlanId: string | null;
   receipts: Receipt[];
   doseRows: Dose[];
   home: HomeDose[];
@@ -80,7 +82,8 @@ export const nowIn = (timeZone: string) =>
 
 export const NOT_SET_UP = "Medication is not set up yet: the database update is missing.";
 
-export const isMissing = (error: { code?: string } | null) => error?.code === "42P01" || error?.code === "PGRST205" || error?.code === "PGRST202";
+// A missing table, column or function: the SQL of an update has not been run.
+export const isMissing = (error: { code?: string } | null) => ["42P01", "42703", "PGRST205", "PGRST202"].includes(error?.code ?? "");
 
 function failed(error: { code?: string; message: string }, what: string): Error {
   return new Error(isMissing(error) ? NOT_SET_UP : `Could not read ${what}: ${error.message}`);
@@ -100,6 +103,7 @@ type FormRow = {
   closed_reason: "replaced" | "stopped" | null;
   created_by_name: string;
   replaces_id: string | null;
+  care_plan_id: string | null;
   medication_receipts: {
     id: string;
     received_at: string;
@@ -124,7 +128,7 @@ type FormRow = {
 };
 
 const COLUMNS = `id, child_id, answers, asked_contact_id, reminded_at, signed_at, signed_name, signed_device_of, verbal,
-  closed_at, closed_reason, created_by_name, replaces_id,
+  closed_at, closed_reason, created_by_name, replaces_id, care_plan_id,
   medication_receipts(id, received_at, received_by_name, brought_by_name, box_expiry, answers),
   medication_doses(id, day, time, outcome, reason, dose, method, answers, given_by_name, created_at),
   medication_home_doses(day, time, noted_by_name)`;
@@ -136,6 +140,7 @@ function verbalOf(raw: Record<string, unknown> | null): Verbal | null {
   return {
     from: raw.from === "doctor" ? "doctor" : "parent",
     name: str(raw.name),
+    calledOn: str(raw.called_on),
     calledAt: str(raw.called_at),
     phone: str(raw.phone),
     agreed: str(raw.agreed),
@@ -219,6 +224,7 @@ export async function readForms(me: CurrentUser, only: { childId?: string; id?: 
       verbal: verbalOf(r.verbal),
       createdByName: r.created_by_name,
       replacesId: r.replaces_id,
+      carePlanId: r.care_plan_id,
       receipts,
       doseRows,
       home: r.medication_home_doses
@@ -229,43 +235,48 @@ export async function readForms(me: CurrentUser, only: { childId?: string; id?: 
       verbalDay: r.verbal ? localDay(str(r.verbal.recorded_at) || new Date().toISOString()) : null,
       closed: r.closed_at && r.closed_reason ? { reason: r.closed_reason, day: localDay(r.closed_at) } : null,
       boxExpiry: receipts.length ? receipts[receipts.length - 1].boxExpiry : null,
+      receivedDay: receipts.length ? localDay(receipts[0].at) : null,
       doses: doseRows.map((d) => ({ day: d.day, outcome: d.outcome })),
     };
   });
 }
 
-type LinkRow = {
+type PeopleRow = {
   child_id: string;
   contact_id: string;
   relationship: Relationship;
   relationship_other: string | null;
   parent_guardian: boolean;
   medication: boolean;
-  contacts: { first_name: string; last_name: string; email: string | null; user_id: string | null } | null;
+  first_name: string;
+  last_name: string;
+  email: string | null;
+  in_app: boolean;
+  is_me: boolean;
 };
 
-export async function peopleOf(childIds: string[], meId: string): Promise<Map<string, Person[]>> {
+/**
+ * The adults of each child, as the person logged in may see them: the staff see all of them, a parent sees only
+ * themselves (the database decides, function medication_people; a parent can't read the list of adults of the child).
+ */
+export async function peopleOf(childIds: string[]): Promise<Map<string, Person[]>> {
   const out = new Map<string, Person[]>();
   if (childIds.length === 0) return out;
   const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("child_contacts")
-    .select("child_id, contact_id, relationship, relationship_other, parent_guardian, medication, contacts(first_name, last_name, email, user_id)")
-    .in("child_id", childIds)
-    .order("created_at");
+  const { data, error } = await supabase.rpc("medication_people", { p_children: childIds });
   if (error) throw failed(error, "the people of the child");
-  for (const r of (data ?? []) as unknown as LinkRow[]) {
-    if (!r.contacts) continue;
+  const rows = (data ?? []) as PeopleRow[];
+  for (const r of rows) {
     const list = out.get(r.child_id) ?? [];
     list.push({
       contactId: r.contact_id,
-      name: fullName({ firstName: r.contacts.first_name, lastName: r.contacts.last_name }),
+      name: fullName({ firstName: r.first_name, lastName: r.last_name }),
       relationship: relationshipLabel({ relationship: r.relationship, relationshipOther: r.relationship_other }),
       canAuthorise: r.medication,
       parentGuardian: r.parent_guardian,
-      email: r.contacts.email,
-      inApp: Boolean(r.contacts.user_id),
-      isMe: r.contacts.user_id === meId,
+      email: r.email,
+      inApp: r.in_app,
+      isMe: r.is_me,
     });
     out.set(r.child_id, list);
   }
@@ -285,13 +296,78 @@ export async function readWritableChildren(me: CurrentUser): Promise<MedChild[]>
   const here = (data ?? []).filter((c) => !c.leaving_last_day || (c.leaving_last_day as string) >= today);
   const roles = await medicationRoles(here.map((c) => c.id as string));
   const mine = here.filter((c) => ["carer", "parent"].includes(roles.get(c.id as string) ?? ""));
-  const people = await peopleOf(mine.map((c) => c.id as string), me.id);
+  const people = await peopleOf(mine.map((c) => c.id as string));
   return mine.map((c) => ({
     id: c.id as string,
     name: fullName({ firstName: c.first_name as string, lastName: c.last_name as string }),
     dateOfBirth: c.date_of_birth as string | null,
     role: roles.get(c.id as string)!,
     people: people.get(c.id as string) ?? [],
+  }));
+}
+
+export type ConditionPlan = { id: string; childId: string; title: string };
+
+/** The medical condition plans of these children, to link a medication form to one (none before care_plans exists). */
+export async function readConditionPlans(childIds: string[]): Promise<ConditionPlan[]> {
+  if (childIds.length === 0) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("care_plans")
+    .select("id, child_id, title")
+    .eq("kind", "medical_condition")
+    .neq("status", "archived")
+    .in("child_id", childIds)
+    .order("title");
+  if (error) {
+    if (isMissing(error)) return [];
+    throw failed(error, "the medical condition plans");
+  }
+  return (data ?? []).map((p) => ({ id: p.id as string, childId: p.child_id as string, title: p.title as string }));
+}
+
+/** A dose given in an anaphylaxis or asthma emergency without a form (regulation 94). */
+export type EmergencyDose = {
+  id: string;
+  childId: string;
+  childName: string;
+  day: string;
+  time: string;
+  medicine: string;
+  dose: string;
+  method: string;
+  called000: string | null;
+  parentTold: string | null;
+  parentToldName: string | null;
+  notes: string | null;
+  byName: string;
+  signature: string | null;
+};
+
+export async function readEmergencies(childId?: string): Promise<EmergencyDose[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("medication_emergencies", { p_child: childId ?? null });
+  if (error) throw failed(error, "the emergency doses");
+  type Row = {
+    id: string; child_id: string; child_name: string; day: string; time: string; medicine: string; dose: string; method: string;
+    called_000: string | null; parent_told: string | null; parent_told_name: string | null; notes: string | null;
+    given_by_name: string; image: string | null;
+  };
+  return ((data ?? []) as Row[]).map((r) => ({
+    id: r.id,
+    childId: r.child_id,
+    childName: r.child_name,
+    day: r.day,
+    time: r.time,
+    medicine: r.medicine,
+    dose: r.dose,
+    method: r.method,
+    called000: r.called_000,
+    parentTold: r.parent_told,
+    parentToldName: r.parent_told_name,
+    notes: r.notes,
+    byName: r.given_by_name,
+    signature: r.image,
   }));
 }
 

@@ -233,7 +233,7 @@ Boceto: `docs/mockups/nqsphere-care-weekly-menu.html` (http://localhost:4317/nqs
 - **To do** (`lib/todo/providers/weekly-menu.ts`): rojo "Weekly menu not published for today" en un día de cuidado sin nada publicado hoy (un borrador no cuenta; "No care" no avisa); naranja "Menu for next week not published" desde el viernes, con vencimiento el lunes. Solo para la educadora.
 - `FieldInput` de `components/forms/form-sheet.tsx` se exporta (sin cambios) para dibujar "This week".
 
-**Sin hacer todavía** (Pendiente):
+**Sin hacer todavía** (Pendiente; puesto al día el 16/12/2026 en "Sección terminada", al final):
 - La **ventana al entrar** ("The menu for today is not published"): va en el marco de la app y depende de que exista un sitio para avisos al entrar.
 - El **botón Weekly Menu en la ficha de la educadora** (The Team). La página ya acepta `?educator=<id>`.
 - **Padres**: ver "Pantalla del padre (13/12/2026)"; no hay portal completo todavía.
@@ -244,3 +244,28 @@ Boceto: `docs/mockups/nqsphere-care-weekly-menu.html` (http://localhost:4317/nqs
 - Probar lo que falta (ver "Qué se probó").
 
 **Qué se probó**: `npm run typecheck` y ESLint de los ficheros tocados, sin errores. La lógica de `model.ts` y las secciones fijas del motor, con un script: días por defecto, comprobación del borrador (casillas de más, comida desconocida, más de 500 caracteres), publicar (vacío, obligatoria que falta), las marcas de hoy (primera publicación sin marca; cambio de hoy con "Planned"; segundo cambio conserva el primer "Planned"; volver a lo previsto quita la marca; el 13/12/2026, con la regla de la semana: día pasado y futuro, No care, fila de comida quitada y antes de empezar la semana), y el diseño (sección añadida, sección quitada, tipo no permitido, "Show only if" quitado). **En pantalla** (11/12/2026, tras el SQL de Irene): educadora: guardar borrador y recargar, Same every day, publicar, cambio de hoy (casilla amarilla, "1 change not published", ventana "Change today's menu?" con Changed y Planned), No care this day, Copy another week; To do sin aviso con hoy publicado. Coordinadora: la lista (Published con 1 cambio en el día, Not published de otra educadora) y el menú abierto con su marca; un clic en la fila lo abre, como en las demás listas (`components/weekly-menu/staff-menu-list.tsx`). **No probado**: imprimir, Copy this day to…, los avisos rojo y naranja de To do, una comida obligatoria, pantallas estrechas.
+
+### Sección terminada (16/12/2026)
+
+Irene (16/12/2026, en el hilo principal de Care): "déjame todo programado y luego probaré. Quiero la sección Care terminada totalmente". Se programó lo que faltaba, con las preguntas abiertas resueltas con la recomendación de Claude. **Todo lo de esta subsección es Opción** hasta que Irene lo pruebe.
+
+**Las 8 preguntas, como han quedado programadas:**
+1. Tabla (comidas en filas, días en columnas). Sí.
+2. Los días salen de "Days of care" y esa pregunta queda con **candado** en The Team (se renombra; no se quita ni cambian los días).
+3. "No care this day". Sí.
+4. Basta "Copy another week": sin menús rotativos.
+5. "Print to display". Sí.
+6. Aviso naranja desde el viernes. La coordinadora no recibe nada en To do: le basta la lista.
+7. "Required" en una comida se queda.
+8. La **assistant** y la **relief** solo **leen** lo publicado de las educadoras con las que trabajan (función `shared_menus`, como `parent_menus`); solo escribe la educadora. La relief tiene además su propio menú y debajo "Menus of the educators you work with".
+
+**Añadido:**
+- **Ventana al entrar** "The menu for today is not published" (Decidido en `riskcare`, 28/11/2026): `components/weekly-menu/today-gate*.tsx`, montada en `app/(app)/layout.tsx`. No bloquea; cerrarla o abrir Weekly Menu la oculta ese día en esa sesión.
+- **Botón Dietary guidelines** (bandera) e **imagen de la Australian Guide to Healthy Eating** al final, para quien escribe o lee el menú de sus niños o de su educadora (Decidido en `riskcare`, 09/11/2026). La imagen está en `public/weekly-menu/`.
+- **Food needs of your children** encima de la tabla: planes de Medical Conditions (todos menos asma y epilepsia) y Parent Requirements de tipo Food, de los niños que cuida. Cada uno abre su plan. Si no hay ninguno, la franja no sale. No se compara con el texto del menú.
+- **Sin avisos para la relief sin casa** ("Relief educator" = Yes): no tiene menú propio que publicar.
+- Abrir el menú de **otra educadora desde su ficha** (`?educator=<id>`) enseña la lista de ella, también a quien es educadora.
+- El botón Weekly Menu en la ficha de la educadora ya existe (lo puso otro hilo) y la ventana "Change menu" y la lectura del menú de hoy son de Daily Routine.
+
+**Qué se probó**: `missingToday` (6 casos), el candado de "Days of care" con la comprobación real del diseño, y la hoja de imprimir (días, "No care", "This week", texto escapado), con un script; ESLint de lo tocado, sin errores. **No probado en pantalla**: la ventana al entrar, Food needs, la guía, la vista de assistant y relief, el candado en el diseñador, imprimir desde el navegador, Copy this day to…, una comida obligatoria y los avisos de To do.
+- **SQL**: falta que Irene ejecute `shared_menus` y la autorización `CARE.WEEKLY_MENU` del rol ASSISTANT (dado en el chat el 16/12/2026). Sin él, la relief no ve los menús de las educadoras que cubre y la assistant no ve el menú.

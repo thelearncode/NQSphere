@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { HeaderActions } from "@/components/app-shell/header-actions";
 import { MobileMenuButton, MobileMenuProvider, ShellAside } from "@/components/app-shell/mobile-menu";
 import { Sidebar, SidebarSkeleton } from "@/components/app-shell/sidebar";
+import { MenuTodayGate } from "@/components/weekly-menu/today-gate";
 
 // The frame of the app for every logged-in person and every role (docs/base-bocetos.md, base-menu-basico.md): white
 // sidebar with the person's menu and the communication bar, the bell and the photo at the top right, the page in the
@@ -28,6 +29,10 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
           <main className="px-4 pb-24 pt-4 md:px-8 md:py-7">{children}</main>
         </div>
+        {/* The educator's reminder when today's menu is not published (docs/base-weekly-menu.md). */}
+        <Suspense fallback={null}>
+          <MenuTodayGate />
+        </Suspense>
       </div>
     </MobileMenuProvider>
   );

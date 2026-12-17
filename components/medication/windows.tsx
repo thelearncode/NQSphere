@@ -211,6 +211,7 @@ export function VerbalWindow({
   open,
   formId,
   parents,
+  today,
   now,
   onClose,
   onDone,
@@ -218,20 +219,22 @@ export function VerbalWindow({
   open: boolean;
   formId: string;
   parents: Person[];
+  today: string;
   now: string;
   onClose: () => void;
   onDone: Done;
 }) {
   return (
     <Modal open={open} onClose={onClose} title="Verbal authorisation (emergency)">
-      <VerbalForm formId={formId} parents={parents} now={now} onClose={onClose} onDone={onDone} />
+      <VerbalForm formId={formId} parents={parents} today={today} now={now} onClose={onClose} onDone={onDone} />
     </Modal>
   );
 }
 
-function VerbalForm(props: { formId: string; parents: Person[]; now: string; onClose: () => void; onDone: Done }) {
+function VerbalForm(props: { formId: string; parents: Person[]; today: string; now: string; onClose: () => void; onDone: Done }) {
   const [from, setFrom] = useState<"parent" | "doctor">("parent");
   const [name, setName] = useState(props.parents[0]?.name ?? "");
+  const [calledOn, setCalledOn] = useState(props.today);
   const [calledAt, setCalledAt] = useState(props.now);
   const [phone, setPhone] = useState("");
   const [agreed, setAgreed] = useState("");
@@ -260,24 +263,49 @@ function VerbalForm(props: { formId: string; parents: Person[]; now: string; onC
         </datalist>
       </Field>
       <div className="grid grid-cols-2 gap-3">
-        <Field label="Phone call at" htmlFor="m-v-at">
+        <Field label="Day of the call" htmlFor="m-v-on">
+          <Input id="m-v-on" type="date" max={props.today} value={calledOn} onChange={(e) => setCalledOn(e.target.value)} />
+        </Field>
+        <Field label="Time of the call" htmlFor="m-v-at">
           <Input id="m-v-at" type="time" value={calledAt} onChange={(e) => setCalledAt(e.target.value)} />
         </Field>
-        <Field label="Phone number" htmlFor="m-v-phone">
-          <Input id="m-v-phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
-        </Field>
       </div>
+      <Field label="Phone number" htmlFor="m-v-phone">
+        <Input id="m-v-phone" value={phone} onChange={(e) => setPhone(e.target.value)} />
+      </Field>
       <Field label="What was agreed" htmlFor="m-v-agreed">
         <Input id="m-v-agreed" value={agreed} onChange={(e) => setAgreed(e.target.value)} />
       </Field>
-      <p className="text-xs text-nq-ink3">The parents get a written notice at once. The form is still signed later.</p>
+      <p className="text-xs text-nq-ink3">
+        The parents get an email at once with who gave permission, when and what was agreed. The form is still signed later.
+      </p>
       <FormError message={error} />
       <Foot
         pending={pending}
         label="Save"
         onCancel={props.onClose}
-        onOk={() => run(() => recordVerbal(props.formId, { from, name, calledAt, phone, agreed }), props.onDone)}
+        onOk={() => run(() => recordVerbal(props.formId, { from, name, calledOn, calledAt, phone, agreed }), props.onDone)}
       />
+    </div>
+  );
+}
+
+/** The sentence and the box a parent signs with, under the form they are writing (new or changed). */
+export function AuthoriseBox({
+  signer,
+  childName,
+  onChange,
+}: {
+  signer: { contactId: string; name: string };
+  childName: string;
+  onChange: (image: string | null) => void;
+}) {
+  return (
+    <div className="space-y-2">
+      <p className="text-sm leading-relaxed">
+        I, {signer.name}, authorise the educators to give this medicine to {childName.split(" ")[0]} as written above.
+      </p>
+      <SignatureBox key={signer.contactId} onChange={onChange} label="Sign here with your finger or mouse" />
     </div>
   );
 }
@@ -445,11 +473,11 @@ function DoseForm(props: {
         <div className="space-y-3 px-6 pb-2">
           <div className="rounded-lg bg-nq-warnbg px-3 py-2 text-[13px]">
             <p className="font-medium">
-              {s.medicine} · {s.dosage} · {s.timesText}
+              {[s.medicine, s.dosage, s.timesText].filter(Boolean).join(" · ")}
             </p>
             {s.instructions && <p>Special instructions: {s.instructions}</p>}
             <p className="text-nq-ink2">
-              Last given at home: {props.lastHome} · Given today: {props.givenToday} of {s.perDay}
+              Last given at home: {props.lastHome} · Given today: {props.givenToday}{s.perDay ? ` of ${s.perDay}` : ""}
             </p>
           </div>
           <Choice label="What happened" value={outcome} options={OUTCOMES} onChange={setOutcome} />

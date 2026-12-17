@@ -32,6 +32,7 @@ import {
   type MenuPublished,
 } from "@/lib/weekly-menu/model";
 import { WeekNav } from "@/components/weekly-menu/week-nav";
+import { DietaryGuidelinesLink } from "@/components/weekly-menu/dietary-guidelines";
 
 // The Weekly Menu of the educator (docs/base-weekly-menu.md, NQSphere 10/12/2026; mockup
 // docs/mockups/nqsphere-care-weekly-menu.html #educator). ONE table: the meals she serves in rows, the days in
@@ -151,6 +152,7 @@ export function MenuEditor(p: Props) {
           </span>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <DietaryGuidelinesLink />
           <Button
             type="button"
             variant="outline"
@@ -414,7 +416,8 @@ export function MenuEditor(p: Props) {
       <p className="mt-4 text-xs text-nq-ink3">
         The days are your Days of care (The Team, Professional details)
         {sameList(p.careDays, [1, 2, 3, 4, 5]) ? ": Monday to Friday" : ""}. For a public holiday, use No care this day (the
-        ⋯ of the day): parents see &quot;No care&quot; and you are not reminded.
+        ⋯ of the day): parents see &quot;No care&quot; and you are not reminded. Daily Routine shows today&apos;s meals from what
+        you publish.
       </p>
 
       <Modal open={confirmToday} onClose={() => setConfirmToday(false)} title="Change this week's menu?" wide={marked.length > 2}>

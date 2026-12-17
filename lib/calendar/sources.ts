@@ -3,6 +3,8 @@ import type { CalendarSource } from "@/lib/calendar/source";
 import { myAppointments } from "@/lib/calendar/sources/appointments";
 import { myDocumentsDates } from "@/lib/calendar/sources/documents";
 import { myListDates } from "@/lib/calendar/sources/list-records";
+import { medicationExpiryDates } from "@/lib/calendar/sources/medication";
+import { carePlanDates } from "@/lib/calendar/sources/care-plans";
 import { decisionReviewDates, myActionDates } from "@/lib/calendar/sources/meetings";
 import { policyReviewDates } from "@/lib/calendar/sources/policies";
 import { myCourseDates, myTrainingDates } from "@/lib/calendar/sources/training";
@@ -24,4 +26,8 @@ export const CALENDAR_SOURCES: CalendarSource[] = [
   // Meetings and Decisions: my actions and the decisions to review (docs/base-reuniones.md).
   myActionDates,
   decisionReviewDates,
+  // Medication: the day each medicine expires (educator and parents; docs/base-medication.md).
+  medicationExpiryDates,
+  // The plans of the child: the review day and the dates that expire (docs/base-medical-condition.md).
+  ...carePlanDates,
 ];

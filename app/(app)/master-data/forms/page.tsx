@@ -26,6 +26,12 @@ async function ServiceFormsPage() {
   return (
     <>
       <PageTitle title="Forms" subtitle="The questions each screen asks in your service." />
+      <p className="mb-3 text-[13px]">
+        <Link href="/master-data/forms/templates" className="text-nq-acc">
+          Plan templates
+        </Link>
+        <span className="text-nq-ink3"> · what a new plan of a child starts from (Allergy, Asthma...)</span>
+      </p>
       <DataList
         id="forms"
         noun={["form", "forms"]}

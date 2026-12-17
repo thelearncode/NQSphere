@@ -61,63 +61,68 @@ Creado: 22/11/2026. Estado de cada punto: **Decidido** (lo dijo Irene), **Opció
 - Si hace falta un icono propio para el menú (hoy `HandHelping`).
 - **Tercer tipo del motor (23/11/2026)**: el Parent Requirement (Care > Parent Requirements) usa este mismo motor con un solo bloque; ver `base-parent-requirements.md`.
 
-## NQSphere (10/12/2026)
+## NQSphere (10/12/2026, puesto al día el 16/12/2026)
 
-Hilo "Care – Support Plans". **Estado: todo en Opción** (propuesta de Claude). No se programa nada hasta que Irene apruebe el boceto. Lo de arriba cuenta cómo se hizo en `riskcare`: es referencia, no el diseño de NQSphere.
+Hilo "Care – Support Plans". **Estado: programado el 16/12/2026** (ver "Construido" y "Opciones que ha elegido Claude"). Lo que no está en "Decidido" sigue en Opción. Lo de arriba cuenta cómo se hizo en `riskcare`: es referencia, no el diseño de NQSphere.
 
-Boceto: http://localhost:4317/nqsphere-care-support-plans.html (`docs/mockups/nqsphere-care-support-plans.html`). Partes:
-- Educadora: `#educator` (lista: "Needs you" y una tarjeta por niño con Hard situations / What helps), `#read` (el plan para leer y firmar; puede proponer un cambio en una estrategia), `#ask` (pedir un plan para un niño).
-- Assistant o relief: `#assistant` (solo la guía rápida; es una propuesta, ver punto 4).
-- Coordinadora: `#coordinator` (lista común de todos los planes y las peticiones de las educadoras), `#new` (ventana New plan), `#prepare` (el plan en borrador: cajas de partes arriba y la misma hoja, editable).
+**Cambio del 16/12/2026.** Irene pidió "plantillas para los diferentes tipos de plan, con un plan base que luego puede cambiar cuando se instancia" y que se mirara Medical Conditions. Mi primera propuesta (10/12) era un solo formulario con una pregunta "Type of support need" que traía las filas de partida. **Se sustituye por el modelo de Medical Conditions: marco + plantillas.** Motivo (el que ya dio Medical Conditions): un servicio que tiene su copia del formulario no recibe las filas nuevas o corregidas de la base; con una plantilla por tipo, cada una sigue el ciclo normal de los formularios.
+
+### Decidido (Irene, 16/12/2026, en el chat)
+- **El modelo marco + plantillas** (ADHD, Autism, Additional needs y las demás), con New plan "plantilla o en blanco": "sí".
+- **El communication plan va dentro de cada plantilla** (como en Medical Conditions), no como plantilla aparte. Irene, 16/12/2026: "el communication plan está en cada plantilla".
+- **El Service Admin puede crear plantillas nuevas** (por ejemplo "Speech and language"). Irene, 16/12/2026.
+- **Check en la ficha del niño** ("Has individual support plan"), como se decidió el 23/11/2026. **No hay "Ask for a support plan"**. El check no crea el plan: el niño queda pendiente (aviso rojo a la coordinadora) hasta que alguien lo empieza; quitar el check pide motivo y archiva los planes de este tipo.
+- **Quick guide para todos, y assistant y relief ven además el resto**: el recuadro azul "Quick guide" (lo más importante del niño, arriba del plan) lo ven todos los roles. El assistant y el relief ven también el plan entero, solo para leer (no firman ni cambian).
+- **Nombre "Support Plans"** en el menú, en el botón del niño y en la hoja ("Support Plan"): "sí".
+- **Fecha de renovación**: va en el propio documento, como una pregunta de fecha ("Renew this plan on") que caduca y aparece en el **Calendar** y en To do. Cuándo se propone la fecha y con cuántos meses es Opción (ver más abajo).
+
+
+Boceto: http://localhost:4317/nqsphere-care-support-plans.html (`docs/mockups/nqsphere-care-support-plans.html`). Partes (`#`):
+- Educadora: `#educator` (lista: "Needs you" y una tarjeta por niño con Hard situations / What helps) y `#read` (el plan para leer y firmar, con la tira de vida; puede proponer un cambio en una estrategia).
+- Assistant o relief: `#assistant` (el plan entero, solo para leer; ver Decidido).
+- Coordinadora: `#coordinator` (lista común, con la columna Missing, y el aviso rojo del niño que tiene el check y no tiene plan), `#new` (New plan: **plantilla o en blanco**, la educadora usa la misma ventana), `#prepare` (el plan en borrador: nota de la plantilla de la que salió, cajas de partes y la misma hoja, editable).
 - Padre: `#parent` (rellena su parte; firma al final, como en Medical Conditions).
-- Diseño por servicio: `#design` (preguntas y filas de partida de las estrategias) y `#design-plan` (quién hace qué y firmas).
+- Service Admin (Master Data > Forms): `#templates` (lista de plantillas, con "New template"), `#template` (editar una plantilla: sus estrategias y su communication plan), `#design` (el marco: preguntas) y `#design-plan` (quién hace qué, firmas, cuándo se cierra).
+- Irene (Platform > Forms): `#platform` (las bases, "Duplicate for a service" y las copias de cada servicio).
 
 ### Lo común: el de Medical Conditions
-La pantalla del plan, la lista, las cajas de partes, la hoja, las firmas, la propuesta de la educadora, el historial, Chat, To do y Calendar son los de `base-medical-condition.md`, "NQSphere (10/12/2026)", y su boceto (`nqsphere-care-medical-conditions.html`). El boceto de Support Plans copia su estructura y su estilo (lo dibujé primero solo con `base-care.md` y lo rehíce cuando apareció el de Medical Conditions). Medical Conditions aceptó las cuatro propuestas de este hilo sobre lo común: un formulario por tipo de plan con una pregunta de tipo que trae filas de partida, el communication plan como sección, la marca "Quick guide" y todo el contenido en el formulario. Aquí solo va lo propio de Support Plans.
+La pantalla del plan, la lista, las cajas de partes, la hoja, las firmas, la propuesta de la educadora, el historial, Chat, To do, Calendar **y el modelo de plantillas** (marco + plantillas, ciclo de los formularios, "New plan: plantilla o en blanco", el plan se queda con su copia) son los de `base-medical-condition.md`, "NQSphere (10/12/2026, puesto al día el 16/12/2026)", y su boceto (`nqsphere-care-medical-conditions.html`). Aquí solo va lo propio de Support Plans. **Tira de vida del plan y columna "Missing"** (hecho / ahora / pendiente, con To do por cada pendiente): la misma pieza, más corta porque Support Plans no tiene Medication: Created and prepared → Parent reads and signs → Educator signs → Service signs (Approvals) → Closed. Está en `#read` y `#prepare`, y "Missing" en `#coordinator`.
 
 ### Lo que se queda de lo ya decidido en riskcare
 - Mismo motor y misma pantalla que Medical Conditions (22/11/2026 y 03/12/2026).
 - Un plan por necesidad de apoyo, siempre de un niño (22/11/2026).
-- Tipos de partida: **ADHD**, **Autism** y **Additional Needs** (22/11/2026).
+- Tipos de partida: **ADHD**, **Autism** y **Additional Needs** (22/11/2026). Ahora son tres **plantillas**.
 - Educadora (03/12/2026): recuadro azul **"Quick guide"** (no es una urgencia), "Hard situations / What helps" en las tarjetas, "About the support need" y **"Strategies"** en la hoja.
 - El padre cambia General information y About the support need; el resto no (22/11/2026).
-- Preguntas propias de este tipo: **Strengths and interests** y **What helps** (22/11/2026). El informe del profesional se sube o se contesta "no lo tenemos" con un motivo.
+- Preguntas propias de este plan: **Strengths and interests** y **What helps** (22/11/2026). El informe del profesional se sube o se contesta "no lo tenemos" con un motivo.
 - El acuerdo del padre: que lo lean el personal de relevo, los asistentes y los voluntarios, y que la información se comparta con otros profesionales solo con su consentimiento por escrito.
-- El communication plan propio ("SP communication plan", 22/11/2026): sigue existiendo, pero como sección del diseño de Support Plans (ver punto 1).
+- El communication plan propio ("SP communication plan", 22/11/2026): sigue existiendo, ahora **dentro de cada plantilla** (sus 9 líneas Who / Will).
+
+### El modelo: marco + plantillas (Opción, el de Medical Conditions)
+
+**A. El marco "Support Plan"** (uno por servicio, tipo `Plan frame`): las cinco partes (General information, About the support need, Communication plan, Strategies, Signatures), sus preguntas, quién rellena cada parte, el orden de las firmas, cada cuántos meses se revisa, el título de la guía rápida y cuándo se cierra el plan (sin medicina: partes hechas y firmas). "Who does what" lo cambia solo Irene. La pregunta "Type of support need" **ya no existe**: el tipo es la plantilla de la que sale el plan.
+
+**B. Las plantillas** (varias por servicio), una por tipo de necesidad: nombre, "para qué sirve", estrategias y communication plan. El Service Admin puede crear plantillas nuevas.
+- Una por tipo. **ADHD** (19 filas), **Autism** (17) y **Additional needs** (17). Cada una lleva nombre, "para qué sirve" (lo ve quien elige) y las filas de la tabla de estrategias: riesgo, estrategia, quién y nivel. Un tipo nuevo ("Speech and language") es una plantilla nueva, sin tocar el marco.
+- **El communication plan va dentro de cada plantilla** (decidido): 9 líneas "Who / Will" con `{child}` y `{service}`. Cada plantilla se edita una vez por servicio. Se acaba la regla del nombre que empieza por "SP".
+- Ciclo de cada plantilla, el de todos los formularios: Irene crea la base en Platform > Forms → "Duplicate for a service" (Assigned) → la adapta → Publish → el Service Admin la cambia y la publica en Master Data > Forms. No hay asignar: publicar la deja disponible. Archive la quita de la lista; los planes ya hechos no cambian.
+
+**C. El plan**, que nace de una plantilla (o en blanco) y se queda con su propia copia.
+- **New plan**: niño, plantilla (las publicadas del servicio o **"Blank: no template"**) y nombre de la necesidad de apoyo (obligatorio). En blanco, la tabla de estrategias empieza vacía. El communication plan empieza con el del servicio.
+- El plan recuerda de qué plantilla salió pero no depende de ella: cambiar la plantilla solo cambia los planes nuevos. Se puede cambiar, quitar o añadir filas en el plan.
+- El nombre de la necesidad ("Speech and language delay") y el tipo ("Additional needs") se distinguen: el nombre lo escribe la coordinadora; el tipo es la plantilla. La lista enseña los dos.
 
 ### Lo que propongo hacer mejor que en riskcare (Opción, con pros y contras)
 
-**1. Un solo diseño "Support Plan" por servicio, no cuatro formularios.**
-En `riskcare` había tres formularios de riesgos (ADHD, Autism, Additional Needs). El communication plan era un cuarto formulario, que el plan encontraba porque **su nombre empezaba por "SP"**. Si alguien le cambiaba el nombre, el plan dejaba de encontrarlo.
-Ahora **"Type of support need"** es una pregunta con candado (elegir una). Cada respuesta trae sus **filas de partida** de la tabla de estrategias. Lo que solo vale para un tipo se hace con "Show only if". Por ejemplo, "Sensory profile" solo sale en Autism.
-- Pro: el communication plan, la información general y lo que se firma se escriben una vez, no tres. Un tipo nuevo, por ejemplo "Speech and language", es una respuesta más con sus filas, sin formulario nuevo. Desaparece la regla del nombre "SP".
-- Contra: el diseño es más largo, porque lleva las filas de los tres tipos. El diseñador enseña las de un tipo cada vez.
-- Cambia lo de `riskcare`: la coordinadora ya no elige un formulario al crear el plan, sino el **tipo de necesidad**.
-
-**2. Las preguntas de "About the support need" salen del diseño, no del código.**
-En `riskcare` eran las mismas preguntas de Medical Condition con otro texto (unos 40 textos en `kinds.ts`). Añadir un bloque nuevo, como objetivos o reuniones con profesionales, era trabajo de código (Pendiente del 22/11/2026). Ahora el servicio añade una sección "Goals" o "Meetings with professionals" desde el diseño.
+**1. Las preguntas de "About the support need" salen del marco, no del código.**
+En `riskcare` eran las mismas preguntas de Medical Condition con otro texto (unos 40 textos en `kinds.ts`). Añadir un bloque nuevo, como objetivos o reuniones con profesionales, era trabajo de código (Pendiente del 22/11/2026). Ahora el servicio añade una sección "Goals" o "Meetings with professionals" en el marco.
 - Pro: cada servicio pregunta lo que necesita y nadie tiene que programar.
-- Contra: depende de la pieza "Table" del motor, que propone Medical Conditions (para "Hard situations", los profesionales, el communication plan y las estrategias).
+- Contra: depende de la pieza "Table" del motor, que propone Medical Conditions.
+- Lo que solo vale para un tipo (por ejemplo "Sensory profile" solo en Autism) ya no se hace con "Show only if" en un formulario único: o va en el marco para todos, o va como fila en la plantilla. Propongo el marco con las preguntas comunes y las filas por tipo en las plantillas. **Contra de este modelo**: una pregunta que solo tiene sentido en Autism sale también en ADHD (vacía). Si molesta, "Show only if" sobre la plantilla de origen del plan (Opción, no dibujada).
 
-**3. Sin check en la ficha del niño: la educadora pide el plan ("Ask for a support plan").**
-⚠️ **Esto contradice lo Decidido por Irene el 23/11/2026** en `riskcare` ("hay que añadir en los check individual support plan"). Lo propongo porque `base-care.md` dice "sin check que lo dispare", pero **lo decide Irene**.
-- Cómo funciona: la educadora escribe qué ha notado y si lo ha hablado con la familia. La petición llega al To do de la coordinadora, que pulsa "Start the plan" o "Not needed" (con un motivo). En la lista de la coordinadora sale como aviso azul. El padre también podría pedirlo desde su portal (no está dibujado).
-- Pro:
-  - Una necesidad de apoyo no es como una condición médica: muchas veces no hay diagnóstico y la familia tiene que estar de acuerdo antes de empezar. Un check que marca al niño como "pendiente", en rojo, se adelanta a esa conversación.
-  - La petición lleva lo que ha visto la educadora, y eso le sirve a la coordinadora para hablar con la familia.
-- Contra:
-  - No sale la celda roja en Safe Control ni el icono del niño en las listas.
-  - Si nadie lo pide, nada avisa.
-  - Es una pieza pequeña más: una petición con texto, que se apoya en To do.
-- Si Irene prefiere el check: es la misma regla que Medical Conditions (el check no crea el plan; el niño queda pendiente hasta que alguien lo empieza; quitar el check pide motivo y archiva los planes de este tipo). El botón "Ask" sobra.
 
-**4. Assistant y relief ven la guía rápida (solo eso).**
-Hoy (05/12/2026) un assistant o un relief solo ve la ficha, Medical Conditions y Medication del niño (`lib/children/buttons.ts`, `forCare`). Pero el padre, al firmar, autoriza que el personal de relevo lea el plan. Y la estrategia más repetida es "read the quick guide with every relief educator".
-- Propuesta: el assistant y el relief ven **solo la guía rápida** de Support Plans, en la ficha del niño y en "What you need to know". No ven el diagnóstico, los informes, las firmas ni la tabla de estrategias.
-- Pro: cuidan al niño igual que la educadora, y la app cumple lo que el padre ha autorizado.
-- Contra: cambia lo decidido el 05/12/2026, y se enseña información sensible a más personas (aunque sea poca).
 
-**5. El nivel del plan en la lista es el más alto de sus estrategias.**
+**2. El nivel del plan en la lista es el más alto de sus estrategias.**
 La lista común tiene la columna Level. En Support Plans propongo que sea el nivel más alto de las filas de estrategias, calculado, sin pregunta aparte.
 - Pro: no hay que escribir nada más.
 - Contra: un plan con una sola fila "High" sale "High", aunque el resto sea bajo.
@@ -125,22 +130,47 @@ La lista común tiene la columna Level. En Support Plans propongo que sea el niv
 ### Datos de ejemplo del boceto
 Los niños de `base-bocetos.md` no tenían necesidades de apoyo. En el boceto:
 - Emma White tiene Autism y su plan espera la firma de la educadora.
-- Jack Taylor tiene ADHD, en borrador, con el padre Sam Taylor.
-- Noah Reid tiene Speech and language delay, del tipo Additional needs, con la renovación pendiente.
+- Jack Taylor tiene ADHD, en borrador, con el padre Sam Taylor; nació de la plantilla ADHD.
+- Noah Reid tiene Speech and language delay, de la plantilla Additional needs, con la renovación pendiente.
 - Ava Smith tiene Autism, firmado.
-- Para Leo Brown, Sarah pide un plan.
+- Leo Brown tiene el check en su ficha y no tiene plan: aviso rojo para la coordinadora.
 
-Coordinadora: Helen Clark. Service Admin: Mary Ross. Los mismos que en el boceto de Medical Conditions.
+Coordinadora: Helen Clark. Service Admin: Mary Ross. Los mismos que en el boceto de Medical Conditions. Plantillas del servicio: ADHD, Autism, Additional needs, Speech and language, Sensory processing, Emotional wellbeing and behaviour, Physical disability or mobility, Hearing or vision, Developmental delay, General, y el marco.
 
 ### Pendiente
-- La pieza "Table" del motor de formularios (la propone y la dibuja Medical Conditions).
-- El contenido de las filas de partida de ADHD (19), Autism (17) y Additional Needs (17), y las líneas del SP communication plan. Hay que pasarlos de las bases de `riskcare` al diseño nuevo. Los redactó Claude el 22/11/2026 y **siguen pendientes de que Irene los revise** (contenido pedagógico y niveles).
+- La pieza "Table" del motor de formularios (la propone y la dibuja Medical Conditions) y el tipo de formulario de plantilla (`care_template_*`; aquí `care_template_support` y el communication plan), que se acuerda con ese hilo.
+- El contenido de las plantillas ADHD (19), Autism (17) y Additional needs (17), y las 9 líneas del communication plan (copiadas en cada una): **redactado el 16/12/2026 en `docs/plantillas-support-plans.md`**. Irene dijo el 16/12/2026 que no hace falta revisarlo ahora: es una base para personalizar. El documento trae además otras seis plantillas (Speech and language, Sensory processing, Emotional wellbeing and behaviour, Physical disability or mobility, Hearing or vision, Developmental delay) y General, y las preguntas de partida del marco. El nombre de la plantilla de ADHD, Autism y Additional needs se queda como en `riskcare`. Hay que pasarlos de las bases de `riskcare` a plantillas. Los redactó Claude el 22/11/2026 y **siguen pendientes de que Irene los revise** (contenido pedagógico y niveles). Las filas del boceto son un ejemplo corto.
 - El texto que firma el padre (en el boceto, 4 frases resumidas de las 5 de `riskcare`).
-- Si el padre puede pedir un plan desde su portal (punto 3). No está dibujado.
 
 ### Preguntas para Irene
-1. ¿Check en la ficha del niño (lo decidido el 23/11/2026) o "Ask for a support plan" sin check (punto 3)?
-2. ¿El assistant y el relief ven la guía rápida de Support Plans (punto 4)?
-3. ¿Mismo nombre en todas partes? El menú se llama "Support Plans", pero el botón del niño se llama "Individual Support" (`lib/children/buttons.ts`) y en `riskcare` era "Individual Support Plans". Propongo **"Support Plans"** en el menú, en el botón y en la hoja ("Support Plan").
-4. ¿Revisión cada 12 meses, como Medical Conditions, o más a menudo (por ejemplo 6), porque un niño pequeño con apoyo cambia rápido? Se cambia en "Who does what", por servicio.
-5. ¿Te parece bien que la coordinadora elija el **tipo de necesidad** al crear el plan, en vez de un formulario (punto 1)?
+Las de la primera ronda, el communication plan y quién crea plantillas están contestadas (ver Decidido). Queda: revisar el contenido de las plantillas, cuando quieras.
+
+### Probado y no probado (16/12/2026)
+- Probado: el boceto en el servidor "mockups" a 1536 × 864, sin errores en la consola. Se abrieron todas las partes, con la tira de vida en `#read` y `#prepare` y la columna Missing (`#educator`, `#read`, `#assistant`, `#coordinator`, `#new`, `#prepare`, `#parent`, `#templates`, `#template`, `#design`, `#design-plan`, `#platform`). En `#new`, cambiar la plantilla (ADHD, Autism, Blank) cambia el texto de filas. De la primera ronda (10/12): barra de propuesta al escribir en una estrategia y el Yes/No de medicación del padre. Tras las respuestas de Irene (16/12/2026): se volvieron a abrir las 13 partes sin errores; `#assistant` enseña el plan entero y `#coordinator` el aviso rojo.
+- No probado: en `#template` el cambio de plantilla solo compara filas; los botones Publish, Save, Send y Request no hacen nada; móvil ni impresión. No hay código: nada contra Supabase.
+
+### Construido (16/12/2026; typecheck y lint limpios; probado en parte, ver abajo)
+Irene, 16/12/2026: "en cuanto puedas codifica". Se usa la pieza común de los planes del niño (hilo Care – Medical Conditions: build).
+- `lib/care-plans/kinds.ts`: entrada `support` (menú Support Plans, `/care/support-plans`, check `individual_support` de la ficha del niño, código `CARE.SUPPORT_PLANS`).
+- `lib/care-plans/support-frame.ts`: el marco (formulario `plan_support`) con las cinco partes. Quick guide con las cuatro preguntas de About the support need (Hard situations, signs, What helps, Calming tools); título "Quick guide". Sin pasos de medicina: la pregunta de medicación es un Yes/No normal, el detalle va en un Medication form.
+- `lib/care-plans/support-seed.ts`: diez plantillas generadas de `docs/plantillas-support-plans.md` (el documento es la fuente): ADHD, Autism, Additional needs, Speech and language, Sensory processing, Emotional wellbeing and behaviour, Physical disability or mobility, Hearing or vision, Developmental delay y General. Cada una lleva su communication plan (las mismas 9 líneas). Mientras no haya copias publicadas, se ofrecen estas (igual que Medical Conditions).
+- Páginas: `app/(app)/care/support-plans/page.tsx` y `[id]/page.tsx`. Botón del niño "Support Plans" con enlace.
+- **Hecho por la pieza común (16/12/2026)**: las tablas admiten `support`; assistant y relief leen el plan (solo lectura) si su rol tiene el código `CARE.SUPPORT_PLANS` (botón del niño con `forCare: true`); Calendar y To do de la renovación (`renew_on` y `review_on`, 30 días antes). La fecha de la pregunta "Renew this plan on" es la fecha de revisión del plan (una sola fecha en lista, Calendar y To do).
+- **Añadido el 16/12/2026 (Irene: "quiero la sección Care terminada")**:
+  - Quick guide azul (no es una urgencia); la tabla se llama "Strategies" en New plan, en las plantillas y en sus recuentos.
+  - Aviso "Read only" para assistant y relief en el plan.
+  - "Hard situations and how the child reacts" es una tabla (situación / cómo reacciona), como en `plantillas-support-plans.md`.
+  - Informe del profesional: para mandar el plan a firmar hay que subirlo o escribir por qué no hay ("If there is no report, why").
+  - Quitar el check de la ficha del niño archiva sus planes de apoyo abiertos con el motivo escrito (`lib/care-plans/need.ts`); la ventana lo avisa.
+  - "Renew this plan on" se propone al crear el plan y otra vez al abrir la revisión de un plan caducado.
+- **SQL**: Support Plans no tiene SQL propio. Usa el común de los planes del niño. El código `CARE.SUPPORT_PLANS` se da a cada rol en Platform > Roles (Educator, Coordinator, Parent, Assistant, Relief).
+- **Probado en la app (16/12/2026, como Service Admin)**: lista con "Support need" y "Next check"; New plan con las diez plantillas y "Blank"; plan de prueba "TEST ADHD" de Alicia Solino (19 estrategias y 9 líneas de comunicación); editar y guardar, también la tabla "Hard situations" y el motivo sin informe; "Update to the current design" trae las preguntas nuevas; Quick guide en azul; la fecha de renovación cambiada en el plan sale en la lista; las diez plantillas en Master Data > Forms > Plan templates.
+- **No probado**: enviar y firmar (ni la exigencia del informe ni el texto en la ventana de firma); revisar un plan caducado; quitar el check de la ficha; la vista de educadora, assistant, relief y padre; el aviso del niño con el check y sin plan; crear o editar una plantilla; To do; imprimir; móvil.
+- **Arreglado y comprobado en pantalla (16/12/2026)**: "Update to the current design" ya no sigue saliendo después de pulsarlo (hilo Medical Conditions: build), y la guía rápida de Support Plans sale en azul también en la ficha del niño.
+
+### Opciones que ha elegido Claude (16/12/2026; para revisar al probar)
+1. **La fecha de renovación se propone al crear el plan**, a 12 meses (configurable en "Who does what"), no al firmarlo. Motivo: la fecha va dentro de lo que se firma y un plan firmado no se puede cambiar. Se puede modificar antes de mandarlo.
+2. **Quitar el check archiva los planes; archivar un plan no quita el check.** El niño queda otra vez como "necesita plan". Contra: si ya no lo necesita, hay que quitar el check (que es lo que archiva).
+3. **Informe o motivo**: se exige al mandar a firmar, no al guardar el borrador.
+4. **Quick guide azul** y la palabra **"Strategies"** en lugar de "Risk minimisation plan" (la columna sigue llamándose "Risk", la de la tabla común).
+5. **Texto de la firma**: las cuatro frases y la casilla.

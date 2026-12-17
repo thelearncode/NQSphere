@@ -34,7 +34,7 @@ export type Schedule = {
   end: string | null;
   dosage: string;
   timesText: string;
-  /** The times written inside "Times or circumstances" ("12:00, with lunch" -> 12:00). */
+  /** The hours of the form (on set days); none if only if needed. */
   times: string[];
   /** Doses a day (set days), or the most in a day (only if needed). */
   perDay: number;
@@ -45,15 +45,11 @@ export type Schedule = {
 
 const text = (a: Answers, k: string) => (typeof a[k] === "string" ? (a[k] as string).trim() : "");
 
-export function timesIn(value: string): string[] {
-  const found = value.match(/\b([01]?\d|2[0-3])[:.][0-5]\d\b/g) ?? [];
-  return [...new Set(found.map((t) => t.replace(".", ":").padStart(5, "0")))].sort();
-}
 
 export function scheduleOf(answers: Answers): Schedule {
   const how = answers.how === "if_needed" ? "if_needed" : "set_days";
-  const times = timesIn(text(answers, "times"));
-  const per = Number(answers.times_a_day);
+  // On set days: the hours written in the form ("times", "08:00"). Only if needed: no hours.
+  const times = how === "set_days" && Array.isArray(answers.times) ? (answers.times as string[]) : [];
   return {
     medicine: text(answers, "medicine") || "Medicine",
     purpose: text(answers, "purpose"),
@@ -64,9 +60,10 @@ export function scheduleOf(answers: Answers): Schedule {
     start: text(answers, "start_date"),
     end: how === "set_days" ? text(answers, "end_date") || null : null,
     dosage: text(answers, "dosage"),
-    timesText: text(answers, "times"),
+    timesText: times.join(", "),
     times,
-    perDay: Number.isInteger(per) && per > 0 ? Math.min(per, 24) : Math.max(times.length, 1),
+    // The doses of a day are the hours of the form. Only if needed: no maximum, it is an emergency (Irene, 16/12/2026).
+    perDay: how === "if_needed" ? 0 : times.length,
     method: text(answers, "method"),
     instructions: text(answers, "instructions"),
     lastHome: text(answers, "last_home"),
@@ -78,9 +75,9 @@ export function scheduleProblem(answers: Answers): string | null {
   const s = scheduleOf(answers);
   if (s.end && s.end < s.start) return "The last day is before the first one.";
   if (s.how === "set_days" && s.end && addDays(s.start, 366) < s.end) return "The period can't be longer than a year.";
-  const per = Number(answers.times_a_day);
-  if (!Number.isInteger(per) || per < 1 || per > 24) return "Times a day: a whole number from 1 to 24.";
-  if (s.times.length > per) return `"Times or circumstances" has ${s.times.length} times but "Times a day" says ${per}.`;
+  if (s.how === "if_needed") return null;
+  if (s.times.length < 1) return "Write at least one time to give it.";
+  if (s.times.length > 24) return "At most 24 times a day.";
   return null;
 }
 
@@ -95,7 +92,7 @@ export function weekdaysText(days: string[]): string {
 
 export function whenText(s: Schedule): string {
   if (s.how === "if_needed") return s.timesText ? `If needed: ${s.timesText}` : "If needed";
-  return [weekdaysText(s.days), s.times.join(", ") || s.timesText].filter(Boolean).join(" · ");
+  return [weekdaysText(s.days), s.timesText].filter(Boolean).join(" · ");
 }
 
 export function periodText(s: Schedule, day: (d: string) => string): string {
@@ -135,6 +132,8 @@ export type FormFacts = {
   closed: { reason: "replaced" | "stopped"; day: string } | null;
   /** The expiry on the box received last; null = nothing received. */
   boxExpiry: string | null;
+  /** The day of the first box received; no dose is "missed" before it. */
+  receivedDay: string | null;
   doses: { day: string; outcome: Outcome }[];
 };
 
@@ -176,15 +175,19 @@ export function boxState(f: FormFacts, today: string): BoxState {
   return { state: days < 0 ? "expired" : days <= SOON_DAYS ? "soon" : "ok", days, expiry: f.boxExpiry };
 }
 
-/** The set days of the last two weeks with fewer rows than doses: forgotten records, or doses not noted. */
+/**
+ * The set days of the last two weeks with fewer rows than doses: forgotten records, or doses not noted. Only days with
+ * the medicine there: from the first box received until the box expires (before and after, "Not received" and "Expired"
+ * are what is missing, and no dose can be recorded as given).
+ */
 export function missedDays(f: FormFacts, today: string): string[] {
   const s = f.schedule;
   const authorised = f.signedDay ?? f.verbalDay;
-  if (!authorised || s.how !== "set_days") return [];
-  const first = [s.start, authorised, addDays(today, -MISSED_DAYS)].sort()[2];
+  if (!authorised || !f.receivedDay || s.how !== "set_days") return [];
+  const first = [s.start, authorised, f.receivedDay, addDays(today, -MISSED_DAYS)].sort()[3];
   const out: string[] = [];
   for (let day = first; day < today; day = addDays(day, 1)) {
-    if (f.closed && day >= f.closed.day) break;
+    if ((f.closed && day >= f.closed.day) || (f.boxExpiry && day > f.boxExpiry)) break;
     if (!isSetDay(s, day)) continue;
     if (f.doses.filter((d) => d.day === day).length < s.perDay) out.push(day);
   }

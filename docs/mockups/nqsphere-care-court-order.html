@@ -264,7 +264,7 @@ function history(){
   const t=(location.hash==='#opened');
   return `<a class="back" href="#list">← Court Order</a>
   <div class="top"><div><h1>Ava Smith · Court Order Plan</h1><p class="sub"><span class="pl p-warn">Waiting for signatures</span> &nbsp;Rachel signed on 02/12/2026. Now: Priya Patel.</p></div>
-   <div class="acts"><a class="btn" href="#sign">Open the plan</a><button class="btn">Archive</button></div></div>
+   <div class="acts"><a class="btn" href="#sign">Open the plan</a><button class="btn" onclick="remind()"><i class="ti ti-bell-ringing"></i>Remind Priya</button><button class="btn" onclick="reason('reopen')"><i class="ti ti-lock-open"></i>Reopen for changes</button><button class="btn" onclick="reason('archive')">Archive</button></div></div>
   <div class="tabs"><a class="${t?'':'on'}" href="#history">Changes</a><a class="${t?'on':''}" href="#opened">Who opened it</a></div>
   <div class="card tablecard" style="border-top-left-radius:0;border-top-right-radius:0">${t
    ?`<table>${th(['When','Who','Role','What'])}${O.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`
@@ -381,7 +381,19 @@ function draw(){
    +'<b>Parent</b>'+v('parent','Signs')+v('other-parent','Restricted father')+'<b>Admin</b>'+v('design','Form')+v('design-parenting','Parenting rows');
   document.querySelectorAll('#min td.ed').forEach(td=>{const o=td.textContent;td.addEventListener('input',()=>{td.parentNode.classList.toggle('chg',td.textContent!==o);const s=document.getElementById('save');if(s)s.style.display=document.querySelector('#min tr.chg')?'flex':'none'})});
 }
-window.addEventListener('hashchange',()=>{draw();scrollTo(0,0)});
+// Reopen and archive always ask for a reason (as in riskcare); remind sends the same email again to who has the turn.
+function reason(k){
+  const reopen=k==='reopen';
+  document.getElementById('ov').innerHTML=`<div class="ov"><div class="win"><h3>${reopen?'Reopen Ava\'s plan for changes':'Archive Ava\'s plan'}</h3>
+   <label class="lab">Why? (kept in the history)</label><textarea rows="3" placeholder="${reopen?'For example: a new order was made on 01/12/2026':'For example: the order has ended'}"></textarea>
+   <p class="note">${reopen?'Rachel\'s signature is taken back, the plan goes back to draft (revision 2) and she is told. Nothing is lost: the first version stays in the history.':'The plan, its signatures, its files and its history are kept. The photo is deleted. "Must not collect" in Ava\'s people stays until you change it there.'}</p>
+   <div class="acts" style="justify-content:flex-end"><button class="btn" onclick="document.getElementById('ov').innerHTML=''">Cancel</button><button class="btn pri" onclick="document.getElementById('ov').innerHTML=''">${reopen?'Reopen the plan':'Archive the plan'}</button></div></div></div>`;
+}
+function remind(){
+  document.getElementById('ov').innerHTML=`<div class="ov"><div class="win"><h3>Remind Priya Patel</h3><p class="note" style="font-size:13px">She gets the To do again and an email: "Ava's court order plan is waiting for your signature". It is written in the history ("Reminder sent").</p>
+   <div class="acts" style="justify-content:flex-end"><button class="btn" onclick="document.getElementById('ov').innerHTML=''">Cancel</button><button class="btn pri" onclick="document.getElementById('ov').innerHTML=''">Send reminder</button></div></div></div>`;
+}
+window.addEventListener('hashchange',()=>{document.getElementById('ov').innerHTML='';draw();scrollTo(0,0)});
 draw();
 </script>
 </body>

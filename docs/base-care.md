@@ -64,6 +64,9 @@ Mismo concepto, mismo nombre y mismo aspecto en los cuatro planes:
 5. **Nombre del menú**: "Support Plans" en el menú e "Individual Support" en el botón del niño.
 6. **Assistant y relief**: Support Plans propone que vean la guía rápida; Court Order, que vean "At pick-up". Hoy solo ven la ficha, Medical Conditions y Medication (05/12/2026).
 
+## SQL ejecutado (16/12/2026)
+Irene ejecutó los SQL que faltaban de Care (Medical Conditions fase 5, Court Order, acceso de padres, Parent Requirements y Weekly Menu) y la consulta de comprobación dio `true` en los cinco. Las fases 1, 2 y 4 de los planes y el SQL de Medication ya estaban ejecutados. Sustituye a los "falta que Irene ejecute el SQL" de los documentos de cada menú. **Queda probar en pantalla**, y dar los permisos de `CARE.*` que falten a cada rol (la relief usa el rol EDUCATOR).
+
 ## Pendiente
 - Irene: revisar los siete bocetos, igualar las diferencias de arriba y contestar las preguntas de cada documento.
 - Daily Routine propone usar el motor nuevo para su diseño, y eso cambia lo decidido el 09/11/2026 ("Daily Routine no usa el motor de formularios", que era el motor viejo). Lo decide Irene.

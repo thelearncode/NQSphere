@@ -19,6 +19,10 @@ export const FIELD_TYPES = [
   "photos",
   "agree",
   "rating",
+  // The hours of the day it is given (Medication; Irene, 16/12/2026): one or more clock times, "08:00".
+  "times",
+  // Rows with typed columns (the plans of the child; Irene, 16/12/2026; docs/base-medical-condition.md): FieldDef.table.
+  "table",
   "info",
 ] as const;
 export type FieldType = (typeof FIELD_TYPES)[number];
@@ -41,6 +45,8 @@ export const FIELD_TYPE_LABELS: Record<FieldType, string> = {
   agree: "Tick to agree",
   // Improving / Satisfactory / Outstanding: the self-assessment of the Growth Plan (Irene, 06/12/2026; docs/base-growth-plan.md).
   rating: "Rating (Improving / Satisfactory / Outstanding)",
+  times: "Times of the day",
+  table: "Table",
   info: "Text to read",
 };
 
@@ -94,6 +100,34 @@ export type ShowIf = { field: string; equals: string };
  */
 export type Expiry = { after?: { n: number; unit: "months" | "years" } };
 
+/**
+ * A column of a "table" question. `risk` = the ACECQA matrix: the answer is "consequence.likelihood" and the level is
+ * calculated (lib/forms/risk-matrix.ts). `radio` = only one row can have it (the parent who gets the plan).
+ */
+export type TableColumn = {
+  key: string;
+  label: string;
+  type: "short_text" | "long_text" | "choice" | "date" | "phone" | "email" | "risk" | "radio";
+  options?: FieldOption[];
+  /** Share of the width, 1 to 10 (the sheet and the paper). */
+  width?: number;
+};
+
+/** A row of a table: its own id (never changes) and one text per column. */
+export type TableRow = { _id: string } & Record<string, string>;
+
+/** The design of a "table" question. `rows`: the starting rows (a template, or fixed ones); {child}, {condition} and {service} are replaced. */
+export type TableDef = {
+  columns: TableColumn[];
+  rows?: Record<string, string>[];
+  /** Rows can be added and removed (default yes). */
+  edit?: boolean;
+  /** The column where the educator can suggest a change (Medical Conditions: Strategy). */
+  suggest?: string;
+  /** Starts with data of the child's file; after that the rows are the plan's. */
+  startWith?: "parents" | "emergency_contacts" | "can_collect" | "must_not_collect";
+};
+
 export type FieldDef = {
   /** Never changes, also when the question is renamed: the answers are saved under it. */
   key: string;
@@ -113,11 +147,17 @@ export type FieldDef = {
   offerGoal?: boolean;
   /** Only a text question: the person can take the answer into the plan as a goal ("In my plan"). */
   inPlan?: boolean;
+  /** Only a "table" question. */
+  table?: TableDef;
+  /** "Quick guide": the answer goes in the red box on top of the plan, the cards, the child's file and the home page. */
+  quick?: true;
 };
 
 export type SectionDef = {
   key: string;
   title: string;
+  /** Only plans of the child: who fills this part (Who does what). Missing = the staff. */
+  who?: "staff" | "parent";
   /** Only for people with one of these role codes (kinds about a person of the team). Empty or missing = everybody. */
   roles?: string[];
   /** Only kinds with a board (Daily Routine). */
@@ -127,7 +167,22 @@ export type SectionDef = {
   fields: FieldDef[];
 };
 
-export type FormContent = { v: 1; sections: SectionDef[] };
+/** The signers of a plan of the child, in order. */
+export type PlanSigner = "parent" | "educator" | "service";
+
+/** Who does what in a plan of the child (only forms of a kind with FormKind.plan; locked for the Service Admin). */
+export type PlanSettings = {
+  /** Signatures, in this order. */
+  signers: PlanSigner[];
+  /** The plan is checked again every this many months. */
+  reviewMonths: number;
+  /** Title of the quick guide box ("In an emergency"). */
+  quickTitle: string;
+  /** Only kinds where the author signs first (Parent Requirements): the coordinator signs too, last. */
+  serviceSigns?: boolean;
+};
+
+export type FormContent = { v: 1; sections: SectionDef[]; plan?: PlanSettings };
 
 /** An answer to an "address" question. */
 export type AddressAnswer = { line1: string; suburb: string; state: string; postcode: string; source: string; sourceId: string };
@@ -135,7 +190,7 @@ export type AddressAnswer = { line1: string; suburb: string; state: string; post
 /** One file of a "files" question: where it is kept (bucket form-files) and how it was called. */
 export type FileAnswer = { path: string; name: string; size: number; type: string };
 
-export type AnswerValue = string | number | string[] | AddressAnswer | FileAnswer[];
+export type AnswerValue = string | number | string[] | AddressAnswer | FileAnswer[] | TableRow[];
 export type Answers = Record<string, AnswerValue>;
 
 /** What decides which sections and questions show, besides the answers: the role codes of the person, and today

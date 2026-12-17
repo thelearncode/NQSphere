@@ -1,7 +1,11 @@
 import "server-only";
 import { readFlowForPlatform, readFlowOf } from "@/lib/growth/flow-read";
+import { courtOrderGuide } from "@/lib/care-plans/court-order-guide";
+import { medicalConditionsGuide } from "@/lib/care-plans/guide";
 import { growthGuide } from "@/lib/growth/guide";
 import { meetingsGuide } from "@/lib/meetings/guide";
+import { medicationGuide } from "@/lib/medication/guide";
+import { parentRequirementsGuide } from "@/lib/care-plans/requirement-guide";
 import { policiesGuide } from "@/lib/policies/guide";
 import type { Guide } from "@/lib/procedures/types";
 
@@ -11,5 +15,5 @@ import type { Guide } from "@/lib/procedures/types";
 // PLATFORM.SERVICES.MANAGE (lib/procedures/scope.ts).
 export async function readGuides(serviceId: string, platform = false): Promise<Guide[]> {
   const flow = platform ? (await readFlowForPlatform(serviceId)).flow : await readFlowOf(serviceId);
-  return [growthGuide(flow), policiesGuide(), meetingsGuide()];
+  return [growthGuide(flow), policiesGuide(), meetingsGuide(), medicalConditionsGuide(), courtOrderGuide(), parentRequirementsGuide(), medicationGuide()];
 }

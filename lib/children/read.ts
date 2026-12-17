@@ -2,6 +2,7 @@ import "server-only";
 import { notFound } from "next/navigation";
 import { AUTH } from "@/lib/auth/codes";
 import { hasAuth, timeZoneOf, type CurrentUser } from "@/lib/auth/current-user";
+import { signPaths } from "@/lib/files/sign";
 import { createClient } from "@/lib/supabase/server";
 import { todayIn } from "@/lib/time-zones";
 import { readRecord, type RecordView } from "@/lib/forms/records";
@@ -68,7 +69,18 @@ type LinkRow = {
 const LINK_COLUMNS =
   "child_id, contact_id, relationship, relationship_other, lives_with, parent_guardian, emergency_contact, can_collect, medical_treatment, medication, outings, must_not_collect, must_not_collect_note";
 
-const toLink = (r: LinkRow): ChildLink => ({
+/**
+ * The adults who see nothing of a child in the app (a court order; Irene, 16/12/2026: "sí, hazlo"), as
+ * "contactId:childId". Read on its own so that, before the database update, there is simply nobody.
+ */
+export async function readHidden(): Promise<Set<string>> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("child_contacts").select("child_id, contact_id").eq("sees_child", false);
+  return new Set(((data ?? []) as { child_id: string; contact_id: string }[]).map((r) => `${r.contact_id}:${r.child_id}`));
+}
+
+const toLink = (r: LinkRow, hidden: Set<string>): ChildLink => ({
+  seesChild: !hidden.has(`${r.contact_id}:${r.child_id}`),
   relationship: r.relationship,
   relationshipOther: r.relationship_other,
   livesWith: r.lives_with,
@@ -283,6 +295,8 @@ export type ChildFile = {
     comment: string | null;
   };
   people: PersonOfChild[];
+  /** What the Court Order plan says for the door (never the plan itself: assistants and relief see only this). */
+  pickup: CourtOrderPickup | null;
   siblings: Sibling[];
   /** The Child Registration Form: only edit and view. */
   form: RecordView | null;
@@ -303,7 +317,7 @@ export async function readChild(id: string, me: CurrentUser): Promise<ChildFile>
   const c = data as ChildRow | null;
   if (!c) notFound();
 
-  const [access, care, needs, links] = await Promise.all([
+  const [access, care, needs, links, hidden] = await Promise.all([
     accessOf([id]),
     careOf([id]),
     needsOf([id]),
@@ -312,6 +326,7 @@ export async function readChild(id: string, me: CurrentUser): Promise<ChildFile>
       .select(`${LINK_COLUMNS}, contacts(first_name, last_name, phone, email, user_id)`)
       .eq("child_id", id)
       .order("created_at"),
+    readHidden(),
   ]);
   const a = access.get(id);
   if (!a) notFound();
@@ -325,10 +340,11 @@ export async function readChild(id: string, me: CurrentUser): Promise<ChildFile>
   const rowsOfCare = care.get(id) ?? [];
   const { status, day } = childStatus(rowsOfCare, today);
 
-  const [siblings, form, educators] = await Promise.all([
+  const [siblings, form, educators, pickup] = await Promise.all([
     a === "parent" ? [] : readSiblings(id, linkRows.filter((r) => r.parent_guardian).map((r) => r.contact_id)),
     a === "edit" || a === "view" ? readRecord("child", id, me) : null,
     a === "edit" ? readEducatorOptions() : [],
+    a === "parent" ? null : readPickup(id, me.service?.id ?? ""),
   ]);
   const ownEducator = rowsOfCare.some((r) => r.educatorId === me.id && (!r.endsOn || r.endsOn >= today));
 
@@ -353,13 +369,29 @@ export async function readChild(id: string, me: CurrentUser): Promise<ChildFile>
       phone: r.contacts!.phone,
       email: r.contacts!.email,
       login: loginOf(logins, r.contact_id),
-      link: toLink(r),
+      link: toLink(r, hidden),
     })),
+    pickup,
     siblings,
     form,
     educators,
     today,
   };
+}
+
+export type CourtOrderPickup = { ifArrives: string; arrangement: string; photos: string[] };
+
+/** "At pick-up" of the child's Court Order plan (public.court_order_pickup). Before the database update there is none. */
+async function readPickup(childId: string, serviceId: string): Promise<CourtOrderPickup | null> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("court_order_pickup", { p_child: childId });
+  if (error) return null;
+  const row = ((data ?? []) as { if_arrives: string | null; arrangement: string | null; photos?: { path?: string }[] | null }[])[0];
+  if (!row) return null;
+  // The database already said this person may see the box: the photo of who must not collect gets a link of 1 hour.
+  const paths = (Array.isArray(row.photos) ? row.photos : []).map((f) => f.path ?? "");
+  const links = await signPaths(`${serviceId}/`, paths);
+  return { ifArrives: row.if_arrives ?? "", arrangement: row.arrangement ?? "", photos: Object.values(links) };
 }
 
 /** Brothers and sisters: the children that share a parent or guardian (only the ones the person can see). */
@@ -421,10 +453,10 @@ type ContactRow = {
 
 const CONTACT_COLUMNS = `id, first_name, last_name, phone, email, user_id, created_at, child_contacts(${LINK_COLUMNS}, children(first_name, last_name))`;
 
-function toContact(r: ContactRow, logins: Map<string, AppLogin>, canEdit: boolean): ContactListRow {
+function toContact(r: ContactRow, logins: Map<string, AppLogin>, canEdit: boolean, hidden: Set<string>): ContactListRow {
   const children = r.child_contacts
     .filter((l) => l.children)
-    .map((l) => ({ childId: l.child_id, firstName: l.children!.first_name, lastName: l.children!.last_name, link: toLink(l) }))
+    .map((l) => ({ childId: l.child_id, firstName: l.children!.first_name, lastName: l.children!.last_name, link: toLink(l, hidden) }))
     .sort((a, b) => a.firstName.localeCompare(b.firstName));
   return {
     id: r.id,
@@ -446,11 +478,12 @@ export async function readContacts(me: CurrentUser): Promise<ContactListRow[]> {
   if (error) throw new Error(`Could not read the parents: ${error.message}`);
   const rows = data as unknown as ContactRow[];
   const manager = hasAuth(me, AUTH.MASTER_DATA_CHILDREN_MANAGE);
-  const [logins, access] = await Promise.all([
+  const [logins, access, hidden] = await Promise.all([
     loginsOf(rows.filter((r) => r.user_id).map((r) => r.id)),
     manager ? new Map<string, ChildAccess>() : accessOf([...new Set(rows.flatMap((r) => r.child_contacts.map((l) => l.child_id)))]),
+    readHidden(),
   ]);
-  return rows.map((r) => toContact(r, logins, manager || r.child_contacts.some((l) => access.get(l.child_id) === "edit")));
+  return rows.map((r) => toContact(r, logins, manager || r.child_contacts.some((l) => access.get(l.child_id) === "edit"), hidden));
 }
 
 export type ContactFile = ContactListRow & {
@@ -470,9 +503,9 @@ export async function readContact(id: string, me: CurrentUser): Promise<ContactF
   const r = row.data as unknown as ContactRow | null;
   const a = access.data as ContactAccess | null;
   if (!r || !a) notFound();
-  const logins = await loginsOf(r.user_id ? [id] : []);
+  const [logins, hidden] = await Promise.all([loginsOf(r.user_id ? [id] : []), readHidden()]);
   return {
-    ...toContact(r, logins, a === "edit"),
+    ...toContact(r, logins, a === "edit", hidden),
     access: a,
     form: a === "edit" || a === "view" ? await readRecord("contact", id, me) : null,
     createdAt: r.created_at,

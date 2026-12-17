@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NQSphere – Educator file (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-weight:500;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);white-space:nowrap;cursor:pointer;text-decoration:none}
+.nv:hover{background:#F1F0EC}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--warnbg);color:var(--warn)}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 32px;max-width:1280px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;gap:20px}
+h1{font-size:24px;font-weight:500;margin:0;display:flex;align-items:center;gap:10px}
+.sub{color:var(--t2);margin:4px 0 0}
+.icons{display:flex;gap:18px;align-items:center;color:var(--t2);font-size:22px}
+.me{width:34px;height:34px;border-radius:50%;background:#EDECE7;font-size:13px;display:flex;align-items:center;justify-content:center;color:var(--t1)}
+.back{display:inline-flex;align-items:center;gap:4px;color:var(--t2);font-size:13px;margin-bottom:10px;text-decoration:none}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.muted{color:var(--t3);font-size:13px}
+.link{color:var(--acc);font-size:13px;cursor:pointer;text-decoration:none}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{background:#F1F0EC}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.pl i{font-size:14px}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+.av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:500;flex:none}
+.help{background:#FAFAF8;border-radius:8px;padding:9px 12px;font-size:12.5px;color:var(--t2);margin-top:14px;display:flex;gap:8px;line-height:1.5}
+.help i{font-size:16px;color:var(--t3)}
+.help b{font-weight:500;color:var(--t1)}
+.pp{display:flex;gap:10px;align-items:center}
+.strip{margin:0 0 18px;background:#fff;border:1px solid var(--line);border-radius:14px}
+.sg{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:start;padding:11px 18px;border-top:1px solid var(--line)}
+.sg:first-child{border-top:0}
+.sg>span{font-size:12px;color:var(--t3);padding-top:8px}
+.sg>div{display:flex;flex-wrap:wrap;gap:6px}
+.sb{display:inline-flex;align-items:center;gap:7px;font-size:13px;padding:6px 11px;border-radius:9px;border:1px solid var(--line2);background:#fff;color:var(--t1);text-decoration:none;cursor:pointer;white-space:nowrap}
+.sb:hover{background:#F1F0EC}
+.sb i{font-size:17px;color:var(--t2)}
+.sb.off{color:var(--t3);background:#FAFAF8;border-style:dashed;cursor:default}.sb.off i{color:#C9C7BF}
+.bd{font-size:11px;font-weight:500;border-radius:9px;padding:1px 7px}
+.bd-bad{background:var(--badbg);color:var(--bad)}.bd-warn{background:var(--warnbg);color:var(--warn)}.bd-mute{background:#F1F0EC;color:var(--t2)}
+.know{border-radius:14px;border:1px solid #F1C9C9;background:#FFF8F8;margin-bottom:18px}
+.know div{display:flex;gap:10px;align-items:center;padding:9px 18px;border-top:1px solid #F6DADA;font-size:13px}
+.know div:first-child{border-top:0}
+.know i{font-size:18px;color:var(--bad)}.know .w i{color:var(--warn)}
+.know a{margin-left:auto}
+.tools{display:flex;justify-content:flex-end;gap:14px;margin:0 0 8px}
+.fold{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:10px}
+.fh{display:flex;align-items:center;gap:10px;padding:14px 18px;cursor:pointer;width:100%;border:0;background:none;font:inherit;text-align:left;border-radius:14px}
+.fh:hover{background:#FAFAF8}
+.fh>i{font-size:18px;color:var(--t3);transition:transform .15s}
+.fold:not(.open) .fh>i{transform:rotate(-90deg)}
+.fh b{font-weight:500;min-width:170px}
+.fh .s{color:var(--t2);font-size:13px;flex:1}
+.fb2{border-top:1px solid var(--line);padding:16px 18px;display:none}
+.fold.open .fb2{display:block}
+.kv{display:grid;grid-template-columns:200px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:13px}
+.kv:first-child{border-top:0}
+.kv>span:first-child{color:var(--t3)}
+.tog{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;font-size:13px}
+.tog span{padding:6px 12px;cursor:pointer;color:var(--t2)}
+.tog span.on{background:var(--t1);color:#fff}
+table{border-collapse:collapse;width:100%;font-size:13px;margin-top:10px}
+th{font-weight:400;color:var(--t3);font-size:12px;text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line)}
+@media(max-width:800px){.app{grid-template-columns:1fr}.side{display:none}.main{padding:18px 14px}.sg{grid-template-columns:1fr;gap:4px}.sg>span{padding-top:0}.fh{flex-wrap:wrap}.fh .s{flex-basis:100%;padding-left:28px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand"><span class="logo">K</span><b style="font-weight:500">Koolanga FDC</b></div>
+  <a class="nv"><i class="ti ti-home"></i>Home</a>
+  <div class="sec">Master Data</div>
+  <a class="nv on"><i class="ti ti-users-group"></i>The Team</a>
+  <a class="nv"><i class="ti ti-mood-kid"></i>Children</a>
+  <a class="nv"><i class="ti ti-users"></i>Parents</a>
+  <div class="sec">Care</div>
+  <a class="nv"><i class="ti ti-heartbeat"></i>Medical Conditions</a>
+  <a class="nv"><i class="ti ti-puzzle"></i>Support Plans</a>
+</aside>
+<main class="main">
+  <a class="back"><i class="ti ti-chevron-left"></i>The Team</a>
+  <div class="top">
+    <div class="pp"><span class="av" style="width:48px;height:48px;background:var(--accbg);color:var(--acc)">A</span>
+      <div><h1>Adriana <span class="pl p-ok">Active</span></h1><p class="sub">Educator · adriana@example.com · 0400 123 456</p></div></div>
+    <button class="btn"><i class="ti ti-printer"></i>Print / Download PDF</button>
+  </div>
+
+  <nav class="strip" id="strip"></nav>
+
+  <div class="know">
+    <div><i class="ti ti-alert-triangle"></i>2 documents expired: First Aid, Working with Children Check<a class="link" onclick="openDocs()">See documents</a></div>
+    <div><i class="ti ti-alert-triangle"></i>Car seat certificate expired on 02/12/2026<a class="link">Transport</a></div>
+    <div class="w"><i class="ti ti-clock"></i>1 person in Other Adults is waiting for approval<a class="link">Other Adults</a></div>
+  </div>
+
+  <div id="folds"></div>
+  <div class="help"><i class="ti ti-info-circle"></i><span><b>Mockup.</b> A grey number is how many there are; a red or amber number is how many need attention. Sections start folded and stay as you leave them. Buttons with a dashed border are not built yet. Numbers and names are made up.</span></div>
+</main>
+</div>
+<script>
+const GROUPS=[
+ ['Her home',[['home','Home'],['paw','Animals',2],['user-plus','Other Adults',3,'warn'],['car','Transport',1,'bad'],['device-mobile','Digital Devices',1]]],
+ ["Children's care",[['mood-kid','Children',7],['shield-heart','SAFE care',3,'bad'],['heartbeat','Medical Conditions',4],['puzzle','Support Plans',1],['clipboard-list','Parent Requirements',0,'',1],['gavel','Court Order',1],['pill','Medication',2],['clock','Daily Routine'],['tools-kitchen-2','Weekly Menu']]],
+ ['Safety',[['calendar-clock','Roster',0,'',1],['checklist','Daily Checklist',0,'',1],['shield-check','Risk Assessments',0,'',1],['route','Emergency',0,'',1],['alert-triangle','Incident',0,'',1],['shield-exclamation','Child Safety Concern',0,'',1],['id','Visitor Records',0,'',1],['layout-dashboard','Display',0,'',1],['home-plus','Change at the Residence',0,'',1],['home-check','Home Assessments',0,'',1],['eye','Compliance Visits',0,'',1],['file-alert','Non-compliance',0,'',1]]]
+];
+document.getElementById('strip').innerHTML=GROUPS.map(g=>`<div class="sg"><span>${g[0]}</span><div>${g[1].map(([ic,l,n,t,off])=>`<a class="sb${off?' off':''}"${off?' title="Not built yet"':''}><i class="ti ti-${ic}"></i>${l}${n?`<span class="bd bd-${t||'mute'}">${n}</span>`:''}</a>`).join('')}</div></div>`).join('');
+
+const kv=r=>r.map(([a,b])=>`<div class="kv"><span>${a}</span><span>${b}</span></div>`).join('');
+const DOCS=[['First Aid','Expired','bad','01/11/2026'],['Working with Children Check','Expired','bad','28/11/2026'],['Public liability insurance','Expires soon','warn','05/01/2027'],['Police check','Waiting for approval','warn','—'],['CPR','Missing','warn','—'],['Anaphylaxis','Valid','ok','10/03/2028'],['Asthma','Valid','ok','10/03/2028'],['Child Protection','Valid','ok','14/06/2027']];
+const table=rows=>`<table><tr><th>Document</th><th>Status</th><th>Expires</th></tr>${rows.map(d=>`<tr><td>${d[0]}</td><td><span class="pl p-${d[2]}">${d[1]}</span></td><td>${d[3]}</td></tr>`).join('')}</table>`;
+const FOLDS=[
+ ['contact','Contact and roles','Educator · 0400 123 456',kv([['Full name','Adriana'],['Phone','0400 123 456'],['Roles','Educator']])+'<p style="margin:12px 0 0"><button class="btn pri sm">Save</button></p>'],
+ ['details','Professional details','Diploma · started 22/05/2024 · emergency contact filled in',kv([['Start date in the service','22/05/2024'],['Qualification','Diploma'],['Date of birth','10/07/1975'],['Emergency contact','Maria, sister, 0400 000 000'],['Days and hours of care','Mon–Fri, 7:00 am – 6:00 pm']])],
+ ['team','Her team','Helen, Louella · no assistant · no relief',kv([['Coordinators','Helen, Louella'],['Assistants','None · <a class="link">+ Add</a>'],['Relief educators','None · <a class="link">+ Add</a>']])],
+ ['docs','Documents','30 documents · <span class="pl p-bad">2 expired</span> <span class="pl p-warn">3 to do</span>','<div class="tog"><span class="on" onclick="docs(this,true)">Needs action (5)</span><span onclick="docs(this,false)">All (30)</span></div><div id="dt">'+table(DOCS.slice(0,5))+'</div>'],
+ ['status','Status','Active',kv([['Account','Active']])+'<p style="margin:12px 0 0"><button class="btn sm">Archive</button></p>']
+];
+document.getElementById('folds').innerHTML=FOLDS.map(([k,t,s,b])=>`<div class="fold" id="f-${k}"><button class="fh" onclick="this.parentNode.classList.toggle('open')"><i class="ti ti-chevron-down"></i><b>${t}</b><span class="s">${s}</span></button><div class="fb2">${b}</div></div>`).join('');
+function all_(o){document.querySelectorAll('.fold').forEach(f=>f.classList.toggle('open',o))}
+function openDocs(){const f=document.getElementById('f-docs');f.classList.add('open');f.scrollIntoView()}
+function docs(el,need){el.parentNode.querySelectorAll('span').forEach(s=>s.classList.toggle('on',s===el));document.getElementById('dt').innerHTML=table(need?DOCS.slice(0,5):DOCS)+(need?'':'<p class="muted">Mockup: 8 of 30 shown.</p>')}
+if(location.hash==='#docs')openDocs();
+</script>
+</body>
+</html>

@@ -32,7 +32,7 @@ export const medicationTodo: TodoProvider = {
     const due: MedicationForm[] = [];
 
     const toSign = active.filter((f) => f.role === "parent" && !f.signedDay);
-    const mine = await peopleOf([...new Set(toSign.map((f) => f.childId))], user.id);
+    const mine = await peopleOf([...new Set(toSign.map((f) => f.childId))]);
 
     for (const f of active) {
       const s = f.schedule;
@@ -43,7 +43,7 @@ export const medicationTodo: TodoProvider = {
 
       if (f.role === "parent") {
         const me = mine.get(f.childId)?.find((p) => p.isMe && p.canAuthorise);
-        if (!f.signedDay && me && (f.askedContactId === me.contactId || f.createdByName === user.profile.fullName)) {
+        if (!f.signedDay && me && (f.askedContactId === me.contactId || f.createdByName === user.profile.fullName || f.verbalDay)) {
           items.push({
             id: `medication:sign:${f.id}`,
             urgency: started ? "red" : "orange",
@@ -77,9 +77,10 @@ export const medicationTodo: TodoProvider = {
           id: `medication:signature:${f.id}`,
           urgency: needsToday ? "red" : "orange",
           title: `Waiting for the parent's signature · ${f.childName}`,
-          detail: `${s.medicine} · starts ${day(s.start)}`,
-          action: "Open",
-          href: link,
+          detail: `${s.medicine} · ${f.verbalDay ? "verbal authorisation only, follow up the signature" : `starts ${day(s.start)}`}`,
+          // Follow up with the family: the Ask / Remind window (Irene, 16/12/2026). It disappears when the parent signs.
+          action: "Remind",
+          href: `${link}?do=ask`,
           due: s.start,
         });
       }

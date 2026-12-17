@@ -1,5 +1,6 @@
 import "server-only";
 import { formatDate } from "@/lib/date-format";
+import { readHidden } from "@/lib/children/read";
 import { childStatus, type ChildAccess } from "@/lib/children/types";
 import type { TodoItem } from "@/lib/todo/types";
 import type { TodoProvider } from "@/lib/todo/provider";
@@ -36,6 +37,7 @@ export const childrenTodo: TodoProvider = {
 
     const items: TodoItem[] = [];
     const parentsToInvite = new Set<string>();
+    const hidden = await readHidden();
     for (const c of children ?? []) {
       const id = c.id as string;
       const a = accessOf.get(id);
@@ -59,7 +61,8 @@ export const childrenTodo: TodoProvider = {
         if (status === "none") {
           items.push({ id: `children:no-care:${id}`, urgency: "orange", title: "Child without days with an educator", detail: name, action: "Add", href });
         }
-        for (const l of mine) if (l.parent_guardian) parentsToInvite.add(l.contact_id);
+        // Not who sees nothing of the child (a court order): there is nothing to invite them to for this child.
+        for (const l of mine) if (l.parent_guardian && !hidden.has(`${l.contact_id}:${id}`)) parentsToInvite.add(l.contact_id);
       }
       if (status === "leaving" && day) {
         items.push({

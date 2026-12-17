@@ -73,6 +73,14 @@ Pedido de Irene (04/12/2026): "haz el motor, seguimos con The Team, My Home y ca
 - **Hecho** (04/12/2026): en la ficha, el bloque "Home" pasa a llamarse **"Her records"**. Irene (04/12/2026): "me gustaría ver ya en la ficha de la educadora las secciones para todo esto que hemos metido ahora, aunque no haga nada hasta que lo diseñemos". Sale en toda persona con el rol Educator, con cinco líneas: Home Registration Form (abre su casa), Animals, Transport, Other Adults y Digital Devices (estas cuatro sin enlace, con "Not built yet" hasta construir cada maestro). **Opción** de Claude: a una relief no le salen Home, Animals ni Other Adults (son de la casa); sí Transport y Digital Devices.
 - **Sigue pendiente**: documentos (hilo propio) y la regla del último Service Admin. Las relaciones y la visibilidad están construidas (ver "Relaciones y visibilidad: construido", 05/12/2026).
 
+## Enlaces de la educadora a Care, Risk Assessments y SAFE care (16/12/2026, hilo "Care – SAFE care")
+- **Decidido** (Irene, 16/12/2026): en la ficha de la educadora hacen falta los enlaces a **sus** Medical Conditions, Support Plans, Parent Requirements, Court Order, Risk Assessments y **SAFE care**. La coordinadora entra a SAFE care desde la ficha de la educadora.
+- **Decidido** (Irene, 16/12/2026: "tiene que estar también medication, daily routine, weekly menu y de safety todo… pon todos los botones ya aunque no estén construidos"): van **todos** los menús de Care y de Safety, además de SAFE care.
+- **Decidido** (Irene, 16/12/2026: "como coordinador si entro en esos menús, veo todos"): desde el menú se ve a todas sus educadoras; desde la ficha, solo a esa.
+- **Construido** (16/12/2026): los botones y el filtro `?educator=<id>` en Medical Conditions, Support Plans, Parent Requirements, Court Order, Medication, Daily Routine y Weekly Menu. El filtro enseña los niños que esa educadora cuida hoy o desde una fecha posterior ("Cared for by"). Encima del menú filtrado salen su nombre, "Her file", "All educators" y los botones.
+- **Decidido** (Irene, 16/12/2026: "sí, solo esa fila") y **construido**: en las pantallas filtradas sale **solo la fila del menú abierto** (Care o Safety). Las tres filas, solo en la ficha.
+- Cómo quedan en la ficha: ver "Diseño de la ficha".
+
 ## Propuesta de Claude (04/12/2026)
 
 **Estado: Opción.** Para hablar con Irene antes de construir. Lo cambiado después de la respuesta de Irene está en el apartado "Boceto".
@@ -210,3 +218,14 @@ Pedido de Irene (05/12/2026): "sí, constrúyelas", con sus respuestas 1 a 8 de 
 5. Documentos: ¿alguien revisa lo que sube la educadora? ¿Y dónde va My Documents en el menú?
 6. ¿La educadora (o la coordinadora, o la assistant) rellena su propia ficha profesional, o solo quien gestiona The Team? Hoy: solo quien gestiona The Team.
 - Contestadas: documentos en Basic (A) y relief = educadora sin casa. Las preguntas 2 a 6 de esta lista, contestadas el 04/12/2026 (ver "Respuestas de Irene" justo encima).
+
+## Diseño de la ficha: plegar y enlaces (16/12/2026, hilo "Master Data – The Team")
+- Irene (16/12/2026): "las secciones se deberían poder plegar" (Professional details, Her team, Her records; Documents puede tener 30) y hay que mostrar de forma inteligente todo lo enlazado con ella (Care y Safety). Boceto: `docs/mockups/nqsphere-team-file.html`.
+- **Decidido** (Irene, 16/12/2026: "menu safety tiene más opciones, tiene que estar todo. Una vez esté todo, constrúyelo"):
+  - Bajo el nombre, **tres filas de botones**: **Her home** (Home, Animals, Other Adults, Transport, Digital Devices), **Care** (Children, SAFE care y todo el menú Care) y **Safety** (todo el menú Safety). Care y Safety salen del menú (`lib/menu/definition.ts`), así que una entrada nueva aparece sola. Sin construir = borde discontinuo. Sustituyen al bloque "Her records".
+  - En Her home: número gris = cuántos hay; rojo o ámbar = cuántos caducados o esperando aprobación.
+  - Debajo, los **avisos** (documentos caducados o por revisar, fechas de Transport caducadas, pendientes de aprobar, Home sin rellenar).
+  - Debajo, **secciones plegables** con resumen en la cabecera: Contact and roles, Professional details, Her team, Works with, Documents y Status. Empiezan plegadas y se quedan como se dejaron, la misma elección para todas las fichas.
+  - Documents, al abrirlo, enseña primero lo que pide acción, con "All" al lado.
+- **Construido** (16/12/2026): `components/people/educator-buttons.tsx` (las filas; Care y Safety los empezó el hilo "Care – SAFE care"), `file-section.tsx`, `file-notices.tsx`, `person-file.tsx`, `components/documents/person-section.tsx`. Children se abre filtrado por la educadora (`?educator=`). En Platform → Users la ficha no cambia.
+- **Pendiente**: números en los botones de Care; SAFE care y los menús de Safety cuando se construyan.

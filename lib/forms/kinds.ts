@@ -1,4 +1,8 @@
-import type { FieldDef, FieldType, FormContent } from "@/lib/forms/types";
+import type { FieldDef, FieldType, FormContent, PlanSettings, TableDef } from "@/lib/forms/types";
+import { MEDICAL_CONDITION_FRAME } from "@/lib/care-plans/frames";
+import { SUPPORT_FRAME } from "@/lib/care-plans/support-frame";
+import { COURT_ORDER_FRAME } from "@/lib/care-plans/court-order-frame";
+import { PARENT_REQUIREMENT_FRAME } from "@/lib/care-plans/requirement-frame";
 import { CHECK_EVERY, ROUTINE_COLOUR_KEYS, ROUTINE_ICONS, ROUTINE_LOCKED, ROUTINE_WAYS } from "@/lib/daily-routine/look";
 
 // The kinds of record that have a form. A master joins the engine by adding a line here (and its table, SQL).
@@ -28,6 +32,15 @@ export type SystemField = {
   showIf?: { field: string; equals: string };
   /** The app reads these answers: they can be renamed, never added or removed. */
   fixedOptions?: boolean;
+  /** A "table" question the app needs (the plans of the child): its columns, to come back with if a design lost it. */
+  table?: TableDef;
+};
+
+/** A kind that is a plan of the child (lib/care-plans): its design also says who does what (FormContent.plan). */
+export type PlanKindRules = {
+  defaults: PlanSettings;
+  /** Who writes it signs first, so each record keeps its own order, of two or three signers (Parent Requirements). */
+  byAuthor?: true;
 };
 
 export type FormKind = {
@@ -58,6 +71,8 @@ export type FormKind = {
    * docs/base-daily-routine.md, NQSphere 10/12/2026). Answers can have an icon. `locked`: sections the app needs.
    */
   board?: BoardRules;
+  /** A plan of the child (Medical Conditions...): table questions, Quick guide marks and Who does what (lib/care-plans). */
+  plan?: PlanKindRules;
   system: SystemField[];
   seed: FormContent;
 };
@@ -106,6 +121,22 @@ const TEAM_MEMBER: FormKind = {
       key: "relief_only",
       type: "yes_no",
       label: "Relief educator (no home of their own)",
+    },
+    // The Weekly Menu takes its days from here (docs/base-weekly-menu.md, Opción, 16/12/2026).
+    {
+      key: "days_of_care",
+      type: "choices",
+      label: "Days of care",
+      options: [
+        { key: "mon", label: "Mon" },
+        { key: "tue", label: "Tue" },
+        { key: "wed", label: "Wed" },
+        { key: "thu", label: "Thu" },
+        { key: "fri", label: "Fri" },
+        { key: "sat", label: "Sat" },
+        { key: "sun", label: "Sun" },
+      ],
+      fixedOptions: true,
     },
   ],
   seed: {
@@ -1697,7 +1728,7 @@ const DAY_OPTIONS = [
 ];
 const HOW_OPTIONS = [
   { key: "set_days", label: "On set days" },
-  { key: "if_needed", label: "Only if needed" },
+  { key: "if_needed", label: "Only if needed (medical condition: anaphylaxis, asthma...)" },
 ];
 const MEDICATION_SYSTEM: (SystemField & { section: string })[] = [
   { section: "medicine", moment: "form", key: "medicine", type: "short_text", label: "Medicine", alwaysRequired: true },
@@ -1709,13 +1740,15 @@ const MEDICATION_SYSTEM: (SystemField & { section: string })[] = [
   { section: "when", moment: "form", key: "start_date", type: "date", label: "Starts", alwaysRequired: true },
   { section: "when", moment: "form", key: "end_date", type: "date", label: "Ends", alwaysRequired: true, showIf: YES_IF_SET },
   { section: "when", moment: "form", key: "dosage", type: "short_text", label: "Dosage", alwaysRequired: true },
-  { section: "when", moment: "form", key: "times", type: "short_text", label: "Times or circumstances", alwaysRequired: true },
-  { section: "when", moment: "form", key: "times_a_day", type: "number", label: "Times a day (the most, if only if needed)", alwaysRequired: true },
+  // On set days: the exact hours, one dose each (the count is the times a day). Only if needed (allergy, asthma): no hours and
+  // no text, it is an emergency: it is given and recorded (Irene, 16/12/2026).
+  { section: "when", moment: "form", key: "times", type: "times", label: "Times to give it", alwaysRequired: true, showIf: YES_IF_SET },
   { section: "when", moment: "form", key: "method", type: "short_text", label: "How is it given", alwaysRequired: true },
   { section: "when", moment: "form", key: "last_home", type: "short_text", label: "Last given at home (day and time, or never)", alwaysRequired: true },
   { section: "receiving", moment: "receipt", key: "box_expiry", type: "date", label: "Expiry on the box", alwaysRequired: true },
   { section: "receiving", moment: "receipt", key: "original_container", type: "yes_no", label: "It is in its original container", alwaysRequired: true },
-  { section: "receiving", moment: "receipt", key: "label_name", type: "yes_no", label: "The original label has the child's name", alwaysRequired: true, showIf: { field: "prescribed", equals: "yes" } },
+  // Always asked, also for medicine without a prescription: the parent can write the name on the box (Irene, 16/12/2026).
+  { section: "receiving", moment: "receipt", key: "label_name", type: "yes_no", label: "The child's name is on the box or the label", alwaysRequired: true },
   { section: "receiving", moment: "receipt", key: "label_matches", type: "yes_no", label: "The label matches the form: medicine, dose and directions", alwaysRequired: true },
 ];
 
@@ -1750,6 +1783,7 @@ const MEDICATION: FormKind = {
         { key: "files", label: "Files", type: "files" },
       ]),
       medicationSection("receiving", "Receiving the medication", "receipt", [
+        { key: "stored", label: "It has been stored as instructed (fridge, locked box...)", type: "yes_no" },
         { key: "quantity", label: "Quantity received", type: "short_text" },
         { key: "box_photo", label: "Photo of the box and label", type: "photos" },
       ]),
@@ -1774,6 +1808,11 @@ export const FORM_KINDS: readonly FormKind[] = [
   WEEKLY_MENU,
   DAILY_ROUTINE,
   MEDICATION,
+  // The frames of the plans of the child (lib/care-plans/frames.ts): one kind per plan.
+  MEDICAL_CONDITION_FRAME,
+  SUPPORT_FRAME,
+  COURT_ORDER_FRAME,
+  PARENT_REQUIREMENT_FRAME,
 ];
 
 export function formKind(key: string): FormKind | undefined {
@@ -1793,5 +1832,6 @@ export function systemAsField(s: SystemField): FieldDef {
     type: s.type,
     required: s.alwaysRequired || undefined,
     options: s.linked ? [] : s.options,
+    ...(s.table ? { table: s.table } : {}),
   };
 }

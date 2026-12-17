@@ -4,8 +4,7 @@ import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { Panel, SectionLabel } from "@/components/app-shell/page-parts";
 import { tones } from "@/components/daily-routine/icons";
-import { SectionBadge } from "@/components/daily-routine/parts";
-import { EntryRow } from "@/components/daily-routine/board";
+import { EntryRow, SectionBadge } from "@/components/daily-routine/parts";
 import { detailsText, newestFirst, type Entry, type MealNames, type RoutineSection } from "@/lib/daily-routine/model";
 import type { Answers } from "@/lib/forms/types";
 
@@ -17,11 +16,13 @@ export function ParentTimeline({
   sections,
   details,
   meals,
+  planned,
 }: {
   entries: Entry[];
   sections: RoutineSection[];
   details: Record<string, Answers>;
   meals: MealNames;
+  planned: Record<string, string>;
 }) {
   const [only, setOnly] = useState<string | null>(null);
   const byKey = new Map(sections.map((s) => [s.key, s]));
@@ -65,7 +66,7 @@ export function ParentTimeline({
         ) : (
           <ul className="space-y-1.5">
             {shown.map((e) => (
-              <EntryRow key={e.id} entry={e} section={byKey.get(e.section)} meals={meals} />
+              <EntryRow key={e.id} entry={e} section={byKey.get(e.section)} meals={meals} planned={planned} />
             ))}
           </ul>
         )}

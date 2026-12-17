@@ -138,6 +138,13 @@ Mirando qué pantallas existen en el código; no se han abierto en la app.
 - En los textos no se citan pasos por número: cambian si el servicio añade uno.
 - **Hecho (13/12/2026), textos Opción hasta que Irene los lea:** "Why" de Growth Plan; "Why", "If…" y flujo de Meetings and Decisions (tres inicios). Las normas citadas en Growth (NQS 7.2.3 y área 6) hay que comprobarlas.
 
+## Procedimiento de Medication (16/12/2026)
+- **Decidido** (Irene, 16/12/2026): lo puede iniciar el padre (si tiene autorización) o la educadora; sin firma no se puede dar una dosis; sin registrar la recepción de la medicina no se puede dar una dosis. Se publica desde Platform si Irene lo aprueba.
+- **Opción de Claude, a revisar por Irene antes de publicar** (`lib/medication/guide.ts`, registrado en `lib/procedures/guides.ts`): cinco pasos (escribir el formulario, firma del padre, recibir la medicina, dar y registrar la dosis, cambiar o terminar), con Why y líneas "If…". Ve el procedimiento el personal (Service Admin, Coordinator, Educator, Assistant); los padres no.
+- **Gráfico en cuatro árboles** (Irene, 16/12/2026: "recibir la medicina junto a la creación del formulario, y en un árbol aparte la administración, ya sea por emergencia o planificado"): (1) la educadora escribe el formulario, pide la firma y recibe la medicina; (2) un padre con autorización lo escribe y firma; (3) **dar una dosis, planificada o de emergencia**: ¿firmado? (con la excepción "Verbal authorisation" si el servicio la permite) → ¿medicina recibida y en fecha? → dosis → email a los padres → otra dosis; (4) el tratamiento cambia o termina.
+- **Excepción que ya existe en el código (Irene, 16/12/2026):** con "Verbal authorisation" (solo si el servicio la acepta en "Medication settings") se puede dar en una emergencia sin firma; la firma sigue pendiente y la medicina sigue teniendo que estar recibida. Sale en el árbol de la dosis y en el texto del paso 4. Irene decide si se quita.
+- Sin citar números de regulación en el texto: lo contrastado con la ley (reg. 92 a 95) sigue pendiente de comprobar con el texto nacional (ver base-medication.md).
+
 ## Fuera de la primera versión (Opción)
 - Diagrama y botón para generar con IA dentro de la app.
 - IA que lea el código en cada servicio: descartada (coste, puede inventar y el texto cambiaría solo).

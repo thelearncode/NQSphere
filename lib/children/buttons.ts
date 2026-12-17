@@ -22,10 +22,12 @@ export type ChildButton = {
 export const CHILD_BUTTONS: ChildButton[] = [
   { key: "file", label: "File", icon: "id-card", forCare: true, href: (id) => `/master-data/children/${id}` },
   { key: "all-about-me", label: "All About Me", icon: "smile", forCare: false },
-  { key: "medical-conditions", label: "Medical Conditions", icon: "heart-pulse", forCare: true },
-  { key: "individual-support", label: "Individual Support", icon: "puzzle", forCare: false },
-  { key: "parent-requirements", label: "Parent Requirements", icon: "clipboard-list", forCare: false },
-  { key: "court-order", label: "Court Order", icon: "gavel", forCare: false },
+  { key: "medical-conditions", label: "Medical Conditions", icon: "heart-pulse", forCare: true, href: (id) => `/care/medical-conditions?child=${id}` },
+  // forCare: Irene (16/12/2026): assistants and relief read the whole plan (read-only; the role needs the code CARE.SUPPORT_PLANS).
+  { key: "individual-support", label: "Support Plans", icon: "puzzle", forCare: true, href: (id) => `/care/support-plans?child=${id}` },
+  { key: "parent-requirements", label: "Parent Requirements", icon: "clipboard-list", forCare: false, href: (id) => `/care/parent-requirements?child=${id}` },
+  // forCare false: assistants and relief never open the plan; "At pick-up" is in the child's file (Irene, 05/12/2026).
+  { key: "court-order", label: "Court Order", icon: "gavel", forCare: false, href: (id) => `/care/court-order?child=${id}` },
   { key: "medication", label: "Medication", icon: "pill", forCare: true, href: (id) => `/care/medication?child=${id}` },
   { key: "daily-routine", label: "Daily Routine", icon: "clock", forCare: false, href: (id) => `/care/daily-routine?child=${id}` },
   { key: "risk-assessments", label: "Risk Assessments", icon: "shield-check", forCare: false },

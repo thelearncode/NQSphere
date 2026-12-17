@@ -10,11 +10,12 @@ import { sheetProps } from "@/components/forms/record-sheet";
 import { AppPill } from "@/components/children/app-pill";
 import { Initials } from "@/components/children/children-screen";
 import { InviteContactButton } from "@/components/children/invite-buttons";
+import { EditLinkButton } from "@/components/children/edit-link-button";
 
 /**
  * The file of an adult (docs/base-ninos-padres.md): their children, each one with what they may do for that child,
  * their Parent Registration Form (Forms) and the app. A parent of two children is one person. What they may do for a
- * child is changed from the child's file.
+ * child is changed here or from the child's file (Irene, 16/12/2026).
  */
 export function ParentFileView({ person, me }: { person: ContactFile; me: CurrentUser }) {
   const name = `${person.firstName} ${person.lastName}`.trim();
@@ -41,7 +42,7 @@ export function ParentFileView({ person, me }: { person: ContactFile; me: Curren
         <div className="min-w-0">
           <SectionLabel
             label={person.children.length === 1 ? "Their child" : "Their children"}
-            note={edit ? "What they may do is changed from each child's file" : undefined}
+            note={edit ? "Pencil: change what they may do for that child (also from each child's file)" : undefined}
           />
           <Panel className="overflow-x-auto px-0 py-0">
             <table className="w-full text-sm">
@@ -54,12 +55,13 @@ export function ParentFileView({ person, me }: { person: ContactFile; me: Curren
                       {t.short}
                     </th>
                   ))}
+                  {edit && <th className="w-10 px-2 py-2.5" aria-label="Change" />}
                 </tr>
               </thead>
               <tbody className="divide-y divide-nq-line">
                 {person.children.length === 0 && (
                   <tr>
-                    <td colSpan={2 + TICKS.length} className="px-4 py-3 text-nq-ink3">
+                    <td colSpan={2 + TICKS.length + (edit ? 1 : 0)} className="px-4 py-3 text-nq-ink3">
                       No children.
                     </td>
                   </tr>
@@ -72,7 +74,7 @@ export function ParentFileView({ person, me }: { person: ContactFile; me: Curren
                       </Link>
                       {c.link.mustNotCollect && (
                         <span className="mt-0.5 flex items-center gap-1 text-xs text-nq-bad">
-                          <Ban className="size-3.5" strokeWidth={1.75} /> Must not collect
+                          <Ban className="size-3.5" strokeWidth={1.75} /> Must not collect{c.link.seesChild === false ? " · no app access" : ""}
                         </span>
                       )}
                     </td>
@@ -89,6 +91,23 @@ export function ParentFileView({ person, me }: { person: ContactFile; me: Curren
                         )}
                       </td>
                     ))}
+                    {edit && (
+                      <td className="px-2 py-2.5 text-right">
+                        <EditLinkButton
+                          childId={c.childId}
+                          childName={c.firstName}
+                          person={{
+                            contactId: person.id,
+                            firstName: person.firstName,
+                            lastName: person.lastName,
+                            phone: person.phone,
+                            email: person.email,
+                            login: person.login,
+                            link: c.link,
+                          }}
+                        />
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>

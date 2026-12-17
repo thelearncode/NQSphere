@@ -1,4 +1,5 @@
 import "server-only";
+import { readHidden } from "@/lib/children/read";
 import { createClient } from "@/lib/supabase/server";
 import { readContent } from "@/lib/forms/content";
 import { formKind } from "@/lib/forms/kinds";
@@ -37,13 +38,15 @@ export async function readFamilyContacts(educatorId: string, today: string): Pro
   if (childIds.length === 0) return [];
   const links = await supabase
     .from("child_contacts")
-    .select("contact_id, relationship, children(first_name), contacts(first_name, last_name, email)")
+    .select("child_id, contact_id, relationship, children(first_name), contacts(first_name, last_name, email)")
     .in("child_id", childIds)
     .in("relationship", PARENT_RELATIONSHIPS);
   if (links.error) throw new Error(`Could not read the parents: ${links.error.message}`);
   const byContact = new Map<string, FamilyContact>();
-  for (const l of links.data as unknown as LinkRow[]) {
-    if (!l.contacts) continue;
+  // Not who sees nothing of the child (a court order): the email would tell them who educates them.
+  const hidden = await readHidden();
+  for (const l of links.data as unknown as (LinkRow & { child_id: string })[]) {
+    if (!l.contacts || hidden.has(`${l.contact_id}:${l.child_id}`)) continue;
     const found = byContact.get(l.contact_id) ?? {
       contactId: l.contact_id,
       name: `${l.contacts.first_name} ${l.contacts.last_name}`.trim(),

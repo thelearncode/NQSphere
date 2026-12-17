@@ -4,12 +4,15 @@ import { refresh } from "next/cache";
 import { AUTH } from "@/lib/auth/codes";
 import { getCurrentUser, hasAuth, timeZoneOf, type CurrentUser } from "@/lib/auth/current-user";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
+import { formatDate } from "@/lib/date-format";
 import { notifyPeople } from "@/lib/email/notify";
 import { checkAnswers, designKeys, visibleKeys } from "@/lib/forms/answers";
 import type { Answers, FormContent } from "@/lib/forms/types";
 import { momentContent, scheduleProblem, type Outcome } from "@/lib/medication/model";
 import { medicationDesign, nowIn, peopleOf, readForms, type MedicationForm } from "@/lib/medication/read";
+import { readSettings } from "@/lib/medication/settings";
 import { checkSignatureImage } from "@/lib/signature/image";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { todayIn } from "@/lib/time-zones";
 
@@ -49,12 +52,15 @@ export async function saveMedication(
   formId: string | null,
   childId: string,
   draft: Record<string, unknown>,
-): Promise<ActionResult & { id?: string }> {
+  /** A new form asked by a Medical Conditions plan: the plan it belongs to. */
+  planId: string | null = null,
+): Promise<ActionResult & { id?: string; needsSignature?: boolean }> {
   const me = await user();
   if (!me) return fail(NO);
   const existing = formId ? await formOf(me, formId) : null;
   if (formId && !existing) return fail("This form does not exist.");
   if (!UUID.test(existing?.childId ?? childId)) return fail("Choose the child.");
+  if (planId !== null && !UUID.test(planId)) return fail("The plan is not valid.");
 
   const design = await medicationDesign(me.service!.id);
   const today = todayIn(timeZoneOf(me));
@@ -71,10 +77,14 @@ export async function saveMedication(
     p_form: formId,
     p_child: existing?.childId ?? childId,
     p_answers: { ...kept, ...result.answers },
+    // Only a new form asked by a plan has one.
+    ...(planId && !existing ? { p_plan: planId } : {}),
   });
   if (error) return dbMessage(error.message);
+  // A change to what was signed, or a new copy, waits for a signature again.
+  const saved = await formOf(me, data as string);
   refresh();
-  return { ok: "Saved.", id: data as string };
+  return { ok: "Saved.", id: data as string, needsSignature: !saved?.signedDay };
 }
 
 /** Asks a parent to sign in the app (or reminds them, once an hour at most). */
@@ -85,7 +95,7 @@ export async function askSignature(formId: string, contactId: string): Promise<A
   const supabase = await createClient();
   const { error } = await supabase.rpc("medication_ask", { p_form: formId, p_contact: contactId });
   if (error) return dbMessage(error.message);
-  const person = (await peopleOf([form.childId], me.id)).get(form.childId)?.find((p) => p.contactId === contactId);
+  const person = (await peopleOf([form.childId])).get(form.childId)?.find((p) => p.contactId === contactId);
   let sent = true;
   if (person?.email) {
     const result = await notifyPeople([{ email: person.email, name: person.name }], {
@@ -110,7 +120,7 @@ export async function signMedication(formId: string, contactId: string, signatur
   const supabase = await createClient();
   const { error } = await supabase.rpc("medication_sign", { p_form: formId, p_contact: contactId, p_image: image.image });
   if (error) return dbMessage(error.message);
-  const person = (await peopleOf([form.childId], me.id)).get(form.childId)?.find((p) => p.contactId === contactId);
+  const person = (await peopleOf([form.childId])).get(form.childId)?.find((p) => p.contactId === contactId);
   if (person && !person.isMe && person.email) {
     await notifyPeople([{ email: person.email, name: person.name }], {
       subject: "You signed a medication form",
@@ -125,15 +135,19 @@ export async function signMedication(formId: string, contactId: string, signatur
 
 export async function recordVerbal(
   formId: string,
-  details: { from: "parent" | "doctor"; name: string; calledAt: string; phone: string; agreed: string },
+  details: { from: "parent" | "doctor"; name: string; calledOn: string; calledAt: string; phone: string; agreed: string },
 ): Promise<ActionResult> {
   const me = await user();
   const form = me && (await formOf(me, formId));
   if (!me || !form) return fail(NO);
+  if (!(await readSettings()).allowVerbal) return fail("This service does not accept verbal authorisations.");
   const name = text(details.name, 160);
   const agreed = text(details.agreed, 500);
   if (!name) return fail("Write who gave permission.");
+  const today = todayIn(timeZoneOf(me));
+  if (!DAY.test(details.calledOn) || details.calledOn > today) return fail("Write the day of the phone call (not ahead of today).");
   if (!TIME.test(details.calledAt)) return fail("Write the time of the phone call.");
+  if (details.calledOn === today && details.calledAt > nowIn(timeZoneOf(me))) return fail("The time of the call is ahead of now.");
   if (!agreed) return fail("Write what was agreed.");
   const supabase = await createClient();
   const { error } = await supabase.rpc("medication_verbal", {
@@ -141,6 +155,7 @@ export async function recordVerbal(
     p_details: {
       from: details.from === "doctor" ? "doctor" : "parent",
       name,
+      called_on: details.calledOn,
       called_at: details.calledAt,
       phone: text(details.phone, 40),
       agreed,
@@ -148,18 +163,22 @@ export async function recordVerbal(
   });
   if (error) return dbMessage(error.message);
   // The written notice to the parents (regulation 93).
-  const people = (await peopleOf([form.childId], me.id)).get(form.childId) ?? [];
+  const people = (await peopleOf([form.childId])).get(form.childId) ?? [];
   await notifyPeople(
     people.filter((p) => p.parentGuardian && p.email).map((p) => ({ email: p.email!, name: p.name })),
     {
       subject: "Medication given with a verbal authorisation",
-      line: `A verbal authorisation was recorded for ${form.childName.split(" ")[0]}. Please open the form and sign it.`,
+      // What was said on the phone, as Irene asked (16/12/2026): who, when and what was agreed. Medicine and doses stay on the form.
+      line:
+        `${me.profile?.fullName ?? "The educator"} recorded a verbal authorisation for ${form.childName.split(" ")[0]}'s medication. ` +
+        `${name} (${details.from === "doctor" ? "doctor or 000" : "parent"}) gave permission by phone on ${formatDate(details.calledOn, me.profile?.dateFormat ?? "dd/mm/yyyy", timeZoneOf(me))} at ${details.calledAt}. ` +
+        `What was agreed: ${agreed}. Please open the form and sign it.`,
       path: `/care/medication/${formId}`,
       button: "Open the form",
     },
   );
   refresh();
-  return ok("Saved. The parents got a written notice.");
+  return ok("Saved. The parents got an email with what was agreed.");
 }
 
 export async function receiveMedicine(
@@ -217,6 +236,8 @@ export async function recordDose(formId: string, input: DoseInput, draft: Record
   const dose = given ? text(input.dose, 200) : "";
   const method = given ? text(input.method, 200) : "";
   const reason = given ? "" : text(input.reason, 300);
+  if (given && !form.boxExpiry) return fail("Receive the medicine first.");
+  if (given && form.boxExpiry && form.boxExpiry < input.day) return fail("The box has expired: receive a new one.");
   if (given && !dose) return fail("Write the dose given.");
   if (given && !method) return fail("Write how it was given.");
   if (given && input.checked !== true) return fail('Tick "I checked before giving it".');
@@ -241,7 +262,7 @@ export async function recordDose(formId: string, input: DoseInput, draft: Record
   });
   if (error) return dbMessage(error.message);
   // One email per dose to the parents (Opción). Nothing sensitive in it.
-  const people = (await peopleOf([form.childId], me.id)).get(form.childId) ?? [];
+  const people = (await peopleOf([form.childId])).get(form.childId) ?? [];
   const sent = await notifyPeople(
     people.filter((p) => p.parentGuardian && p.email && !p.isMe).map((p) => ({ email: p.email!, name: p.name })),
     {
@@ -253,6 +274,87 @@ export async function recordDose(formId: string, input: DoseInput, draft: Record
   );
   refresh();
   return ok(sent.failed ? "Saved. An email to a parent could not be sent." : "Saved.");
+}
+
+/** What the service decides: only the Service Admin (the wheel of Medication). */
+export async function saveMedicationSettings(allowVerbal: boolean): Promise<ActionResult> {
+  const me = await getCurrentUser();
+  if (!me?.service || !hasAuth(me, AUTH.CARE_MEDICATION_MANAGE)) return fail("Not allowed.");
+  const { error } = await createAdminClient()
+    .from("medication_settings")
+    .upsert({ service_id: me.service.id, allow_verbal: allowVerbal === true, updated_by: me.id, updated_at: new Date().toISOString() });
+  if (error) return fail(`Could not save the settings: ${error.message}`);
+  refresh();
+  return ok("Saved.");
+}
+
+export type EmergencyInput = {
+  childId: string;
+  day: string;
+  time: string;
+  medicine: string;
+  dose: string;
+  method: string;
+  called000: string;
+  parentTold: string;
+  parentToldName: string;
+  notes: string;
+  signature: string | null;
+};
+
+/** A dose in an anaphylaxis or asthma emergency with no form for it (regulation 94): recorded, and the parents told. */
+export async function recordEmergency(input: EmergencyInput): Promise<ActionResult> {
+  const me = await user();
+  if (!me || !UUID.test(input.childId)) return fail(NO);
+  const timeZone = timeZoneOf(me);
+  const today = todayIn(timeZone);
+  if (!DAY.test(input.day) || input.day > today) return fail("Choose the day (not ahead of today).");
+  if (!TIME.test(input.time)) return fail("Write the time (hours and minutes).");
+  if (input.day === today && input.time > nowIn(timeZone)) return fail("The time is ahead of now.");
+  const medicine = text(input.medicine, 200);
+  const dose = text(input.dose, 200);
+  const method = text(input.method, 200);
+  if (!medicine) return fail("Write the medicine.");
+  if (!dose) return fail("Write the dose given.");
+  if (!method) return fail("Write how it was given.");
+  for (const t of [input.called000, input.parentTold]) if (t && !TIME.test(t)) return fail("Write the time (hours and minutes).");
+  const image = checkSignatureImage(input.signature);
+  if (!image.ok) return fail(image.error);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("medication_emergency", {
+    p_child: input.childId,
+    p_day: input.day,
+    p_time: input.time,
+    p_details: {
+      medicine,
+      dose,
+      method,
+      called_000: input.called000 || null,
+      parent_told: input.parentTold || null,
+      parent_told_name: text(input.parentToldName, 160) || null,
+      notes: text(input.notes, 500) || null,
+    },
+    p_image: image.image,
+  });
+  if (error) return dbMessage(error.message);
+  // The written notice to the parents. Nothing sensitive in it.
+  const [people, child] = await Promise.all([
+    peopleOf([input.childId]),
+    supabase.from("children").select("first_name").eq("id", input.childId).maybeSingle(),
+  ]);
+  const sent = await notifyPeople(
+    (people.get(input.childId) ?? []).filter((p) => p.parentGuardian && p.email).map((p) => ({ email: p.email!, name: p.name })),
+    {
+      subject: "Medication given in an emergency",
+      line:
+        `An emergency medication record was added for ${(child.data?.first_name as string | undefined) ?? "your child"} on ` +
+        `${formatDate(input.day, me.profile?.dateFormat ?? "dd/mm/yyyy", timeZone)} at ${input.time}. Please open it and contact the educator.`,
+      path: `/care/medication?child=${input.childId}&view=emergency`,
+      button: "See it",
+    },
+  );
+  refresh();
+  return ok(sent.failed ? "Saved. An email to a parent could not be sent." : "Saved. The parents got an email.");
 }
 
 export async function noteHomeDose(formId: string, day: string, time: string): Promise<ActionResult> {

@@ -6,6 +6,7 @@ import { todayIn } from "@/lib/time-zones";
 import { createClient } from "@/lib/supabase/server";
 import { fileLinks } from "@/lib/forms/read";
 import { medicationDesign, nowIn, peopleOf, readForms, readSignatures } from "@/lib/medication/read";
+import { readSettings } from "@/lib/medication/settings";
 import { PageLoading } from "@/components/app-shell/page-parts";
 import { MedicationView, type FormOpen } from "@/components/medication/form-view";
 
@@ -25,18 +26,21 @@ async function FormPage({ params, searchParams }: Props) {
   if (!form) notFound();
   const serviceId = me.service?.id ?? "";
   const supabase = await createClient();
-  const [design, people, signatures, child] = await Promise.all([
+  const [design, people, signatures, child, settings] = await Promise.all([
     medicationDesign(serviceId),
-    peopleOf([form.childId], me.id),
+    peopleOf([form.childId]),
     readSignatures(form.id),
     supabase.from("children").select("date_of_birth").eq("id", form.childId).maybeSingle(),
+    readSettings(),
   ]);
   // Who reads the form reads its files.
   const links = await fileLinks(design, [form.answers, ...form.receipts.map((r) => r.answers)]);
   const timeZone = timeZoneOf(me);
   return (
     <MedicationView
-      key={form.id}
+      // The window to open is part of the key: coming from the list or To do with another ?do= shows the form again from the start,
+      // not the one that was kept from a visit before.
+      key={`${form.id}:${query.do ?? ""}`}
       form={form}
       design={design}
       links={links}
@@ -46,6 +50,7 @@ async function FormPage({ params, searchParams }: Props) {
       now={nowIn(timeZone)}
       serviceName={me.service?.name ?? ""}
       born={(child.data?.date_of_birth as string | null) ?? null}
+      allowVerbal={settings.allowVerbal}
       open={OPEN.includes(query.do ?? "") ? (query.do as FormOpen) : null}
     />
   );

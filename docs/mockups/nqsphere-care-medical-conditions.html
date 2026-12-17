@@ -77,6 +77,17 @@ tr.cl{cursor:pointer}tr.cl:hover td{background:#FAFAF8}
 .st.done .dot{background:var(--okfill);color:#fff}
 .st.now{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}.st.now .dot{background:var(--acc);color:#fff}
 .st.wait{border-color:var(--warnfill)}.st.wait .dot{background:var(--warnfill);color:#fff}
+.life{display:grid;grid-template-columns:repeat(7,1fr);gap:0;margin-top:14px}
+.lf{position:relative;padding:0 6px 0 0;font-size:12px;color:var(--t3);display:flex;flex-direction:column;gap:2px}
+.lf:before{content:"";position:absolute;top:13px;left:28px;right:0;height:2px;background:var(--line2)}
+.lf:last-child:before{display:none}
+.lf.done:before{background:var(--okfill)}
+.lf .d{width:26px;height:26px;border-radius:50%;background:#fff;border:2px solid var(--line2);display:flex;align-items:center;justify-content:center;font-size:15px;position:relative;z-index:1;margin-bottom:5px;color:#fff}
+.lf b{font-weight:500;color:var(--t2);font-size:13px;line-height:1.3}
+.lf.done .d{background:var(--okfill);border-color:var(--okfill)}.lf.done b{color:var(--t1)}
+.lf.now .d{border-color:var(--warnfill);background:var(--warnbg);color:var(--warn)}.lf.now b{color:var(--warn)}
+.lf.now small:nth-of-type(1){color:var(--t1)}
+.lf.gap{margin-left:0}
 .paper{background:#fff;border:1px solid var(--line);border-radius:6px;padding:36px 44px;max-width:1000px}
 .ph{display:flex;justify-content:space-between;align-items:flex-start;gap:20px}
 .band{display:flex;align-items:center;gap:10px;background:#EEF2EA;border-radius:6px;padding:8px 12px;font-weight:500;margin:28px 0 10px}
@@ -181,14 +192,14 @@ const pill=(c,t)=>`<span class="pl p-${c}">${t}</span>`;
 
 // The plans of Koolanga (Sarah Jones is the educator, Helen Clark the coordinator).
 const PLANS=[
- {id:'leo',child:'Leo Brown',ini:'LB',cond:'Anaphylaxis',type:'Allergy',lvl:'High',edu:'Sarah Jones',state:'Waiting for signatures',sc:'warn',withp:'Sarah Jones (educator)',next:'01/12/2027',rev:3,
+ {id:'leo',child:'Leo Brown',ini:'LB',cond:'Anaphylaxis',type:'Allergy',lvl:'High',edu:'Sarah Jones',state:'Waiting for signatures',sc:'warn',withp:'Sarah Jones (educator)',miss:'2 signatures',next:'01/12/2027',rev:3,
   t:'Peanuts, tree nuts',d:'EpiPen Jr, call 000',here:1,es:'Waiting for your signature',esc:'warn'},
- {id:'mia',child:'Mia Chen',ini:'MC',cond:'Type 1 diabetes',type:'Diabetes',lvl:'High',edu:'Sarah Jones',state:'Draft',sc:'mute',withp:'Grace Chen (mother)',next:'—',rev:1,
+ {id:'mia',child:'Mia Chen',ini:'MC',cond:'Type 1 diabetes',type:'Diabetes',lvl:'High',edu:'Sarah Jones',state:'Draft',sc:'mute',withp:'Grace Chen (mother)',miss:'4 things',next:'—',rev:1,
   t:'Low blood sugar',d:'Check levels before lunch',here:1,es:'Plan being prepared by the coordinator',esc:'muted'},
- {id:'noah',child:'Noah Reid',ini:'NR',cond:'Asthma',type:'Asthma',lvl:'Moderate',edu:'Sarah Jones',state:'Renewal due',sc:'warn',withp:'Helen Clark (coordinator)',next:'15/12/2026',rev:2,
+ {id:'noah',child:'Noah Reid',ini:'NR',cond:'Asthma',type:'Asthma',lvl:'Moderate',edu:'Sarah Jones',state:'Renewal due',sc:'warn',withp:'Helen Clark (coordinator)',miss:'New revision',next:'15/12/2026',rev:2,
   t:'Exercise, cold air',d:'Ventolin with spacer, 4 puffs',here:1,es:'Renewal due 15/12/2026',esc:'warn'},
- {id:'jack',child:'Jack Taylor',ini:'JT',cond:'Epilepsy',type:'Epilepsy',lvl:'High',edu:'Sarah Jones',state:'Signed',sc:'ok',withp:'—',next:'20/02/2027',rev:1,
-  t:'Fever, tiredness',d:'Time the seizure; 000 after 5 min',here:0,es:'Signed · next check Feb 2027',esc:'ok'},
+ {id:'jack',child:'Jack Taylor',ini:'JT',cond:'Epilepsy',type:'Epilepsy',lvl:'High',edu:'Sarah Jones',state:'Signed',sc:'ok',withp:'Sarah Jones: receive the medicine',miss:'Medicine received',next:'20/02/2027',rev:1,
+  t:'Fever, tiredness',d:'Time the seizure; 000 after 5 min',here:0,es:'Not closed: medicine to receive',esc:'warn'},
  {id:'ava',child:'Ava Smith',ini:'AS',cond:'Coeliac disease',type:'General',lvl:'Low',edu:'Laura King',state:'Signed',sc:'ok',withp:'—',next:'09/09/2027',rev:1,
   t:'Gluten',d:'Gluten-free food only',here:0,es:'Signed · next check Sep 2027',esc:'ok'}];
 
@@ -222,6 +233,14 @@ function sheet(p,mode){
   // 2 About the condition: in Mia's draft, it is with the parent.
   const s2edit=mode==='parent-fill';
   const ans=(q,a,sys)=>`<tr><td class="q">${q}${sys?' <i class="ti ti-lock" style="color:var(--t3);font-size:13px" title="The app needs it"></i>':''}</td>${s2edit&&sys!==1?(sys==='date'?`<td><input class="in" type="date" style="width:180px"></td>`:`<td><textarea class="in" rows="2">${a}</textarea></td>`):`<td>${a||'<span class="muted">Not answered yet</span>'}</td>`}</tr>`;
+  // The medicines of this condition live in Medication (one form each, signed by the parent): the plan asks for them and
+  // is not closed until they exist, are signed and the medicine has been received.
+  const medRows=isMia
+    ?[['Glucose gel (hypo kit)','Only if needed',s2edit?'<a class="btn sm" href="#parent">Fill in and sign</a>':'<span class="pl p-warn">Waiting for Grace to sign</span> <span class="muted">asked 02/12/2026</span>','<span class="muted">After the form is signed</span>']]
+    :[['EpiPen Jr 0.15 mg','Only if needed','<span class="pl p-ok"><i class="ti ti-check"></i>Signed by Anna 12/03/2026</span> <a style="color:var(--acc)">Open</a>','<span class="pl p-ok"><i class="ti ti-check"></i>Received 12/03/2026</span>']];
+  const medHtml=`<table style="margin-top:12px"><tr><th style="width:30%">Medicine for this condition</th><th style="width:16%">How</th><th>Medication form</th><th style="width:26%">Medicine received</th></tr>
+    ${medRows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</table>
+    ${ed?'<div class="acts" style="margin:4px 0 0"><button class="btn sm" onclick="reqMed()"><i class="ti ti-pill"></i>Request a Medication form</button><span class="note">Each medicine has its own form in Medication, signed by the parent.</span></div>':''}`;
   let s2;
   if(isMia){
     const st=mode==='draft'?'<span class="chip"><i class="ti ti-user"></i>Grace Chen (mother)</span><span class="chip">then Helen checks</span><span class="pl p-warn">With Grace since 01/12</span>':'';
@@ -233,13 +252,16 @@ function sheet(p,mode){
     ${ans('Her blood sugar targets','4 to 8 mmol/L')}
     ${ans('Insulin and how it is given','Pump (Omnipod). The pump gives it; the educator does not.')}
     <tr><td class="q">Doctor's action plan <i class="ti ti-lock" style="color:var(--t3);font-size:13px"></i></td><td>${s2edit?'<button class="btn sm"><i class="ti ti-upload"></i>Upload it</button> <span class="muted">or</span> <button class="btn sm">Not applicable…</button>':'<span class="muted">Not uploaded yet</span>'}</td></tr>
-    ${ans('Renew the doctor\'s plan on','','date')}</table>
+    ${ans('Renew the doctor\'s plan on','','date')}
+    ${ans('Takes medication for this condition?','Yes',0)}</table>
+    ${medHtml}
     ${s2edit?'<div class="acts" style="justify-content:flex-end"><button class="btn">Save</button><button class="btn pri">I have finished my part</button></div>':''}`;
   } else {
     s2=`<div class="band" id="s2"><span class="no">2</span>About the condition</div>
     <table><tr><td class="q">Type of condition</td><td>Allergy</td></tr><tr><td class="q">Name of the condition</td><td>Anaphylaxis (peanuts, tree nuts)</td></tr>
     <tr><td class="q">Has he had a reaction before?</td><td>Yes, March 2025 (hives and swollen lips after a muesli bar)</td></tr>
-    <tr><td class="q">Doctor's action plan</td><td><a style="color:var(--acc)"><i class="ti ti-file-type-pdf"></i> ASCIA action plan 2026.pdf</a> · renew on 01/03/2027</td></tr></table>`;
+    <tr><td class="q">Doctor's action plan</td><td><a style="color:var(--acc)"><i class="ti ti-file-type-pdf"></i> ASCIA action plan 2026.pdf</a> · renew on 01/03/2027</td></tr>
+    <tr><td class="q">Takes medication for this condition?</td><td>Yes</td></tr></table>${medHtml}`;
   }
   // 3 Communication plan: a table with starting lines.
   const comm=[['Educators and relief staff','Know the triggers, the signs and where the medication is before they work with '+(isMia?'Mia':'Leo')+'.'],
@@ -288,6 +310,25 @@ const stepBoxes=p=>{
   return `<div class="steps">${B.map(b=>`<a class="st ${b[0]}" href="#s${b[1]}" style="text-decoration:none"><b><span class="dot">${b[0]==='done'?'<i class="ti ti-check"></i>':b[1]}</span>${b[2]}</b><small>${b[3]}</small></a>`).join('')}</div>`;
 };
 
+// The life of the plan, from creation to closed (Irene, 16/12/2026: "visualmente claro lo pendiente"). What is done, what is
+// the turn now and what is pending, with who and when. Until the last one is done the plan is in To do, one row for each
+// pending thing, for the person who has to do it. The two medication stages only exist if the plan says the child takes medication.
+const missing=p=>{
+  const mia=p.id==='mia';
+  // [state, title, who, detail]
+  const S=mia
+   ?[['now','Created and prepared','Helen · Grace','2 of 4 parts done'],['wait','Parent reads and signs','Grace Chen','After the parts'],['wait','Educator signs','Sarah Jones',''],['wait','Service signs','Helen Clark','Approvals'],
+     ['now','Medication form signed','Grace Chen','Glucose gel · asked 02/12'],['wait','Medicine received','Sarah Jones','After the form is signed'],['wait','Closed','','']]
+   :[['done','Created and prepared','Helen Clark','30/11/2026 · 4 of 4 parts'],['done','Parent reads and signs','Anna Brown','01/12/2026'],['now','Educator signs','Sarah Jones','Her turn'],['wait','Service signs','Helen Clark','After Sarah'],
+     ['done','Medication form signed','Anna Brown','EpiPen Jr · 12/03/2026'],['done','Medicine received','Sarah Jones','12/03/2026'],['wait','Closed','','']];
+  const left=S.filter(s=>s[0]!=='done'&&s[1]!=='Closed');
+  const ico={done:'<i class="ti ti-check"></i>',now:'<i class="ti ti-point-filled"></i>',wait:''};
+  const hd=left.length?'Not closed yet · '+left.length+' step'+(left.length>1?'s':'')+' left':'Closed';
+  return `<div class="card pad" style="max-width:1000px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><h3 style="font-size:14px">${hd}</h3><span class="note">Each pending step is in the To do of who has to do it.</span></div>
+   <div class="life">${S.map((s,i)=>`<div class="lf ${s[0]} ${i===4?'gap':''}"><span class="d">${ico[s[0]]}</span><b>${s[1]}</b><small>${s[2]}</small><small>${s[3]}</small></div>`).join('')}</div>
+   <p class="note" style="margin:8px 0 0">The two medication steps are only there if the plan says the child takes medication; they can happen before or after the plan is signed, in any order.</p></div>`;
+};
+
 // ---------------------------------------------------------------- educator
 const cards=today=>PLANS.filter(k=>k.edu==='Sarah Jones'&&(!today||k.here)).map(k=>{
     const st=k.esc==='warn'?'color:var(--warn)':k.esc==='ok'?'color:var(--ok)':'color:var(--t3)';
@@ -295,15 +336,17 @@ const cards=today=>PLANS.filter(k=>k.edu==='Sarah Jones'&&(!today||k.here)).map(
     <p class="kv"><b>Triggers</b> ${k.t}</p><p class="kv"><b>What to do</b> ${k.d}</p>
     <div style="display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px"><span style="font-size:12px;${st}">${k.es}</span>${k.esc==='muted'?'<button class="btn sm" disabled>Open plan</button>':'<a class="btn sm" href="#read">Open plan</a>'}</div></div>`}).join('');
 function educator(){
-  return `<div class="top"><div><h1>Medical Conditions</h1><p class="sub">The children in your care who have a medical condition, and what to do for each one.</p></div></div>
-  <p class="lb"><span>Needs you</span><span class="muted">2 · the same rows as your To do</span></p>
+  return `<div class="top"><div><h1>Medical Conditions</h1><p class="sub">The children in your care who have a medical condition, and what to do for each one.</p></div>
+  <div class="acts"><button class="btn pri" onclick="newPlan()"><i class="ti ti-plus"></i>New plan</button></div></div>
+  <p class="lb"><span>Needs you</span><span class="muted">3 · the same rows as your To do (<a href="#todo" style="color:var(--acc)">see it</a>)</span></p>
   <div class="card">
     <div class="need"><div class="av">LB</div><div style="flex:1"><div><b style="font-weight:500">Leo Brown</b> · Anaphylaxis</div><div class="muted">Helen added 2 risks to the plan. Read what changed and sign.</div></div>${pill('warn','Your signature')}<a class="btn pri" href="#read">Read and sign</a></div>
+    <div class="need"><div class="av">JT</div><div style="flex:1"><div><b style="font-weight:500">Jack Taylor</b> · Epilepsy</div><div class="muted">The plan is signed but not closed: the midazolam has not been received. Record it when his parent brings it.</div></div>${pill('warn','Receive the medicine')}<button class="btn">Open Medication</button></div>
     <div class="need"><div class="av">NR</div><div style="flex:1"><div><b style="font-weight:500">Noah Reid</b> · Asthma</div><div class="muted">The plan is checked again every 12 months: due 15/12/2026. Helen is preparing the new revision.</div></div>${pill('mute','Renewal due')}<a class="btn" href="#read">Open plan</a></div>
   </div>
   <p class="lb"><span>Your children</span><span class="tog"><span class="on" onclick="togK(this,0)">All</span><span onclick="togK(this,1)">Here today</span></span></p>
   <div class="grid" id="kids">${cards(0)}</div>
-  <p class="note" style="margin-top:18px">A new plan is prepared by the coordinator. You get it here, and in To do, when it is your turn to read and sign it. Ava Smith is not shown: she is cared for by Laura King.</p>`;
+  <p class="note" style="margin-top:18px">You can start a plan yourself, or the coordinator does. Either way you get it here, and in To do, when it is your turn. Ava Smith is not shown: she is cared for by Laura King.</p>`;
 }
 function togK(el,t){[].forEach.call(el.parentNode.children,x=>x.classList.remove('on'));el.classList.add('on');document.getElementById('kids').innerHTML=cards(t)}
 
@@ -313,28 +356,30 @@ function read(){
   <div class="top"><div><h1>Leo Brown · Anaphylaxis</h1><p class="sub">Medical condition plan · revision 3 · ${pill('warn','Waiting for signatures')}</p></div>
   <div class="acts"><button class="btn" onclick="chat()"><i class="ti ti-message"></i>Chat with Helen</button><a class="btn" href="#history"><i class="ti ti-history"></i>History</a><button class="btn"><i class="ti ti-printer"></i>Print / Download PDF</button></div></div>
   <div class="banner yel" style="max-width:1000px"><span><i class="ti ti-pencil"></i> <b style="font-weight:500">What changed since you signed revision 2:</b> Helen added 2 risks to the minimisation plan (in yellow). Read the plan and sign at the end. If a strategy is not right, click its text to suggest a change.</span></div>
+  ${missing(p)}
   ${sheet(p,'read')}
   <div class="bar" id="save" style="display:none"><i class="ti ti-bulb"></i><span style="flex:1">You suggested a change to a strategy. It goes to Helen; the plan stays as it is until Helen accepts it.</span><button class="btn" onclick="draw()">Undo</button><a class="btn" href="#suggestion">Send suggestion</a></div>`;
 }
 
 // ---------------------------------------------------------------- coordinator
 function coordinator(){
-  const rows=PLANS.map(p=>`<tr class="cl" onclick="location.hash='${p.id==='mia'?'prepare':p.id==='leo'?'suggestion':'history'}'"><td><b style="font-weight:500">${p.child}</b></td><td>${p.cond}<div class="muted">${p.type}</div></td><td>${lv(p.lvl)}</td><td>${p.edu}</td><td>${pill(p.sc,p.state)}</td><td>${p.withp}</td><td>${p.next}</td></tr>`).join('');
+  const rows=PLANS.map(p=>`<tr class="cl" onclick="location.hash='${p.id==='mia'?'prepare':p.id==='leo'?'suggestion':'history'}'"><td><b style="font-weight:500">${p.child}</b></td><td>${p.cond}<div class="muted">${p.type}</div></td><td>${lv(p.lvl)}</td><td>${p.edu}</td><td>${pill(p.sc,p.state)}</td><td>${p.withp}</td><td>${p.miss||'—'}</td><td>${p.next}</td></tr>`).join('');
   return `<div class="top"><div><h1>Medical Conditions</h1><p class="sub">Every plan of the children of your educators. A child can have one plan for each condition.</p></div>
   <div class="acts"><button class="btn pri" onclick="newPlan()"><i class="ti ti-plus"></i>New plan</button></div></div>
   <div class="banner red"><span><i class="ti ti-alert-circle"></i> <b style="font-weight:500">Emma White</b> needs a medical condition plan and has none (ticked in her file on 02/12/2026 by Sarah Jones).</span><button class="btn sm" onclick="newPlan('Emma White')">Start the plan</button></div>
   <div class="banner blue"><span><i class="ti ti-bulb"></i> Sarah Jones suggested a change to a strategy in Leo Brown's plan.</span><a class="btn sm" href="#suggestion">Review it</a></div>
   <input class="search" placeholder="Search in every column" style="margin-bottom:12px">
-  <div class="card tablecard"><table>${th(['Child','Condition','Level','Educator','State','With','Next check'])}${rows}</table></div>
+  <div class="card tablecard"><table>${th(['Child','Condition','Level','Educator','State','With','Missing','Next check'])}${rows}</table></div>
   <p class="note" style="margin-top:8px">5 of 5 plans · Archived plans: filter State. "With" is who has to do something now.</p>`;
 }
 function newPlan(child){
   document.getElementById('ov').innerHTML=`<div class="ov" onclick="if(event.target===this)closeOv()"><div class="win"><h3>New medical condition plan</h3>
   <label class="lab">Child</label><select class="in"><option>${child||'Choose a child'}</option><option>Leo Brown</option><option>Mia Chen</option><option>Noah Reid</option></select>
-  <label class="lab">Type of condition</label><select class="in" onchange="document.getElementById('rowsn').textContent=this.selectedOptions[0].dataset.n"><option data-n="29">Allergy</option><option data-n="28">Asthma</option><option data-n="22">Diabetes</option><option data-n="24">Epilepsy</option><option data-n="15">General (any other condition)</option></select>
-  <p class="note" style="margin:6px 0 0">The risk minimisation plan starts with the <span id="rowsn">29</span> rows of this type. You can change them in the plan.</p>
+  <label class="lab">Risk minimisation template</label><select class="in" onchange="var n=this.selectedOptions[0].dataset.n;document.getElementById('rowsn').innerHTML=n==='0'?'The plan starts <b style=&quot;font-weight:500&quot;>blank</b>: no risks and no communication plan; you write them yourself.':'The plan starts with the <b style=&quot;font-weight:500&quot;>'+n+' risks</b> and the communication plan of this template.'"><option data-n="29">Allergy</option><option data-n="28">Asthma</option><option data-n="26">Diabetes</option><option data-n="25">Epilepsy</option><option data-n="16">General (any other condition)</option><option data-n="0">Blank: no template</option></select>
+  <p class="note" style="margin:6px 0 0" id="rowsn">The plan starts with the <b style="font-weight:500">29 risks</b> and the communication plan of this template.</p>
+  <p class="note" style="margin:4px 0 0">These are the templates Koolanga has published. In the plan you can change, remove or add rows: the template does not change.</p>
   <label class="lab">Name of the condition (required)</label><input class="in" placeholder="For example: Anaphylaxis (peanuts)">
-  <p class="note">General information starts with the parents and emergency contacts of the child's file. The parent who gets the plan is the first one with an account; you can change it.</p>
+  <p class="note">General information starts with the parents and emergency contacts of the child's file; the parent who gets the plan is the first one with an account.</p>
   <div class="acts" style="margin-top:14px"><a class="btn pri" href="#prepare" onclick="closeOv()">Create the plan</a><button class="btn" onclick="closeOv()">Cancel</button></div></div></div>`;
 }
 function prepare(){
@@ -343,8 +388,9 @@ function prepare(){
   <div class="top"><div><h1>Mia Chen · Type 1 diabetes</h1><p class="sub">Medical condition plan · ${pill('mute','Draft')} · started by Helen Clark on 01/12/2026</p></div>
   <div class="acts"><a class="btn" href="#history"><i class="ti ti-history"></i>History</a><button class="btn"><i class="ti ti-printer"></i>Print / Download PDF</button><button class="btn"><i class="ti ti-dots"></i></button></div></div>
   ${stepBoxes(p)}
+  ${missing(p)}
   ${sheet(p,'draft')}
-  <div class="bar"><i class="ti ti-info-circle"></i><span style="flex:1">Send for signatures when the 4 parts are done. 2 of 4 done: About the condition is with Grace; Risk minimisation is yours.</span><button class="btn" disabled>Send for signatures</button></div>`;
+  <div class="bar"><i class="ti ti-info-circle"></i><span style="flex:1">Send for signatures when the 4 parts are done. The Medication form does not block it: it stays as a pending step. 2 of 4 parts done: About the condition is with Grace; Risk minimisation is yours.</span><button class="btn" disabled>Send for signatures</button></div>`;
 }
 function suggestion(){
   const p=PLANS[0];
@@ -352,6 +398,7 @@ function suggestion(){
   <div class="top"><div><h1>Leo Brown · Anaphylaxis</h1><p class="sub">Medical condition plan · revision 3 · ${pill('warn','Waiting for signatures')} · with Sarah Jones</p></div>
   <div class="acts"><a class="btn" href="#history"><i class="ti ti-history"></i>History</a><button class="btn"><i class="ti ti-printer"></i>Print / Download PDF</button></div></div>
   ${stepBoxes(p)}
+  ${missing(p)}
   <div class="banner blue" style="max-width:1000px" id="sugban"><span><i class="ti ti-bulb"></i> Sarah suggested a change to one strategy (row 2 of the minimisation plan). If you accept it, it goes in revision 3 and Anna signs again: she signed before the change.</span></div>
   ${sheet(p,'review')}`;
 }
@@ -387,16 +434,63 @@ function parentSign(){
   <p class="note" style="margin-top:10px">Tom Brown can read this plan in his portal; Anna gets it to sign (chosen in General information).</p>`;
 }
 
-// ---------------------------------------------------------------- design per service
+// ---------------------------------------------------------------- templates and the frame of the plan
+// Irene (16/12/2026): she gives the service TEMPLATES (a risk minimisation template for each condition, and a communication
+// plan template); the Service Admin changes and publishes them for the service, and whoever creates a plan chooses one (or
+// starts blank) and adapts it in the plan. Same cycle as every form: base -> Duplicate for a service -> Assigned -> Publish.
+const TPL=[['Allergy','Medical Condition','29 risks · 15 comm. lines','ok','Published v2','14 plans'],['Asthma','Medical Condition','28 risks · 14 comm. lines','ok','Published v1','9 plans'],['Diabetes','Medical Condition','26 risks · 15 comm. lines','ok','Published v1','4 plans'],['Epilepsy','Medical Condition','25 risks · 14 comm. lines','warn','Draft change','2 plans'],['General','Medical Condition','16 risks · 13 comm. lines','ok','Published v1','6 plans'],['Medical Condition plan (the frame)','Plan frame','5 parts','mute','Set by NQSphere','All plans']];
+function templates(){
+  return `<div class="top"><div><h1>Forms</h1><p class="sub">What Koolanga uses. You see only what is published for your service.</p></div><div class="acts"><select class="in" style="width:200px"><option>All types</option><option>Medical Condition</option><option>Plan frame</option></select><button class="btn pri"><i class="ti ti-plus"></i>New template</button></div></div>
+  <input class="search" placeholder="Search in every column" style="margin-bottom:12px">
+  <div class="card tablecard"><table>${th(['Name','Type','Contents','State','Used by',''])}
+  ${TPL.map(r=>`<tr class="cl" onclick="location.hash='${r[1]==='Plan frame'?'design':'template'}'"><td><b style="font-weight:500">${r[0]}</b></td><td>${r[1]}</td><td>${r[2]}</td><td>${pill(r[3],r[4])}</td><td>${r[5]}</td><td style="text-align:right"><i class="ti ti-dots"></i></td></tr>`).join('')}</table></div>
+  <div class="help" style="margin-top:14px;max-width:820px"><i class="ti ti-info-circle"></i><span><b style="font-weight:500">How an educator gets a template:</b> by publishing it. Everyone who creates a plan in Koolanga (educator, coordinator or admin) can choose a published Medical Condition template, or start blank. You can also create new templates (New template). Each template has its own communication plan and its risks. Archive hides a template from that list; the plans already made keep their own copy. Menu ⋯: Open, Edit, Duplicate, Archive.</span></div>`;
+}
+function template(){
+  const rows=STARTS[SET].concat(STARTS.General).slice(0,6);
+  const COMML={Allergy:[['Educator','Will tell you the same day if any food or product that contains {child}\'s allergen was brought into the service.'],['Supervisor','Remind the families of the other children which foods must not be brought.'],['Parents','Tell the educator about any new allergy, any reaction at home and any change of the auto-injector.']],
+   Asthma:[['Educator','Will tell you the same day if {child} needed the reliever, and how many puffs.'],['Parents','Tell the educator about a night cough, a recent attack or any change in the reliever or the preventer.']],
+   Diabetes:[['Educator','Will write down every glucose check and every low or high, and tell you at pick-up.'],['Parents','Tell the educator at drop-off about any low or high overnight, and any change in the insulin, the pump or the sensor.']],
+   Epilepsy:[['Educator','Will tell you the same day about any seizure: when it started and ended, what it looked like and what was done.'],['Parents','Tell the educator about any seizure in the past 48 hours, any change in the daily medication and any new trigger.']],
+   General:[['Educator','Will tell you the same day about any symptom, emergency or use of medication for {child}\'s condition.']]};
+  const CORE=[['Educator','Will complete an Incident, Injury, Trauma and Illness form and advise you when your child requires medication.'],['Educator','Will develop a risk minimisation plan in consultation with {child}\'s parents.'],['Supervisor','Review {child}\'s plan, risk minimisation plan and communication plan once per year.'],['Parents','Provide an updated plan annually, whenever it is updated or before expiry.']];
+  const cl=CORE.concat(COMML[SET]);
+  return `<a class="back" href="#templates">← Forms</a>
+  <div class="top"><div><h1>Medical Condition · ${SET} ${pill('warn','Koolanga · Draft change')}</h1><p class="sub">Koolanga's copy of the NQSphere template. It has its own communication plan and its risks. Change them and publish: new plans that choose it start with them. Plans already made are not changed.</p></div>
+  <div class="acts"><button class="btn"><i class="ti ti-eye"></i>Preview</button><button class="btn">Save draft</button><button class="btn pri">Publish</button></div></div>
+  <div class="card pad" style="max-width:1100px"><div style="display:flex;gap:14px;flex-wrap:wrap;align-items:end"><div style="flex:1;min-width:240px"><label class="lab" style="margin-top:0">Name</label><input class="in" value="${SET}"></div>
+   <div style="flex:2;min-width:300px"><label class="lab" style="margin-top:0">What it is for (the educator sees it when choosing)</label><input class="in" value="${{Allergy:'Food, insect and other allergies with a risk of anaphylaxis',Asthma:'Asthma and other breathing conditions',Diabetes:'Type 1 diabetes',Epilepsy:'Epilepsy and seizures',General:'Any other medical condition'}[SET]}"></div></div>
+   <div class="sets" style="margin-top:14px">${Object.keys(STARTS).map(k=>`<span class="${k===SET?'on':''}" onclick="SET='${k}';draw()">${k}</span>`).join('')} <span class="muted" style="border:0">← the templates of the list, to compare in the mockup</span></div>
+   <h3 style="margin-top:16px">Communication plan <span class="muted" style="font-weight:400">· ${COMM[SET]} lines (4 shown)</span></h3>
+   <table><tr><th style="width:16%">Who</th><th>Will</th><th style="width:30px"></th></tr>
+   ${cl.map(r=>`<tr><td class="ed" contenteditable>${r[0]}</td><td class="ed" contenteditable>${r[1]}</td><td class="trash"><i class="ti ti-trash"></i></td></tr>`).join('')}
+   <tr class="empty"><td>Write here to add a line</td><td></td><td></td></tr></table>
+   <h3 style="margin-top:18px">Risk minimisation plan <span class="muted" style="font-weight:400">· ${COUNT[SET]} risks (6 shown)</span></h3>
+   <table><tr><th style="width:27%">Risk</th><th>Strategy</th><th style="width:13%">Who</th><th style="width:11%">Level</th><th style="width:30px"></th></tr>
+   ${rows.map(r=>`<tr><td class="ed" contenteditable>${r[0]}</td><td class="ed" contenteditable>${r[1]}</td><td>${r[2]}</td><td>${lv(r[3],1)}</td><td class="trash"><i class="ti ti-trash"></i></td></tr>`).join('')}
+   <tr class="empty"><td>Write here to add a risk</td><td></td><td></td><td></td><td></td></tr></table>
+   <p class="note" style="margin-top:8px">{child} and {service} are replaced when the plan is created. The level is empty in the real templates: it is chosen in each plan with the matrix. The educator can suggest a change only to the Strategy of a plan, never to the template. The full text of the five templates: docs/plantillas-medical-conditions.md.</p></div>`;
+}
+// Irene's side: the same Forms screen of Platform, with the base and the copies of each service (docs/base-formularios.md).
+function platform(){
+  const row=(n,t,c,s,sc)=>`<tr><td><b style="font-weight:500">${n}</b></td><td>${t}</td><td>NQSphere base</td><td>${pill(sc,s)}</td><td style="text-align:right;white-space:nowrap"><button class="btn sm">Edit</button> <button class="btn sm">Duplicate for a service</button></td></tr>`;
+  const copy=(n,svc,s,sc)=>`<tr style="background:#FCFCFA"><td style="padding-left:34px"><i class="ti ti-corner-down-right" style="color:var(--t3)"></i> ${n}</td><td></td><td>${svc}</td><td>${pill(sc,s)}</td><td style="text-align:right">${sc==='warn'?'<button class="btn sm">Edit</button> <button class="btn sm pri">Publish</button>':'<span class="muted">The service edits it</span>'}</td></tr>`;
+  return `<div class="top"><div><h1>Forms</h1><p class="sub">The bases NQSphere gives to the services, and each service's copy. You never see what a service fills in.</p></div><div class="acts"><button class="btn pri"><i class="ti ti-plus"></i>New form</button></div></div>
+  <div class="card tablecard"><table>${th(['Form','Type','Whose','State',''])}
+  ${row('Allergy','Medical Condition','', 'Published','ok')}${copy('Allergy','Koolanga','Published v2 · changed','ok')}${copy('Allergy','Sunshine FDC','Assigned','warn')}
+  ${row('Asthma','Medical Condition','','Published','ok')}${row('Diabetes','Medical Condition','','Published','ok')}${row('Epilepsy','Medical Condition','','Published','ok')}${row('General','Medical Condition','','Published','ok')}
+  ${row('Medical Condition plan (the frame)','Plan frame','','Published','ok')}</table></div>
+  <div class="help" style="margin-top:14px;max-width:860px"><i class="ti ti-info-circle"></i><span>Cycle of every form: you design the base, <b style="font-weight:500">Duplicate for a service</b> (the copy is Assigned: you can adapt it and the service keeps using nothing until you publish), <b style="font-weight:500">Publish</b> (from then on it is the service's). A template you create later (Epilepsy, for example) is duplicated only for the services that want it. A change to the base never reaches a copy. The frame is edited only here: its "Who does what" is yours.</span></div>`;
+}
 const DES=[
  ['General information',['Coordinator'],[['Parents and guardians','Table',1,0,0,1,'Starts with the parents of the child'],['Emergency contacts','Table',0,0,0,0,'Starts with the contacts of the child'],['Doctor','Short text',0,0,0,0]]],
- ['About the condition',['Parent','Coordinator checks'],[['Type of condition','One choice',1,1,0,1],['Name of the condition','Short text',1,1,0,1],['Triggers','Long text',1,0,1,0],['Signs','Long text',1,0,1,0],['What to do','Long text',1,0,1,0],['Medication and where it is','Long text',0,0,1,0],['Her blood sugar targets','Short text',0,0,0,0,'Only if "Type of condition" is Diabetes'],['Doctor\'s action plan','Files',1,0,0,1,'"Not applicable" with a reason'],['Renew the doctor\'s plan on','Date',0,1,0,0,'Expires: To do and Calendar']]],
- ['Communication plan',['Coordinator'],[['Who will do what','Table',1,0,0,0,'3 starting lines']]],
- ['Risk minimisation plan',['Coordinator or educator'],[['Risks','Table · risk',1,0,0,1,'Starting rows by "Type of condition"']]],
+ ['About the condition',['Parent','Coordinator checks'],[['Name of the condition','Short text',1,1,0,1],['Triggers','Long text',1,0,1,0],['Signs','Long text',1,0,1,0],['What to do','Long text',1,0,1,0],['Doctor\'s action plan','Files',1,0,0,1,'"Not applicable" with a reason'],['Renew the doctor\'s plan on','Date',0,1,0,0,'Expires: To do and Calendar'],['Takes medication for this condition?','Yes / No',1,0,0,1],['Medication','Medication forms',1,0,1,1,'Only if "Takes medication…" is Yes · rows come from Medication']]],
+ ['Communication plan',['Coordinator'],[['Who will do what','Table',1,0,0,0,'Starts with the lines of the template chosen in New plan, or blank']]],
+ ['Risk minimisation plan',['Coordinator or educator'],[['Risks','Table · risk',1,0,0,1,'Starts with the template chosen in New plan, or blank']]],
  ['Signatures',['Parent','Educator','Coordinator'],[['I have read the whole plan above and I agree to it','Tick to agree',1,0,0,1]]]];
 function designTop(tab){
-  return `<a class="back">← Forms</a>
-  <div class="top"><div><h1>Medical Condition plan ${pill('ok','Koolanga · Published v2')}</h1><p class="sub">Koolanga's copy of the base. One design for every medical condition: the type of condition chooses the starting rows and the questions that only apply to it.</p></div>
+  return `<a class="back" href="#templates">← Forms</a>
+  <div class="top"><div><h1>Medical Condition plan, the frame ${pill('mute','Set by NQSphere')}</h1><p class="sub">The parts every medical condition plan of Koolanga has: their questions and who does what. The communication plan and the risk rows come from the template chosen in New plan (<a href="#templates" style="color:var(--acc)">Forms</a>).</p></div>
   <div class="acts"><button class="btn"><i class="ti ti-eye"></i>Preview</button><button class="btn">Save draft</button><button class="btn pri" disabled title="Nothing to publish: it is the same as what is published.">Publish</button></div></div>
   <div class="tabs"><a href="#design" class="${tab==='q'?'on':''}">Questions</a><a href="#design-plan" class="${tab==='p'?'on':''}">Who does what</a></div>`;
 }
@@ -406,7 +500,7 @@ const STARTS={Allergy:[['Food brought from home contains {allergen}','Check all 
  Diabetes:[['Hypo not noticed during play','Check at 10:00, before lunch and after active play.','Educator','High'],['Hypo kit not at hand on an outing','The hypo kit goes in the outing bag.','Educator','High'],['Meal delayed or not eaten','Lunch at the same time every day; call the parent if not eaten.','Educator','Moderate']],
  Epilepsy:[['Seizure not timed','A timer on the phone; write the start time.','Educator','High'],['Emergency medication not at hand','Midazolam in the outing bag.','Educator','Critical'],['Fever','Check the temperature when unwell.','Educator','Moderate']],
  General:[['Relief educator does not know the plan','Read this plan with every relief educator before they start.','Service','Moderate'],['Medication not available','Check it is in the bag every morning.','Educator','High'],['Symptoms not recognised','Read the signs in the plan with every educator.','Educator','Moderate']]};
-const COUNT={Allergy:29,Asthma:28,Diabetes:22,Epilepsy:24,General:15};
+const COUNT={Allergy:29,Asthma:28,Diabetes:26,Epilepsy:25,General:16}, COMM={Allergy:15,Asthma:14,Diabetes:15,Epilepsy:14,General:13};
 function design(){
   let h=designTop('q')+'<div class="des"><div class="card pad">';
   h+='<div class="fhead"><span></span><span>Question</span><span>Type</span><span>Required</span><span>In list</span><span>Quick guide</span><span></span></div>';
@@ -425,12 +519,11 @@ function design(){
      <div class="colrow" style="color:var(--t3);font-size:11.5px"><span></span><span>Column</span><span>Type</span><span></span></div>
      ${[['Risk','Short text'],['Strategy','Long text'],['Who','One choice'],['Level','Risk level']].map(c=>`<div class="colrow"><i class="ti ti-grip-vertical" style="color:var(--t3)"></i><span>${c[0]}</span><span class="muted">${c[1]}</span><i class="ti ti-dots" style="color:var(--t3)"></i></div>`).join('')}
      <button class="btn sm" style="margin-top:8px"><i class="ti ti-plus"></i>Add a column</button></div>
-   <div class="row"><label>Starting rows, by the answer to "Type of condition"</label>
-     <div class="sets">${Object.keys(STARTS).map(k=>`<span class="${k===SET?'on':''}" onclick="SET='${k}';draw()">${k} · ${COUNT[k]}</span>`).join('')}</div>
-     <table style="font-size:12px"><tr><th>Risk (strategy below)</th><th>Level</th></tr>${STARTS[SET].map(r=>`<tr><td>${r[0]}<div class="muted" style="font-size:12px">${r[1]} · ${r[2]}</div></td><td>${lv(r[3])}</td></tr>`).join('')}<tr><td colspan="2" class="muted">… ${COUNT[SET]-3} more · <a style="color:var(--acc)">Edit the rows</a></td></tr></table></div>
+   <div class="row"><label>Where the starting rows come from</label>
+     <div class="help"><i class="ti ti-files"></i><span>The <b style="font-weight:500">risk minimisation template</b> chosen when the plan is created (Allergy, Asthma…), or none if the plan starts blank. The templates are in <a href="#templates" style="color:var(--acc)">Forms</a>.</span></div></div>
    <div class="row" style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">People can add and remove rows</span><span class="tg on"></span></div>
    <div class="row" style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:13px">The educator can suggest a change to: <b style="font-weight:500">Strategy</b></span><span class="tg on"></span></div>
-   <div class="help" style="margin-top:14px"><i class="ti ti-info-circle"></i><span>The same Table question gives the parents and contacts, the communication plan, the triggers or the doses of Medication. "Risk level" is the ACECQA matrix (consequence and likelihood) of the Risk Assessments. A plan keeps the rows it started with: changing them here only changes new plans.</span></div></div></div>`;
+   <div class="help" style="margin-top:14px"><i class="ti ti-info-circle"></i><span>The same Table question gives the parents and contacts, the communication plan and the triggers. "Risk level" is the ACECQA matrix (consequence and likelihood) of the Risk Assessments. A plan keeps its own copy of the rows: changing a template only changes new plans.</span></div></div></div>`;
   return h;
 }
 function designPlan(){
@@ -442,6 +535,9 @@ function designPlan(){
   <div class="card pad" style="max-width:900px;margin-top:14px"><h3>Signatures, in order</h3>
    <div class="turns" style="margin-top:10px">${role('The parent who gets the plan')}<i class="ti ti-arrow-right ar"></i>${role('Her educator')}<i class="ti ti-arrow-right ar"></i>${role('A coordinator of her educator')}</div>
    <p class="note" style="margin-top:8px">The coordinator's signature goes through Approvals (one level), like the Growth Plan agreement: she signs on the plan. A change to a signed plan opens a new revision; whoever signed before the change signs again.</p>
+   <h3 style="margin-top:18px">The plan is closed when</h3>
+   <table style="margin-top:8px">${[['All the parts are done','always'],['All the signatures are in','always'],['Every medicine has its Medication form, signed by the parent','only if the plan says the child takes medication'],['The medicine has been received (Medication)','only if the plan says the child takes medication']].map(r=>`<tr><td style="width:26px"><i class="ti ti-circle-check" style="color:var(--okfill)"></i></td><td>${r[0]}</td><td class="muted">${r[1]}</td></tr>`).join('')}</table>
+   <p class="note" style="margin-top:6px">Nothing here blocks a signature: the parent can sign the Medication form first and the plan after, or the other way round. What is missing stays as a pending step that everybody sees: in the strip of the plan, in "Missing" and in To do, with one row for each thing, for the person who has to do it.</p>
    <h3 style="margin-top:18px">Parts done in order</h3>
    <p class="note" style="margin:6px 0 0"><span class="tg"></span> &nbsp;Off: the parts can be worked at the same time. The signatures always wait for every part.</p>
    <h3 style="margin-top:18px">Check the plan again every</h3>
@@ -466,16 +562,42 @@ function chat(){
   <textarea class="in" rows="3" placeholder="Write to Helen"></textarea>
   <div class="acts" style="margin-top:10px"><button class="btn pri" onclick="closeOv()">Send</button><button class="btn" onclick="closeOv()">Cancel</button></div></div></div>`;
 }
+// Ask for a Medication form from the plan: the form opens in Medication with the child, the purpose and the plan filled in.
+function reqMed(){
+  document.getElementById('ov').innerHTML=`<div class="ov" onclick="if(event.target===this)closeOv()"><div class="win"><h3>Request a Medication form</h3>
+  <p class="note">For Mia Chen · Type 1 diabetes. The form is made in Medication, with the plan linked to it.</p>
+  <label class="lab">Medicine</label><input class="in" placeholder="For example: Glucose gel">
+  <label class="lab">How it is given</label><select class="in"><option>Only if needed (medical condition: anaphylaxis, asthma…)</option><option>On set days</option></select>
+  <label class="lab">What it is for</label><input class="in" value="Type 1 diabetes (from this plan)" disabled>
+  <label class="lab">Who fills it in</label>
+  <div class="who" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn on">Ask Grace Chen to fill it in and sign</button><button class="btn">I fill it in, Grace signs</button></div>
+  <p class="note" style="margin-top:10px">Grace gets it in her To do. The plan shows the form as "Waiting for Grace to sign" and cannot be closed until it is signed and the medicine is received.</p>
+  <div class="acts" style="margin-top:14px"><button class="btn pri" onclick="closeOv()">Request it</button><button class="btn" onclick="closeOv()">Cancel</button></div></div></div>`;
+}
+// To do of the educator: the rows of this menu (one common provider for the four plans).
+function todo(){
+  const R=[['red','Sign the plan','Leo Brown · Anaphylaxis · Helen added 2 risks','Read and sign','read','03/12/2026'],
+           ['orange','Receive the medicine','Jack Taylor · Epilepsy · midazolam not received yet, the plan is not closed','Open Medication','educator','—'],
+           ['orange','Check the plan again','Noah Reid · Asthma · due 15/12/2026','Open plan','read','15/12/2026']];
+  return `<div class="top"><div><h1>To do</h1><p class="sub">Everything that waits for you, from every menu. These are the rows of Care · Medical Conditions.</p></div></div>
+  <div class="card tablecard"><table>${th(['','What to do','Of whom','Due',''])}
+  ${R.map(r=>`<tr><td style="width:28px"><i class="ti ti-circle-filled" style="color:${r[0]==='red'?'var(--badfill)':'var(--warnfill)'};font-size:12px"></i></td><td><b style="font-weight:500">${r[1]}</b></td><td>${r[2]}</td><td>${r[5]}</td><td style="text-align:right"><a class="btn sm" href="#${r[4]}">${r[3]}</a></td></tr>`).join('')}</table></div>
+  <h3 style="margin:22px 0 8px">Who sees what of the same plan</h3>
+  <div class="card tablecard"><table>${th(['Pending thing','Whose To do'])}
+  ${[['Fill in a part (About the condition)','The parent, or whoever has that part'],['Finish a part, check a part, a suggestion to decide','The coordinator'],['Sign the plan','The parent who gets it, then the educator'],['Sign as the service','The coordinator (Approvals)'],['Sign the Medication form','The parent'],['Receive the medicine','The educator'],['The child needs a plan and has none','The coordinator (red)'],['Check the plan again (30 days before)','The educator and the coordinator']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</table></div>
+  <p class="note" style="margin-top:8px">The same pending things are also in the Calendar (the check of the plan, the renewal of the doctor's plan) and in "What you need to know" of the child.</p>`;
+}
 function closeOv(){document.getElementById('ov').innerHTML=''}
 
 // ---------------------------------------------------------------- frame
-const ROLE={educator:'e',read:'e',coordinator:'c',new:'c',prepare:'c',suggestion:'c',history:'c',parent:'p','parent-sign':'p',design:'a','design-plan':'a'};
-const SCREENS={educator,read,coordinator,new:coordinator,prepare,suggestion,history,parent:parentFill,'parent-sign':parentSign,design,'design-plan':designPlan};
+const ROLE={educator:'e',read:'e',todo:'e',coordinator:'c',new:'c',prepare:'c',request:'c',suggestion:'c',history:'c',parent:'p','parent-sign':'p',templates:'a',template:'a',design:'a','design-plan':'a',platform:'i'};
+const SCREENS={educator,read,todo,coordinator,new:coordinator,prepare,request:prepare,suggestion,history,parent:parentFill,'parent-sign':parentSign,templates,template,design,'design-plan':designPlan,platform};
 function side(r){
   const nav=(i,l,on,b,red)=>`<div class="nv ${on?'on':''}"><i class="ti ti-${i}"></i>${l}${b?`<span class="ball ${red?'red':''}">${b}</span>`:''}</div>`;
-  const who={e:'Sarah Jones · Educator',c:'Helen Clark · Coordinator',p:'Grace Chen / Anna Brown · Parent',a:'Mary Ross · Service Admin'}[r];
-  let h=`<div class="brand">NQSphere</div><div class="who">Koolanga · ${who}</div>`+nav('home','Home')+nav('checklist','To do',0,r==='p'?1:r==='e'?2:3,r==='c');
+  const who={e:'Sarah Jones · Educator',c:'Helen Clark · Coordinator',p:'Grace Chen / Anna Brown · Parent',a:'Mary Ross · Service Admin',i:'Irene · NQSphere'}[r];
+  let h=`<div class="brand">NQSphere</div><div class="who">Koolanga · ${who}</div>`+nav('home','Home')+nav('checklist','To do',location.hash==='#todo',r==='p'?1:r==='e'?3:3,r==='c');
   if(r==='p') return h+'<div class="sec">My family</div>'+nav('mood-kid','Mia and Leo')+nav('heart-rate-monitor','Medical Conditions',1,1)+nav('pill','Medication')+nav('messages','Chat');
+  if(r==='i') return h+'<div class="sec">Platform</div>'+nav('building','Services')+nav('forms','Forms',1)+nav('users','Users');
   if(r==='a') return h+'<div class="sec">Master Data</div>'+nav('mood-kid','Children and Parents')+nav('forms','Forms',1)+nav('users','The Team');
   return h+'<div class="sec">Care</div>'+nav('heart-rate-monitor','Medical Conditions',1,r==='e'?2:3,r==='c')+nav('puzzle','Support Plans')+nav('clipboard-list','Parent Requirements')+nav('gavel','Court Order')+nav('pill','Medication')+nav('clock','Daily Routine')+nav('tools-kitchen-2','Weekly Menu')
     +'<div class="sec">Master Data</div>'+nav('mood-kid','Children and Parents')+'<div class="sec">Communication</div>'+nav('messages','Chat');
@@ -485,11 +607,13 @@ function draw(){
   document.getElementById('main').innerHTML=(SCREENS[h]||educator)();
   document.getElementById('side').innerHTML=side(r);
   const v=(k,l)=>`<a class="${k===h?'on':''}" href="#${k}">${l}</a>`;
-  document.getElementById('views').innerHTML='<b>Educator</b>'+v('educator','List')+v('read','Read and sign')
-   +'<b>Coordinator</b>'+v('coordinator','List')+v('new','New plan')+v('prepare','Prepare')+v('suggestion','Suggestion')+v('history','History')
+  document.getElementById('views').innerHTML='<b>Educator</b>'+v('educator','List')+v('read','Read and sign')+v('todo','To do')
+   +'<b>Coordinator</b>'+v('coordinator','List')+v('new','New plan')+v('prepare','Prepare')+v('request','Medication')+v('suggestion','Suggestion')+v('history','History')
    +'<b>Parent</b>'+v('parent','Fill in her part')+v('parent-sign','Sign')
-   +'<b>Design</b>'+v('design','Questions and risk table')+v('design-plan','Who does what');
+   +'<b>Service admin</b>'+v('templates','Templates')+v('template','Edit one')+v('design','Frame')+v('design-plan','Who does what')
+   +'<b>Irene</b>'+v('platform','Forms');
   if(h==='new') newPlan();
+  if(h==='request') reqMed();
   // the educator's suggestion: editing a strategy shows the bar
   const orig={};document.querySelectorAll('#min td.sug').forEach(td=>{orig[td.dataset.i]=td.textContent;td.addEventListener('input',()=>{
     let any=false;document.querySelectorAll('#min td.sug').forEach(x=>{const c=x.textContent!==orig[x.dataset.i];x.parentNode.classList.toggle('chg',c);any=any||c});

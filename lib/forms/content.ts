@@ -9,9 +9,14 @@ import {
   type FieldOption,
   type FieldType,
   type FormContent,
+  type PlanSettings,
+  type PlanSigner,
   type SectionDef,
   type SectionLook,
+  type TableColumn,
+  type TableDef,
 } from "@/lib/forms/types";
+import { MAX_TABLE_COLUMNS, MAX_TABLE_ROWS } from "@/lib/forms/table";
 
 // The rules of a design. Two ways to use them, the same rules:
 //   - checkDesign: what the designer sends to be saved. Any problem = an error to show; nothing is fixed silently.
@@ -77,9 +82,12 @@ function normalise(kind: FormKind, raw: unknown, publishedTypes: Map<string, Fie
     total += fields.length;
     const look = kind.board ? normaliseLook(kind, key, title, s.look, problems) : undefined;
     const moment = kind.moments ? (kind.moments.find((m) => m.key === str(s.moment)) ?? kind.moments[0]).key : undefined;
+    // Plans of the child: who fills the part (the staff by default; the parent only where the design says so).
+    const who = kind.plan && s.who === "parent" ? ("parent" as const) : undefined;
     sections.push({
       key,
       title: title.slice(0, LIMITS.title),
+      ...(who ? { who } : {}),
       ...(roles?.length ? { roles } : {}),
       ...(look ? { look } : {}),
       ...(moment ? { moment } : {}),
@@ -182,7 +190,8 @@ function normalise(kind: FormKind, raw: unknown, publishedTypes: Map<string, Fie
       }
     }
   }
-  return { content: { v: 1, sections }, problems };
+  const plan = kind.plan ? normalisePlan(kind, isRecord(raw) ? raw.plan : undefined, problems) : undefined;
+  return { content: { v: 1, sections, ...(plan ? { plan } : {}) }, problems };
 }
 
 /** The look of a section on a board: known icon and colour, a way the section may use, the minutes of the checks. */
@@ -216,6 +225,97 @@ function normaliseLook(kind: FormKind, key: string, title: string, raw: unknown,
   }
   if (r.off === true) look.off = true;
   return look;
+}
+
+const COLUMN_TYPES: readonly TableColumn["type"][] = ["short_text", "long_text", "choice", "date", "phone", "email", "risk", "radio"];
+
+/** The design of a table question: its columns (each with its type), its starting rows and its settings. */
+function normaliseTable(label: string, raw: unknown, problems: string[]): TableDef | null {
+  if (!isRecord(raw) || !Array.isArray(raw.columns) || raw.columns.length === 0) {
+    problems.push(`"${label}": a table needs at least one column.`);
+    return null;
+  }
+  if (raw.columns.length > MAX_TABLE_COLUMNS) problems.push(`"${label}": at most ${MAX_TABLE_COLUMNS} columns.`);
+  const keys = new Set<string>();
+  const columns: TableColumn[] = [];
+  for (const c of raw.columns.slice(0, MAX_TABLE_COLUMNS)) {
+    if (!isRecord(c)) continue;
+    const key = str(c.key);
+    const colLabel = str(c.label);
+    const type = str(c.type) as TableColumn["type"];
+    if (!KEY_PATTERN.test(key) || keys.has(key)) {
+      problems.push(`"${label}": a column has a wrong or repeated key.`);
+      continue;
+    }
+    if (!COLUMN_TYPES.includes(type)) {
+      problems.push(`"${label}": the type of the column "${colLabel || key}" is not valid.`);
+      continue;
+    }
+    if (!colLabel) problems.push(`"${label}": every column needs its name.`);
+    keys.add(key);
+    const column: TableColumn = { key, label: colLabel.slice(0, 60), type };
+    if (type === "choice") {
+      const options: FieldOption[] = [];
+      const seen = new Set<string>();
+      for (const o of (Array.isArray(c.options) ? c.options : []).slice(0, LIMITS.options)) {
+        if (!isRecord(o)) continue;
+        const ok = str(o.key);
+        if (!KEY_PATTERN.test(ok) || seen.has(ok)) continue;
+        seen.add(ok);
+        options.push({ key: ok, label: str(o.label).slice(0, LIMITS.optionLabel) || ok });
+      }
+      if (options.length === 0) problems.push(`"${label}": the column "${colLabel}" needs answers to choose from.`);
+      column.options = options;
+    }
+    const width = typeof c.width === "number" ? Math.round(c.width) : 0;
+    if (width >= 1 && width <= 10) column.width = width;
+    columns.push(column);
+  }
+  if (columns.length === 0) return null;
+  const table: TableDef = { columns };
+  const rows: Record<string, string>[] = [];
+  for (const r of (Array.isArray(raw.rows) ? raw.rows : []).slice(0, MAX_TABLE_ROWS)) {
+    if (!isRecord(r)) continue;
+    const row: Record<string, string> = {};
+    for (const col of columns) {
+      const v = str(r[col.key]);
+      if (v) row[col.key] = v.slice(0, 5000);
+    }
+    if (Object.keys(row).length) rows.push(row);
+  }
+  if (rows.length) table.rows = rows;
+  if (raw.edit === false) table.edit = false;
+  const suggest = str(raw.suggest);
+  if (suggest && columns.some((c) => c.key === suggest && (c.type === "long_text" || c.type === "short_text"))) table.suggest = suggest;
+  if (raw.startWith === "parents" || raw.startWith === "emergency_contacts" || raw.startWith === "can_collect" || raw.startWith === "must_not_collect") {
+    table.startWith = raw.startWith;
+  }
+  return table;
+}
+
+const SIGNERS: readonly PlanSigner[] = ["parent", "educator", "service"];
+
+/** Who does what in a plan of the child: always the three signers, in an order; the months of the review; the quick guide title. */
+function normalisePlan(kind: FormKind, raw: unknown, problems: string[]): PlanSettings {
+  const base = kind.plan!.defaults;
+  const r = isRecord(raw) ? raw : {};
+  const given = (Array.isArray(r.signers) ? r.signers : []).map(str).filter((s): s is PlanSigner => SIGNERS.includes(s as PlanSigner));
+  const signers = [...new Set(given)];
+  // Who writes signs first (Parent Requirements): each record has its own order, of two or three signers.
+  const byAuthor = Boolean(kind.plan!.byAuthor);
+  const complete = byAuthor ? signers.length >= 2 : signers.length === SIGNERS.length;
+  if (!byAuthor && isRecord(raw) && (!complete || given.length !== signers.length)) {
+    problems.push("The signatures need the parent, the educator and the service, once each.");
+  }
+  const months = typeof r.reviewMonths === "number" ? r.reviewMonths : Number(r.reviewMonths);
+  const reviewMonths = Number.isInteger(months) && months >= 1 && months <= 60 ? months : base.reviewMonths;
+  if (isRecord(raw) && reviewMonths !== months) problems.push("The plan is checked every 1 to 60 months.");
+  return {
+    signers: complete ? signers : [...base.signers],
+    reviewMonths,
+    quickTitle: str(r.quickTitle).slice(0, 60) || base.quickTitle,
+    ...(byAuthor ? { serviceSigns: r.serviceSigns === true } : {}),
+  };
 }
 
 function normaliseField(
@@ -301,6 +401,16 @@ function normaliseField(
     if (f.offerGoal === true) field.offerGoal = true;
   }
   if ((type === "short_text" || type === "long_text") && f.inPlan === true) field.inPlan = true;
+
+  // Plans of the child: a table of rows with typed columns, and the "Quick guide" mark.
+  if (type === "table") {
+    if (!kind.plan) problems.push(`"${label}": this form can't have a table.`);
+    const table = normaliseTable(label, f.table ?? sys?.table, problems);
+    if (table) field.table = table;
+    else if (sys?.table) field.table = sys.table;
+  }
+  // A table can be in the quick guide too (Court Order: who can and who must not collect).
+  if (kind.plan && type !== "info" && f.quick === true) field.quick = true;
 
   // "Does it expire?": only a date; on the date, or a time after it (1 to 600 months, 1 to 50 years).
   if (type === "date" && isRecord(f.expires)) {

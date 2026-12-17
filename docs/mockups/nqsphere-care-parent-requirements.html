@@ -164,6 +164,8 @@ ins{color:var(--ok);background:var(--okbg);text-decoration:none;border-radius:3p
 // Parent Requirements is the lightest of the child plans: one sheet, no steps, no risk table. The content (questions and
 // the acknowledgement text) comes from the forms engine (one design per service). Who writes it signs when sending it;
 // the other one reads and signs. Names and texts are examples (base-bocetos.md); "today" is Thursday 03/12/2026.
+// 16/12/2026: added what riskcare offered and was missing: reminder, notes of calls and visits, reason to change a signed
+// one, signed versions, overdue renewal, the other parent, the archived sheet and the (i) help.
 
 const ACK=[
  'This form acknowledges that the family has informed the Family Day Care service and the educator about their requirements for the child listed above. The service and educator will take reasonable steps to accommodate these preferences in the day-to-day care of the child.',
@@ -175,12 +177,13 @@ const R=[
  {k:'emma',child:'Emma White',ini:'EW',col:'#B58AC2',dob:'19/05/2024',req:'No pork (halal food)',type:'Food',add:'Halal meat comes from home on Mondays. Vegetables, eggs and fish are fine.',st:'wait',line:'Hannah signed on 02/12/2026',me:1,parent:'Hannah White (mother)',started:'Hannah White on 02/12/2026',created:'02/12/2026',renew:'02/12/2027',ed:'Sarah Jones'},
  {k:'jack',child:'Jack Taylor',ini:'JT',col:'#7E9BB8',st:'need',line:'Ticked on his file on 01/12/2026',ed:'Sarah Jones'},
  {k:'ava',child:'Ava Smith',ini:'AS',col:'#8DA67E',dob:'02/03/2023',req:'Vegetarian',type:'Food',add:'Eggs and dairy are fine. No gelatine sweets.',st:'due',line:'Renewal on 13/12/2026',parent:'Grace Smith (mother)',started:'Sarah Jones on 13/12/2025',created:'13/12/2025',renew:'13/12/2026',ed:'Sarah Jones'},
- {k:'mia',child:'Mia Chen',ini:'MC',col:'#C9876C',dob:'11/08/2023',req:'Nap no longer than 1 hour',type:'Sleep',add:'Wake her gently by 2:30 pm. She has her own pillow in her bag.',st:'wait',withp:'Lily Chen',line:'Sent 2 days ago',parent:'Lily Chen (mother)',started:'Sarah Jones on 01/12/2026',created:'01/12/2026',renew:'01/12/2027',ed:'Sarah Jones'},
+ {k:'oli',child:'Oliver Scott',ini:'OS',col:'#8F9E5E',req:'No added salt',type:'Food',st:'due',over:true,line:'Overdue by 5 days',renew:'28/11/2026',ed:'Sarah Jones'},
+ {k:'mia',child:'Mia Chen',ini:'MC',col:'#C9876C',dob:'11/08/2023',req:'Nap no longer than 1 hour',type:'Sleep',add:'Wake her gently by 2:30 pm. She has her own pillow in her bag.',st:'wait',withp:'Lily Chen',line:'Sent 01/12/2026 · 2 days ago',parent:'Lily Chen (mother)',started:'Sarah Jones on 01/12/2026',created:'01/12/2026',renew:'01/12/2027',ed:'Sarah Jones'},
  {k:'leo',child:'Leo Brown',ini:'LB',col:'#D9A441',dob:'14/02/2023',req:'Sleep on his side',type:'Sleep',add:'He settles better with his own blanket.',st:'ok',line:'Signed on 14/10/2026',parent:'Kate Brown (mother)',started:'Kate Brown on 12/10/2026',created:'12/10/2026',renew:'14/10/2027',ed:'Sarah Jones'},
  {k:'noah',child:'Noah Reid',ini:'NR',col:'#6E9C9A',dob:'30/06/2022',req:'No screen time',type:'Other',add:'Music and audiobooks are fine.',st:'ok',line:'Signed on 08/07/2026',parent:'Sophie Reid (mother)',started:'Sarah Jones on 06/07/2026',created:'06/07/2026',renew:'08/07/2027',ed:'Sarah Jones'}
 ];
 const ARCH=[
- {k:'noah-old',child:'Noah Reid',ini:'NR',col:'#6E9C9A',req:'Dummy at nap time only',st:'arch',line:'20/11/2026 · No longer needed (Sophie Reid)',renew:'—',ed:'Sarah Jones'},
+ {k:'noah-old',child:'Noah Reid',ini:'NR',col:'#6E9C9A',req:'Dummy at nap time only',st:'arch',line:'20/11/2026 · No longer needed (Sarah Jones)',renew:'—',ed:'Sarah Jones'},
  {k:'leo-old',child:'Leo Brown',ini:'LB',col:'#D9A441',req:'Sleep on his side',st:'arch',line:'14/10/2026 · Replaced by the renewal',renew:'—',ed:'Sarah Jones'}
 ];
 // The coordinator also sees the other educators she works with.
@@ -213,15 +216,16 @@ function list(o){
     if(r.st==='need') return `<a class="btn sm" href="#new">Start it</a>`;
     if(r.st==='wait'&&r.me) return `<a class="btn sm pri" href="#sign">Sign</a>`;
     if(r.st==='due') return `<a class="btn sm" href="#renew">Renew</a>`;
+    if(r.st==='wait'&&r.withp) return `<button class="btn sm" onclick="remind(this)">Remind</button>`;
     return '';
   };
-  const go=r=>o.parent?(r.st==='wait'?'#parent-sign':'#parent'):r.st==='need'?'#new':r.k==='mia'?'#changed':r.st==='due'?'#renew':r.st==='arch'?'#sign':'#sign';
+  const go=r=>o.parent?(r.st==='wait'?'#parent-sign':'#parent'):r.st==='need'?'#new':r.st==='due'?'#renew':r.st==='arch'?'#archived':r.withp?'#waiting':r.st==='ok'?'#signed':'#sign';
   const body=rows.map(r=>`<tr class="cl" onclick="location.hash='${go(r).slice(1)}'">
     <td><div class="pp">${av(r)}<span>${r.child}</span></div></td>
     <td>${r.req?r.req:'<span class="muted">No acknowledgement yet</span>'}</td>
     ${o.educator?`<td>${r.ed}</td>`:''}
     <td>${pill(r.st)}</td>
-    <td><div class="two-l"><span class="${withWho(r,o)==='You'?'me':''}">${withWho(r,o)}</span><small class="${r.st==='need'?'bad':''}">${r.line}</small></div></td>
+    <td><div class="two-l"><span class="${withWho(r,o)==='You'?'me':''}">${withWho(r,o)}</span><small class="${r.st==='need'||r.over?'bad':''}">${r.line}</small></div></td>
     <td>${r.renew||'—'}</td>
     <td style="text-align:right" onclick="event.stopPropagation()">${act(r)}</td></tr>`).join('');
   return `<div class="bar"><input class="search" placeholder="Search in every column">
@@ -231,7 +235,7 @@ function list(o){
 }
 
 function educatorList(){
-  return `<div class="top"><div><h1>Parent Requirements</h1><p class="sub">What each family asks for in the care of their child, and the acknowledgement you both sign. For allergies and medical conditions, use Medical Conditions.</p></div>
+  return `<div class="top"><div><h1>Parent Requirements ${info('staff')}</h1><p class="sub">What each family asks for in the care of their child, and the acknowledgement you both sign. For allergies and medical conditions, use Medical Conditions.</p></div>
   <div class="acts"><a class="btn pri" href="#new"><i class="ti ti-plus"></i>New requirement</a></div></div>
   ${list({rows:R,arch:ARCH})}
   <p class="note" style="margin-top:14px">Usual order: what needs someone first (Needed, Waiting for signatures, Renewal due), then Signed. "With" is who has to do something now, as in Medical Conditions. "Needed" = the child's file has "Parent requirements" ticked and there is no acknowledgement yet.</p>`;
@@ -239,10 +243,10 @@ function educatorList(){
 
 function coordinatorList(){
   const rows=R.concat(OTHERS);
-  return `<div class="top"><div><h1>Parent Requirements</h1><p class="sub">The acknowledgements of the educators you work with.</p></div>
+  return `<div class="top"><div><h1>Parent Requirements ${info('staff')}</h1><p class="sub">The acknowledgements of the educators you work with.</p></div>
   <div class="acts"><a class="btn pri" href="#coordinator-new"><i class="ti ti-plus"></i>New requirement</a></div></div>
   ${list({rows,arch:ARCH,educator:true})}
-  <p class="note" style="margin-top:14px">The same list with an Educator column. The coordinator can start one (she chooses the educator), read, print, chat with the family and archive. She only signs if the service asks for her signature (Forms → Parent Requirement → Who does what).</p>`;
+  <p class="note" style="margin-top:14px">The same list with an Educator column. The coordinator can start one (she chooses the educator), read, print, chat with the family and archive. The Service Admin can do the same. She only signs if the service asks for her signature (Forms → Parent Requirement → Who does what).</p>`;
 }
 
 // ---------- the child's page: the same list, only this child, with the child's buttons on top ----------
@@ -261,7 +265,7 @@ function childPage(){
 function header(r,o={}){
   return `<div class="ptitle">Parent Requirement · Acknowledgement</div><div class="muted" style="margin-top:4px">Koolanga Family Day Care</div>
   <div class="hdr"><div><span>Child</span>${r.child}</div><div><span>Date of birth</span>${r.dob}</div><div><span>Parent</span>${o.parent||r.parent}</div>
-  <div><span>Educator</span>${r.ed}</div><div><span>Created</span>${o.created||r.created}</div><div><span>Renewal</span>${o.renew||r.renew}</div></div>`;
+  <div><span>Educator</span>${r.ed}</div><div><span>Created</span>${o.created||r.created}</div><div><span>Renewal</span>${o.renew||r.renew}</div><div><span>Version</span>${o.version||1}</div></div>`;
 }
 const ackBlock=n=>`<div class="band"><span class="no">${n}</span>Acknowledgement and signatures</div>${ACK.map(p=>`<p class="ack">${p}</p>`).join('')}`;
 const sigTable=rows=>`<table class="sigt" style="margin-top:8px"><thead><tr><th style="width:32%">Who</th><th>Signature</th><th style="width:16%">Date</th></tr></thead><tbody>${rows.join('')}</tbody></table>`;
@@ -272,7 +276,7 @@ const later=(who,txt)=>`<tr><td>${who}</td><td class="later">${txt}</td><td></td
 const answers=(r,edit)=>`<div class="sr"><span class="${edit?'req':''}">Requirement</span>${edit?`<input class="in" value="${r.req}">`:`<span>${r.req}</span>`}</div>
   <div class="sr"><span>Type</span>${edit?`<select class="in"><option>${r.type}</option><option>Food</option><option>Sleep</option><option>Toileting</option><option>Other</option></select>`:`<span>${r.type}</span>`}</div>
   <div class="sr"><span>Additional information<small>Further instructions, food substitutions, or notes relevant to your child's needs.</small></span>${edit?`<textarea class="ta">${r.add}</textarea>`:`<span>${r.add}</span>`}</div>`;
-const tools=(r,o={})=>`<div class="acts">${o.edit?`<button class="btn"><i class="ti ti-pencil"></i>Change it</button>`:''}<button class="btn"><i class="ti ti-message"></i>Chat with ${(r.parent||'').split(' ')[0]}</button><button class="btn" onclick="history_()"><i class="ti ti-history"></i>History</button><button class="btn"><i class="ti ti-printer"></i>Print / Download PDF</button>${o.more===false?'':'<button class="btn" title="Archive" onclick="archiveWin()"><i class="ti ti-dots"></i></button>'}</div>`;
+const tools=(r,o={})=>`<div class="acts">${o.edit?`<button class="btn" onclick="changeWin()"><i class="ti ti-pencil"></i>Change it</button>`:''}<button class="btn"><i class="ti ti-message"></i>Chat with ${(r.parent||'').split(' ')[0]}</button><button class="btn" onclick="history_()"><i class="ti ti-history"></i>History</button><button class="btn"><i class="ti ti-printer"></i>Print / Download PDF</button>${o.more===false?'':'<button class="btn" title="Archive" onclick="archiveWin()"><i class="ti ti-dots"></i></button>'}</div>`;
 function aside(items,extra=''){
   return `<div class="aside"><div class="card"><h3 style="margin-bottom:6px">What happened</h3>${items.map(e=>`<div class="ev"><i class="ti ti-${e[0]}"></i><div>${e[1]}<div class="muted" style="font-size:12px">${e[2]}</div></div></div>`).join('')}</div>${extra}</div>`;
 }
@@ -286,7 +290,7 @@ function sign(){
   <div class="doc"><div class="paper">${header(r)}
     <div class="band"><span class="no">1</span>The requirement</div>${answers(r)}
     ${ackBlock(2)}${sigTable([signed('Hannah White (mother)','H. White','02/12/2026'),toSign('Sarah Jones (educator)','Your turn',"location.hash='signed'")])}
-  </div>${aside([['file-plus','<b>Hannah White</b> wrote it and signed','02/12/2026 19:40'],['mail','Sarah Jones was told (To do and email)','02/12/2026 19:40']],`<div class="card"><h3 style="margin-bottom:6px">After you sign</h3><p class="note" style="margin:0">It is Signed. Hannah and you get a copy (PDF) by email. The renewal goes on your calendar for 02/12/2027 and on To do a month before.</p></div>`)}</div>`;
+  </div>${aside([['file-plus','<b>Hannah White</b> wrote it and signed','02/12/2026 19:40'],['mail','Sarah Jones was told (To do and email)','02/12/2026 19:40']],`<div class="card"><h3 style="margin-bottom:6px">After you sign</h3><p class="note" style="margin:0">It is Signed. Hannah sees it and can print it. The renewal goes on your calendar for 02/12/2027 and on To do a month before.</p></div>`)}</div>`;
 }
 
 // Educator: signed (what anyone sees later: just the sheet).
@@ -297,7 +301,7 @@ function done(){
   <div class="doc"><div class="paper">${header(r)}
     <div class="band"><span class="no">1</span>The requirement</div>${answers(r)}
     ${ackBlock(2)}${sigTable([signed('Hannah White (mother)','H. White','02/12/2026'),signed('Sarah Jones (educator)','S. Jones','03/12/2026')])}
-  </div>${aside([['file-plus','<b>Hannah White</b> wrote it and signed','02/12/2026 19:40'],['signature','<b>Sarah Jones</b> signed','03/12/2026 08:12'],['mail','Copy (PDF) sent to Hannah and Sarah','03/12/2026 08:12']],`<div class="card"><h3 style="margin-bottom:6px">Changing a signed one</h3><p class="note" style="margin:0">"Change it" takes the signatures away (they stay in History) and it goes back to the other one to read and sign. The renewal date does not change.</p></div>`)}</div>`;
+  </div>${aside([['file-plus','<b>Hannah White</b> wrote it and signed','02/12/2026 19:40'],['signature','<b>Sarah Jones</b> signed','03/12/2026 08:12']],`<div class="card"><h3 style="margin-bottom:6px">Changing a signed one</h3><p class="note" style="margin:0">"Change it" takes the signatures away (they stay in History) and it goes back to the other one to read and sign. The renewal date does not change.</p></div>`)}</div>`;
 }
 
 // Educator: the parent changed it before signing; what changed is marked.
@@ -306,7 +310,7 @@ function changed(){
   return `<a class="back" href="#list"><i class="ti ti-arrow-left"></i>Parent Requirements</a>
   <div class="top"><div><h1>${r.child} · Nap no longer than 45 minutes</h1><p class="sub">Started by ${r.started}</p></div>${tools(r,{edit:true})}</div>
   <div class="banner b-hl" style="max-width:860px"><i class="ti ti-pencil" style="color:var(--warn)"></i><div><b style="font-weight:500">Lily changed it and signed.</b> What changed is marked in yellow. Your signature was taken away: read the change and sign again.</div></div>
-  <div class="doc"><div class="paper">${header(r)}
+  <div class="doc"><div class="paper">${header(r,{version:2})}
     <div class="band"><span class="no">1</span>The requirement</div>
     <div class="sr chg"><span>Requirement</span><span>Nap no longer than <del>1 hour</del> <ins>45 minutes</ins></span></div>
     <div class="sr"><span>Type</span><span>${r.type}</span></div>
@@ -324,7 +328,7 @@ function create(coord){
     <div class="band"><span class="no">1</span>Child and family</div>
     <div class="sr"><span class="req">Child</span><select class="in" style="width:280px"><option>Jack Taylor</option><option>Leo Brown</option><option>Mia Chen</option><option>Noah Reid</option><option>Ava Smith</option><option>Emma White</option></select></div>
     ${coord?`<div class="sr"><span class="req">Educator</span><select class="in" style="width:280px"><option>Sarah Jones</option><option>Priya Patel</option><option>Tom Nguyen</option></select></div>`:''}
-    <div class="sr"><span class="req">Send it to</span><div class="rd"><label><input type="radio" name="p" checked> Olivia Taylor (mother)</label><label class="dis"><input type="radio" name="p" disabled> Ben Taylor (father) · not in the app</label></div></div>
+    <div class="sr"><span class="req">Send it to</span><div class="rd"><label><input type="radio" name="p" checked> Olivia Taylor (mother)</label><label class="dis"><input type="radio" name="p" disabled> Ben Taylor (father) · not in the app</label><span class="note" style="flex-basis:100%">If no parent is in the app yet it cannot be sent: invite one from the child\'s file.</span></div></div>
     <div class="band"><span class="no">2</span>The requirement</div>
     <div class="sr"><span class="req">Requirement</span><input class="in" placeholder="For example: No screen time"></div>
     <div class="sr"><span>Type</span><select class="in"><option></option><option>Food</option><option>Sleep</option><option>Toileting</option><option>Other</option></select></div>
@@ -348,11 +352,34 @@ function renew(){
   </div>${aside([['file-plus','<b>Sarah Jones</b> wrote it and signed','13/12/2025'],['signature','<b>Grace Smith</b> signed','14/12/2025'],['calendar-due','Renewal on 13/12/2026: on To do since 13/11/2026','To do · Calendar']])}</div>`;
 }
 
+// Educator: sent, the parent has not signed yet.
+function waiting(){
+  const r=byKey('mia');
+  return `<a class="back" href="#list"><i class="ti ti-arrow-left"></i>Parent Requirements</a>
+  <div class="top"><div><h1>${r.child} · ${r.req} ${pill('wait')}</h1><p class="sub">Started by ${r.started}</p></div>${tools(r,{edit:true})}</div>
+  <div class="banner b-acc" style="max-width:860px"><i class="ti ti-clock"></i><div style="flex:1">Waiting for Lily to sign. Sent on 01/12/2026.</div><button class="btn" onclick="remind(this)"><i class="ti ti-bell"></i>Remind Lily</button></div>
+  <div class="doc"><div class="paper">${header(r)}
+    <div class="band"><span class="no">1</span>The requirement</div>${answers(r)}
+    ${ackBlock(2)}${sigTable([signed('Sarah Jones (educator)','S. Jones','01/12/2026'),later('Lily Chen (mother)','Sent 01/12/2026, not signed yet')])}
+  </div>${aside([['file-plus','<b>Sarah Jones</b> wrote it and signed','01/12/2026 15:02'],['mail','Sent to Lily Chen','01/12/2026 15:02']],`<div class="card"><h3 style="margin-bottom:6px">Remind</h3><p class="note" style="margin:0">Sends the email again and leaves a line in History. Only while it is the parent's turn, and once an hour at most.</p></div>`)}</div>`;
+}
+// Educator: an archived one can be read and printed, nothing else.
+function archivedSheet(){
+  const r={k:'noah-old',child:'Noah Reid',dob:'30/06/2022',req:'Dummy at nap time only',type:'Sleep',add:'The dummy stays in his bag the rest of the day.',parent:'Sophie Reid (mother)',ed:'Sarah Jones',created:'02/03/2026',renew:'—'};
+  return `<a class="back" href="#list"><i class="ti ti-arrow-left"></i>Parent Requirements</a>
+  <div class="top"><div><h1>${r.child} · ${r.req} ${pill('arch')}</h1></div>${tools(r,{more:false})}</div>
+  <div class="banner b-hl" style="max-width:860px"><i class="ti ti-archive"></i><div>Archived on 20/11/2026 by Sarah Jones. Reason: No longer needed.</div></div>
+  <div class="paper" style="max-width:860px">${header(r)}
+    <div class="band"><span class="no">1</span>The requirement</div>${answers(r)}
+    ${ackBlock(2)}${sigTable([signed('Sarah Jones (educator)','S. Jones','02/03/2026'),signed('Sophie Reid (mother)','S. Reid','02/03/2026')])}
+  </div>`;
+}
+
 // ---------- parent ----------
 function parentList(){
   const rows=[Object.assign({},byKey('mia'),{line:'From Sarah Jones · 01/12/2026'})];
   const arch=[];
-  return `<div class="top"><div><h1>Parent Requirements</h1><p class="sub">What you have asked for in the care of your children, signed by you and the educator.</p></div>
+  return `<div class="top"><div><h1>Parent Requirements ${info('parent')}</h1><p class="sub">What you have asked for in the care of your children, signed by you and the educator.</p></div>
   <div class="acts"><a class="btn pri" href="#parent-new"><i class="ti ti-plus"></i>New requirement</a></div></div>
   ${list({rows,arch,parent:true,noun:'requirements'})}
   <p class="note" style="margin-top:14px">The same list. A parent sees only the children of their family, and only Active ones (no Archived switch in riskcare; to decide). The other parent can read what is sent to one of them.</p>`;
@@ -367,6 +394,17 @@ function parentSign(){
     ${ackBlock(2)}${sigTable([signed('Sarah Jones (educator)','S. Jones','01/12/2026'),toSign('Lily Chen (mother)','Your turn',"location.hash='parent'")])}
   </div>
   <p class="note" style="max-width:860px;margin-top:12px">One document, no steps, no Save buttons. "Sign" saves what she wrote and signs (riskcare, Irene 23/11/2026). If she changed something, Sarah's signature is taken away and Sarah signs again (view "Changed by the parent").</p>`;
+}
+// The other parent of the child: reads, prints and chats; does not sign or change.
+function parentOther(){
+  const r=byKey('mia');
+  return `<a class="back" href="#parent"><i class="ti ti-arrow-left"></i>Parent Requirements</a>
+  <div class="top"><div><h1>${r.child} · ${r.req} ${pill('wait')}</h1><p class="sub">From Sarah Jones, Mia's educator.</p></div><div class="acts"><button class="btn"><i class="ti ti-message"></i>Chat with Sarah</button><button class="btn"><i class="ti ti-printer"></i>Print / Download PDF</button></div></div>
+  <div class="banner b-acc" style="max-width:860px"><i class="ti ti-eye"></i><div>This was sent to Lily Chen. You can read it and chat with Sarah; only Lily can change it and sign it.</div></div>
+  <div class="paper" style="max-width:860px">${header(r)}
+    <div class="band"><span class="no">1</span>The requirement</div>${answers(r)}
+    ${ackBlock(2)}${sigTable([signed('Sarah Jones (educator)','S. Jones','01/12/2026'),later('Lily Chen (mother)','Not signed yet')])}
+  </div>`;
 }
 function parentNew(){
   return `<a class="back" href="#parent"><i class="ti ti-arrow-left"></i>Parent Requirements</a>
@@ -389,6 +427,7 @@ function todo(){
   const it=[
    ['signature','var(--warn)','<b style="font-weight:500">Sign</b> Emma White\'s parent requirement: "No pork (halal food)"','Hannah signed on 02/12/2026','#sign','Read and sign'],
    ['alert-circle','var(--bad)','<b style="font-weight:500">Jack Taylor</b> needs a parent requirement acknowledgement','Ticked on his file on 01/12/2026','#new','Start it'],
+   ['refresh','var(--bad)','<b style="font-weight:500">Renew</b> Oliver Scott\'s parent requirement: "No added salt"','Overdue by 5 days (28/11/2026)','#renew','Renew'],
    ['refresh','var(--warn)','<b style="font-weight:500">Renew</b> Ava Smith\'s parent requirement: "Vegetarian"','Renewal on 13/12/2026','#renew','Renew'],
    ['pencil','var(--warn)','<b style="font-weight:500">Read the change</b> Lily Chen made to Mia Chen\'s requirement and sign again','03/12/2026','#changed','Open']];
   return `<div class="top"><div><h1>To do</h1><p class="sub">Only what Parent Requirements adds (lib/todo): no reminders of its own.</p></div></div>
@@ -433,12 +472,37 @@ function design(){
 
 // ---------- windows ----------
 function closeOv(){document.getElementById('ov').innerHTML=''}
+function win(body,w){document.getElementById('ov').innerHTML=`<div class="ov" onclick="if(event.target===this)closeOv()"><div class="win" style="${w?'width:'+w+'px':''}">${body}</div></div>`}
+// Calls, visits and emails that happen outside the app: written here, only the staff read them.
+const H=[['03/12/2026 08:12','1','Sarah Jones','Signed'],['03/12/2026 08:05','1','Sarah Jones','Note · Phone call with Hannah White: the halal meat on Mondays comes in a blue box'],['02/12/2026 19:40','1','Hannah White','Signed'],['02/12/2026 19:40','1','Hannah White','Wrote it: Requirement, Type, Additional information'],['02/12/2026 19:40','1','NQSphere','Sent to Sarah Jones (To do and email)']];
 function history_(){
-  const H=[['03/12/2026 08:12','Sarah Jones','Signed'],['02/12/2026 19:40','Hannah White','Signed'],['02/12/2026 19:40','Hannah White','Wrote it: Requirement, Type, Additional information'],['02/12/2026 19:40','NQSphere','Sent to Sarah Jones (To do and email)']];
-  document.getElementById('ov').innerHTML=`<div class="ov" onclick="if(event.target===this)closeOv()"><div class="win"><div class="top" style="margin-bottom:12px"><h3>History · Emma White · No pork (halal food)</h3><button class="btn sm" onclick="closeOv()">Close</button></div>
+  win(`<div class="top" style="margin-bottom:12px"><h3>History · Emma White · No pork (halal food)</h3><div class="acts"><button class="btn sm" onclick="noteWin()"><i class="ti ti-plus"></i>Add a note</button><button class="btn sm" onclick="closeOv()">Close</button></div></div>
   <div class="bar"><input class="search" placeholder="Search in every column"></div>
-  <div class="wrap"><table><thead><tr>${['When','Who','What'].map(th).join('')}</tr></thead><tbody>${H.map(h=>`<tr>${h.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
-  <div class="foot">4 of 4 changes · A change shows the words before and after. Signatures taken away by a change stay here.</div></div></div>`;
+  <div class="wrap"><table><thead><tr>${['When','Version','Who','What'].map(th).join('')}</tr></thead><tbody>${H.map(h=>`<tr>${h.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+  <div class="foot">${H.length} of ${H.length} lines · A change shows the words before and after. Signatures taken away stay here.</div>
+  <p class="note" style="margin-bottom:0">Signed versions: every version can be opened and printed as it was signed, with its signatures.</p>`);
+}
+function noteWin(){
+  win(`<h3>Add a note</h3><p class="sub" style="margin-bottom:12px">A call, a visit or an email outside NQSphere. Only the staff see it.</p>
+  <label class="muted">Date</label><input class="in" value="03/12/2026" style="margin:6px 0 10px">
+  <label class="muted">With</label><select class="in" style="margin:6px 0 10px"><option>Hannah White (mother)</option><option>Adam White (father)</option><option>Someone else (write the name)</option></select>
+  <label class="muted">What was said</label><textarea class="ta" style="margin-top:6px"></textarea>
+  <div class="acts" style="justify-content:flex-end;margin-top:14px"><button class="btn" onclick="history_()">Cancel</button><button class="btn pri" onclick="history_()">Save</button></div>`,520);
+}
+// Changing one that someone else has signed asks why (riskcare: "Reopen to make changes").
+function changeWin(){
+  win(`<h3>Change this acknowledgement?</h3>
+  <p class="sub" style="margin-bottom:12px">The signatures are taken away (they stay in History) and whoever had signed has to read and sign again.</p>
+  <label class="muted">Why? (it is written in History and sent to the parent)</label><textarea class="ta" style="margin-top:6px"></textarea>
+  <div class="acts" style="justify-content:flex-end;margin-top:14px"><button class="btn" onclick="closeOv()">Cancel</button><button class="btn pri" onclick="closeOv()">Change it</button></div>`,520);
+}
+function remind(el){el.disabled=true;el.textContent='Reminder sent';}
+function info(who){return `<button class="btn sm" title="What is this?" onclick="infoWin('${who}')"><i class="ti ti-info-circle"></i></button>`}
+function infoWin(who){
+  const P=who==='parent'
+   ?[['Your part','Write what you need for your child and sign. If the educator wrote it, read it, change what is not right and sign.'],['Changes','A change takes the signatures away: the other one reads it and signs again.'],['Renewal','It is checked again every 12 months.']]
+   :[['One step','Write it and sign. It goes to the parent by itself.'],['Renewal','12 months after it is created: To do 30 days before, and the Calendar.'],['Archiving','Asks for a reason. It can still be read and printed in Archived.'],['Allergies and medical conditions','They need a Medical Condition plan, not this.']];
+  win(`<div class="top" style="margin-bottom:10px"><h3>Parent Requirements</h3><button class="btn sm" onclick="closeOv()">Close</button></div>${P.map(p=>`<div class="sr"><span>${p[0]}</span><span>${p[1]}</span></div>`).join('')}`,620);
 }
 function archiveWin(){
   document.getElementById('ov').innerHTML=`<div class="ov" onclick="if(event.target===this)closeOv()"><div class="win" style="width:520px"><h3>Archive this acknowledgement?</h3>
@@ -458,12 +522,12 @@ const SIDE={
  admin:['Mary Lee · Service Admin',[['Home','home'],['To do','checkbox']],[['Parent Requirements','clipboard-list']],'Master Data',[['Children','mood-kid'],['Forms','forms']]]
 };
 const VIEWS=[
- ['Educator',[['list','List'],['child','Leo\'s page'],['sign','Read and sign'],['signed','Signed'],['changed','Changed by the parent'],['new','New'],['renew','Renewal'],['todo','To do and calendar']]],
+ ['Educator',[['list','List'],['child','Leo\'s page'],['sign','Read and sign'],['signed','Signed'],['changed','Changed by the parent'],['waiting','Waiting for the parent'],['archived','Archived'],['new','New'],['renew','Renewal'],['todo','To do and calendar']]],
  ['Coordinator',[['coordinator','List'],['coordinator-new','New']]],
- ['Parent',[['parent','List'],['parent-sign','Read and sign'],['parent-new','New']]],
+ ['Parent',[['parent','List'],['parent-sign','Read and sign'],['parent-new','New'],['parent-other','The other parent']]],
  ['Form of the service',[['design','Design']]]];
 const SCREENS={list:[educatorList,'educator','Parent Requirements'],child:[childPage,'educator','Children'],sign:[sign,'educator','Parent Requirements'],signed:[done,'educator','Parent Requirements'],
- changed:[changed,'educator','Parent Requirements'],new:[()=>create(false),'educator','Parent Requirements'],renew:[renew,'educator','Parent Requirements'],todo:[todo,'educator','To do'],
+ changed:[changed,'educator','Parent Requirements'],waiting:[waiting,'educator','Parent Requirements'],archived:[archivedSheet,'educator','Parent Requirements'],'parent-other':[parentOther,'parent','Parent Requirements'],new:[()=>create(false),'educator','Parent Requirements'],renew:[renew,'educator','Parent Requirements'],todo:[todo,'educator','To do'],
  coordinator:[coordinatorList,'coordinator','Parent Requirements'],'coordinator-new':[()=>create(true),'coordinator','Parent Requirements'],
  parent:[parentList,'parent','Parent Requirements'],'parent-sign':[parentSign,'parent','Parent Requirements'],'parent-new':[parentNew,'parent','Parent Requirements'],
  design:[design,'admin','Forms']};

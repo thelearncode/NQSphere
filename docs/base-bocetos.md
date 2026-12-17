@@ -21,6 +21,7 @@ Todos están en **Opción** (propuestas de Claude) mientras Irene no diga otra c
 |---|---|---|---|
 | **Inicio, menú completo (el actual)** | http://localhost:4317/ | `#all` (todos los bloques del menú abiertos) | `base-menu-basico.md` |
 | **Coordinadora: inicio y menú** (nuevo, 04/12/2026) | http://localhost:4317/koolanga-coordinator-home.html | `#all` (todo abierto), `#diff` (marca en amarillo lo que la educadora no tiene) | `base-menu-basico.md` |
+| **Ficha de la educadora: plegar y enlaces** (nuevo, 16/12/2026; Opción) | http://localhost:4317/nqsphere-team-file.html | `#docs` (Documents abierto) | `base-the-team.md` |
 | Calendario | http://localhost:4317/koolanga-educator-calendar.html | `#week`, `#event`, `#due`, `#new` | `base-calendario.md` |
 | Inicio con To do (versión anterior, menú básico) | http://localhost:4317/koolanga-educator-home-todo.html | | `base-menu-basico.md` |
 | Inicio, primera versión (3 salidas) | http://localhost:4317/koolanga-educator-home.html | | `base-menu-basico.md` |
