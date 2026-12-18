@@ -124,11 +124,11 @@ function UploadForm({
   const other = choices ? chosen === "other" : !rule?.typeId;
   // An other document sent back keeps its name when it is uploaded again.
   const [name, setName] = useState(rule && !rule.typeId ? rule.name : "");
-  const [number, setNumber] = useState(correct?.number ?? "");
+  const [number, setNumber] = useState(correct?.number ?? rule?.pending?.number ?? "");
   const [issuedOn, setIssuedOn] = useState(correct?.issuedOn ?? "");
   // Training: a "valid until" equal to the worked-out one is left empty, so it follows the day it was done.
   const [expiresOn, setExpiresOn] = useState(() => {
-    const stored = correct?.expiresOn ?? "";
+    const stored = correct?.expiresOn ?? rule?.pending?.expiresOn ?? "";
     const own =
       training && rule?.expiry === "period" && correct?.issuedOn && rule.periodValue && rule.periodUnit
         ? expiryFrom(correct.issuedOn, rule.periodValue, rule.periodUnit)

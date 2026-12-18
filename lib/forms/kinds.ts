@@ -204,6 +204,19 @@ const TEAM_MEMBER: FormKind = {
           { key: "ec_phone", label: "Phone", type: "phone", required: true },
         ],
       },
+      // The numbers an educator is registered with (Irene, 18/12/2026: ABN, PRODA ID, CCS Person ID, CRN). None is
+      // required: they come in bulk from an Excel and some are missing. The WWC is not here but in Documents.
+      {
+        key: "registrations",
+        title: "Registrations",
+        roles: ["EDUCATOR"],
+        fields: [
+          { key: "abn", label: "ABN", type: "short_text" },
+          { key: "proda_id", label: "PRODA ID", type: "short_text" },
+          { key: "ccs_person_id", label: "CCS Person ID", type: "short_text" },
+          { key: "crn", label: "CRN", type: "short_text" },
+        ],
+      },
       {
         key: "care",
         title: "Care",

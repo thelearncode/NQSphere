@@ -1,11 +1,14 @@
 // The people of the app (app_users): shared by Platform -> Users (Irene, every service) and Master Data -> The Team
 // (a service, its own team). Shared by the pages (server), the screens (client) and the actions (lib/people/actions.ts).
 
-export type UserStatus = "invited" | "active" | "archived";
+// "not_invited": the person is added (roles, links, file) but nothing has been sent yet; the invitation goes later from
+// the file or the list (Irene, 18/12/2026, docs/base-the-team.md). Like "invited", it has no codes.
+export type UserStatus = "not_invited" | "invited" | "active" | "archived";
 
 /** How each status is shown (a Pill). */
 export const STATUS: Record<UserStatus, { label: string; tone: "ok" | "warn" | "neutral" }> = {
   active: { label: "Active", tone: "ok" },
+  not_invited: { label: "Not invited", tone: "neutral" },
   invited: { label: "Invited", tone: "warn" },
   archived: { label: "Archived", tone: "neutral" },
 };

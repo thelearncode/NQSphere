@@ -9,6 +9,7 @@ import { readCatalogue } from "@/lib/auth/read-catalogue";
 import { createClient } from "@/lib/supabase/server";
 import { BackLink, PageLoading, PageTitle, Panel, Pill, SectionLabel } from "@/components/app-shell/page-parts";
 import { ChangeHistory } from "@/components/auth/change-history";
+import { STATUS, type UserStatus } from "@/lib/people/types";
 import { RoleEditor } from "./role-editor";
 
 type Holder = { app_users: { id: string; full_name: string; status: string; services: { name: string } | null } | null };
@@ -62,7 +63,9 @@ async function RolePage({ params }: { params: Promise<{ code: string }> }) {
           >
             <span className="flex-1 font-medium">{p.full_name}</span>
             <span className="text-nq-ink3">{p.services?.name ?? "Platform"}</span>
-            {p.status !== "active" && <Pill tone={p.status === "invited" ? "warn" : "neutral"}>{p.status}</Pill>}
+            {p.status !== "active" && (
+              <Pill tone={p.status === "invited" ? "warn" : "neutral"}>{STATUS[p.status as UserStatus]?.label ?? p.status}</Pill>
+            )}
           </Link>
         ))}
       </Panel>

@@ -1,13 +1,12 @@
 import "server-only";
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { emailLayout } from "@/lib/email/layout";
 import { sendEmail } from "@/lib/email/resend";
 
 // The short notice by email, the same for every module: a greeting, one line saying what happened and a link to it
 // (Irene, 06/12/2026, "Piezas comunes"). Never anything sensitive: that stays behind the link.
 
 export type Recipient = { email: string; name: string };
-
-const escape = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/+$/, "");
 
@@ -20,17 +19,20 @@ export async function notifyPeople(
   notice: { subject: string; line: string; path: string; button: string },
 ): Promise<{ sent: number; failed: number }> {
   const link = `${siteUrl()}${notice.path}`;
+  // The email comes from the service of who does the action (Irene, 18/12/2026: "NQSphere es solo en el contacto con el admin");
+  // a person of the platform, with no service, is the only one who sends it as NQSphere.
+  const sender = (await getCurrentUser())?.service?.name ?? "NQSphere";
   let failed = 0;
   for (const r of to) {
     const first = r.name.trim().split(/\s+/)[0] || r.name;
-    const email = {
-      to: r.email,
-      subject: notice.subject,
-      text: `Hi ${first},\n\n${notice.line}\n\n${notice.button}: ${link}\n\nNQSphere`,
-      html:
-        `<p>Hi ${escape(first)},</p><p>${escape(notice.line)}</p>` +
-        `<p><a href="${escape(link)}">${escape(notice.button)}</a></p><p style="color:#888">NQSphere</p>`,
-    };
+    // The common look of the emails (Irene, 18/12/2026: "cámbialos"): the subject is the title, the link goes behind a button.
+    const { html, text } = emailLayout({
+      from: sender,
+      title: notice.subject,
+      paragraphs: [`Hi ${first},`, notice.line],
+      button: { label: notice.button, href: link },
+    });
+    const email = { to: r.email, subject: notice.subject, text, html };
     let result = await sendEmail(email);
     if (!result.ok && /rate|too many/i.test(result.error)) {
       await new Promise((resolve) => setTimeout(resolve, 1100));

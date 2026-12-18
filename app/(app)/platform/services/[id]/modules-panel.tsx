@@ -13,6 +13,8 @@ export type ContractRow = {
   id: number;
   moduleCode: string;
   moduleName: string;
+  /** The blocks of the menu the module opens (lib/auth/catalogue.ts, opensByModule). */
+  opens: string[];
   mandatory: boolean;
   startsOn: string;
   endsOn: string | null;
@@ -92,6 +94,7 @@ export function ModulesPanel({
         }
         columns={[
           { key: "module", label: "Module" },
+          { key: "opens", label: "Opens" },
           { key: "from", label: "From", type: "date" },
           { key: "until", label: "Until", type: "date" },
           { key: "state", label: "Status" },
@@ -101,6 +104,10 @@ export function ModulesPanel({
           id: String(r.id),
           cells: {
             module: { value: r.moduleName, show: <span className="font-medium">{r.moduleName}</span> },
+            opens: {
+              value: r.opens.join(", "),
+              show: <span className="text-[13px] text-nq-ink2">{r.opens.length ? r.opens.join(", ") : "-"}</span>,
+            },
             from: { value: r.startsOn, also: show(r.startsOn), show: <span className="tabular-nums">{show(r.startsOn)}</span> },
             until: {
               value: r.endsOn,

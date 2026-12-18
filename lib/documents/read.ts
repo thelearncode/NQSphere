@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { FILES_BUCKET, type FileAnswer } from "@/lib/forms/types";
 import { NOT_IN_TEAM_ROLES } from "@/lib/people/types";
-import type { Area, DocException, DocumentStatus, DocumentType, ExpiryMode, PeriodUnit, TeamDocument } from "@/lib/documents/types";
+import type { Area, DocException, DocumentStatus, DocumentType, ExpiryMode, PendingDoc, PeriodUnit, TeamDocument } from "@/lib/documents/types";
 
 // Reading Documents (docs/base-documentos.md). Everything with the person's session: RLS decides what each one sees
 // (herself; who can check her documents; the list of her service and the NQSphere list).
@@ -163,6 +163,26 @@ export async function readDocumentsOf(personIds: string[], area: Area = "documen
   }
   if (error) throw new Error(`Could not read the uploads: ${error.message}`);
   return (data as unknown as DocRow[]).map(toDoc);
+}
+
+/**
+ * The details the bulk upload gave for documents whose file is still to come (table team_document_pending). Until the
+ * SQL is run there is no table: Documents keeps working and there is nothing pending.
+ */
+export async function readPending(personIds: string[]): Promise<PendingDoc[]> {
+  if (personIds.length === 0) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("team_document_pending")
+    .select("person_id, type_id, number, expires_on")
+    .in("person_id", personIds);
+  if (error) return [];
+  return (data as { person_id: string; type_id: string; number: string | null; expires_on: string | null }[]).map((r) => ({
+    personId: r.person_id,
+    typeId: r.type_id,
+    number: r.number,
+    expiresOn: r.expires_on,
+  }));
 }
 
 /** The exceptions of these people (one document asked or not asked of one person). */

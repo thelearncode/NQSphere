@@ -15,6 +15,7 @@
 - Sale arriba en el menú de todo el servicio (ordenador y móvil) y en el certificado de curso. Sin logo: la inicial y el nombre.
 - Se guarda en un almacén público (`logos`): un logo no es un secreto.
 - La columna `services.logo_wide` ya no se usa; se borra con el SQL del certificado.
+- **Logo centrado: Decidido** (Irene, 18/12/2026: "centra el logo"). En el menú y en la vista previa de Platform > Services el logo sale centrado, con el mismo espacio arriba y abajo. Sin logo, la inicial y el nombre siguen a la izquierda. Está en `components/app-shell/brand.tsx`. Sin probar en pantalla.
 
 ## Certificado: construido (08/12/2026, Irene: "sí, constrúyelo")
 **Estado: en el código. El SQL se dio en el chat; falta que Irene lo ejecute.**

@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { AuthCode } from "@/lib/auth/codes";
 import { isDateFormat, type DateFormat } from "@/lib/date-format";
+import type { UserStatus } from "@/lib/people/types";
 
 /** The time zone of people without a service (the master admin) and of services without one. */
 export const DEFAULT_TIME_ZONE = "Australia/Perth";
@@ -14,7 +15,7 @@ export type CurrentUser = {
   /** The row of app_users; null when the login exists but the person is not set up in the app yet. */
   profile: {
     fullName: string;
-    status: "invited" | "active" | "archived";
+    status: UserStatus;
     /** How they want to see dates (My profile). */
     dateFormat: DateFormat;
   } | null;
@@ -29,7 +30,7 @@ export type CurrentUser = {
 type ProfileRow = {
   full_name: string;
   date_format: string;
-  status: "invited" | "active" | "archived";
+  status: UserStatus;
   services: { id: string; name: string; time_zone: string } | null;
 };
 type RoleRow = { roles: { name: string; sort_order: number } | null };

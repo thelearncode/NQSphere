@@ -75,6 +75,27 @@ export async function readSections(serviceId: string): Promise<Section[]> {
   return data.map((s) => ({ id: s.id, title: s.title, sortOrder: s.sort_order }));
 }
 
+/** What a service already has, for the card in Platform > Services (Irene, 18/12/2026): counts, without the text. */
+export type PolicySummary = { policies: number; openings: number; sections: number; updatedAt: string | null };
+
+export async function readPolicySummary(serviceId: string): Promise<PolicySummary> {
+  const supabase = await createClient();
+  const [policies, sections, last] = await Promise.all([
+    supabase.from("policies").select("kind").eq("service_id", serviceId).is("archived_at", null).limit(5000),
+    supabase.from("policy_sections").select("id", { count: "exact", head: true }).eq("service_id", serviceId).is("archived_at", null),
+    supabase.from("policy_versions").select("created_at").eq("service_id", serviceId).order("created_at", { ascending: false }).limit(1),
+  ]);
+  if (policies.error) throw new Error(`Could not read the policies: ${policies.error.message}`);
+  if (sections.error) throw new Error(`Could not read the sections of the policies: ${sections.error.message}`);
+  if (last.error) throw new Error(`Could not read the versions of the policies: ${last.error.message}`);
+  return {
+    policies: policies.data.filter((p) => p.kind === "policy").length,
+    openings: policies.data.filter((p) => p.kind === "opening").length,
+    sections: sections.count ?? 0,
+    updatedAt: (last.data[0]?.created_at as string | undefined) ?? null,
+  };
+}
+
 export type PolicyWithVersions = Policy & { versions: Version[] };
 
 /** The policies (or opening pages) of a service with their versions, without the text. */

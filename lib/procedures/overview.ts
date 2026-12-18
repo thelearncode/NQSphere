@@ -61,3 +61,27 @@ export async function readOverview(serviceId: string, manages: boolean, platform
   if (platform) return all.filter((p) => p.appKey || p.published);
   return all.filter((p) => (p.published ? manages || !p.row?.archived : manages && !p.appKey));
 }
+
+export type ProcedureSummary = {
+  total: number;
+  published: number;
+  /** The ones of the app that NQSphere has not published yet for this service. */
+  toPublish: number;
+  /** A published one that the app would now write differently. */
+  waiting: number;
+  /** The day of the last version published, or null when nothing is published. */
+  updatedAt: string | null;
+};
+
+/** What the card "Procedures" of Platform -> Services -> the service says at a glance (Irene, 18/12/2026). */
+export async function readProcedureSummary(serviceId: string): Promise<ProcedureSummary> {
+  const all = await readOverview(serviceId, true, true);
+  const dates = all.map((p) => p.published?.publishedAt).filter((d): d is string => Boolean(d)).sort();
+  return {
+    total: all.length,
+    published: all.filter((p) => p.published).length,
+    toPublish: all.filter((p) => p.appKey && !p.published).length,
+    waiting: all.filter((p) => p.changes).length,
+    updatedAt: dates.length ? dates[dates.length - 1] : null,
+  };
+}

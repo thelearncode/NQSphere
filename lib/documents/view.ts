@@ -12,6 +12,7 @@ import {
   type DocStanding,
   type DocumentType,
   type ExpiryMode,
+  type PendingDoc,
   type PeriodUnit,
   type TeamDocument,
 } from "@/lib/documents/types";
@@ -31,6 +32,8 @@ export type DocRule = {
   periodValue: number | null;
   periodUnit: PeriodUnit | null;
   askNumber: boolean;
+  /** Details from an Excel while the file is still to come: shown as "Card to upload" and written in the upload window. */
+  pending?: { number: string | null; expiresOn: string | null };
 };
 
 /** The rule of a type for one person: required or optional depends on her roles (or on how she was asked). */
@@ -81,6 +84,7 @@ export function personItems(
   roles: string[],
   exceptions: DocException[],
   today: string,
+  pending: PendingDoc[] = [],
 ): DocItem[] {
   const byType = new Map(exceptions.map((e) => [e.typeId, e]));
   const asked = types
@@ -88,7 +92,7 @@ export function personItems(
     .map((t) => ({
       onlyHer: byType.get(t.id)?.kind === "add",
       key: t.id,
-      rule: ruleOfType(t, isRequiredOf(t, roles, byType.get(t.id))),
+      rule: withPending(ruleOfType(t, isRequiredOf(t, roles, byType.get(t.id))), pending.find((p) => p.typeId === t.id)),
       standing: standingOf(
         docs.filter((d) => d.typeId === t.id),
         today,
@@ -103,6 +107,11 @@ export function personItems(
     return { key: group[0].id, rule: ruleOfOther(name, group[0].area), standing, other: true };
   });
   return [...asked, ...others];
+}
+
+/** Adds the details waiting for their file (only while the person has nothing confirmed for it). */
+function withPending(rule: DocRule, pending: PendingDoc | undefined): DocRule {
+  return pending ? { ...rule, pending: { number: pending.number, expiresOn: pending.expiresOn } } : rule;
 }
 
 /**

@@ -8,8 +8,9 @@ import { Modal } from "@/components/app-shell/modal";
 import { Pill } from "@/components/app-shell/page-parts";
 import { Notice } from "@/components/app-shell/form-parts";
 import { DataList, type ListColumn, type ListRow } from "@/components/list/data-list";
-import { InviteForm } from "@/components/people/invite-form";
-import { ResendButton } from "@/components/people/resend-button";
+import { AddPersonForm } from "@/components/people/add-person-form";
+import { ImportPeople } from "@/components/people/import-people";
+import { InvitationButton } from "@/components/people/invitation-button";
 import { STATUS, type Option, type UserRow } from "@/lib/people/types";
 
 /**
@@ -26,6 +27,7 @@ export function PeopleScreen({
   inviteLabel,
   emptyText,
   actions,
+  importRoles,
 }: {
   users: UserRow[];
   services: Option[] | null;
@@ -37,6 +39,8 @@ export function PeopleScreen({
   emptyText: string;
   /** More buttons next to the invitation (The Team: "Who works with whom"). */
   actions?: React.ReactNode;
+  /** The Team: the roles an Excel can add (Import from Excel and its information button). Missing = no import. */
+  importRoles?: Option[];
 }) {
   const [inviting, setInviting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -88,7 +92,12 @@ export function PeopleScreen({
           </div>
         ),
       },
-      actions: { show: canInvite && u.status === "invited" ? <ResendButton userId={u.id} /> : null },
+      actions: {
+        show:
+          canInvite && (u.status === "invited" || u.status === "not_invited") ? (
+            <InvitationButton userId={u.id} status={u.status} />
+          ) : null,
+      },
     },
   }));
 
@@ -105,6 +114,7 @@ export function PeopleScreen({
           (actions || canInvite) && (
             <>
               {actions}
+              {canInvite && importRoles && importRoles.length > 0 && <ImportPeople roles={importRoles} onDone={setNotice} />}
               {canInvite && (
                 <Button onClick={() => setInviting(true)}>
                   <UserPlus className="size-4" strokeWidth={1.75} />
@@ -117,11 +127,11 @@ export function PeopleScreen({
       />
 
       <Modal open={inviting} onClose={() => setInviting(false)} title={inviteLabel}>
-        <InviteForm
+        <AddPersonForm
           services={services}
           roles={roles}
           onCancel={() => setInviting(false)}
-          onSent={(message) => {
+          onSaved={(message) => {
             setInviting(false);
             setNotice(message);
           }}

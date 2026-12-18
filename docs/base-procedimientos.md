@@ -145,6 +145,12 @@ Mirando qué pantallas existen en el código; no se han abierto en la app.
 - **Excepción que ya existe en el código (Irene, 16/12/2026):** con "Verbal authorisation" (solo si el servicio la acepta en "Medication settings") se puede dar en una emergencia sin firma; la firma sigue pendiente y la medicina sigue teniendo que estar recibida. Sale en el árbol de la dosis y en el texto del paso 4. Irene decide si se quita.
 - Sin citar números de regulación en el texto: lo contrastado con la ley (reg. 92 a 95) sigue pendiente de comprobar con el texto nacional (ver base-medication.md).
 
+## Procedimientos de Care que faltaban (18/12/2026)
+- **Decidido** (Irene, 18/12/2026: "sí, empieza", tras ver que Support Plans, Daily Routine y Weekly Menu no tenían procedimiento): todo menú de Care tiene su procedimiento con "Why", líneas "If…" y gráfico.
+- **Opción de Claude, a revisar por Irene antes de publicar**: `lib/care-plans/support-guide.ts` (Support Plan: empezar, rellenar, firmar, usarlo cada día, mantenerlo al día; dos árboles), `lib/daily-routine/guide.ts` (Daily Routine: quién está hoy, anotar, sueño, corregir, la familia lo lee, la coordinadora mira los días; cuatro árboles) y `lib/weekly-menu/guide.ts` (Weekly Menu: planificar, publicar, cambiar durante la semana, leer; tres árboles). Registrados en `lib/procedures/guides.ts`.
+- Escritos a partir de los documentos `base-individual-support.md`, `base-daily-routine.md` y `base-weekly-menu.md` y del código. La parte de Daily Routine y Weekly Menu que su documento llama Opción (Opciones de Claude del 16/12/2026) sigue siendo Opción; el procedimiento la cuenta tal como está construida.
+- **Tarjeta "Procedures" de Platform > Services > el servicio** (Irene, 18/12/2026: "igual que con policies, necesito saber que ya hay algo construido"): ahora enseña un resumen, como la de Policies: cuántos procedimientos hay, cuántos publicados, cuántos por publicar, cuántos con un cambio esperando y el día de la última publicación (`readProcedureSummary`, `lib/procedures/overview.ts`). Si NQSphere aún no puede leerlos (falta el SQL), solo sale el enlace.
+
 ## Fuera de la primera versión (Opción)
 - Diagrama y botón para generar con IA dentro de la app.
 - IA que lea el código en cada servicio: descartada (coste, puede inventar y el texto cambiaría solo).

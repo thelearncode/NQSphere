@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { AUTH } from "@/lib/auth/codes";
 import { requireAuth, timeZoneOf } from "@/lib/auth/current-user";
 import { formatDate } from "@/lib/date-format";
-import { documentLinks, readDocumentsOf, readExceptions, readPeople, readTypes } from "@/lib/documents/read";
+import { documentLinks, readDocumentsOf, readExceptions, readPending, readPeople, readTypes } from "@/lib/documents/read";
 import { personItems } from "@/lib/documents/view";
 import { PageLoading, PageTitle } from "@/components/app-shell/page-parts";
 import { PersonDocuments } from "@/components/documents/person-documents";
@@ -15,14 +15,15 @@ async function MyDocumentsPage() {
   if (!me.service) notFound();
   const timeZone = timeZoneOf(me);
   const today = formatDate(new Date(), "yyyy-mm-dd", timeZone);
-  const [types, people, docs, exceptions] = await Promise.all([
+  const [types, people, docs, exceptions, pending] = await Promise.all([
     readTypes(me.service.id),
     readPeople(me.service.id, [me.id]),
     readDocumentsOf([me.id]),
     readExceptions([me.id]),
+    readPending([me.id]),
   ]);
   const self = people[0] ?? { roles: [], roleNames: [] };
-  const items = personItems(types, docs, self.roles, exceptions, today);
+  const items = personItems(types, docs, self.roles, exceptions, today, pending);
   const shown = items.flatMap((i) => [i.standing.current, i.standing.waiting, i.standing.sentBack]).filter((d) => d !== null);
 
   return (

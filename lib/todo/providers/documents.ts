@@ -1,6 +1,6 @@
 import "server-only";
 import { AUTH } from "@/lib/auth/codes";
-import { peopleICheck, readDocumentsOf, readExceptions, readPeople, readTypes, readWaiting } from "@/lib/documents/read";
+import { peopleICheck, readDocumentsOf, readExceptions, readPending, readPeople, readTypes, readWaiting } from "@/lib/documents/read";
 import { CHECK_RED_DAYS, daysBetween, type Area } from "@/lib/documents/types";
 import { linesOf, readTraining } from "@/lib/training/read";
 import { itemUrgency, personItems, type DocItem } from "@/lib/documents/view";
@@ -34,6 +34,12 @@ function personRow(item: DocItem, today: string): TodoItem | null {
     const days = daysBetween(today, exp);
     title = `${name} expires ${days === 0 ? "today" : `in ${days} day${days === 1 ? "" : "s"}`}`;
     detail = "Upload the new one";
+  } else if (item.rule.pending) {
+    // The details came from the bulk upload of the team: only the file is missing (Irene, 18/12/2026).
+    const p = item.rule.pending;
+    title = `${name}: card to upload`;
+    detail = [p.number ? `Number ${p.number}` : null, p.expiresOn ? `valid until ${p.expiresOn}` : null].filter(Boolean).join(", ") || "Required";
+    action = "Upload the card";
   } else {
     title = `${name} missing`;
     detail = "Required";
@@ -46,15 +52,16 @@ export const myDocumentsTodo: TodoProvider = {
   entryKey: "my-documents",
   async load({ user, today }) {
     if (!user.service) return [];
-    const [types, people, docs, exceptions] = await Promise.all([
+    const [types, people, docs, exceptions, pending] = await Promise.all([
       readTypes(user.service.id),
       readPeople(user.service.id, [user.id]),
       readDocumentsOf([user.id]),
       readExceptions([user.id]),
+      readPending([user.id]),
     ]);
     const self = people[0];
     if (!self) return [];
-    return personItems(types, docs, self.roles, exceptions, today)
+    return personItems(types, docs, self.roles, exceptions, today, pending)
       .map((i) => personRow(i, today))
       .filter((r): r is TodoItem => r !== null);
   },

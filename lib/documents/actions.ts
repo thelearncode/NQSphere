@@ -423,6 +423,10 @@ export async function uploadDocument(input: UploadInput): Promise<ActionResult> 
     return fail(error.code === "42501" ? "You can't do this." : `Could not save it: ${error.message}`);
   }
   if (area === "training") await renewCourses([await courseOfType(input.typeId)]);
+  // The card is here: the details an Excel gave while it was missing are no longer needed (the upload has them).
+  if (input.typeId) {
+    await supabase.from("team_document_pending").delete().eq("person_id", input.personId).eq("type_id", input.typeId);
+  }
   refresh();
   return ok(forMe ? "Sent. It will be checked soon." : "Saved, and counted as checked by you.");
 }

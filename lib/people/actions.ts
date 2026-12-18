@@ -7,14 +7,14 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fail, formText as text, ok, type ActionResult } from "@/lib/action-result";
 import { peopleManager, reaches, rolesManager, type PeopleManager } from "@/lib/people/access";
+import { createPerson } from "@/lib/people/create";
 import { isTeamRole } from "@/lib/people/types";
 
 // The actions on people, the same for Platform -> Users (Irene) and Master Data -> The Team (a service): who may do
 // what is in lib/people/access.ts. New people enter by email invitation (Irene, 04/12/2026): Supabase sends the email
-// (through Resend), the person opens the link, sets a password and becomes active (app/auth/confirm). Until then they
-// are "invited" and have no codes.
+// (through Resend), the person opens the link, sets a password and becomes active (app/auth/confirm). Adding a person
+// sends nothing (Irene, 18/12/2026): they are "not_invited" until sendInvitation, then "invited"; both have no codes.
 
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const NOT_ALLOWED = "You can't do this.";
 
@@ -44,73 +44,49 @@ async function notMyself(userId: string, action: string): Promise<ActionResult |
 }
 
 /**
- * Invite a person with one role. Platform: to any active service, any service role. Team: to their own service, a team
- * role. The rows are written with the session of who invites (RLS and the log of authorizations).
+ * Add a person with one role. It sends nothing (Irene, 18/12/2026: "si se envía ahora aún no ha dado tiempo a
+ * configurar nada"): the person is "not_invited", with no codes, until sendInvitation. Platform: to any active service,
+ * any service role. Team: to their own service, a team role. The rows are written with the session of who adds (RLS and
+ * the log of authorizations).
  */
-export async function inviteUser(formData: FormData): Promise<ActionResult> {
+export async function addPerson(formData: FormData): Promise<ActionResult> {
   const manager = await peopleManager();
   if (!manager) return fail(NOT_ALLOWED);
-  const { me } = manager;
   const fullName = text(formData, "fullName").replace(/\s+/g, " ");
-  const email = text(formData, "email").toLowerCase();
-  const serviceId = manager.scope === "team" ? manager.serviceId : text(formData, "serviceId");
-  const roleCode = text(formData, "roleCode");
-
-  if (!fullName) return fail("Enter the full name.");
-  if (!EMAIL_PATTERN.test(email)) return fail("Enter a valid email.");
-  if (!serviceId) return fail("Choose the service.");
-  if (!roleCode) return fail("Choose the role.");
-
-  const supabase = await createClient();
-  const [service, role, existing] = await Promise.all([
-    supabase.from("services").select("id").eq("id", serviceId).eq("status", "active").maybeSingle(),
-    supabase.from("roles").select("code, scope").eq("code", roleCode).eq("scope", "service").maybeSingle(),
-    supabase.from("app_users").select("id").eq("email", email).maybeSingle(),
-  ]);
-  if (service.error || !service.data) return fail("That service is not available.");
-  if (role.error || !role.data) return fail("That role is not available.");
-  if (manager.scope === "team" && !isTeamRole(role.data)) return fail("That role is not added from The Team.");
-  if (existing.error) return fail(`Could not check the email: ${existing.error.message}`);
-  if (existing.data) return fail("There is already a person with this email.");
-
-  const admin = createAdminClient();
-  const invited = await admin.auth.admin.inviteUserByEmail(email, { data: { full_name: fullName } });
-  if (invited.error || !invited.data.user) return fail(emailProblem(invited.error?.message ?? "no user returned"));
-  const id = invited.data.user.id;
-
-  const profile = await supabase
-    .from("app_users")
-    .insert({ id, service_id: serviceId, email, full_name: fullName, status: "invited", created_by: me.id });
-  const roleRow = profile.error
-    ? null
-    : await supabase.from("user_roles").insert({ user_id: id, role_code: roleCode, created_by: me.id });
-  const saveError = profile.error ?? roleRow?.error;
-  if (saveError) {
-    // Undo, so the email can be invited again. The link already sent stops working. Deleting the login also deletes
-    // the row of app_users (on delete cascade).
-    await admin.auth.admin.deleteUser(id);
-    return fail(`The person could not be saved: ${saveError.message}`);
-  }
-
+  const created = await createPerson(manager, {
+    fullName,
+    email: text(formData, "email"),
+    serviceId: text(formData, "serviceId"),
+    roleCode: text(formData, "roleCode"),
+  });
+  if ("error" in created) return fail(created.error);
   refresh();
-  return ok(`Invitation sent to ${email}.`);
+  return ok(`${fullName} added. Nothing has been sent: send the invitation when everything is ready.`);
 }
 
-/** Send the invitation email again to someone who has not opened it yet (the old link stops working). */
-export async function resendInvitation(userId: string): Promise<ActionResult> {
+/**
+ * Send the invitation email: to someone not invited yet (the first time) or to someone who has not opened it (again;
+ * the old link stops working). The person becomes "invited" and the clock of "Invitation not accepted" (To do) starts.
+ */
+export async function sendInvitation(userId: string): Promise<ActionResult> {
   const manager = await peopleManager();
   if (!manager) return fail(NOT_ALLOWED);
   const person = await personFor(manager, userId);
   if (!person) return fail("Person not found.");
-  if (person.status !== "invited") return fail("This person has already accepted the invitation.");
+  if (person.status !== "not_invited" && person.status !== "invited") {
+    return fail(person.status === "active" ? "This person has already accepted the invitation." : "This person is archived.");
+  }
 
   const sent = await createAdminClient().auth.admin.inviteUserByEmail(person.email);
   if (sent.error) return fail(emailProblem(sent.error.message));
-  // The clock of "Invitation not accepted" (To do) starts again.
   const supabase = await createClient();
-  await supabase.from("app_users").update({ invited_at: new Date().toISOString() }).eq("id", userId);
+  const { error } = await supabase
+    .from("app_users")
+    .update({ status: "invited", invited_at: new Date().toISOString() })
+    .eq("id", userId);
+  if (error) return fail(`The email was sent, but the status could not be saved: ${error.message}`);
   refresh();
-  return ok(`Invitation sent again to ${person.email}.`);
+  return ok(person.status === "invited" ? `Invitation sent again to ${person.email}.` : `Invitation sent to ${person.email}.`);
 }
 
 /**
@@ -261,7 +237,10 @@ export async function archivePerson(userId: string): Promise<ActionResult> {
   return ok("Archived. They can't log in any more.");
 }
 
-/** Back to active (or to invited, if they never opened the invitation), and the login unblocked. */
+/**
+ * Back to active, or if they never opened the invitation: to invited (an invitation was sent) or to not invited (it
+ * never was), and the login unblocked.
+ */
 export async function reactivatePerson(userId: string): Promise<ActionResult> {
   const manager = await peopleManager();
   if (!manager) return fail(NOT_ALLOWED);
@@ -271,11 +250,13 @@ export async function reactivatePerson(userId: string): Promise<ActionResult> {
   const { data: login, error: readError } = await admin.auth.admin.getUserById(userId);
   if (readError || !login.user) return fail("The login of this person was not found.");
   const accepted = Boolean(login.user.last_sign_in_at || login.user.email_confirmed_at);
+  // Supabase sets invited_at on the login when an invitation email is sent; a login created by addPerson has none.
+  const sentBefore = Boolean(login.user.invited_at);
 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("app_users")
-    .update({ status: accepted ? "active" : "invited" })
+    .update({ status: accepted ? "active" : sentBefore ? "invited" : "not_invited" })
     .eq("id", userId)
     .select("id");
   if (error) return fail(`Could not reactivate: ${error.message}`);
@@ -283,5 +264,6 @@ export async function reactivatePerson(userId: string): Promise<ActionResult> {
   const unban = await admin.auth.admin.updateUserById(userId, { ban_duration: "none" });
   if (unban.error) return fail(`Reactivated, but the login is still blocked: ${unban.error.message}`);
   refresh();
-  return ok(accepted ? "Active again." : "Back to invited: send the invitation again so they can enter.");
+  if (accepted) return ok("Active again.");
+  return ok(sentBefore ? "Back to invited: send the invitation again so they can enter." : "Back to not invited: send the invitation so they can enter.");
 }

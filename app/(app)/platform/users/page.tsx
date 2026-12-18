@@ -57,7 +57,7 @@ async function UsersPage() {
         roles={roleOptions}
         basePath="/platform/users"
         canInvite
-        inviteLabel="Invite user"
+        inviteLabel="Add user"
         emptyText="No users yet."
       />
     </>

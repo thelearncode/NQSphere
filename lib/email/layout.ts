@@ -65,7 +65,7 @@ export function emailLayout(c: EmailContent): { html: string; text: string } {
     ...(c.paragraphs ?? []),
     c.button ? `${c.button.label}: ${c.button.href}` : "",
     c.note,
-    `${c.from} · sent with NQSphere`,
+    c.from === "NQSphere" ? "Sent with NQSphere" : `${c.from} · sent with NQSphere`,
   ]
     .filter(Boolean)
     .join("\n\n");

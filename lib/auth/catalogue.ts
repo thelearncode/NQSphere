@@ -40,6 +40,31 @@ function menuIndex() {
 }
 
 /**
+ * What each module opens, in the words of the menu (Irene, 18/12/2026): the blocks of the menu that have a code of the
+ * module, in the menu order. The loose entries at the top (Calendar, Approvals) are named one by one. A code that
+ * opens no screen (for example "see all the data of the service") is left out.
+ */
+export function opensByModule(catalogue: CatalogueCode[]): Map<string, string[]> {
+  const { groups, entries } = menuIndex();
+  const found = new Map<string, Map<string, { label: string; order: number }>>();
+
+  for (const c of catalogue) {
+    if (c.scope !== "service" || !c.moduleCode) continue;
+    const group = groups.get(blockOf(c.code));
+    if (!group) continue;
+    const named = group.key === "general" ? entries.get(c.code) : { label: group.label, order: group.order };
+    if (!named) continue;
+    const key = group.key === "general" ? c.code : group.key;
+    if (!found.has(c.moduleCode)) found.set(c.moduleCode, new Map());
+    found.get(c.moduleCode)!.set(key, group.key === "general" ? { label: named.label, order: group.order + named.order / 1000 } : named);
+  }
+
+  return new Map(
+    [...found].map(([module, names]) => [module, [...names.values()].sort((a, b) => a.order - b.order).map((n) => n.label)]),
+  );
+}
+
+/**
  * The codes grouped by block of the menu, in the order of the menu. A code that opens an entry is shown with the name
  * of the entry; an action (BLOCK.ENTRY.ACTION) goes right after its entry, with its description.
  */

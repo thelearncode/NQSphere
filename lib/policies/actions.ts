@@ -5,6 +5,7 @@ import { AUTH } from "@/lib/auth/codes";
 import { getCurrentUser, hasAuth, timeZoneOf } from "@/lib/auth/current-user";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { createClient } from "@/lib/supabase/server";
+import { emailLayout } from "@/lib/email/layout";
 import { sendEmail, emailConfigurationProblem } from "@/lib/email/resend";
 import { formatDate } from "@/lib/date-format";
 import {
@@ -133,7 +134,6 @@ export async function publishPolicy(input: PublishInput): Promise<ActionResult> 
   return ok(`Version ${version} published.${families}`);
 }
 
-const escape = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 /** One email to each parent or guardian of the children of the service. What happened is said to who published. */
 async function emailFamilies(policyId: string, version: number, change: string, effective: string): Promise<string> {
@@ -159,8 +159,13 @@ async function emailFamilies(policyId: string, version: number, change: string, 
     `It applies from ${from}.`,
     ...(change ? [`Amendments: ${change}`] : []),
   ];
-  const text = [...lines, ...(link ? [`Read it here: ${link}`] : [])].join("\n\n");
-  const html = lines.map((l) => `<p>${escape(l)}</p>`).join("") + (link ? `<p><a href="${escape(link)}">Read the policy</a></p>` : "");
+  // The common look of the emails (Irene, 18/12/2026): the service on top, the link behind a button.
+  const { html, text } = emailLayout({
+    from: me.service.name,
+    title: `${name} has changed`,
+    paragraphs: lines,
+    ...(link ? { button: { label: "Read the policy", href: link } } : {}),
+  });
 
   let sent = 0;
   let failed = 0;

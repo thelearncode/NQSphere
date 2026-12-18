@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isTeamRole, STATUS, type UserStatus } from "@/lib/people/types";
 import { BackLink, Panel, Pill, SectionLabel } from "@/components/app-shell/page-parts";
 import { ChangeHistory } from "@/components/auth/change-history";
-import { ResendButton } from "@/components/people/resend-button";
+import { InvitationButton } from "@/components/people/invitation-button";
 import { EducatorButtons, type HomeButton } from "@/components/people/educator-buttons";
 import { FileSection } from "@/components/people/file-section";
 import { FileNotices, type FileNotice } from "@/components/people/file-notices";
@@ -126,7 +126,9 @@ export async function PersonFile({ id, me, mode }: { id: string; me: CurrentUser
         </div>
         <div className="ml-auto flex items-center gap-2">
           {team && <PrintChoice options={team.prints} documentTitle={p.full_name} />}
-          {canManage && p.status === "invited" && <ResendButton userId={p.id} />}
+          {canManage && (p.status === "invited" || p.status === "not_invited") && (
+            <InvitationButton userId={p.id} status={p.status} />
+          )}
         </div>
       </div>
 

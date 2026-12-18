@@ -55,6 +55,7 @@ No se copió: una policy activa no se podía guardar a medias; marcar "hay que a
 - No guarda nada hasta **Load**; entonces se guardan a la vez el esqueleto y las policies.
 - Las policies entran **ya en vigor, como versión 1**. Las que ya existen (mismo número) se saltan.
 - NQSphere puede quitar lo cargado que el servicio aún no haya tocado, para volver a cargarlo.
+- **Resumen en la ficha del servicio** (Irene, 18/12/2026: "pon algo para que sepa que ya hay un juego de policies"): en Platform → Services → el servicio, la sección Policies muestra una etiqueta (**Loaded**, **Skeleton only** o **Nothing loaded yet**) y los números: policies, páginas de entrada, secciones del esqueleto y fecha del último cambio. El enlace "Skeleton and upload of the Word" sigue debajo, para ver o volver a cargar. Cuenta lo que no está archivado, venga del Word o lo haya creado el servicio. `readPolicySummary` en `lib/policies/read.ts`. Sin probar en pantalla.
 - Las **imágenes y los cuadros de texto del Word no se cargan** (se avisa).
 
 ### Quién (autorizaciones)

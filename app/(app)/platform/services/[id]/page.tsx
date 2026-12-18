@@ -14,6 +14,8 @@ import { cleanFormat } from "@/lib/courses/certificate-format";
 import { addMonths } from "@/lib/courses/standing";
 import { formatDate } from "@/lib/date-format";
 import { readLogo } from "@/lib/services/logo";
+import { opensByModule } from "@/lib/auth/catalogue";
+import { readCatalogue } from "@/lib/auth/read-catalogue";
 import { PeopleScreen } from "@/components/people/people-screen";
 import { ModulesPanel, type ContractRow } from "./modules-panel";
 import { InviteAdminButton } from "./invite-admin";
@@ -22,7 +24,8 @@ import { readFlowForPlatform } from "@/lib/growth/flow-read";
 import { PolicyTopicsPanel } from "./policy-topics-panel";
 import { chosenPolicies } from "@/lib/courses/of-service";
 import { platformTopics } from "@/lib/courses/topic-read";
-import { readPublished } from "@/lib/policies/read";
+import { readPolicySummary, readPublished } from "@/lib/policies/read";
+import { readProcedureSummary } from "@/lib/procedures/overview";
 import { labelOf } from "@/lib/policies/types";
 
 /** The role Irene gives from here: the admin of the service (the "FDC admin"; Irene, 04/12/2026). */
@@ -43,7 +46,7 @@ async function ServicePage({ params }: { params: Promise<{ id: string }> }) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const me = await requireAuth(AUTH.PLATFORM_SERVICES_MANAGE);
   const supabase = await createClient();
-  const [service, contracts, modules, people, adminRole, growthFlow] = await Promise.all([
+  const [service, contracts, modules, people, adminRole, growthFlow, catalogue] = await Promise.all([
     supabase
       .from("services")
       .select("id, code, name, address_line1, suburb, state, postcode, address_source, address_source_id, phone, email, time_zone, status")
@@ -62,6 +65,7 @@ async function ServicePage({ params }: { params: Promise<{ id: string }> }) {
       .order("full_name"),
     supabase.from("roles").select("code, name").eq("code", SERVICE_ADMIN).maybeSingle(),
     readFlowForPlatform(id),
+    readCatalogue(),
   ]);
   if (service.error) throw new Error(`Could not read the service: ${service.error.message}`);
   if (!service.data) notFound();
@@ -82,12 +86,18 @@ async function ServicePage({ params }: { params: Promise<{ id: string }> }) {
   const [chosen, inForce] = topics.length
     ? await Promise.all([chosenPolicies(s.id), readPublished(s.id, today).catch(() => null)])
     : [{}, null];
+  // What the service already has in Policies, so it is clear whether the Word was loaded (Irene, 18/12/2026).
+  const policySummary = hasAuth(me, AUTH.PLATFORM_POLICIES_MANAGE) ? await readPolicySummary(s.id).catch(() => null) : null;
+  // Before the SQL of the procedures is run, NQSphere can't read them: the card shows only its link.
+  const procedureSummary = hasAuth(me, AUTH.PLATFORM_SERVICES_MANAGE) ? await readProcedureSummary(s.id).catch(() => null) : null;
   const policyChoices = Object.fromEntries((inForce?.policies ?? []).map((x) => [x.policy.id, labelOf(x.version)]));
   const moduleInfo = new Map(modules.data.map((m) => [m.code, m]));
+  const opens = opensByModule(catalogue);
   const rows: ContractRow[] = contracts.data.map((c) => ({
     id: c.id,
     moduleCode: c.module_code,
     moduleName: moduleInfo.get(c.module_code)?.name ?? c.module_code,
+    opens: opens.get(c.module_code) ?? [],
     mandatory: moduleInfo.get(c.module_code)?.is_mandatory ?? false,
     startsOn: c.starts_on,
     endsOn: c.ends_on,
@@ -165,7 +175,30 @@ async function ServicePage({ params }: { params: Promise<{ id: string }> }) {
       {hasAuth(me, AUTH.PLATFORM_POLICIES_MANAGE) && (
         <>
           <SectionLabel label="Policies" className="mt-7" />
-          <Panel>
+          <Panel className="space-y-2">
+            {policySummary && (
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm">
+                {policySummary.policies + policySummary.openings > 0 ? (
+                  <Pill tone="ok">Loaded</Pill>
+                ) : policySummary.sections > 0 ? (
+                  <Pill tone="accent">Skeleton only</Pill>
+                ) : (
+                  <Pill>Nothing loaded yet</Pill>
+                )}
+                {policySummary.policies + policySummary.openings + policySummary.sections > 0 && (
+                  <span className="text-nq-ink2">
+                    {[
+                      `${policySummary.policies} ${policySummary.policies === 1 ? "policy" : "policies"}`,
+                      `${policySummary.openings} opening ${policySummary.openings === 1 ? "page" : "pages"}`,
+                      `${policySummary.sections} skeleton ${policySummary.sections === 1 ? "section" : "sections"}`,
+                      ...(policySummary.updatedAt
+                        ? [`last change ${formatDate(policySummary.updatedAt, me.profile?.dateFormat ?? "dd/mm/yyyy", s.time_zone)}`]
+                        : []),
+                    ].join(" · ")}
+                  </span>
+                )}
+              </div>
+            )}
             <Link href={`/platform/services/${s.id}/policies`} className="text-sm font-medium text-nq-acc hover:underline">
               Skeleton and upload of the Word →
             </Link>
@@ -175,7 +208,31 @@ async function ServicePage({ params }: { params: Promise<{ id: string }> }) {
 
       {/* NQSphere publishes the procedures of each service (docs/base-procedimientos.md). */}
       <SectionLabel label="Procedures" className="mt-7" />
-      <Panel>
+      <Panel className="space-y-2">
+        {procedureSummary && procedureSummary.total > 0 && (
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm">
+            {procedureSummary.published === 0 ? (
+              <Pill>None published yet</Pill>
+            ) : procedureSummary.toPublish + procedureSummary.waiting > 0 ? (
+              <Pill tone="warn">To do</Pill>
+            ) : (
+              <Pill tone="ok">All published</Pill>
+            )}
+            <span className="text-nq-ink2">
+              {[
+                `${procedureSummary.total} ${procedureSummary.total === 1 ? "procedure" : "procedures"}`,
+                `${procedureSummary.published} published`,
+                ...(procedureSummary.toPublish ? [`${procedureSummary.toPublish} to publish`] : []),
+                ...(procedureSummary.waiting
+                  ? [`${procedureSummary.waiting} with a change waiting`]
+                  : []),
+                ...(procedureSummary.updatedAt
+                  ? [`last published ${formatDate(procedureSummary.updatedAt, me.profile?.dateFormat ?? "dd/mm/yyyy", s.time_zone)}`]
+                  : []),
+              ].join(" · ")}
+            </span>
+          </div>
+        )}
         <Link href={`/platform/services/${s.id}/procedures`} className="text-sm font-medium text-nq-acc hover:underline">
           Publish and read the procedures →
         </Link>

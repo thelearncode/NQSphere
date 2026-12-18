@@ -1,12 +1,11 @@
 import "server-only";
+import { getCurrentUser } from "@/lib/auth/current-user";
+import { emailLayout } from "@/lib/email/layout";
 import { sendEmail } from "@/lib/email/resend";
 
 // The email to a parent (docs/base-growth-plan.md, point 5). What the coordinator wrote, then two sentences that always go
 // and cannot be taken out (who sees the answers, and the link). It never carries the name of a child: the page of the link
 // does not show it either. Each parent has their own link, valid for one answer.
-
-const escape = (s: string) =>
-  s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export const siteUrl = () => (process.env.NEXT_PUBLIC_SITE_URL ?? "").replace(/\/+$/, "");
 
@@ -26,15 +25,13 @@ export async function sendFamilyEmail(input: {
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const link = `${siteUrl()}/feedback/${input.token}`;
   const sharing = sharingSentence(input.coordinator, input.educator);
-  const text = `${input.body}\n\n${sharing}\n\nAnswer here: ${link}\n\nNQSphere`;
-  const paragraphs = input.body
-    .split(/\n{2,}/)
-    .map((p) => `<p>${escape(p).replace(/\n/g, "<br>")}</p>`)
-    .join("");
-  const html =
-    `${paragraphs}<p>${escape(sharing)}</p>` +
-    `<p><a href="${escape(link)}" style="display:inline-block;padding:10px 18px;background:#2563eb;color:#fff;border-radius:8px;text-decoration:none">Give your feedback</a></p>` +
-    `<p style="color:#888">If the button does not work, copy this link: ${escape(link)}</p><p style="color:#888">NQSphere</p>`;
+  // The common look of the emails (Irene, 18/12/2026): what the coordinator wrote, the sharing sentence, and the link behind a button.
+  const { html, text } = emailLayout({
+    from: (await getCurrentUser())?.service?.name ?? "NQSphere",
+    title: input.subject,
+    paragraphs: [...input.body.split(/\n{2,}/), sharing],
+    button: { label: "Give your feedback", href: link },
+  });
   const result = await sendEmail({
     to: input.to,
     subject: input.subject,

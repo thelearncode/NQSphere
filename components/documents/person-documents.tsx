@@ -55,6 +55,13 @@ function describe(item: DocItem, dates: Dates): { tone: Tone; text: string; butt
       strong: false,
     };
   }
+  // Details came from an Excel (the WWC of the bulk upload) and the file is still to come: red, as missing (Irene,
+  // 18/12/2026: "Card to upload" is red).
+  const waitingFile = item.rule.pending;
+  if (waitingFile) {
+    const bits = [waitingFile.number ? `number ${waitingFile.number}` : null, waitingFile.expiresOn ? `valid until ${fmt(waitingFile.expiresOn)}` : null].filter(Boolean);
+    return { tone: item.rule.required ? "bad" : "warn", text: `Card to upload${bits.length ? ` · ${bits.join(" · ")}` : ""}`, button: "Upload the card", strong: true };
+  }
   return item.rule.required
     ? { tone: "bad", text: "Missing", button: "Upload", strong: true }
     : { tone: "neutral", text: "Optional · not uploaded", button: "Upload", strong: false };

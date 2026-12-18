@@ -5,32 +5,33 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, FormError, selectClass } from "@/components/app-shell/form-parts";
 import { useAction } from "@/components/app-shell/use-action";
-import { inviteUser } from "@/lib/people/actions";
+import { addPerson } from "@/lib/people/actions";
 import type { Option } from "@/lib/people/types";
 
 /**
- * The invitation of a new person (inside a Modal). Used in Platform -> Users (any service and role), on the page of a
- * service (that service, role Service Admin) and in The Team (no service: always the team's own; team roles). With a
- * single option, the list comes already chosen.
+ * Adding a new person (inside a Modal): name, email and role, and "Save". It sends nothing: the invitation goes later,
+ * from the file of the person or from the list (Irene, 18/12/2026). Used in Platform -> Users (any service and role), on
+ * the page of a service (that service, role Service Admin) and in The Team (no service: always the team's own; team
+ * roles). With a single option, the list comes already chosen.
  */
-export function InviteForm({
+export function AddPersonForm({
   services,
   roles,
   onCancel,
-  onSent,
+  onSaved,
 }: {
   /** null: no choice of service (The Team: the person goes to the service of who invites). */
   services: Option[] | null;
   roles: Option[];
   onCancel: () => void;
-  onSent: (message: string) => void;
+  onSaved: (message: string) => void;
 }) {
   const { pending, error, run } = useAction();
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    run(() => inviteUser(formData), onSent);
+    run(() => addPerson(formData), onSaved);
   }
 
   const only = (list: Option[]) => (list.length === 1 ? list[0].value : "");
@@ -38,7 +39,7 @@ export function InviteForm({
   return (
     <form onSubmit={submit} className="space-y-3.5">
       <p className="text-[13px] text-nq-ink3">
-        They get an email with a link to set their password. Until they open it, they can&apos;t see anything.
+        Nothing is sent now. Set up what they need, then send the invitation from their file or from the list. Until they open it, they can&apos;t see anything.
       </p>
       <Field label="Full name" htmlFor="invite-name">
         <Input id="invite-name" name="fullName" required autoComplete="off" />
@@ -80,7 +81,7 @@ export function InviteForm({
           Cancel
         </Button>
         <Button type="submit" disabled={pending}>
-          {pending ? "Sending..." : "Send invitation"}
+          {pending ? "Saving..." : "Save"}
         </Button>
       </div>
     </form>

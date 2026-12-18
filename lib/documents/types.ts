@@ -60,6 +60,14 @@ export type DocumentType = {
   inUse?: boolean;
 };
 
+/**
+ * What an Excel gave for a document before its file exists (Irene, 18/12/2026: the WWC number and expiry date come from
+ * the bulk upload of the team, "se crea el documento con los datos menos el fichero"). It is not an upload: it is not
+ * checked, it does not count as valid, and the person still sees the document as missing, but as "Card to upload" with
+ * these details already written. Uploading the file deletes it (table team_document_pending).
+ */
+export type PendingDoc = { personId: string; typeId: string; number: string | null; expiresOn: string | null };
+
 export const DOCUMENT_STATUSES = ["to_check", "confirmed", "sent_back"] as const;
 export type DocumentStatus = (typeof DOCUMENT_STATUSES)[number];
 

@@ -75,6 +75,7 @@ async function TheTeamPage() {
         basePath="/master-data/the-team"
         canInvite={canManage}
         inviteLabel="Add person"
+        importRoles={roleOptions}
         emptyText="Nobody in the team yet."
         actions={
           canManage && (

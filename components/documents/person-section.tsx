@@ -3,7 +3,7 @@ import { AUTH } from "@/lib/auth/codes";
 import { hasAuth, timeZoneOf, type CurrentUser } from "@/lib/auth/current-user";
 import { formatDate } from "@/lib/date-format";
 import { createClient } from "@/lib/supabase/server";
-import { documentLinks, readDocumentsOf, readExceptions, readPeople, readTypes } from "@/lib/documents/read";
+import { documentLinks, readDocumentsOf, readExceptions, readPending, readPeople, readTypes } from "@/lib/documents/read";
 import { exceptionView, personItems, type DocItem } from "@/lib/documents/view";
 import { PersonDocuments } from "@/components/documents/person-documents";
 import { FileSection } from "@/components/people/file-section";
@@ -20,15 +20,16 @@ export const readPersonDocuments = cache(async (personId: string, me: CurrentUse
   if (!forMe && canCheck !== true) return null;
 
   const today = formatDate(new Date(), "yyyy-mm-dd", timeZoneOf(me));
-  const [types, people, docs, exceptions] = await Promise.all([
+  const [types, people, docs, exceptions, pending] = await Promise.all([
     readTypes(me.service.id),
     readPeople(me.service.id, [personId]),
     readDocumentsOf([personId]),
     readExceptions([personId]),
+    readPending([personId]),
   ]);
   const person = people[0];
   if (!person) return null;
-  const items = personItems(types, docs, person.roles, exceptions, today);
+  const items = personItems(types, docs, person.roles, exceptions, today, pending);
   return { forMe, canCheck: canCheck === true, today, types, person, exceptions, items };
 });
 
