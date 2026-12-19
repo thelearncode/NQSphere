@@ -291,6 +291,14 @@ export function RequirementView({
           {staff && <RemindButton planId={plan.id} name={first(plan.parentName, "")} />}
         </Panel>
       )}
+      {open && plan.next === "educator" && plan.access === "edit" && (
+        <Panel className="mb-4 flex max-w-4xl flex-wrap items-center gap-3 border-nq-acc bg-nq-accbg text-[13px]">
+          <span className="flex-1">
+            Waiting for {first(plan.educatorName, "the educator")} to sign. Sent on {plan.sent}.
+          </span>
+          <RemindButton planId={plan.id} name={first(plan.educatorName, "")} />
+        </Panel>
+      )}
       {open && plan.access === "parent" && !plan.isParent && (
         <Panel className="mb-4 max-w-4xl border-nq-acc bg-nq-accbg text-[13px]">
           This was sent to {plan.parentName}. You can read it and chat with {first(plan.educatorName, "the educator")}; only{" "}

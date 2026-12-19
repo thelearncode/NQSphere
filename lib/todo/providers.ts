@@ -1,7 +1,7 @@
 import "server-only";
 import type { TodoProvider } from "@/lib/todo/provider";
 import { approvalsTodo } from "@/lib/todo/providers/approvals";
-import { platformInvitationsTodo, teamInvitationsTodo } from "@/lib/todo/providers/invitations";
+import { platformInvitationsTodo, platformNotInvitedTodo, teamInvitationsTodo, teamNotInvitedTodo } from "@/lib/todo/providers/invitations";
 import { educatorsWithoutCoordinatorTodo } from "@/lib/todo/providers/team-links";
 import { documentsTodo, myDocumentsTodo, trainingTodo } from "@/lib/todo/providers/documents";
 import { lostDevicesTodo, myDevicesTodo } from "@/lib/todo/providers/digital-devices";
@@ -26,6 +26,8 @@ export const TODO_PROVIDERS: TodoProvider[] = [
   approvalsTodo,
   platformInvitationsTodo,
   teamInvitationsTodo,
+  platformNotInvitedTodo,
+  teamNotInvitedTodo,
   educatorsWithoutCoordinatorTodo,
   myDocumentsTodo,
   documentsTodo,

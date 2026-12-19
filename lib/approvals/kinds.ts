@@ -1,4 +1,5 @@
 import { AUTH, type AuthCode } from "@/lib/auth/codes";
+import { builtPlanKinds } from "@/lib/care-plans/kinds";
 
 // Approvals: one table (public.approval_requests), one inbox (/approvals) and one way to decide, for every module
 // (Irene, 04/12/2026; docs/base-todo-aprobaciones.md). Each module that asks for approvals adds its KIND here:
@@ -75,7 +76,23 @@ export const APPROVAL_KINDS: Record<string, ApprovalKind> = {
   },
 };
 
-export type ApprovalStatus = "waiting" | "approved" | "changes_requested" | "rejected" | "withdrawn";
+// What the educator writes in a plan of the child, in a service that wants the coordinator to approve it first (Plan rules,
+// docs/base-reglas-planes.md; Irene, 19/12/2026). One kind per plan, "plan_<kind>": its menu, its icon and its page. The
+// record is the plan; the request says whose it is (subject_id = the educator) so her coordinators and the Service Admin
+// decide, but only from the plan, where the coordinator approves and signs in one step (public.care_plan_decide) and a
+// trigger on approval_requests refuses any other way to decide.
+for (const kind of builtPlanKinds()) {
+  if (kind.acknowledgement) continue;
+  APPROVAL_KINDS[`plan_${kind.key}`] = {
+    label: kind.noun,
+    entryKey: kind.entryKey,
+    approverCode: AUTH.MASTER_DATA_THE_TEAM_MANAGE,
+    href: (id) => `${kind.href}/${id}`,
+    decidesOnRecord: true,
+  };
+}
+
+export type ApprovalStatus ="waiting" | "approved" | "changes_requested" | "rejected" | "withdrawn";
 export type ApprovalDecision = Exclude<ApprovalStatus, "waiting" | "withdrawn">;
 
 export const STATUS_LABEL: Record<ApprovalStatus, { label: string; tone: "neutral" | "accent" | "ok" | "warn" | "bad" }> = {

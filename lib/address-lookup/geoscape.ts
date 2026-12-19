@@ -12,6 +12,8 @@ import type { AddressProvider, AddressSuggestion, ResolvedAddress } from '@/lib/
 const BASE_URL = 'https://api.psma.com.au/v1'
 const TIMEOUT_MS = 5000
 const MAX_SUGGESTIONS = 8
+// How many times a request is repeated when Geoscape says 'too many requests'.
+const RETRIES = 4
 const LABEL_MAX = 200
 // Ids look like GAVIC423834288 or GAWA_162256790. Anything else is never put in a URL.
 const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/
@@ -41,19 +43,29 @@ export function createGeoscapeProvider(options: GeoscapeOptions): AddressProvide
   // Errors thrown here never contain the key (it travels in a header, not in the URL or the message).
   async function get(path: string, params?: URLSearchParams): Promise<{ status: number; body: unknown }> {
     const url = `${baseUrl}${path}${params ? `?${params.toString()}` : ''}`
-    const controller = new AbortController()
-    const timer = setTimeout(() => controller.abort(), timeoutMs)
-    try {
-      const res = await fetchImpl(url, {
-        headers: { Authorization: apiKey, Accept: 'application/json' },
-        cache: 'no-store',
-        signal: controller.signal,
-      })
-      if (res.status === 404) return { status: 404, body: null }
-      if (!res.ok) throw new Error(`Geoscape responded with status ${res.status}`)
-      return { status: res.status, body: await res.json() }
-    } finally {
-      clearTimeout(timer)
+    // 429 = too many requests in a short time (the bulk upload of a team asks for hundreds of addresses): wait and ask
+    // again, a few times, before giving up (Irene, 19/12/2026: all the addresses of an import failed with 429).
+    for (let attempt = 0; ; attempt++) {
+      const controller = new AbortController()
+      const timer = setTimeout(() => controller.abort(), timeoutMs)
+      try {
+        const res = await fetchImpl(url, {
+          headers: { Authorization: apiKey, Accept: 'application/json' },
+          cache: 'no-store',
+          signal: controller.signal,
+        })
+        if (res.status === 404) return { status: 404, body: null }
+        if (res.status === 429 && attempt < RETRIES) {
+          const asked = Number(res.headers.get('retry-after'))
+          const wait = Number.isFinite(asked) && asked > 0 ? Math.min(asked * 1000, 5000) : 700 * (attempt + 1)
+          await new Promise((resolve) => setTimeout(resolve, wait))
+          continue
+        }
+        if (!res.ok) throw new Error(`Geoscape responded with status ${res.status}`)
+        return { status: res.status, body: await res.json() }
+      } finally {
+        clearTimeout(timer)
+      }
     }
   }
 

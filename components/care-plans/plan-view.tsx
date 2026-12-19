@@ -6,7 +6,8 @@ import { useRouter } from "next/navigation";
 import { Check, Circle, CircleDot, Compass, Siren } from "lucide-react";
 import { formatDate, formatDateTime, type DateFormat } from "@/lib/date-format";
 import { planKind } from "@/lib/care-plans/kinds";
-import { addNote, archivePlan, changePlan, openPlanChat, parentSave, remindParent, savePlan, sendPlan, setPart, signPlan, updateDesign, withdrawPlan } from "@/lib/care-plans/actions";
+import { addNote, archivePlan, askApproval, changePlan, decideApproval, openPlanChat, parentSave, remindParent, savePlan, sendPlan, setPart, signPlan, takeBackApproval, updateDesign, withdrawPlan } from "@/lib/care-plans/actions";
+import type { ApprovalState } from "@/lib/care-plans/model";
 import {
   PART_LABELS,
   partsOf,
@@ -196,6 +197,95 @@ function SignForm({ sentence, onClose, onSign }: { sentence: string; onClose: ()
   );
 }
 
+/**
+ * The coordinator decides what the educator wrote (Plan rules; Irene, 19/12/2026). Approving sends it to the signatures at
+ * once; where the service signs, she draws her signature here too (hers is the first one). "Request changes" returns it
+ * to the educator with a comment.
+ */
+function ApproveWindow({
+  open,
+  signs,
+  sentence,
+  onClose,
+  onDecide,
+}: {
+  open: boolean;
+  signs: boolean;
+  sentence: string;
+  onClose: () => void;
+  onDecide: (decision: "approved" | "changes_requested", comment: string, image: string | null) => Promise<{ ok?: string; error?: string }>;
+}) {
+  return (
+    <Modal open={open} onClose={onClose} title={signs ? "Approve and sign the plan" : "Approve the plan"} reading={signs}>
+      <ApproveForm signs={signs} sentence={sentence} onClose={onClose} onDecide={onDecide} />
+    </Modal>
+  );
+}
+
+function ApproveForm({ signs, sentence, onClose, onDecide }: { signs: boolean; sentence: string; onClose: () => void; onDecide: (decision: "approved" | "changes_requested", comment: string, image: string | null) => Promise<{ ok?: string; error?: string }> }) {
+  const [asking, setAsking] = useState(false);
+  const [comment, setComment] = useState("");
+  const [image, setImage] = useState<string | null>(null);
+  const { pending, error, run } = useAction();
+  const decide = (decision: "approved" | "changes_requested") =>
+    run(
+      async () => {
+        const result = await onDecide(decision, comment, image);
+        return result.error !== undefined ? { error: result.error } : { ok: result.ok ?? "" };
+      },
+      () => onClose(),
+    );
+  return (
+    <div className="space-y-3">
+      {asking ? (
+        <>
+          <label className="block text-[13px] text-nq-ink2">What does the educator have to change? She reads it and writes to you again.</label>
+          <textarea className={textareaClass} value={comment} maxLength={500} onChange={(e) => setComment(e.target.value)} />
+        </>
+      ) : (
+        <>
+          <p className="text-[13px] text-nq-ink2">
+            {signs
+              ? "Approving sends the plan to the signatures, and your signature is the first one."
+              : "Approving sends the plan to the signatures."}
+          </p>
+          {signs && (
+            <>
+              <p className="whitespace-pre-line text-sm leading-relaxed">{sentence}</p>
+              <SignatureBox onChange={setImage} label="Sign here with your finger or mouse" />
+            </>
+          )}
+        </>
+      )}
+      <FormError message={error} />
+      <div className="flex flex-wrap justify-end gap-2">
+        <Button type="button" variant="outline" disabled={pending} onClick={onClose}>
+          Cancel
+        </Button>
+        {asking ? (
+          <>
+            <Button type="button" variant="outline" disabled={pending} onClick={() => setAsking(false)}>
+              Back
+            </Button>
+            <Button type="button" disabled={pending || !comment.trim()} onClick={() => decide("changes_requested")}>
+              {pending ? "Saving..." : "Send it back"}
+            </Button>
+          </>
+        ) : (
+          <>
+            <Button type="button" variant="outline" disabled={pending} onClick={() => setAsking(true)}>
+              Request changes
+            </Button>
+            <Button type="button" disabled={pending || (signs && !image)} onClick={() => decide("approved")}>
+              {pending ? "Saving..." : signs ? "Approve and sign" : "Approve"}
+            </Button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function PlanView({
   kindKey,
   frameKind,
@@ -237,6 +327,7 @@ export function PlanView({
   orderFiles,
   freshRows,
   newDesign,
+  approval,
 }: {
   /** The kind of plan (what the actions get). */
   kindKey: string;
@@ -293,10 +384,12 @@ export function PlanView({
   freshRows: string[];
   /** The service published a newer design than the one this draft keeps. */
   newDesign: boolean;
+  /** "asked" = with the coordinator for approval (Plan rules). */
+  approval: ApprovalState;
 }) {
   const router = useRouter();
   const [notice, setNotice] = useState<string | null>(null);
-  const [win, setWin] = useState<"sign" | "withdraw" | "archive" | "note" | "reopen" | null>(null);
+  const [win, setWin] = useState<"sign" | "withdraw" | "archive" | "note" | "reopen" | "approve" | null>(null);
   const { pending, error, run } = useAction();
   const staff = access === "edit" || access === "view";
   const current = reading === null;
@@ -305,6 +398,11 @@ export function PlanView({
     .map((f) => f.path)
     .filter((p): p is string => typeof p === "string" && Boolean(links[p]));
   const draft = status === "draft" && current;
+  // What the educator writes goes to the coordinator first (Plan rules): she asks, waits, or is asked to change it.
+  const needsApproval = frame.plan?.approval === true;
+  const withCoordinator = draft && needsApproval && approval === "asked";
+  const coordinatorSigns = frame.plan?.signers[0] === "service";
+  const changesAsked = draft && access === "view" && needsApproval && approval === null && events[0]?.text.startsWith("Changes requested:");
   const quick = quickItems(frame, answers);
   // Support Plans: the Quick guide is not an emergency (Irene, 16/12/2026).
   const calm = Boolean(planKind(kindKey)?.calmGuide);
@@ -314,7 +412,7 @@ export function PlanView({
   const rows = partsOf(frame, parts);
   const withParent = rows.filter((r) => r.state === "with_parent");
   const parentTurn = access === "parent" && isParent && draft && withParent.length > 0;
-  const staffCanWrite = staff && draft;
+  const staffCanWrite = staff && draft && !(withCoordinator && access === "view");
   const signNow = current && status === "waiting" && myRole !== null && (myRole !== "parent" || isParent) && steps.some((s) => s.key === `sign_${myRole}` && s.state === "now");
   // What is read before signing: the texts of the Signatures part and its sentence to agree with.
   const sentence =
@@ -387,9 +485,24 @@ export function PlanView({
               Read and sign
             </Button>
           )}
-          {staff && status === "draft" && (
+          {staff && status === "draft" && !needsApproval && (
             <Button type="button" disabled={pending || !allDone || withParent.length > 0} onClick={() => act(() => sendPlan(kindKey, planId))}>
               Send for signatures
+            </Button>
+          )}
+          {access === "view" && draft && needsApproval && !withCoordinator && (
+            <Button type="button" disabled={pending || !allDone || withParent.length > 0} onClick={() => act(() => askApproval(kindKey, planId))}>
+              Send for approval
+            </Button>
+          )}
+          {staff && withCoordinator && (
+            <Button type="button" variant="outline" disabled={pending} onClick={() => act(() => takeBackApproval(kindKey, planId))}>
+              Take it back
+            </Button>
+          )}
+          {access === "edit" && withCoordinator && (
+            <Button type="button" disabled={pending} onClick={() => setWin("approve")}>
+              {coordinatorSigns ? "Approve and sign" : "Approve"}
             </Button>
           )}
           {staff && status === "waiting" && (
@@ -420,6 +533,7 @@ export function PlanView({
             </Button>
           )}
           {staff && status === "draft" && !allDone && <span className="text-[13px] text-nq-ink3">Mark every part as done to send it.</span>}
+          {withCoordinator && access === "view" && <span className="text-[13px] text-nq-ink3">With the coordinator for approval. Take it back if you need to change it.</span>}
           {staff && status === "draft" && allDone && withParent.length > 0 && <span className="text-[13px] text-nq-ink3">The parent is filling in a part.</span>}
         </div>
       )}
@@ -431,6 +545,11 @@ export function PlanView({
         </Panel>
       )}
 
+      {changesAsked && (
+        <Panel className="mb-4 max-w-4xl border-nq-warn/40 bg-nq-warnbg text-[13px]">
+          <span className="font-medium">The coordinator asks for changes:</span> {events[0].text.replace("Changes requested:", "").trim()}
+        </Panel>
+      )}
       {parentTurn && (
         <Panel className="mb-4 max-w-4xl border-nq-acc bg-nq-accbg text-[13px]">
           <span className="font-medium">Your turn:</span> fill in {withParent.map((r) => r.section.title).join(", ")} and save it. The staff do the rest.
@@ -710,6 +829,17 @@ export function PlanView({
         if (result.error === undefined) setNotice(result.ok);
         return result;
       }} />
+      <ApproveWindow
+        open={win === "approve"}
+        signs={coordinatorSigns}
+        sentence={sentence}
+        onClose={() => setWin(null)}
+        onDecide={async (decision, comment, image) => {
+          const result = await decideApproval(kindKey, planId, decision, comment, image);
+          if (result.error === undefined) setNotice(result.ok);
+          return result;
+        }}
+      />
       <ReasonWindow
         open={win === "withdraw"}
         title="Take back to draft"

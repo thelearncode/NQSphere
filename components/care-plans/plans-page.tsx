@@ -12,6 +12,8 @@ import { changesBetween, pendingFor, roleOfAccess, takesMedication } from "@/lib
 import { rowsOf } from "@/lib/forms/table";
 import { childrenNeedingPlan, frameFor, NOT_SET_UP, readEvents, readPlanChildren, readPlans, readRevisions, readSignatureImages, readSuggestions, UUID } from "@/lib/care-plans/read";
 import { templatesFor } from "@/lib/care-plans/templates";
+import { frameWithRules } from "@/lib/care-plans/rules";
+import { rulesFor } from "@/lib/care-plans/rules-read";
 import { todayIn } from "@/lib/time-zones";
 import { readContent } from "@/lib/forms/content";
 import { formKind } from "@/lib/forms/kinds";
@@ -79,8 +81,9 @@ export async function PlansList({ kindKey, searchParams }: { kindKey: PlanKindKe
     : [];
   const suggested = !cards && !archived ? all.filter((p) => p.access === "edit" && p.pendingSuggestions > 0 && p.status !== "archived") : [];
   const missing = archived ? [] : await childrenNeedingPlan(kind, children, all);
-  // Who can start a plan for each child (Court Order: only the coordinator).
-  const starts = kind.coordinatorStarts ? children.filter((c) => c.access === "edit") : children;
+  // Who can start a plan for each child: the coordinator always; the educator if the service says so (Plan rules; Court Order starts as "only the coordinator").
+  const rules = await rulesFor(kind, me.service?.id ?? "");
+  const starts = rules.educatorStarts ? children : children.filter((c) => c.access === "edit");
   const options = starts.map((c) => ({ id: c.id, name: fullName(c) }));
   const templateOptions: TemplateOption[] = templates.map((t) => ({
     key: t.key,
@@ -181,10 +184,17 @@ export async function PlansList({ kindKey, searchParams }: { kindKey: PlanKindKe
 }
 
 /** Both read the same way and with their keys in order (the database reorders them, and the code seed is not normalised). */
+/** The frame a new plan would start with now: the design of the service with its Plan rules (the signers). */
+async function currentFrame(kind: PlanKind, serviceId: string): Promise<FormContent> {
+  const design = await frameFor(kind, serviceId);
+  return frameWithRules(kind, design, await rulesFor(kind, serviceId, design));
+}
+
 function sameDesign(kind: PlanKind, current: FormContent, kept: FormContent): boolean {
   const form = formKind(kind.frameKind);
+  // Who signs and whether it needs approval are the Plan rules of the day the plan started, not the design.
   const text = (c: FormContent) =>
-    JSON.stringify(form ? readContent(form, c) : c, (_, v) =>
+    JSON.stringify(form ? readContent(form, { ...c, plan: c.plan && { ...c.plan, signers: undefined, approval: undefined } } as FormContent) : c, (_, v) =>
       v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b))) : v,
     );
   return text(current) === text(kept);
@@ -246,7 +256,7 @@ export async function PlanDetail({
       for (const r of rowsOf(plan.answers[f.key])) if (was.get(r._id) !== JSON.stringify(r)) freshRows.push(r._id);
     }
   }
-  const newDesign = staff && plan.status === "draft" && !old && !sameDesign(kind, await frameFor(kind, me.service?.id ?? ""), plan.frame);
+  const newDesign = staff && plan.status === "draft" && !old && !sameDesign(kind, await currentFrame(kind, me.service?.id ?? ""), plan.frame);
   // Each saved version: what it changed from the one before, and who signed it.
   const versions = revisions.map((r, i) => {
     const before = revisions[i + 1];
@@ -299,6 +309,7 @@ export async function PlanDetail({
       versions={versions}
       freshRows={freshRows}
       newDesign={newDesign}
+      approval={plan.approval}
       changes={changes}
       reading={old ? old.revision : null}
       confidential={Boolean(kind.confidential)}

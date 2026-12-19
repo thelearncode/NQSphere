@@ -1,4 +1,5 @@
 import "server-only";
+import { seesLevelOf } from "@/lib/team/levels";
 import { AUTH } from "@/lib/auth/codes";
 import { hasAuth, type CurrentUser } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
@@ -261,7 +262,9 @@ export async function peopleICheck(me: CurrentUser): Promise<TeamPerson[]> {
     ids = [...new Set(links.data.map((l) => l.educator_id as string))];
     if (ids.length === 0) return [];
   }
-  return readPeople(me.service.id, ids);
+  const people = await readPeople(me.service.id, ids);
+  // Only the Service Admin looks at people of her own level or above (lib/team/levels.ts). Herself: only the Service Admin.
+  return people.filter((p) => seesLevelOf(me, p.roles) || (p.id === me.id && me.roleCodes.includes("SERVICE_ADMIN")));
 }
 
 /** People of the service (not archived), with their team roles and whether they are relief. ids null = all. */

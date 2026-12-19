@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { UserPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/app-shell/modal";
@@ -11,6 +12,7 @@ import { DataList, type ListColumn, type ListRow } from "@/components/list/data-
 import { AddPersonForm } from "@/components/people/add-person-form";
 import { ImportPeople } from "@/components/people/import-people";
 import { InvitationButton } from "@/components/people/invitation-button";
+import { SendAll } from "@/components/people/send-all";
 import { STATUS, type Option, type UserRow } from "@/lib/people/types";
 
 /**
@@ -42,13 +44,19 @@ export function PeopleScreen({
   /** The Team: the roles an Excel can add (Import from Excel and its information button). Missing = no import. */
   importRoles?: Option[];
 }) {
+  const router = useRouter();
   const [inviting, setInviting] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  // The people the list shows now (after its filters and search): "Send to all shown" follows them.
+  const [shownIds, setShownIds] = useState<string[]>([]);
+  const shown = new Set(shownIds);
+  const toInvite = users.filter((u) => u.status === "not_invited" && shown.has(u.id));
 
   const columns: ListColumn[] = [
     { key: "name", label: "Name" },
     ...(services ? [{ key: "service", label: "Service" }] : []),
     { key: "roles", label: "Roles" },
+    ...(users.some((u) => u.coordinators) ? [{ key: "coordinators", label: "Coordinator" }] : []),
     { key: "status", label: "Status" },
     { key: "actions", label: "", align: "right" },
   ];
@@ -79,18 +87,18 @@ export function PeopleScreen({
           </div>
         ),
       },
+      coordinators: {
+        // Only educators and assistants have one; an archived person does not need one.
+        value: u.coordinators ? (u.coordinators.length ? u.coordinators : u.status === "archived" ? "" : "No coordinator yet") : "",
+        show: !u.coordinators ? null : u.coordinators.length ? (
+          <span className="text-nq-ink2">{u.coordinators.join(", ")}</span>
+        ) : u.status === "archived" ? null : (
+          <Pill tone="warn">No coordinator yet</Pill>
+        ),
+      },
       status: {
         value: STATUS[u.status].label,
-        show: (
-          <div className="flex flex-wrap gap-1">
-            <Pill tone={STATUS[u.status].tone}>{STATUS[u.status].label}</Pill>
-            {u.warnings?.map((w) => (
-              <Pill key={w} tone="warn">
-                {w}
-              </Pill>
-            ))}
-          </div>
-        ),
+        show: <Pill tone={STATUS[u.status].tone}>{STATUS[u.status].label}</Pill>,
       },
       actions: {
         show:
@@ -110,10 +118,18 @@ export function PeopleScreen({
         rows={rows}
         empty={emptyText}
         noun={["person", "people"]}
+        onShown={setShownIds}
         actions={
           (actions || canInvite) && (
             <>
               {actions}
+              {canInvite && (
+                <SendAll
+                  ids={toInvite.map((u) => u.id)}
+                  names={Object.fromEntries(users.map((u) => [u.id, u.email]))}
+                  onDone={setNotice}
+                />
+              )}
               {canInvite && importRoles && importRoles.length > 0 && <ImportPeople roles={importRoles} onDone={setNotice} />}
               {canInvite && (
                 <Button onClick={() => setInviting(true)}>
@@ -131,9 +147,11 @@ export function PeopleScreen({
           services={services}
           roles={roles}
           onCancel={() => setInviting(false)}
-          onSaved={(message) => {
+          onSaved={(message, id) => {
             setInviting(false);
             setNotice(message);
+            // Straight to the file of the person, to go on filling it (Irene, 19/12/2026).
+            if (id) router.push(`${basePath}/${id}`);
           }}
         />
       </Modal>

@@ -9,6 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isTeamRole, STATUS, type UserStatus } from "@/lib/people/types";
 import { BackLink, Panel, Pill, SectionLabel } from "@/components/app-shell/page-parts";
 import { ChangeHistory } from "@/components/auth/change-history";
+import { ChangeEmail } from "@/components/people/change-email";
 import { InvitationButton } from "@/components/people/invitation-button";
 import { EducatorButtons, type HomeButton } from "@/components/people/educator-buttons";
 import { FileSection } from "@/components/people/file-section";
@@ -118,6 +119,18 @@ export async function PersonFile({ id, me, mode }: { id: string; me: CurrentUser
           <p className="mt-0.5 text-nq-ink2">
             {p.email}
             {platform && ` · ${p.services?.name ?? "Platform"}`}
+            {/* Who manages the people, or the person themself: the email is also the login (Irene, 19/12/2026). */}
+            {(canManage || isMe) && p.status !== "archived" && (
+              <>
+                {" · "}
+                <ChangeEmail
+                  target={{ userId: p.id }}
+                  current={p.email}
+                  entered={Boolean(login.data.user?.last_sign_in_at || login.data.user?.email_confirmed_at)}
+                  self={isMe}
+                />
+              </>
+            )}
           </p>
           <p className="mt-0.5 text-xs text-nq-ink3">
             Created {formatDateTime(p.created_at, format, timeZone)} ·{" "}
@@ -362,7 +375,9 @@ function profileText(profile: RecordView, dates: TeamRecords["dates"]): string {
   const qualification = fields.find((f) => f.key === "qualification");
   const chosen = qualification?.options?.find((o) => o.key === profile.answers.qualification);
   const started: AnswerValue | undefined = profile.answers.start_date;
+  // The question is in the section Care of this sheet; it is also said here so nobody has to open it (Irene, 19/12/2026).
   return [
+    profile.answers.relief_only === "yes" ? "Relief educator" : null,
     chosen?.label,
     typeof started === "string" && started ? `started ${formatDate(started, dates.dateFormat, dates.timeZone)}` : null,
   ]

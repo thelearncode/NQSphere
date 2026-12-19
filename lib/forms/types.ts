@@ -180,6 +180,11 @@ export type PlanSettings = {
   quickTitle: string;
   /** Only kinds where the author signs first (Parent Requirements): the coordinator signs too, last. */
   serviceSigns?: boolean;
+  /**
+   * This plan was started by an educator in a service that wants the coordinator to approve it before it goes to the
+   * signatures (Plan rules; Irene, 19/12/2026). Set when the plan is created: it is the rule of that day, kept with the plan.
+   */
+  approval?: boolean;
 };
 
 export type FormContent = { v: 1; sections: SectionDef[]; plan?: PlanSettings };

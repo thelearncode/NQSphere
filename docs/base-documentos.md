@@ -184,6 +184,18 @@ SQL dado en el chat. Typecheck y lint limpios. Sin probar en pantalla (Claude no
 - Driver License (lista de NQSphere): SQL para borrarlo dado en el chat (06/12/2026).
 - Probado: tipos y lint. **No probado en pantalla**: la sesión del navegador de Claude no tiene acceso a Documents.
 
+### Niveles: quién ve a quién (19/12/2026)
+**Estado: Decidido** (Irene, 19/12/2026): "un rol no debería ver cosas pendientes de otros roles de su mismo nivel… los coordinadores no ven si otros coordinadores tienen pendientes ficheros, solo el Service Admin lo verá". Y: "una coordinadora puede tener acceso a todo el sistema, siempre que esté por debajo de ella, o sea educadoras, asistentes…".
+- **La regla**: se ven los datos de las personas de un nivel **más bajo** que el propio. El orden es Service Admin, Coordinator, Educator, Assistant (`lib/team/levels.ts`). Una persona con dos roles cuenta con el más alto (una coordinadora que también es educadora es una coordinadora). **Solo el Service Admin ve a todos**, también a otros Service Admin y a sí mismo.
+- **`SERVICE.ALL_DATA` no sube niveles**: solo amplía a quién ve entre los de abajo, de "mis educadoras" a "todas las educadoras".
+- **Se decide por los roles de la persona** (`CurrentUser.roleCodes`, nuevo), no por las cadenas.
+- **Dónde se aplica hoy**: `peopleICheck` (`lib/documents/read.ts`): To check, By person y los avisos de To do de Documents y Training (que comparten `teamTodo`). Una coordinadora ya no ve ahí a otras coordinadoras ni a sí misma.
+  - **To do**: Service Admin, un aviso para todo el equipo. Coordinadora con `SERVICE.ALL_DATA`, un aviso resumen de las educadoras. Sin `SERVICE.ALL_DATA`, un aviso por documento de sus educadoras. Lo suyo le sale en su aviso de My Documents o My Training.
+  - "N documents to check" no cambia: es algo que hacer, no un pendiente de otra persona.
+- **Solo está en la app, no en la base de datos.** `can_check_documents_of` y las reglas de lectura (RLS) siguen dejando a quien tiene `SERVICE.ALL_DATA` leer a todo el servicio. Quien sepa pedirlo directamente a Supabase vería lo de las coordinadoras. Para que sea de verdad habría que llevar la regla al SQL.
+- **Pendiente**: aplicarlo al resto del sistema (The Team, informes, fichas de personas), que son de otros hilos. Una función común `seesLevelOf` está lista para usarla.
+- **Probado**: typecheck y lint. Sin probar en pantalla: el navegador de Claude estaba sin sesión.
+
 ### Probado por Irene (05/12/2026)
 - Pedir un documento a una persona concreta (crear el documento con todos los roles en "Not asked" y "Ask her for another document" en su ficha): "probado, está ok".
 

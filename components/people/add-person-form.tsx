@@ -24,14 +24,23 @@ export function AddPersonForm({
   services: Option[] | null;
   roles: Option[];
   onCancel: () => void;
-  onSaved: (message: string) => void;
+  /** `id`: the person just added, to open their file. */
+  onSaved: (message: string, id: string | null) => void;
 }) {
   const { pending, error, run } = useAction();
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
-    run(() => addPerson(formData), onSaved);
+    let id: string | null = null;
+    run(
+      async () => {
+        const result = await addPerson(formData);
+        id = result.id ?? null;
+        return result;
+      },
+      (message) => onSaved(message, id),
+    );
   }
 
   const only = (list: Option[]) => (list.length === 1 ? list[0].value : "");

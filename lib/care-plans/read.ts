@@ -8,7 +8,7 @@ import { effectiveForm, storedAnswers } from "@/lib/forms/read";
 import { formKind } from "@/lib/forms/kinds";
 import type { Answers, FormContent, PlanSigner } from "@/lib/forms/types";
 import type { PlanKind, PlanKindKey } from "@/lib/care-plans/kinds";
-import { lifeSteps, planLevel, stateOf, takesMedication, whoHasIt, type LifeStep, type MedicationFact, type Parts, type PlanState, type PlanStatus, type SignatureFact } from "@/lib/care-plans/model";
+import { lifeSteps, planLevel, stateOf, takesMedication, whoHasIt, type ApprovalState, type LifeStep, type MedicationFact, type Parts, type PlanState, type PlanStatus, type SignatureFact } from "@/lib/care-plans/model";
 import type { RiskLevel } from "@/lib/forms/risk-matrix";
 import { createClient } from "@/lib/supabase/server";
 import { todayIn } from "@/lib/time-zones";
@@ -48,6 +48,7 @@ type PlanRow = {
   created_at: string;
   updated_at: string;
   started_on: string;
+  approval: ApprovalState;
   replaces_id?: string | null;
   changed_from?: unknown;
   changed_by_name?: string | null;
@@ -57,7 +58,7 @@ type PlanRow = {
 };
 
 const COLUMNS =
-  "id, kind, child_id, title, template_key, template_name, status, revision, frame, answers, parts, parent_contact_id, parent_name, review_on, archived_reason, created_by_name, created_at, updated_at, started_on";
+  "id, kind, child_id, title, template_key, template_name, status, revision, frame, answers, parts, parent_contact_id, parent_name, review_on, archived_reason, created_by_name, created_at, updated_at, started_on, approval";
 
 /** Only asked for the kinds of one sheet, so the other plans do not depend on their database update. */
 const SHEET_COLUMNS = "replaces_id, changed_from, changed_by_name, change_reason, educator_id, educator_name";
@@ -112,6 +113,8 @@ export type CarePlan = {
   educatorName: string | null;
   /** Court Order: another educator of the child signs it (the first one of "Cared for by"). */
   notMySignature?: boolean;
+  /** "asked" = sent to the coordinator for approval and not decided yet (Plan rules). */
+  approval: ApprovalState;
   with: string;
   missing: string;
 };
@@ -250,6 +253,7 @@ export async function readPlans(me: CurrentUser, kind: PlanKind, only: { childId
       signatures: sigs,
       medication: meds.get(r.id) ?? [],
       oneSheet: Boolean(kind.acknowledgement),
+      approval: r.approval ?? null,
       names: { parent: parentName ?? "The parent", educator: r.educator_name ?? signer?.educatorName ?? educators[0] ?? "The educator", service: "The coordinator", creator: r.created_by_name },
       day,
     });
@@ -294,6 +298,7 @@ export async function readPlans(me: CurrentUser, kind: PlanKind, only: { childId
       educatorId: r.educator_id ?? signer?.educatorId ?? null,
       educatorName: r.educator_name ?? signer?.educatorName ?? educators[0] ?? null,
       notMySignature: Boolean(signer && accessOf.get(r.child_id) === "view" && signer.educatorId !== me.id),
+      approval: r.approval ?? null,
       with: who.with,
       missing: who.missing,
     };

@@ -36,12 +36,16 @@ async function TheTeamPage() {
     supabase.from("roles").select("code, name, scope").eq("scope", "service").order("sort_order"),
     // Educators and assistants with a coordinator (team_links): the others get the mark "No coordinator" (Irene,
     // 05/12/2026; assistants too: "que también se vea aquí cuando una asistenta no tiene coordinadora asignada").
-    supabase.from("team_links").select("educator_id").eq("kind", "coordinator"),
+    supabase.from("team_links").select("educator_id, member:app_users!team_links_member_id_fkey(full_name)").eq("kind", "coordinator"),
   ]);
   if (people.error) throw new Error(`Could not read the team: ${people.error.message}`);
   if (roles.error) throw new Error(`Could not read the roles: ${roles.error.message}`);
   if (coordinated.error) throw new Error(`Could not read who works with whom: ${coordinated.error.message}`);
-  const withCoordinator = new Set(coordinated.data.map((l) => l.educator_id as string));
+  const coordinatorsOf = new Map<string, string[]>();
+  for (const l of coordinated.data as unknown as { educator_id: string; member: { full_name: string } | null }[]) {
+    if (!l.member) continue;
+    coordinatorsOf.set(l.educator_id, [...(coordinatorsOf.get(l.educator_id) ?? []), l.member.full_name]);
+  }
 
   const rows: UserRow[] = (people.data as unknown as Row[])
     .map((u) => ({ u, roles: u.user_roles.map((r) => r.roles).filter((r): r is RoleInfo => r !== null) }))
@@ -56,12 +60,9 @@ async function TheTeamPage() {
       serviceId: serviceId ?? null,
       serviceName: me.service?.name ?? null,
       roles: list.filter(isTeamRole).sort((a, b) => a.sort_order - b.sort_order).map((r) => r.name),
-      warnings:
-        u.status !== "archived" &&
-        list.some((r) => r.code === "EDUCATOR" || r.code === "ASSISTANT") &&
-        !withCoordinator.has(u.id)
-          ? ["No coordinator"]
-          : undefined,
+      coordinators: list.some((r) => r.code === "EDUCATOR" || r.code === "ASSISTANT")
+        ? (coordinatorsOf.get(u.id) ?? []).sort()
+        : undefined,
     }));
   const roleOptions: Option[] = roles.data.filter(isTeamRole).map((r) => ({ value: r.code, label: r.name }));
 

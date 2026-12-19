@@ -3,6 +3,7 @@ import { formatDate } from "@/lib/date-format";
 import { builtPlanKinds, type PlanKind } from "@/lib/care-plans/kinds";
 import { pendingFor, roleOfAccess } from "@/lib/care-plans/model";
 import { childrenNeedingPlan, NOT_SET_UP, readPlanChildren, readPlans } from "@/lib/care-plans/read";
+import { rulesFor } from "@/lib/care-plans/rules-read";
 import { fullName } from "@/lib/children/types";
 import type { TodoProvider } from "@/lib/todo/provider";
 import type { TodoItem } from "@/lib/todo/types";
@@ -42,7 +43,7 @@ function planTodo(kind: PlanKind): TodoProvider {
             id: `care-plans:${p.id}:${pending.key}:${role}`,
             urgency: overdue ? "red" : "orange",
             title: `${pending.text} · ${first}`,
-            detail: `${p.title}${pending.key === "renewal" && p.reviewOn ? ` · ${kind.dateWord ?? "review"} ${day(p.reviewOn)}` : ""}`,
+            detail: `${p.title}${pending.key === "waiting" ? ` · with ${(p.steps.some((s) => s.key === "sign_parent" && s.state === "now") ? p.parentName : p.educatorName) ?? "them"}` : ""}${pending.key === "renewal" && p.reviewOn ? ` · ${kind.dateWord ?? "review"} ${day(p.reviewOn)}` : ""}`,
             action: pending.key === "sign" ? "Sign" : pending.key === "send" ? "Send" : "Open",
             href: `${kind.href}/${p.id}`,
             due: pending.key === "renewal" ? (p.reviewOn ?? undefined) : undefined,
@@ -69,9 +70,11 @@ function planTodo(kind: PlanKind): TodoProvider {
         }
       }
       // A child who needs a plan and has none: for who can start it (the coordinator and the educator of the child).
+      const educatorStarts = (await rulesFor(kind, user.service?.id ?? "")).educatorStarts;
       for (const c of await childrenNeedingPlan(kind, children, plans)) {
-        // Court Order: only the coordinator starts it; the educator is told so they can ask.
-        const starts = !kind.coordinatorStarts || c.access === "edit";
+        // Where the service says only the coordinator starts it (Plan rules; Court Order at first), the educator is told so
+        // they can ask.
+        const starts = educatorStarts || c.access === "edit";
         items.push({
           id: `care-plans:${kind.key}:missing:${c.id}`,
           urgency: "red",

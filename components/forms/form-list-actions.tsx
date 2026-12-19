@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Field, FormError, selectClass } from "@/components/app-shell/form-parts";
 import { Modal } from "@/components/app-shell/modal";
 import { useAction } from "@/components/app-shell/use-action";
-import { createBase, deleteUnpublished, duplicateForService } from "@/lib/forms/design-actions";
+import { createBase, deleteUnpublished, duplicateForService, publishAllBases } from "@/lib/forms/design-actions";
 
 type Option = { value: string; label: string };
 
@@ -114,6 +114,43 @@ export function DeleteUnpublishedButton({ id, what }: { id: string; what: string
             </Button>
             <Button type="button" variant="destructive" disabled={pending} onClick={() => run(() => deleteUnpublished(id), () => setOpen(false))}>
               Delete
+            </Button>
+          </div>
+        </div>
+      </Modal>
+    </>
+  );
+}
+
+/** Platform -> Forms: publish at once the base of every kind that has none (Irene, 19/12/2026). */
+export function PublishAllButton({ count }: { count: number }) {
+  const [open, setOpen] = useState(false);
+  const [done, setDone] = useState<string | null>(null);
+  const { pending, error, run } = useAction();
+  if (count === 0 && !done) return null;
+  return (
+    <>
+      <Button type="button" size="sm" variant="outline" onClick={() => setOpen(true)}>
+        {`Publish all Standard designs (${count})`}
+      </Button>
+      <Modal open={open} onClose={() => setOpen(false)} title="Publish every form">
+        <div className="space-y-3">
+          <p className="text-sm text-nq-ink2">
+            Creates and publishes the base of the {count} forms that have none, exactly as the Standard design is today.
+            Services keep using it, and you can still edit any base or duplicate it for a service.
+          </p>
+          <p className="text-sm text-nq-ink2">
+            From then on a published form is what services use: what is added later to the Standard design in the code does
+            not reach a published one by itself.
+          </p>
+          <FormError message={error} />
+          {done && <p className="text-sm text-nq-ok">{done}</p>}
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" onClick={() => setOpen(false)}>
+              {done ? "Close" : "Cancel"}
+            </Button>
+            <Button type="button" disabled={pending || Boolean(done)} onClick={() => run(publishAllBases, setDone)}>
+              {pending ? "Publishing..." : "Publish all"}
             </Button>
           </div>
         </div>

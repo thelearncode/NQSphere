@@ -100,8 +100,12 @@ function teamTodo(area: Area): TodoProvider {
         });
       }
 
-      // Missing or expired (required), without a new one waiting.
-      const ids = people.map((p) => p.id);
+      // Missing or expired (required), without a new one waiting. People of her own level or above are already left
+      // out by peopleICheck (lib/team/levels.ts): only the Service Admin sees them. SERVICE.ALL_DATA only widens it
+      // from her own educators to all of them.
+      const all = user.authorizations.has(AUTH.SERVICE_ALL_DATA);
+      const seen = people;
+      const ids = seen.map((p) => p.id);
       let itemsOf: (p: (typeof people)[number]) => DocItem[];
       if (area === "training") {
         // Our courses completed count too.
@@ -118,13 +122,13 @@ function teamTodo(area: Area): TodoProvider {
             today,
           );
       }
-      const problems = people.flatMap((p) =>
+      const problems = seen.flatMap((p) =>
         itemsOf(p)
           .filter((i) => !i.other && i.rule.required && !i.standing.waiting && (i.standing.state === "missing" || i.standing.state === "expired"))
           .map((i) => ({ person: p, item: i })),
       );
       if (problems.length === 0) return rows;
-      if (user.authorizations.has(AUTH.SERVICE_ALL_DATA)) {
+      if (all) {
         const names = [...new Set(problems.map((p) => p.person.name))];
         const what = area === "training" ? "training" : "documents";
         rows.push({

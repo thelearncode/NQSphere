@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { UserPlus } from "lucide-react";
 import { Modal } from "@/components/app-shell/modal";
 import { Notice } from "@/components/app-shell/form-parts";
@@ -9,6 +10,7 @@ import type { Option } from "@/lib/people/types";
 
 /** Add the admin of this service: the same form as in Users, with the service and the role already chosen. The invitation goes later, from their file. */
 export function InviteAdminButton({ service, role }: { service: Option; role: Option }) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   return (
@@ -27,9 +29,11 @@ export function InviteAdminButton({ service, role }: { service: Option; role: Op
           services={[service]}
           roles={[role]}
           onCancel={() => setOpen(false)}
-          onSaved={(message) => {
+          onSaved={(message, id) => {
             setOpen(false);
             setNotice(message);
+            // To the file of the new admin, to check what they can open before inviting.
+            if (id) router.push(`/platform/users/${id}`);
           }}
         />
       </Modal>

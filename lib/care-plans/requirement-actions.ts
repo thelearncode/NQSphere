@@ -9,6 +9,7 @@ import { checkSignatureImage } from "@/lib/signature/image";
 import { planKind, type PlanKind } from "@/lib/care-plans/kinds";
 import { reviewDayAfter, roleOfAccess } from "@/lib/care-plans/model";
 import { frameFor, isMissing, NOT_SET_UP, readPlans, UUID, type CarePlan } from "@/lib/care-plans/read";
+import { rulesFor } from "@/lib/care-plans/rules-read";
 import { changedFields, changeText, nextSigner, REQUIREMENT_KIND, signersFor } from "@/lib/care-plans/requirement";
 import { educatorsOf, ownContact, parentsOf } from "@/lib/care-plans/requirement-people";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -40,8 +41,8 @@ async function planOf(me: CurrentUser, kind: PlanKind, id: string): Promise<Care
 }
 
 /**
- * The email to whoever has to sign now. A parent may not read the addresses of others, so they are read with the service
- * key. A failed email never undoes what was done.
+ * The email to whoever has to sign now. The address of a parent is read by the staff (who write to them); the one of an
+ * educator, with the service key. A failed email never undoes what was done.
  */
 async function tellNext(me: CurrentUser, kind: PlanKind, planId: string, line: (child: string) => string) {
   try {
@@ -51,7 +52,7 @@ async function tellNext(me: CurrentUser, kind: PlanKind, planId: string, line: (
     const admin = createAdminClient();
     let to: { email: string; name: string } | null = null;
     if (next === "parent" && plan.parentContactId) {
-      const { data } = await admin.from("contacts").select("email").eq("id", plan.parentContactId).maybeSingle();
+      const { data } = await (await createClient()).from("contacts").select("email").eq("id", plan.parentContactId).maybeSingle();
       if (data?.email) to = { email: data.email as string, name: plan.parentName ?? "" };
     } else if (next === "educator" && plan.educatorId) {
       const { data } = await admin.from("app_users").select("email").eq("id", plan.educatorId).maybeSingle();
@@ -113,6 +114,10 @@ export async function saveRequirement(input: RequirementInput): Promise<ActionRe
   if (plan && role === "parent" && !(plan.isParent && nextSigner(plan) === "parent")) return fail(NO);
 
   const frame = plan?.frame ?? (await frameFor(kind, service.id));
+  // A new one follows the Plan rules of the service: can the educator start it, and does the coordinator sign too.
+  const rules = plan ? null : await rulesFor(kind, service.id, frame);
+  // (Renewing one that exists is not starting a new one: the educator can.)
+  if (rules && access === "view" && !rules.educatorStarts && !input.replacesId) return fail("The coordinator starts a parent requirement. Ask them.");
   const checked = checkAnswers(frame, input.answers, { today }, service.id);
   if (!checked.ok) return fail(checked.error);
   const answers = checked.answers;
@@ -164,7 +169,7 @@ export async function saveRequirement(input: RequirementInput): Promise<ActionRe
   const reason = (input.reason ?? "").trim().slice(0, 300);
   if (signedByOthers && role !== "parent" && !reason) return fail("Write why you change it.");
 
-  const serviceSigns = plan ? (plan.frame.plan?.signers ?? []).includes("service") : Boolean(frame.plan?.serviceSigns);
+  const serviceSigns = plan ? (plan.frame.plan?.signers ?? []).includes("service") : Boolean(rules?.sign.service);
   const name = role === "parent" ? (parentName ?? myName(me)) : myName(me);
   const history = plan
     ? `Changed it. ${changeText(changes)}${reason ? `. Reason: ${reason}` : ""}`

@@ -11,6 +11,7 @@ import { FormSheet } from "@/components/forms/form-sheet";
 import { sheetProps } from "@/components/forms/record-sheet";
 import { AiCreditSection } from "@/components/ai-credit/ai-credit-section";
 import { readAiCredit } from "@/lib/ai-credit/read";
+import { ChangeEmail } from "@/components/people/change-email";
 import { ProfileForm } from "./profile-form";
 
 // My profile (from the photo at the top right): the same page for every role. What a person can change about themself;
@@ -79,7 +80,9 @@ async function ProfilePage() {
                 {me.roles.length > 0 ? me.roles.map((r) => <Pill key={r}>{r}</Pill>) : <span className="text-nq-ink3">None</span>}
               </div>
             </div>
-            <p className="text-xs text-nq-ink3">To change your email, service or roles, ask your admin.</p>
+            <p className="text-xs text-nq-ink3">
+              To change your service or roles, ask your admin. <ChangeEmail target={{ userId: me.id }} current={me.email ?? ""} entered self />
+            </p>
           </Panel>
         </div>
       </div>

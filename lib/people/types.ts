@@ -23,8 +23,11 @@ export type UserRow = {
   serviceId: string | null;
   serviceName: string | null;
   roles: string[];
-  /** Orange marks next to the status: something missing (The Team: "No coordinator"). Irene, 05/12/2026: in Status, not in Roles. */
-  warnings?: string[];
+  /**
+   * The Team: who coordinates this person, for an educator or an assistant (undefined for the rest). Its own column, not
+   * the Status (Irene, 19/12/2026: "el status es otra cosa"; before, 05/12/2026, it was a mark in Status).
+   */
+  coordinators?: string[];
 };
 
 export type Option = { value: string; label: string };

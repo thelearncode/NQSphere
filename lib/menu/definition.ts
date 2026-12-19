@@ -140,20 +140,23 @@ export const MENU: Menu = {
       label: "Master Data",
       entries: [
         entry("the-team", "The Team", "/master-data/the-team", "users", AUTH.MASTER_DATA_THE_TEAM),
-        // The documents of the team: To check, By person, What we ask for (Irene, 05/12/2026: option A, right under The
-        // Team; docs/base-documentos.md).
-        entry("documents", "Documents", "/master-data/documents", "file-badge", AUTH.MASTER_DATA_DOCUMENTS),
         entry("children", "Children", "/master-data/children", "baby", AUTH.MASTER_DATA_CHILDREN),
         entry("parents", "Parents", "/master-data/parents", "users-round", AUTH.MASTER_DATA_PARENTS),
+        // The masters of the educator herself: who manages the team sees them from her file, so they do not show for them.
         // Irene, 04/12/2026: the home as a master of its own, like Animals. "My Home", not "Home": Home is the start page.
         entry("my-home", "My Home", "/master-data/my-home", "home", AUTH.MASTER_DATA_MY_HOME),
-        // Irene, 04/12/2026: My Documents moves from People to Master Data (documents are Basic).
-        entry("my-documents", "My Documents", "/master-data/my-documents", "file-text", AUTH.MASTER_DATA_MY_DOCUMENTS),
         entry("animals", "Animals", "/master-data/animals", "paw", AUTH.MASTER_DATA_ANIMALS),
         entry("transport", "Transport", "/master-data/transport", "car", AUTH.MASTER_DATA_TRANSPORT),
         entry("digital-devices", "Digital Devices", "/master-data/digital-devices", "smartphone", AUTH.MASTER_DATA_DIGITAL_DEVICES),
         entry("other-adults", "Other Adults", "/master-data/other-adults", "user-plus", AUTH.MASTER_DATA_OTHER_ADULTS),
+        // Irene, 19/12/2026: the order for who manages the team is The Team, Children, Parents, Documents, Forms and My
+        // Documents. The documents of the team: To check, By person, What we ask for (docs/base-documentos.md).
+        entry("documents", "Documents", "/master-data/documents", "file-badge", AUTH.MASTER_DATA_DOCUMENTS),
         entry("forms", "Forms", "/master-data/forms", "clipboard-list", AUTH.MASTER_DATA_FORMS),
+        // Irene, 19/12/2026: who can start each plan of the child and who signs it, decided by the service.
+        entry("plan-rules", "Plan rules", "/master-data/plan-rules", "list-checks", AUTH.MASTER_DATA_PLAN_RULES),
+        // Irene, 04/12/2026: My Documents moves from People to Master Data (documents are Basic).
+        entry("my-documents", "My Documents", "/master-data/my-documents", "file-text", AUTH.MASTER_DATA_MY_DOCUMENTS),
       ],
     },
     { divider: true, key: "divider-service" },

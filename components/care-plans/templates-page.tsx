@@ -1,14 +1,16 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { CornerDownRight } from "lucide-react";
 import { AUTH } from "@/lib/auth/codes";
 import { requireAuth } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { builtPlanKinds, type PlanKind } from "@/lib/care-plans/kinds";
-import { readTemplateRows, rowCounts, standardTemplates, type TemplateRow } from "@/lib/care-plans/template-admin";
+import { readTemplateRows, standardTemplates, type TemplateRow } from "@/lib/care-plans/template-admin";
 import { UUID } from "@/lib/care-plans/read";
-import { PageTitle, Pill, SectionLabel } from "@/components/app-shell/page-parts";
-import { ArchiveTemplateButton, DuplicateTemplateButton, EditTemplateButton, NewTemplateButton } from "@/components/care-plans/template-buttons";
+import { planApplies } from "@/lib/forms/applies-to";
+import { Pill } from "@/components/app-shell/page-parts";
+import { ArchiveTemplateButton, DuplicateTemplateButton, EditTemplateButton, OpenTemplateLink } from "@/components/care-plans/template-buttons";
 import { TemplateEditor } from "@/components/care-plans/template-editor";
-import { DataList, type ListRow } from "@/components/list/data-list";
+import type { ListRow } from "@/components/list/data-list";
 
 // The templates of the plans (docs/base-medical-condition.md, "El modelo", B; mockups #templates, #template, #platform):
 // the same two screens for the service (Master Data -> Forms -> Plan templates) and for Irene (Platform -> Forms -> Plan
@@ -32,23 +34,32 @@ function statusOf(own: TemplateRow | undefined): { label: string; tone: "neutral
   return { label: "Draft · not published", tone: "warn" };
 }
 
+/** The old page of the list: the templates are rows of the Forms list now (Irene, 19/12/2026). */
 export async function TemplatesList({ scope }: { scope: Scope }) {
-  const me = await requireAuth(scope === "platform" ? AUTH.PLATFORM_FORMS_MANAGE : AUTH.MASTER_DATA_FORMS);
+  await requireAuth(scope === "platform" ? AUTH.PLATFORM_FORMS_MANAGE : AUTH.MASTER_DATA_FORMS);
+  return redirect(BASES[scope].back);
+}
+
+/** What a template says of itself in "What it describes": which plan it is for and what it starts with. */
+function describes(kind: PlanKind, description: string): string {
+  const rows = kind.rowsTitle ?? "Risks";
+  const what = kind.confidential ? rows : `${rows} and communication plan`;
+  return `${what} a new ${planApplies(kind.key)} starts with.${description ? ` ${description}` : ""}`;
+}
+
+/**
+ * One row of the Forms list for each template of the plans (docs/base-medical-condition.md; Irene, 19/12/2026: "las
+ * plantillas en la propia lista de Forms"). The cells have the keys of both lists (Master Data and Platform): form,
+ * service, describes, status and the buttons (open / actions). Irene also sees the copy of each service under its base.
+ */
+export async function templateRows(scope: Scope, serviceId: string | null): Promise<{ rows: ListRow[]; kinds: { key: string; label: string }[] }> {
   const where = BASES[scope];
-  const serviceId = scope === "platform" ? null : (me.service?.id ?? "");
   const supabase = await createClient();
   const services = scope === "platform" ? await supabase.from("services").select("id, name").eq("status", "active").order("name") : null;
-
   const sections = await Promise.all(
     kinds().map(async (kind) => {
       const rows = await readTemplateRows(kind.key);
       const std = standardTemplates(kind.key);
-      // How many plans of the service started from each one (the platform does not read the plans of a service).
-      const used = new Map<string, number>();
-      if (scope !== "platform") {
-        const { data } = await supabase.from("care_plans").select("template_key").eq("kind", kind.key).neq("status", "archived");
-        for (const p of (data ?? []) as { template_key: string | null }[]) if (p.template_key) used.set(p.template_key, (used.get(p.template_key) ?? 0) + 1);
-      }
       const keys = [...new Set([...std.map((t) => t.key), ...rows.filter((r) => r.serviceId === null || r.serviceId === serviceId).map((r) => r.key)])];
       const list: ListRow[] = keys.map((key) => {
         const own = rows.find((r) => r.key === key && r.serviceId === serviceId);
@@ -57,26 +68,26 @@ export async function TemplatesList({ scope }: { scope: Scope }) {
         const name = own?.name ?? base?.name ?? code?.name ?? key;
         const description = own?.description ?? base?.description ?? code?.description ?? "";
         const source = own ? (scope === "platform" ? "NQSphere base" : "Your service") : base ? "NQSphere base" : "Standard";
-        const st = statusOf(own);
-        const content = own ? (own.draft ?? own.published) : base ? base.published : code ? { comm: code.comm, risks: code.risks } : null;
-        const free = (services?.data ?? []).filter((s) => !rows.some((r) => r.key === key && r.serviceId === s.id)).map((s) => ({ value: s.id as string, label: s.name as string }));
+        // The service uses the base until it has its own copy; Irene sees the state of her base (none = the code's).
+        const st = scope === "service" && !own ? { label: "Uses the NQSphere base", tone: "neutral" as const } : statusOf(own);
+        const free = (services?.data ?? []).filter((x) => !rows.some((r) => r.key === key && r.serviceId === x.id)).map((x) => ({ value: x.id as string, label: x.name as string }));
+        const text = describes(kind, description);
+        const buttons = (
+          <span className="inline-flex flex-wrap items-center justify-end gap-2">
+            <EditTemplateButton kindKey={kind.key} templateKey={key} id={own?.id} editor={where.list} />
+            {scope === "platform" && <DuplicateTemplateButton kindKey={kind.key} templateKey={key} name={name} services={free} editor={where.list} />}
+            <ArchiveTemplateButton kindKey={kind.key} templateKey={key} archived={own?.status === "archived"} />
+          </span>
+        );
         return {
-          id: key,
+          id: `template:${kind.key}:${key}`,
           cells: {
-            name: { value: name, also: description, show: <span><span className="font-medium">{name}</span><span className="block text-xs text-nq-ink3">{description}</span></span> },
-            source: { value: source, show: <Pill tone={own ? "accent" : "neutral"}>{source}</Pill> },
+            form: { value: name, also: kind.noun, show: <OpenTemplateLink kindKey={kind.key} templateKey={key} id={own?.id} editor={where.list} label={name} /> },
+            applies: { value: planApplies(kind.key) },
+            service: { value: source, show: <Pill tone={own ? "accent" : "neutral"}>{source}</Pill> },
+            describes: { value: text, show: <span className="text-nq-ink2">{text}</span> },
             status: { value: st.label, show: <Pill tone={st.tone}>{st.label}</Pill> },
-            content: { value: rowCounts(content, kind.rowsTitle?.toLowerCase()) },
-            used: { value: used.get(key) ?? 0 },
-            actions: {
-              show: (
-                <span className="inline-flex flex-wrap items-center justify-end gap-2">
-                  <EditTemplateButton kindKey={kind.key} templateKey={key} id={own?.id} editor={where.list} />
-                  {scope === "platform" && <DuplicateTemplateButton kindKey={kind.key} templateKey={key} name={name} services={free} editor={where.list} />}
-                  <ArchiveTemplateButton kindKey={kind.key} templateKey={key} archived={own?.status === "archived"} />
-                </span>
-              ),
-            },
+            actions: { show: buttons },
           },
         };
       });
@@ -86,13 +97,23 @@ export async function TemplatesList({ scope }: { scope: Scope }) {
               .filter((r) => r.serviceId !== null)
               .map((r) => {
                 const st = statusOf(r);
+                const text = describes(kind, r.description);
                 return {
-                  id: r.id,
+                  id: `template-copy:${r.id}`,
                   cells: {
-                    name: { value: r.name, show: <span className="font-medium">{r.name}</span> },
+                    form: {
+                      value: r.name,
+                      show: (
+                        <span className="inline-flex items-center gap-1.5 text-nq-ink2">
+                          <CornerDownRight className="size-4 text-nq-ink3" strokeWidth={1.75} />
+                          {r.name}
+                        </span>
+                      ),
+                    },
+                    applies: { value: planApplies(kind.key) },
                     service: { value: r.serviceName ?? "Service", show: r.serviceName ?? "Service" },
+                    describes: { value: text, show: <span className="text-nq-ink2">{text}</span> },
                     status: { value: st.label, show: <Pill tone={st.tone}>{st.label}</Pill> },
-                    content: { value: rowCounts(r.draft ?? r.published, kind.rowsTitle?.toLowerCase()) },
                     actions: {
                       show: r.published === null ? <EditTemplateButton kindKey={kind.key} templateKey={r.key} id={r.id} editor={where.list} /> : <span className="text-[13px] text-nq-ink3">The service edits it</span>,
                     },
@@ -100,63 +121,10 @@ export async function TemplatesList({ scope }: { scope: Scope }) {
                 };
               })
           : [];
-      return { kind, list, copies };
+      return [...list, ...copies];
     }),
   );
-
-  return (
-    <>
-      <PageTitle
-        title="Plan templates"
-        subtitle={
-          scope === "platform"
-            ? "The base templates of each plan. You can duplicate one for a service and adapt it."
-            : "What a new plan starts from. Change them, create new ones or archive the ones you do not use."
-        }
-      />
-      {sections.map(({ kind, list, copies }) => (
-        <div key={kind.key} className="mb-8">
-          {/* Not inside SectionLabel (a <p>): the button opens a window with headings and blocks. */}
-          <div className="mb-3 flex items-center justify-between">
-            <span className="text-[13px] text-nq-ink2">{kind.label}</span>
-            <NewTemplateButton kindKey={kind.key} editor={where.list} />
-          </div>
-          <DataList
-            id={`templates-${scope}-${kind.key}`}
-            noun={["template", "templates"]}
-            empty="No templates."
-            columns={[
-              { key: "name", label: "Template" },
-              { key: "source", label: "Whose" },
-              { key: "status", label: "Status" },
-              { key: "content", label: "Content" },
-              ...(scope === "platform" ? [] : [{ key: "used", label: "Plans", type: "number" as const }]),
-              { key: "actions", label: "", align: "right" },
-            ]}
-            rows={list}
-          />
-          {scope === "platform" && copies.length > 0 && (
-            <div className="mt-4">
-              <SectionLabel label="Copies for services" />
-              <DataList
-                id={`templates-copies-${kind.key}`}
-                noun={["copy", "copies"]}
-                empty="No copies."
-                columns={[
-                  { key: "name", label: "Template" },
-                  { key: "service", label: "Service" },
-                  { key: "status", label: "Status" },
-                  { key: "content", label: "Content" },
-                  { key: "actions", label: "", align: "right" },
-                ]}
-                rows={copies}
-              />
-            </div>
-          )}
-        </div>
-      ))}
-    </>
-  );
+  return { rows: sections.flat(), kinds: kinds().map((k) => ({ key: k.key, label: k.noun })) };
 }
 
 export async function TemplateEdit({ scope, params }: { scope: Scope; params: Promise<{ id: string }> }) {
@@ -176,8 +144,8 @@ export async function TemplateEdit({ scope, params }: { scope: Scope; params: Pr
     <TemplateEditor
       key={`${row.id}:${row.version}`}
       id={row.id}
-      backHref={where.list}
-      backLabel="Plan templates"
+      backHref={where.back}
+      backLabel="Forms"
       name={row.name}
       description={row.description}
       comm={rows.comm}

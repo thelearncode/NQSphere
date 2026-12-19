@@ -112,6 +112,8 @@ export const AUTH = {
   MASTER_DATA_OTHER_ADULTS: "MASTER_DATA.OTHER_ADULTS",
   /** The service changes and publishes its own copy of the forms (docs/base-formularios.md). */
   MASTER_DATA_FORMS: "MASTER_DATA.FORMS",
+  /** Plan rules: who can start each plan of the child and who signs it (Irene, 19/12/2026; docs/base-reglas-planes.md). */
+  MASTER_DATA_PLAN_RULES: "MASTER_DATA.PLAN_RULES",
   // Documents (Irene, 04-05/12/2026; docs/base-documentos.md): module Basic. They were PEOPLE.MY_DOCUMENTS and
   // PEOPLE.DOCUMENTS.
   /** My Documents: what the service asks me for; I upload my own. */

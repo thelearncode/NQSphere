@@ -14,6 +14,8 @@ import type { Answers, FieldDef, FormContent, TableRow } from "@/lib/forms/types
 import { planKind, type PlanKind } from "@/lib/care-plans/kinds";
 import { reviewDayAfter, roleOfAccess, SIGNATURES_SECTION, staffSections, type PartState, type Parts } from "@/lib/care-plans/model";
 import { frameFor, isMissing, NOT_SET_UP, readPlans, readStartPeople, UUID, type CarePlan } from "@/lib/care-plans/read";
+import { frameWithRules } from "@/lib/care-plans/rules";
+import { rulesFor } from "@/lib/care-plans/rules-read";
 import { templateOf } from "@/lib/care-plans/templates";
 import { createClient } from "@/lib/supabase/server";
 import { todayIn } from "@/lib/time-zones";
@@ -23,6 +25,7 @@ import { todayIn } from "@/lib/time-zones";
 // events are written. Phase 1: create, save the draft and mark each part done.
 
 const NO = "You can't do this.";
+const WITH_COORDINATOR = "The coordinator is checking it. Take it back to change it.";
 
 async function user(kindKey: string): Promise<{ me: CurrentUser; kind: PlanKind } | null> {
   const kind = planKind(kindKey);
@@ -152,11 +155,15 @@ export async function createPlan(
   ]);
   if (access.error) return dbMessage(access.error);
   if ((access.data !== "edit" && access.data !== "view") || !child.data) return fail(NO);
-  if (kind.coordinatorStarts && access.data !== "edit") return fail(`The coordinator starts a ${kind.noun.toLowerCase()}. Ask them.`);
+  // Who can start it, and who signs it, is decided by the service (Plan rules; docs/base-reglas-planes.md). The coordinator
+  // and the Service Admin (access "edit") can always start it.
+  const design = await frameFor(kind, service.id);
+  const rules = await rulesFor(kind, service.id, design);
+  if (!rules.educatorStarts && access.data !== "edit") return fail(`The coordinator starts a ${kind.noun.toLowerCase()}. Ask them.`);
 
   const template = templateKey ? await templateOf(kind.key, service.id, templateKey) : null;
   if (templateKey && !template) return fail("This template does not exist any more.");
-  const frame = await frameFor(kind, service.id);
+  const frame = frameWithRules(kind, design, rules, access.data === "edit" ? "coordinator" : "educator");
   const today = todayIn(timeZoneOf(me));
   const { answers, parentContactId, parentName } = await startingAnswers(
     frame,
@@ -208,6 +215,7 @@ export async function savePlan(kindKey: string, planId: string, draft: Record<st
   if (!plan) return fail("This plan does not exist.");
   if (plan.access !== "edit" && plan.access !== "view") return fail(NO);
   if (plan.status !== "draft") return fail("A plan that was sent for signatures can't be changed here.");
+  if (plan.approval === "asked" && plan.access === "view") return fail(WITH_COORDINATOR);
 
   const today = todayIn(timeZoneOf(me));
   const result = checkAnswers(relaxed(plan.frame), draft, { today }, me.service!.id);
@@ -261,6 +269,7 @@ export async function setPart(kindKey: string, planId: string, section: string, 
   if (!plan) return fail("This plan does not exist.");
   if (plan.access !== "edit" && plan.access !== "view") return fail(NO);
   if (plan.status !== "draft") return fail("A plan that was sent for signatures can't be changed here.");
+  if (plan.approval === "asked" && plan.access === "view") return fail(WITH_COORDINATOR);
   const part = plan.frame.sections.find((s) => s.key === section);
   if (!part) return fail("This part does not exist.");
   if (plan.parts[section]?.state === "with_parent" && state === "done") return fail("This part is with the parent.");
@@ -303,6 +312,9 @@ export async function deleteDraft(kindKey: string, planId: string): Promise<Acti
 
 const nameOf = (me: CurrentUser) => me.profile?.fullName ?? "Someone";
 
+/** Who writes the plan now: the coordinator ("edit" access to the child) or the educator ("view"). */
+const authorOf = (plan: CarePlan): "educator" | "coordinator" => (plan.access === "edit" ? "coordinator" : "educator");
+
 /** The email of the parent who gets the plan (staff read the contacts; a failure never stops what was done). */
 async function tellParent(plan: CarePlan, line: string, button: string) {
   if (!plan.parentContactId) return;
@@ -334,31 +346,105 @@ async function staffPlan(kindKey: string, planId: string) {
   return { ...who, plan };
 }
 
+/** What is missing before a plan can leave the writer (to the signatures, or to the coordinator): null = nothing. */
+async function readyProblem(me: CurrentUser, plan: CarePlan): Promise<string | null> {
+  const left = plan.frame.sections.filter((s) => s.key !== SIGNATURES_SECTION && plan.parts[s.key]?.state !== "done");
+  if (left.length) return `Finish first: ${left.map((s) => s.title).join(", ")}.`;
+  const checked = checkAnswers(withoutSignatures(plan.frame), plan.answers, { today: todayIn(timeZoneOf(me)) }, me.service!.id);
+  if (!checked.ok) return checked.error;
+  // A frame that asks for a report "or why there is none" (Support Plans): one of the two.
+  const asksWhy = plan.frame.sections.some((s) => s.fields.some((f) => f.key === "report_none"));
+  const report = plan.answers.report;
+  if (asksWhy && !(Array.isArray(report) && report.length > 0) && !String(plan.answers.report_none ?? "").trim()) {
+    return "Upload the report from a professional, or write why there is none.";
+  }
+  if (!plan.parentContactId) return "Choose the parent who gets the plan (the radio \"Gets the plan\" of General information).";
+  return peopleProblem(plan);
+}
+
 /** Sends the plan for signatures: every part done and every required question answered. */
 export async function sendPlan(kindKey: string, planId: string): Promise<ActionResult> {
   const found = await staffPlan(kindKey, planId);
   if (!found) return fail(NO);
   const { me, plan } = found;
   if (plan.status !== "draft") return fail("The plan was already sent.");
-  const left = plan.frame.sections.filter((s) => s.key !== SIGNATURES_SECTION && plan.parts[s.key]?.state !== "done");
-  if (left.length) return fail(`Finish first: ${left.map((s) => s.title).join(", ")}.`);
-  const checked = checkAnswers(withoutSignatures(plan.frame), plan.answers, { today: todayIn(timeZoneOf(me)) }, me.service!.id);
-  if (!checked.ok) return fail(checked.error);
-  // A frame that asks for a report "or why there is none" (Support Plans): one of the two.
-  const asksWhy = plan.frame.sections.some((s) => s.fields.some((f) => f.key === "report_none"));
-  const report = plan.answers.report;
-  if (asksWhy && !(Array.isArray(report) && report.length > 0) && !String(plan.answers.report_none ?? "").trim()) {
-    return fail("Upload the report from a professional, or write why there is none.");
-  }
-  if (!plan.parentContactId) return fail("Choose the parent who gets the plan (the radio \"Gets the plan\" of General information).");
-  const problem = await peopleProblem(plan);
-  if (problem) return fail(problem);
+  if (plan.frame.plan?.approval) return fail("This plan goes to the coordinator first: send it for approval.");
+  const notReady = await readyProblem(me, plan);
+  if (notReady) return fail(notReady);
   const supabase = await createClient();
   const { error } = await supabase.rpc("care_plan_send", { p_plan: plan.id, p_name: nameOf(me) });
   if (error) return dbMessage(error);
   await tellParent(plan, `The plan for ${plan.childName.split(" ")[0]} is ready for you to read and sign.`, "Read and sign");
   refresh();
   return ok("Sent for signatures.");
+}
+
+/**
+ * The educator sends what she wrote to the coordinator (Plan rules: "Coordinator approves first"). The plan stays a draft
+ * until the coordinator decides; the database function writes the request that her coordinators see in Approvals.
+ */
+export async function askApproval(kindKey: string, planId: string): Promise<ActionResult> {
+  const found = await staffPlan(kindKey, planId);
+  if (!found) return fail(NO);
+  const { me, plan } = found;
+  if (plan.access !== "view" || plan.status !== "draft" || !plan.frame.plan?.approval) return fail(NO);
+  if (plan.approval === "asked") return fail("The coordinator already has it.");
+  const notReady = await readyProblem(me, plan);
+  if (notReady) return fail(notReady);
+  const supabase = await createClient();
+  const title = `${plan.childName} · ${plan.title}`;
+  const { error } = await supabase.rpc("care_plan_ask_approval", { p_plan: plan.id, p_title: title.slice(0, 200), p_name: nameOf(me) });
+  if (error) return dbMessage(error);
+  refresh();
+  return ok("Sent to the coordinator for approval.");
+}
+
+/** The educator (or the coordinator) takes it back from the coordinator, to change it. */
+export async function takeBackApproval(kindKey: string, planId: string): Promise<ActionResult> {
+  const found = await staffPlan(kindKey, planId);
+  if (!found) return fail(NO);
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("care_plan_unask", { p_plan: found.plan.id, p_name: nameOf(found.me) });
+  if (error) return dbMessage(error);
+  refresh();
+  return ok("Taken back: you can change it again.");
+}
+
+/**
+ * The coordinator decides. Approving sends it to the signatures at once and, if the service signs, draws her signature in
+ * the same step (hers is the first one). Asking for changes returns it to the educator with the comment.
+ */
+export async function decideApproval(
+  kindKey: string,
+  planId: string,
+  decision: "approved" | "changes_requested",
+  comment: string,
+  signature: string | null,
+): Promise<ActionResult> {
+  const found = await staffPlan(kindKey, planId);
+  if (!found || found.plan.access !== "edit") return fail(NO);
+  const { me, plan } = found;
+  if (plan.status !== "draft" || plan.approval !== "asked") return fail("Nothing is waiting for approval.");
+  if (decision !== "approved" && decision !== "changes_requested") return fail("Choose a decision.");
+  const text = typeof comment === "string" ? comment.trim().slice(0, 500) : "";
+  if (decision === "changes_requested" && !text) return fail("Write what the educator has to change.");
+  let image: string | null = null;
+  if (decision === "approved" && plan.frame.plan?.signers[0] === "service") {
+    const checked = checkSignatureImage(signature);
+    if (!checked.ok) return fail(checked.error);
+    image = checked.image;
+  }
+  if (decision === "approved") {
+    // The same checks as sending it: she may have changed it, or the people of the file.
+    const notReady = await readyProblem(me, plan);
+    if (notReady) return fail(notReady);
+  }
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("care_plan_decide", { p_plan: plan.id, p_decision: decision, p_comment: text, p_image: image, p_name: nameOf(me) });
+  if (error) return dbMessage(error);
+  if (decision === "approved") await tellParent(plan, `The plan for ${plan.childName.split(" ")[0]} is ready for you to read and sign.`, "Read and sign");
+  refresh();
+  return ok(decision === "approved" ? (image ? "Approved and signed. It is with the signatures now." : "Approved. It is with the signatures now.") : "Sent back to the educator with your comment.");
 }
 
 /** Takes a plan that is waiting back to draft: the signatures of this version are withdrawn. */
@@ -397,6 +483,14 @@ export async function changePlan(kindKey: string, planId: string, reason = ""): 
     const change = hasRenewDate(found.plan.frame) ? { answers: { ...found.plan.answers, [RENEW]: review }, review_on: review } : { review_on: review };
     const { error: dateError } = await supabase.from("care_plans").update(change).eq("id", found.plan.id);
     if (dateError) return dbMessage(dateError);
+  }
+  // The new version is signed by who the service wants today (Plan rules): its own design stays, only the signers change.
+  if (!found.kind.acknowledgement) {
+    const frame = frameWithRules(found.kind, found.plan.frame, await rulesFor(found.kind, found.me.service!.id), authorOf(found.plan));
+    if (JSON.stringify(frame.plan?.signers) !== JSON.stringify(found.plan.frame.plan?.signers) || frame.plan?.approval !== found.plan.frame.plan?.approval) {
+      const { error: frameError } = await supabase.from("care_plans").update({ frame }).eq("id", found.plan.id);
+      if (frameError) return dbMessage(frameError);
+    }
   }
   if (why) await logEvent(found.plan.id, found.me.service!.id, found.me, `Reopened: ${why}`, found.plan.revision + 1);
   if (found.kind.confidential) await tellReopened(found.plan);
@@ -528,9 +622,9 @@ export async function remindParent(kindKey: string, planId: string): Promise<Act
   const { me, plan } = found;
   const filling = plan.status === "draft" && Object.values(plan.parts).some((p) => p.state === "with_parent");
   const signing = plan.status === "waiting" && plan.steps.some((s) => s.key === "sign_parent" && s.state === "now");
-  // A confidential plan also reminds the educator when the signature is hers.
+  // A confidential plan, and a parent requirement, also remind the educator when the signature is hers.
   const educator =
-    found.kind.confidential && plan.status === "waiting" && plan.steps.some((s) => s.key === "sign_educator" && s.state === "now")
+    (found.kind.confidential || found.kind.acknowledgement) && plan.status === "waiting" && plan.steps.some((s) => s.key === "sign_educator" && s.state === "now")
       ? plan.educatorId
       : null;
   if (!filling && !signing && !educator) return fail("It is not their turn now.");
@@ -584,7 +678,8 @@ export async function updateDesign(kindKey: string, planId: string): Promise<Act
   if (!found) return fail(NO);
   const { me, kind, plan } = found;
   if (plan.status !== "draft") return fail("Only a draft can take the new design.");
-  const frame = await frameFor(kind, me.service!.id);
+  const design = await frameFor(kind, me.service!.id);
+  const frame = frameWithRules(kind, design, await rulesFor(kind, me.service!.id, design), authorOf(plan));
   const supabase = await createClient();
   const { error } = await supabase.from("care_plans").update({ frame, updated_at: new Date().toISOString() }).eq("id", plan.id);
   if (error) return dbMessage(error);

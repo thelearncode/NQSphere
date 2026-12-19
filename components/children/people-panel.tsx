@@ -291,6 +291,7 @@ function AddPersonForm({
   const [person, setPerson] = useState({ firstName: "", lastName: "", phone: "", email: "" });
   const [link, setLink] = useState<ChildLink>(EMPTY_LINK);
   const [alsoFor, setAlsoFor] = useState<string[]>([]);
+  const [problem, setProblem] = useState<string | null>(null);
   const { pending, error, run } = useAction();
   const editable = siblings.filter((s) => s.editable);
 
@@ -384,8 +385,12 @@ function AddPersonForm({
             <Field label="Phone" htmlFor="p-phone">
               <Input id="p-phone" type="tel" value={person.phone} onChange={(e) => setPerson({ ...person, phone: e.target.value })} />
             </Field>
-            <Field label="Email" htmlFor="p-email">
-              <Input id="p-email" type="email" value={person.email} onChange={(e) => setPerson({ ...person, email: e.target.value })} />
+            <Field
+              label={link.parent_guardian ? "Email (needed for a parent or guardian)" : "Email"}
+              htmlFor="p-email"
+              hint={link.parent_guardian ? "It is how they get into the app and receive notices." : undefined}
+            >
+              <Input id="p-email" type="email" required={link.parent_guardian} value={person.email} onChange={(e) => setPerson({ ...person, email: e.target.value })} />
             </Field>
           </div>
           <button type="button" onClick={() => setIsNew(false)} className="text-xs text-nq-acc hover:underline">
@@ -412,7 +417,7 @@ function AddPersonForm({
         </div>
       )}
 
-      <FormError message={error} />
+      <FormError message={problem ?? error} />
       <div className="flex justify-end gap-2">
         <Button variant="outline" onClick={() => onDone(null)} disabled={pending}>
           Cancel
@@ -420,9 +425,14 @@ function AddPersonForm({
         {who && (
           <Button
             disabled={pending}
-            onClick={() =>
-              run(() => addPerson({ childId, contactId: chosen?.id ?? null, person: chosen ? null : person, link, alsoFor }), (m) => onDone(m))
-            }
+            onClick={() => {
+              if (link.parent_guardian && chosen && !chosen.email) {
+                setProblem(`${chosen.firstName} has no email. Add it in their file first: a parent or guardian needs one.`);
+                return;
+              }
+              setProblem(null);
+              run(() => addPerson({ childId, contactId: chosen?.id ?? null, person: chosen ? null : person, link, alsoFor }), (m) => onDone(m));
+            }}
           >
             {pending ? "Adding..." : "Add"}
           </Button>
@@ -447,6 +457,7 @@ export function EditLinkForm({
   onDone: (message: string | null) => void;
 }) {
   const [link, setLink] = useState<ChildLink>(person.link);
+  const [problem, setProblem] = useState<string | null>(null);
   const { pending, error, run } = useAction();
   return (
     <div className="space-y-4">
@@ -459,7 +470,7 @@ export function EditLinkForm({
         )}
       </p>
       <LinkFields childName={childName} link={link} onChange={setLink} />
-      <FormError message={error} />
+      <FormError message={problem ?? error} />
       <div className="flex items-center gap-2">
         <Button
           variant="outline"
@@ -477,7 +488,17 @@ export function EditLinkForm({
         <Button variant="outline" onClick={() => onDone(null)} disabled={pending}>
           Cancel
         </Button>
-        <Button disabled={pending} onClick={() => run(() => updatePersonLink(childId, person.contactId, link), (m) => onDone(m))}>
+        <Button
+          disabled={pending}
+          onClick={() => {
+            if (link.parent_guardian && !person.link.parent_guardian && !person.email) {
+              setProblem(`${person.firstName} has no email. Add it in their file first: a parent or guardian needs one.`);
+              return;
+            }
+            setProblem(null);
+            run(() => updatePersonLink(childId, person.contactId, link), (m) => onDone(m));
+          }}
+        >
           {pending ? "Saving..." : "Save"}
         </Button>
       </div>

@@ -89,6 +89,7 @@ Todos están en **Opción** (propuestas de Claude) mientras Irene no diga otra c
 | **Other Adults con el motor de formularios** (nuevo, 05/12/2026) | http://localhost:4317/nqsphere-other-adults.html | `#list`, `#add`, `#edit`, `#file`, `#coordinator`, `#check`, `#print`, `#assistant`, `#relief`, `#todo`, `#design` | `base-other-adults.md` |
 | **The Team, ficha por rol y Documents** (nuevo, 04/12/2026) | http://localhost:4317/koolanga-the-team.html | `#list`, `#educator`, `#relief`, `#coordinator`, `#assistant`, `#edit`, `#documents`, `#my-documents` | `base-the-team.md` |
 | **Animals con el motor de formularios** (nuevo, 05/12/2026) | http://localhost:4317/nqsphere-animals.html | `#list`, `#dots`, `#archived`, `#sheet`, `#edit`, `#paper`, `#file`, `#her`, `#assistant`, `#print`, `#relief` | `base-animals.md` |
+| **Plan rules: quién empieza, aprueba y firma cada plan** (nuevo, 19/12/2026; aprobado por Irene, programado el 19/12/2026: reglas, aprobación y aprobar y firmar; sin probar en pantalla) | http://localhost:4317/nqsphere-plan-rules.html | `#list` (Service Admin), `#educator`, `#approve` (aprueba y firma), `#approve-plain` (el servicio no firma), `#todo` | `base-reglas-planes.md` |
 | **Documents y My Documents** (nuevo, 04/12/2026; sustituye `#documents` y `#my-documents` de The Team) | http://localhost:4317/nqsphere-documents.html | `#check`, `#check-one`, `#people`, `#what`, `#ask`, `#ask-edit`, `#coordinator`, `#coordinator-people`, `#my`, `#upload`, `#todo` | `base-documentos.md` |
 
 ## Communications
@@ -96,6 +97,7 @@ Todos están en **Opción** (propuestas de Claude) mientras Irene no diga otra c
 | Pantalla | Enlace | Partes (#) | Documento |
 |---|---|---|---|
 | **Noticeboard (Updates), diseño desde cero** (nuevo, 05/12/2026; Opción) | http://localhost:4317/nqsphere-noticeboard.html | `#feed`, `#feed-done`, `#parent`, `#admin`, `#new`, `#new-educator`, `#sent`, `#readers`, `#approve`, `#todo`, `#inbox` (opción B) | `base-updates.md` |
+| **Notas y comunicaciones sobre la educadora: botón Log, ficha y "Before you go in"** (nuevo, 19/12/2026; Opción, sin programar) | http://localhost:4317/nqsphere-educator-log.html | `#quick`, `#situation`, `#email`, `#call`, `#meeting`, `#file`, `#headsup`, `#assessment`, `#todo`, `#educator` | `base-notas-educadora.md` |
 
 ## Governance
 

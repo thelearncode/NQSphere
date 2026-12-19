@@ -8,6 +8,7 @@ import { BackLink, Panel, SectionLabel } from "@/components/app-shell/page-parts
 import { FormSheet } from "@/components/forms/form-sheet";
 import { sheetProps } from "@/components/forms/record-sheet";
 import { AppPill } from "@/components/children/app-pill";
+import { ChangeEmail } from "@/components/people/change-email";
 import { Initials } from "@/components/children/children-screen";
 import { InviteContactButton } from "@/components/children/invite-buttons";
 import { EditLinkButton } from "@/components/children/edit-link-button";
@@ -34,7 +35,20 @@ export function ParentFileView({ person, me }: { person: ContactFile; me: Curren
             {name}
             {person.isParent && <AppPill login={person.login} email={person.email} />}
           </h1>
-          <p className="mt-0.5 text-nq-ink2">{[person.email, person.phone].filter(Boolean).join(" · ") || "No phone or email"}</p>
+          <p className="mt-0.5 text-nq-ink2">
+            {[person.email, person.phone].filter(Boolean).join(" · ") || "No phone or email"}
+            {/* With a login, the email is also how they log in: it changes with a link, not in the form (Irene, 19/12/2026). */}
+            {edit && person.isParent && person.login.state !== "none" && person.email && (
+              <>
+                {" · "}
+                <ChangeEmail
+                  target={{ contactId: person.id }}
+                  current={person.email}
+                  entered={person.login.state === "in"}
+                />
+              </>
+            )}
+          </p>
         </div>
       </div>
 

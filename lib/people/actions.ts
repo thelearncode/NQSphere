@@ -49,7 +49,7 @@ async function notMyself(userId: string, action: string): Promise<ActionResult |
  * any service role. Team: to their own service, a team role. The rows are written with the session of who adds (RLS and
  * the log of authorizations).
  */
-export async function addPerson(formData: FormData): Promise<ActionResult> {
+export async function addPerson(formData: FormData): Promise<ActionResult & { id?: string }> {
   const manager = await peopleManager();
   if (!manager) return fail(NOT_ALLOWED);
   const fullName = text(formData, "fullName").replace(/\s+/g, " ");
@@ -61,7 +61,8 @@ export async function addPerson(formData: FormData): Promise<ActionResult> {
   });
   if ("error" in created) return fail(created.error);
   refresh();
-  return ok(`${fullName} added. Nothing has been sent: send the invitation when everything is ready.`);
+  // The id is given back so the screen opens the file of the person to go on filling it (Irene, 19/12/2026).
+  return { ...ok(`${fullName} added. Nothing has been sent: send the invitation when everything is ready.`), id: created.id };
 }
 
 /**
@@ -71,22 +72,62 @@ export async function addPerson(formData: FormData): Promise<ActionResult> {
 export async function sendInvitation(userId: string): Promise<ActionResult> {
   const manager = await peopleManager();
   if (!manager) return fail(NOT_ALLOWED);
+  const result = await invite(manager, userId, false);
+  if ("error" in result) return fail(result.error);
+  refresh();
+  return ok(result.again ? `Invitation sent again to ${result.email}.` : `Invitation sent to ${result.email}.`);
+}
+
+/** Sends one invitation. `firstOnly`: only to someone not invited yet (the mass send never writes twice to anybody). */
+async function invite(
+  manager: PeopleManager,
+  userId: string,
+  firstOnly: boolean,
+): Promise<{ email: string; again: boolean } | { error: string; skipped?: true }> {
   const person = await personFor(manager, userId);
-  if (!person) return fail("Person not found.");
+  if (!person) return { error: "Person not found." };
   if (person.status !== "not_invited" && person.status !== "invited") {
-    return fail(person.status === "active" ? "This person has already accepted the invitation." : "This person is archived.");
+    return {
+      error: person.status === "active" ? "This person has already accepted the invitation." : "This person is archived.",
+      skipped: true,
+    };
   }
+  if (firstOnly && person.status !== "not_invited") return { error: "Already invited.", skipped: true };
 
   const sent = await createAdminClient().auth.admin.inviteUserByEmail(person.email);
-  if (sent.error) return fail(emailProblem(sent.error.message));
+  if (sent.error) return { error: emailProblem(sent.error.message) };
   const supabase = await createClient();
   const { error } = await supabase
     .from("app_users")
     .update({ status: "invited", invited_at: new Date().toISOString() })
     .eq("id", userId);
-  if (error) return fail(`The email was sent, but the status could not be saved: ${error.message}`);
+  if (error) return { error: `The email was sent, but the status could not be saved: ${error.message}` };
+  return { email: person.email, again: person.status === "invited" };
+}
+
+export type InviteMany = { sent: number; skipped: number; failed: { id: string; error: string }[]; stopped: string | null };
+
+/**
+ * "Send to all shown" (Irene, 19/12/2026): the invitation to several people who are not invited yet, a few at a time
+ * (the screen calls it again until it is done). It stops at the first "too many emails" so nobody is half done: the
+ * ones left stay "Not invited" and can be sent later.
+ */
+export async function sendInvitations(userIds: string[]): Promise<{ error: string } | InviteMany> {
+  const manager = await peopleManager();
+  if (!manager) return { error: NOT_ALLOWED };
+  const ids = [...new Set(userIds)].slice(0, 10);
+  const out: InviteMany = { sent: 0, skipped: 0, failed: [], stopped: null };
+  for (const id of ids) {
+    const result = await invite(manager, id, true);
+    if ("email" in result) out.sent += 1;
+    else if (result.skipped) out.skipped += 1;
+    else if (/too many emails/i.test(result.error)) {
+      out.stopped = result.error;
+      break;
+    } else out.failed.push({ id, error: result.error });
+  }
   refresh();
-  return ok(person.status === "invited" ? `Invitation sent again to ${person.email}.` : `Invitation sent to ${person.email}.`);
+  return out;
 }
 
 /**

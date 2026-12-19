@@ -141,7 +141,12 @@ export type LifeInput = {
   day: (iso: string) => string;
   /** One sheet (Parent Requirements): there are no parts to fill in, only the signatures. */
   oneSheet?: boolean;
+  /** "asked" = the educator sent it to the coordinator and nobody decided yet (Plan rules; frame.plan.approval). */
+  approval?: ApprovalState;
 };
+
+/** Where the approval of the coordinator is: null = not asked yet. */
+export type ApprovalState = "asked" | null;
 
 export function lifeSteps(i: LifeInput): LifeStep[] {
   const parts = i.oneSheet ? [] : partsOf(i.content, i.parts);
@@ -158,7 +163,22 @@ export function lifeSteps(i: LifeInput): LifeStep[] {
     state: prepared ? "done" : "now",
   });
   let nextFound = !prepared;
-  for (const role of signers) {
+  // What the educator writes goes to the coordinator before the signatures; she approves and signs in one step, so when
+  // she signs she is the first of the signers and her step is this one (Plan rules, docs/base-reglas-planes.md).
+  const approves = i.content.plan?.approval === true && !i.oneSheet;
+  if (approves) {
+    const asked = i.approval === "asked";
+    const state: StepState = i.status !== "draft" ? "done" : prepared ? "now" : "wait";
+    if (state !== "done") nextFound = true;
+    steps.push({
+      key: "approval",
+      title: signers[0] === "service" ? "Coordinator approves and signs" : "Coordinator approves",
+      who: asked ? i.names.service : i.names.creator,
+      detail: state === "done" ? "Approved" : asked ? "Waiting for the coordinator" : prepared ? "Send it for approval" : "After the plan is prepared",
+      state,
+    });
+  }
+  for (const role of approves && signers[0] === "service" ? signers.slice(1) : signers) {
     const sig = signedBy(role);
     const state: StepState = sig ? "done" : nextFound ? "wait" : "now";
     if (!sig) nextFound = true;
@@ -210,6 +230,7 @@ export function whoHasIt(steps: LifeStep[], status: PlanStatus): { with: string;
   const parts: string[] = [];
   const created = steps.find((s) => s.key === "created");
   if (created && created.state !== "done") parts.push(created.detail.replace(/^(\d+) of (\d+) parts done$/, (_, a, b) => `${Number(b) - Number(a)} part${Number(b) - Number(a) === 1 ? "" : "s"}`));
+  if (pending.some((s) => s.key === "approval")) parts.push("approval");
   if (signatures) parts.push(`${signatures} signature${signatures === 1 ? "" : "s"}`);
   for (const s of pending) if (s.medication) parts.push(s.key === "med_signed" ? "Medication form" : "Medicine received");
   return { with: now[0]?.who || "—", missing: parts.join(", ") || "—" };
@@ -251,6 +272,8 @@ export function pendingFor(
     renewalId?: string | null;
     /** Court Order: another educator of the child signs it. */
     notMySignature?: boolean;
+    /** The coordinator's approval was asked and nobody decided it yet. */
+    approval?: ApprovalState;
   },
 ): Pending[] {
   const out: Pending[] = [];
@@ -259,6 +282,11 @@ export function pendingFor(
     if (plan.status === "archived") return out;
     if (plan.status === "waiting" && plan.steps.some((s) => s.key === `sign_${role}` && s.state === "now")) {
       out.push({ key: "sign", text: plan.changedFrom ? "Read the change and sign again" : "Read and sign the parent requirement" });
+    }
+    // The coordinator also sees what waits for somebody else, until it is signed (Irene, 19/12/2026).
+    if (role === "service" && plan.status === "waiting") {
+      const turn = plan.steps.find((s) => s.key.startsWith("sign_") && s.state === "now")?.key.slice("sign_".length);
+      if (turn === "parent" || turn === "educator") out.push({ key: "waiting", text: `Waiting for the ${turn} to sign the parent requirement` });
     }
     if (role !== "parent" && plan.state === "renewal" && !plan.renewalId) out.push({ key: "renewal", text: "Renew the parent requirement", urgent: true });
     return out;
@@ -278,9 +306,17 @@ export function pendingFor(
   if (plan.status === "draft") {
     const open = rows.filter((r) => r.state === "open").length;
     const returned = rows.filter((r) => r.state === "open" && r.returned);
-    if (returned.length > 0) out.push({ key: "check", text: `Check what ${returned[0].returned} filled in` });
+    const approves = plan.frame.plan?.approval === true;
+    if (approves && plan.approval === "asked") {
+      // The educator waits; the coordinator decides.
+      if (role === "service") out.push({ key: "approve", text: plan.frame.plan?.signers[0] === "service" ? "Approve and sign the plan" : "Approve the plan", urgent: true });
+    } else if (returned.length > 0) out.push({ key: "check", text: `Check what ${returned[0].returned} filled in` });
     else if (open > 0) out.push({ key: "prepare", text: `Finish ${open} part${open === 1 ? "" : "s"} of the plan` });
-    else if (withParent.length === 0) out.push({ key: "send", text: "Send the plan for signatures" });
+    else if (withParent.length === 0) {
+      // What the educator writes goes to the coordinator first; the coordinator's draft does not.
+      if (!approves) out.push({ key: "send", text: "Send the plan for signatures" });
+      else if (role === "educator") out.push({ key: "send", text: "Send the plan for approval" });
+    }
   }
   if (plan.status === "waiting" && now(`sign_${role}`) && !(role === "educator" && plan.notMySignature)) out.push({ key: "sign", text: role === "service" ? "Sign the plan as the service" : "Sign the plan" });
   if (role === "educator" && now("med_received")) out.push({ key: "med_received", text: "Receive the medicine" });

@@ -6,6 +6,7 @@ import { signPaths } from "@/lib/files/sign";
 import { createClient } from "@/lib/supabase/server";
 import { todayIn } from "@/lib/time-zones";
 import { readRecord, type RecordView } from "@/lib/forms/records";
+import type { ChildLogRow } from "@/lib/children/history";
 import {
   childStatus,
   TICKS,
@@ -132,6 +133,40 @@ export async function needsOf(ids: string[]): Promise<Map<string, ChildNeed[]>> 
     out.set(r.child_id, list);
   }
   return out;
+}
+
+/** The history of a child: the rows of public.record_log, the newest first (only edit and view can read them). */
+export async function historyOf(childId: string): Promise<ChildLogRow[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("record_log")
+    .select("id, at, by_name, table_name, operation, label, old_row, new_row")
+    .eq("scope", "child")
+    .eq("record_id", childId)
+    .order("at", { ascending: false })
+    .order("id", { ascending: false })
+    .limit(300);
+  if (error) throw new Error(`Could not read the history: ${error.message}`);
+  type Row = {
+    id: number;
+    at: string;
+    by_name: string | null;
+    table_name: string;
+    operation: ChildLogRow["operation"];
+    label: string | null;
+    old_row: Record<string, unknown> | null;
+    new_row: Record<string, unknown> | null;
+  };
+  return (data as Row[]).map((r) => ({
+    id: r.id,
+    at: r.at,
+    byName: r.by_name,
+    table: r.table_name,
+    operation: r.operation,
+    label: r.label,
+    oldRow: r.old_row,
+    newRow: r.new_row,
+  }));
 }
 
 export async function careOf(ids: string[]): Promise<Map<string, CareRow[]>> {
@@ -302,6 +337,8 @@ export type ChildFile = {
   form: RecordView | null;
   /** The educators that can be put in Cared for by (only edit). */
   educators: { value: string; label: string }[];
+  /** Who did what and when (only edit and view); the newest first. */
+  history: ChildLogRow[];
   today: string;
 };
 
@@ -340,11 +377,12 @@ export async function readChild(id: string, me: CurrentUser): Promise<ChildFile>
   const rowsOfCare = care.get(id) ?? [];
   const { status, day } = childStatus(rowsOfCare, today);
 
-  const [siblings, form, educators, pickup] = await Promise.all([
+  const [siblings, form, educators, pickup, history] = await Promise.all([
     a === "parent" ? [] : readSiblings(id, linkRows.filter((r) => r.parent_guardian).map((r) => r.contact_id)),
     a === "edit" || a === "view" ? readRecord("child", id, me) : null,
     a === "edit" ? readEducatorOptions() : [],
     a === "parent" ? null : readPickup(id, me.service?.id ?? ""),
+    a === "edit" || a === "view" ? historyOf(id) : [],
   ]);
   const ownEducator = rowsOfCare.some((r) => r.educatorId === me.id && (!r.endsOn || r.endsOn >= today));
 
@@ -375,6 +413,7 @@ export async function readChild(id: string, me: CurrentUser): Promise<ChildFile>
     siblings,
     form,
     educators,
+    history,
     today,
   };
 }

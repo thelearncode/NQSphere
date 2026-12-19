@@ -227,7 +227,7 @@ Decisiones tomadas al programar (**Opción**, dime si alguna no):
 2. Al padre, en su turno, no se le pide motivo aunque cambie algo (como en el boceto).
 3. La renovación son 12 meses desde que se escribe, no desde que se firma. Cambiar uno firmado no mueve la fecha.
 4. El padre no ve los archivados ni el interruptor Active / Archived (pregunta 5, como en riskcare).
-5. La coordinadora ve en su To do los mismos avisos que en los otros planes (pregunta 6).
+5. La coordinadora ve en su To do los mismos avisos que en los otros planes (pregunta 6) y, además, "Waiting for the parent / educator to sign" mientras esté sin firmar (Irene, 19/12/2026: "está pendiente y no sale la bola"). Puede mandar "Remind" también a la educadora (lista y hoja).
 6. Sin copia por email al firmar (pregunta 8). El motivo de un cambio no viaja en el email: se lee en la hoja.
 7. Si el niño tiene dos educadoras, To do y el email van a la elegida; la otra también puede firmar.
 8. Mientras se está escribiendo no hay botón Print (el padre, en su turno, lo tiene al pulsar Cancel).
@@ -235,6 +235,7 @@ Decisiones tomadas al programar (**Opción**, dime si alguna no):
 10. El aviso del botón (punto 9) es un recuadro en "What you need to know" de la ficha: el requisito y su información adicional, también sin firmar ("not signed yet"). Lo ven quienes tienen el menú: assistant y relief no.
 11. Quitar la casilla "Parent requirements" de la ficha pide motivo y archiva los abiertos (como en riskcare).
 12. El procedimiento está escrito (Governance > Procedures), con su porqué y su diagrama.
+13. (19/12/2026) Lo que un padre no puede leer (quién cuida a su hijo, sus propios datos de contacto) se lee con dos funciones SQL (`care_requirement_educators`, `care_requirement_own_contact`), no con la clave de servicio: `service_role` no tiene permiso sobre `child_care` (error "permission denied for table child_care" al crear uno).
 
 ### Qué se probó y qué no (16/12/2026)
 - Probado: `npm run typecheck` y `npm run lint` limpios. En el navegador, con datos inventados y una página de prueba ya borrada: hoja nueva, leer y firmar con lo cambiado en amarillo, turno del padre, esperando al padre, renovación, "Change it" y las ventanas History y Archive. El diseñador del formulario se dibuja bien (la vista previa no la pude abrir).

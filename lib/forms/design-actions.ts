@@ -6,7 +6,7 @@ import { getCurrentUser, hasAuth, type CurrentUser } from "@/lib/auth/current-us
 import { createClient } from "@/lib/supabase/server";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { checkDesign, readContent } from "@/lib/forms/content";
-import { formKind, type FormKind } from "@/lib/forms/kinds";
+import { FORM_KINDS, formKind, type FormKind } from "@/lib/forms/kinds";
 import type { FormContent } from "@/lib/forms/types";
 import { DEFINITION_COLUMNS, mayEditDesign, type DefinitionRow } from "@/lib/forms/read";
 
@@ -173,4 +173,59 @@ export async function deleteUnpublished(id: string): Promise<ActionResult> {
   if (error) return fail(problem(error.message));
   refresh();
   return ok("Deleted.");
+}
+
+/**
+ * Irene, 19/12/2026: "todos son templates míos como master, quiero que estén todos en estado publicado". Creates and
+ * publishes the base of every kind that has none, from its Standard design (the same two steps as "Create the base" and
+ * Publish, so the database checks the same). The kinds that already have a base are not touched. A published base is
+ * from now on what the services use: what is added later to the Standard design in the code does not reach it.
+ */
+export async function publishAllBases(): Promise<ActionResult> {
+  const me = await getCurrentUser();
+  if (!me || !hasAuth(me, AUTH.PLATFORM_FORMS_MANAGE)) return fail(NOT_ALLOWED);
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("form_definitions").select("kind").is("service_id", null);
+  if (error) return fail(`Could not read the forms: ${error.message}`);
+  const have = new Set((data ?? []).map((r) => r.kind as string));
+  let done = 0;
+  const failed: string[] = [];
+  for (const kind of FORM_KINDS) {
+    if (have.has(kind.key)) continue;
+    const checked = checkDesign(kind.key, kind.seed, null);
+    if (!checked.ok) {
+      failed.push(`${kind.label} (${checked.error})`);
+      continue;
+    }
+    const created = await supabase
+      .from("form_definitions")
+      .insert({ kind: kind.key, service_id: null, draft: kind.seed })
+      .select("id")
+      .single();
+    if (created.error) {
+      failed.push(`${kind.label} (${problem(created.error.message)})`);
+      continue;
+    }
+    const published = await supabase
+      .from("form_definitions")
+      .update({
+        content: checked.content,
+        draft: null,
+        version: 1,
+        published_at: new Date().toISOString(),
+        published_by: me.id,
+        updated_by: me.id,
+      })
+      .eq("id", created.data.id);
+    if (published.error) {
+      // Not left half done: a base never published would show as a draft.
+      await supabase.from("form_definitions").delete().eq("id", created.data.id);
+      failed.push(`${kind.label} (${problem(published.error.message)})`);
+      continue;
+    }
+    done += 1;
+  }
+  refresh();
+  if (failed.length) return fail(`${done} published. Not published: ${failed.join("; ")}.`);
+  return ok(done === 0 ? "Every form already has its base." : `${done} form${done === 1 ? "" : "s"} published.`);
 }

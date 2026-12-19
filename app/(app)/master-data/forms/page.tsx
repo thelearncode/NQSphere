@@ -1,13 +1,16 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
 import { AUTH } from "@/lib/auth/codes";
 import { requireAuth } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { FORM_KINDS } from "@/lib/forms/kinds";
 import { designStatus } from "@/lib/forms/status";
 import { PageLoading, PageTitle, Pill } from "@/components/app-shell/page-parts";
+import { archiveBlock, formApplies } from "@/lib/forms/applies-to";
+import { ArchiveBlocked, EditFormLink } from "@/components/forms/row-actions";
 import { DataList } from "@/components/list/data-list";
+import { NewTemplateButton } from "@/components/care-plans/template-buttons";
+import { templateRows } from "@/components/care-plans/templates-page";
 
 // Master Data -> Forms (the service): the questions each screen asks in this service. With its own copy (given by
 // NQSphere) the service changes it and publishes it; without one, it uses the base (docs/base-formularios.md).
@@ -22,27 +25,27 @@ async function ServiceFormsPage() {
     .or(`service_id.is.null,service_id.eq.${serviceId}`)
     .not("content", "is", null);
   if (error) throw new Error(`Could not read the forms: ${error.message}`);
+  // The templates of the plans of the child are rows of this list too (Irene, 19/12/2026).
+  const templates = await templateRows("service", serviceId);
 
   return (
     <>
       <PageTitle title="Forms" subtitle="The questions each screen asks in your service." />
-      <p className="mb-3 text-[13px]">
-        <Link href="/master-data/forms/templates" className="text-nq-acc">
-          Plan templates
-        </Link>
-        <span className="text-nq-ink3"> · what a new plan of a child starts from (Allergy, Asthma...)</span>
-      </p>
+      <div className="mb-3 flex justify-end">
+        <NewTemplateButton kinds={templates.kinds} editor="/master-data/forms/templates" />
+      </div>
       <DataList
         id="forms"
         noun={["form", "forms"]}
         empty="No forms yet."
         columns={[
           { key: "form", label: "Form" },
+          { key: "applies", label: "Applies to" },
           { key: "describes", label: "What it describes" },
           { key: "status", label: "Status" },
-          { key: "open", label: "", className: "w-10" },
+          { key: "actions", label: "", align: "right" },
         ]}
-        rows={FORM_KINDS.map((kind) => {
+        rows={[...FORM_KINDS.map((kind) => {
           const own = data.find((r) => r.kind === kind.key && r.service_id === serviceId);
           const base = data.find((r) => r.kind === kind.key && r.service_id === null);
           const st = own
@@ -60,18 +63,20 @@ async function ServiceFormsPage() {
                   </Link>
                 ),
               },
+              applies: { value: formApplies(kind.key) },
               describes: { value: kind.describes, show: <span className="text-nq-ink2">{kind.describes}</span> },
               status: { value: st.label, show: <Pill tone={st.tone}>{st.label}</Pill> },
-              open: {
+              actions: {
                 show: (
-                  <Link href={href} aria-label={`Open ${kind.label}`} className="text-nq-ink3">
-                    <ChevronRight className="size-4" strokeWidth={1.75} />
-                  </Link>
+                  <span className="inline-flex flex-wrap items-center justify-end gap-2">
+                    <EditFormLink href={href} label={kind.label} />
+                    <ArchiveBlocked reason={archiveBlock(kind.key)} />
+                  </span>
                 ),
               },
             },
           };
-        })}
+        }), ...templates.rows]}
       />
     </>
   );

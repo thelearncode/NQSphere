@@ -4,6 +4,7 @@ import { MEDICAL_CONDITION_SEEDS } from "@/lib/care-plans/template-seed";
 import { SUPPORT_SEEDS } from "@/lib/care-plans/support-seed";
 import { COURT_ORDER_SEEDS } from "@/lib/care-plans/court-order-seed";
 import type { PlanKindKey } from "@/lib/care-plans/kinds";
+import { splitRisk } from "@/lib/forms/risk-matrix";
 
 // The templates of a plan (docs/base-medical-condition.md, "El modelo", B; Irene, 16/12/2026): Allergy, Asthma, Diabetes,
 // Epilepsy and General, each with its communication plan and its risk minimisation plan. A plan starts from one (or from
@@ -13,7 +14,8 @@ import type { PlanKindKey } from "@/lib/care-plans/kinds";
 
 export type TemplateRows = {
   comm: { who: string; will: string }[];
-  risks: { risk: string; strategy: string; who: string }[];
+  /** `level`: where the row starts in the ACECQA matrix ("consequence.likelihood", for example "major.unlikely"); the plan changes it. */
+  risks: { risk: string; strategy: string; who: string; level?: string }[];
 };
 
 export type PlanTemplate = TemplateRows & {
@@ -38,7 +40,10 @@ export const cleanRows = (raw: unknown): TemplateRows => {
       .map((x) => Object.fromEntries(keys.map((k) => [k, typeof x[k] === "string" ? (x[k] as string) : ""])));
   return {
     comm: list(r.comm, ["who", "will"]) as TemplateRows["comm"],
-    risks: list(r.risks, ["risk", "strategy", "who"]) as TemplateRows["risks"],
+    // The starting level is kept only if it is a square of the matrix; a template saved without one stays without.
+    risks: (list(r.risks, ["risk", "strategy", "who", "level"]) as Record<string, string>[]).map(({ level, ...row }) =>
+      splitRisk(level) ? { ...row, level } : row,
+    ) as TemplateRows["risks"],
   };
 };
 

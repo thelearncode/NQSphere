@@ -36,6 +36,8 @@ const RISKS: TableDef = {
         { key: "educator_parent", label: "Educator / Parent" },
       ],
     },
+    // Where each row starts (Irene, 19/12/2026): the plan changes it for the child.
+    { key: "level", label: "Level", type: "risk", width: 2 },
   ],
 };
 
@@ -112,7 +114,7 @@ export function TemplateEditor({
           </div>
         )}
         <div>
-          <SectionLabel label={rowsTitle} note="The level is put in each plan" />
+          <SectionLabel label={rowsTitle} note="The level is where each row starts; it can be changed in each plan" />
           <Panel>
             <TableInput table={RISKS} label={rowsTitle} value={risks} onChange={setRisks} />
           </Panel>

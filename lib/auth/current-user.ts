@@ -23,6 +23,8 @@ export type CurrentUser = {
   service: { id: string; name: string; timeZone: string } | null;
   /** Names of their roles, in the order of the roles table. */
   roles: string[];
+  /** The codes of their roles (SERVICE_ADMIN, COORDINATOR…): for who is of which level, not for what they may do. */
+  roleCodes: string[];
   /** The codes the person has today (roles + granted - revoked, only contracted modules): public.my_authorizations(). */
   authorizations: ReadonlySet<string>;
 };
@@ -33,7 +35,7 @@ type ProfileRow = {
   status: UserStatus;
   services: { id: string; name: string; time_zone: string } | null;
 };
-type RoleRow = { roles: { name: string; sort_order: number } | null };
+type RoleRow = { role_code: string; roles: { name: string; sort_order: number } | null };
 
 // The person who is logged in, read once per request (React cache): every page and component of the request shares it.
 // null = no session. Everything goes through RLS: a person only reads their own row, roles and service.
@@ -49,7 +51,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
       .select("full_name, status, date_format, services(id, name, time_zone)")
       .eq("id", claims.sub)
       .maybeSingle(),
-    supabase.from("user_roles").select("roles(name, sort_order)").eq("user_id", claims.sub),
+    supabase.from("user_roles").select("role_code, roles(name, sort_order)").eq("user_id", claims.sub),
     supabase.rpc("my_authorizations"),
   ]);
   if (profileResult.error) throw new Error(`Could not read the user: ${profileResult.error.message}`);
@@ -78,6 +80,7 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
       ? { id: row.services.id, name: row.services.name, timeZone: row.services.time_zone }
       : null,
     roles,
+    roleCodes: ((rolesResult.data ?? []) as unknown as RoleRow[]).map((r) => r.role_code),
     authorizations: new Set(codes),
   };
 });

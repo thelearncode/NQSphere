@@ -214,6 +214,12 @@ export async function findPeople(text: string): Promise<FoundPerson[]> {
 
 export type NewPerson = { firstName: string; lastName: string; phone: string; email: string };
 
+/**
+ * A parent or guardian needs an email: it is how they get into the app and receive notices (Irene, 19/12/2026). The
+ * database checks it too (trigger child_contacts_parent_email); other people (a grandmother who only collects) need none.
+ */
+const PARENT_NEEDS_EMAIL = "A parent or guardian needs an email: it is how they get into the app and receive notices.";
+
 function checkLink(link: ChildLink): string | null {
   if (!RELATIONSHIPS.some((r) => r.key === link.relationship)) return "Choose the relationship.";
   if (link.relationship === "other" && !link.relationshipOther?.trim()) return "Write the relationship.";
@@ -252,6 +258,7 @@ export async function addPerson(input: {
     const p = input.person;
     if (!p?.firstName.trim()) return fail("Enter the first name.");
     if (p.email.trim() && !EMAIL.test(p.email.trim())) return fail("Enter a valid email.");
+    if (input.link.parent_guardian && !p.email.trim()) return fail(PARENT_NEEDS_EMAIL);
   }
   const problem = checkLink(input.link);
   if (problem) return fail(problem);

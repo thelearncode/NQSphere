@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NQSphere – Plan rules (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--hl:#FFF6D6}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:18px 12px;display:flex;flex-direction:column;overflow:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 16px;font-weight:500;font-size:15px}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:14px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);cursor:pointer;font-size:14px}
+.nv:hover{background:#F1F0EC}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv.nvs{padding-left:40px;font-size:13.5px}
+.nv .n{margin-left:auto;font-size:11px;background:var(--badbg);color:var(--bad);border-radius:9px;padding:1px 7px}
+.blk{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--t3);padding:9px 10px 5px}
+.hr{border-top:1px solid var(--line);margin:10px 10px}
+.new{font-size:10px;background:var(--hl);color:var(--warn);border:1px solid #F0DC9A;border-radius:6px;padding:0 5px;margin-left:auto}
+.main{padding:28px 32px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+h1{font-size:24px;font-weight:500;margin:0}
+h2{font-size:15px;font-weight:500;margin:0 0 10px}
+.sub{color:var(--t2);margin:4px 0 22px}
+.back{font-size:13px;color:var(--t3);display:inline-flex;align-items:center;gap:4px;margin-bottom:8px;cursor:pointer}
+.who{display:flex;gap:4px;background:#fff;border:1px solid var(--line2);border-radius:9px;padding:3px;flex:none}
+.who a{padding:5px 11px;border-radius:7px;font-size:12.5px;cursor:pointer;color:var(--t2);text-decoration:none}
+.who a.on{background:var(--t1);color:#fff}
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 12px;flex-wrap:wrap}
+.btn{border:1px solid var(--line2);border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;background:#fff;display:inline-flex;gap:6px;align-items:center;cursor:pointer;color:var(--t1)}
+.btn.dark{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.sm{padding:4px 10px;font-size:12.5px}
+.right{margin-left:auto;display:flex;gap:8px}
+.wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:100%}
+th,td{border-bottom:1px solid var(--line);text-align:left}
+tbody tr:last-child td{border-bottom:0}
+thead th{font-weight:400;color:var(--t3);font-size:12px;padding:0 10px;height:40px;white-space:nowrap}
+thead tr.g th{height:28px;border-bottom:0;font-size:11.5px}
+thead tr.g th.span{text-align:center;color:var(--t2);border-bottom:1px solid var(--line)}
+thead th:first-child,td:first-child{padding-left:20px}
+thead th .f{font-size:13px;opacity:.5;margin-left:4px}
+td{padding:12px 10px;vertical-align:middle}
+td.c,th.c{text-align:center}
+tbody tr.sel td{background:#F3F8FD}
+tbody tr{cursor:pointer}
+tbody tr:hover td{background:#FAFAF8}
+tbody tr.sel:hover td{background:#F3F8FD}
+tbody tr.off{cursor:default;opacity:.55}
+td.chg{background:var(--hl)}
+input[type=checkbox]{width:17px;height:17px;accent-color:var(--acc);cursor:pointer}
+input[type=checkbox]:disabled{cursor:not-allowed;opacity:.4}
+.rn{display:flex;gap:12px;align-items:flex-start}
+.ic{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.rn b{font-weight:500;display:block}
+.rn small{display:block;color:var(--t3);font-size:12px;margin-top:2px}
+.pill{display:inline-block;border-radius:20px;padding:2px 8px;font-size:12px;background:#F1F0EC;color:var(--t2);white-space:nowrap}
+.pill.acc{background:var(--accbg);color:var(--acc)}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.warn{background:var(--warnbg);color:var(--warn)}
+.pill.bad{background:var(--badbg);color:var(--bad)}
+.small{font-size:12px;color:var(--t3)}
+.link{color:var(--acc);cursor:pointer;font-size:12px}
+.foot{margin-top:9px;font-size:12px;color:var(--t3)}
+.note{background:var(--hl);border:1px solid #F0DC9A;border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--t2);margin-bottom:14px;max-width:1100px;line-height:1.5}
+.note b{color:var(--t1);font-weight:500}
+.parts{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.parts a{font-size:12px;color:var(--t2);border:1px dashed var(--line2);border-radius:7px;padding:3px 9px;text-decoration:none}
+.parts a:hover{color:var(--t1);border-color:var(--t2)}
+.hide{display:none}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:6px 0 4px}
+.st{border:1px solid var(--line2);border-radius:8px;padding:5px 10px;font-size:12.5px;background:#fff}
+.st.ap{background:var(--accbg);border-color:#B5D4F4;color:var(--acc)}
+.st.sg{background:#F7F6F2}
+.st.ok{background:var(--okbg);border-color:#C5DDA6;color:var(--ok)}
+.ar{color:var(--t3);font-size:14px}
+.warnbox{display:flex;gap:8px;align-items:flex-start;background:var(--warnbg);color:var(--warn);border-radius:9px;padding:8px 12px;font-size:12.5px;margin-top:8px}
+.savebar{display:flex;align-items:center;gap:12px;margin-top:14px}
+.toast{background:var(--okbg);color:var(--ok);border-radius:9px;padding:7px 12px;font-size:12.5px}
+/* plan screens */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px}
+.card b{font-weight:500}
+.card p{margin:6px 0;color:var(--t2);font-size:13px;line-height:1.45}
+.quote{background:var(--warnbg);border-radius:9px;padding:8px 10px;font-size:12.5px;color:var(--warn);margin:8px 0}
+.lock{display:flex;gap:6px;align-items:center;color:var(--t3);font-size:12.5px;margin-top:8px}
+.plan{display:grid;grid-template-columns:1fr 360px;gap:16px;align-items:start}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:14px;padding:22px 26px}
+.sheet h3{font-size:13px;font-weight:500;margin:16px 0 8px;color:var(--t2);text-transform:uppercase;letter-spacing:.03em}
+.sheet h3:first-child{margin-top:0}
+.ln{height:9px;border-radius:5px;background:#EFEEE9;margin:7px 0}
+.rows{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.rows div{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-size:12.5px;color:var(--t2)}
+.rows div:last-child{border-bottom:0}
+.rows div:first-child{background:#FAFAF8;color:var(--t3);font-size:12px}
+.pad{border:1px dashed var(--line2);border-radius:10px;height:92px;background:#FCFCFA;display:flex;align-items:center;justify-content:center;position:relative;margin:8px 0}
+.pad svg{width:80%;height:70px}
+.pad .clr{position:absolute;right:10px;bottom:6px}
+select{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:6px 8px;background:#fff;color:var(--t1);cursor:pointer}
+textarea{width:100%;font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;min-height:70px;resize:vertical}
+.todo{display:flex;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.todo:last-child{border-bottom:0}
+.todo .dot{width:9px;height:9px;border-radius:50%;background:#E8B15C;flex:none}
+.todo .dot.red{background:#D55}
+.todo .dot.grey{background:#CFCDC5}
+.todo .tx{flex:1;font-size:13px}
+.todo .tx small{display:block;color:var(--t3);font-size:12px;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo">K</span>Koolanga</div>
+    <div class="nv"><i class="ti ti-home"></i>Home</div>
+    <div class="nv"><i class="ti ti-calendar"></i>Calendar</div>
+    <div class="nv"><i class="ti ti-inbox"></i>Approvals<span class="n">2</span></div>
+    <div class="blk">Care <i class="ti ti-chevron-right"></i></div>
+    <div class="blk">Safety <i class="ti ti-chevron-right"></i></div>
+    <div class="blk" style="color:var(--t1)">Master Data <i class="ti ti-chevron-down"></i></div>
+    <div class="nv nvs">The Team</div>
+    <div class="nv nvs">Documents</div>
+    <div class="nv nvs">Children</div>
+    <div class="nv nvs">Forms</div>
+    <div class="nv nvs on">Plan rules<span class="new">new</span></div>
+    <div class="blk">Communication <i class="ti ti-chevron-right"></i></div>
+  </aside>
+
+  <main class="main">
+    <div class="note"><b>Mockup (Option).</b> One screen for the Service Admin, in Master Data (name to decide: "Plan rules"). For each document the service decides two separate things: <b>who can start it (the coordinator always can; the service decides whether the educator can too) and whether the coordinator approves it first</b>, and <b>who signs the last version</b> (parent, educator, service). Approving and signing are one step when the coordinator does both. The values shown are an example of a service that changed some rules; a service that changes nothing keeps today's behaviour. Court Order starts as "only the coordinator", as today.</div>
+    <div class="parts">
+      <a href="#list">#list (Service Admin)</a><a href="#educator">#educator (what Sarah sees)</a><a href="#approve">#approve (coordinator approves and signs)</a><a href="#approve-plain">#approve-plain (service does not sign)</a><a href="#todo">#todo</a>
+    </div>
+
+    <!-- ============ THE RULES (SERVICE ADMIN) ============ -->
+    <section id="vList">
+      <div class="top">
+        <div><h1>Plan rules</h1><p class="sub">For each document: who can start it, whether the coordinator approves it first, and who signs the last version.</p></div>
+        <div class="who"><a class="on" href="#list">As Service Admin</a></div>
+      </div>
+      <div class="bar">
+        <input class="btn" style="width:280px;cursor:text" placeholder="Search in every column">
+        <span class="small" id="chgCount"></span>
+        <div class="right"><button class="btn" onclick="resetAll()"><i class="ti ti-restore"></i>Back to the standard rules</button></div>
+      </div>
+      <div class="wrap"><table>
+        <thead>
+          <tr class="g"><th></th><th></th><th></th><th class="span" colspan="3">Signed by</th><th></th></tr>
+          <tr>
+            <th>Document<i class="ti ti-filter f"></i></th>
+            <th>Who can start it<i class="ti ti-filter f"></i></th>
+            <th class="c">Coordinator approves<i class="ti ti-filter f"></i></th>
+            <th class="c">Parent<i class="ti ti-filter f"></i></th>
+            <th class="c">Educator<i class="ti ti-filter f"></i></th>
+            <th class="c">Service<i class="ti ti-filter f"></i></th>
+            <th>In short<i class="ti ti-filter f"></i></th>
+          </tr>
+        </thead>
+        <tbody id="rules"></tbody>
+      </table></div>
+      <div class="foot">Yellow = different from the standard rules. "Coordinator approves" only applies when the educator writes it: what the coordinator or the Service Admin writes is never approved (nobody approves their own). "Service" is the coordinator's signature.</div>
+
+      <div class="panel" style="margin-top:16px">
+        <h2 id="prevTitle"></h2>
+        <div class="two" style="margin-top:0">
+          <div><div class="small">If the educator starts it</div><div id="prevEdu"></div></div>
+          <div><div class="small">If the coordinator starts it (always possible)</div><div id="prevCoo"></div></div>
+        </div>
+        <div id="warns"></div>
+      </div>
+
+      <div class="savebar">
+        <button class="btn dark" onclick="save()"><i class="ti ti-device-floppy"></i>Save</button>
+        <span class="toast hide" id="toast">Saved. New plans and new versions use these rules; plans in progress keep theirs.</span>
+        <span class="small">Plans already signed are not touched: each new version uses the rules of that day.</span>
+      </div>
+    </section>
+
+    <!-- ============ WHAT THE EDUCATOR SEES ============ -->
+    <section id="vEducator" class="hide">
+      <div class="top">
+        <div><h1>Medical Conditions</h1><p class="sub">The children with a medical condition, and what to do for each one.</p></div>
+        <div class="who"><a class="on" href="#educator">As educator (Sarah Jones)</a></div>
+      </div>
+      <p class="small" style="margin:-8px 0 12px">Rules of this service: Medical Conditions needs the coordinator's approval before it goes to signatures.</p>
+      <div class="cards">
+        <div class="card">
+          <div class="hd"><div><b>Leo Brown</b><div class="small">Anaphylaxis plan</div></div><span class="pill acc">Draft</span></div>
+          <p>Written by you. Finish it and send it to Helen Clark, who approves it before the family sees it.</p>
+          <button class="btn dark sm"><i class="ti ti-send"></i>Send for approval</button>
+        </div>
+        <div class="card">
+          <div class="hd"><div><b>Noah Reid</b><div class="small">Asthma plan</div></div><span class="pill acc">Waiting for approval</span></div>
+          <p>With Helen Clark since Tuesday. She approves and signs it; then Noah's mother and you sign.</p>
+          <div class="lock"><i class="ti ti-lock"></i>You can't edit it while it is with the coordinator.</div>
+          <button class="btn sm" style="margin-top:8px"><i class="ti ti-message"></i>Chat with Helen</button>
+        </div>
+        <div class="card">
+          <div class="hd"><div><b>Mia Chen</b><div class="small">Type 1 diabetes plan</div></div><span class="pill warn">Changes requested</span></div>
+          <div class="quote"><b>Helen Clark:</b> "The emergency contact for the school run is missing. Please add it."</div>
+          <button class="btn dark sm"><i class="ti ti-pencil"></i>Fix and send again</button>
+        </div>
+      </div>
+      <div class="two" style="grid-template-columns:1fr 1fr 1fr">
+        <div class="panel"><h2>Support Plans</h2><p class="small" style="margin:0 0 8px">Needs approval, the service signs too.</p><button class="btn sm dark"><i class="ti ti-plus"></i>New plan</button></div>
+        <div class="panel"><h2>Parent Requirements</h2><p class="small" style="margin:0 0 8px">Directly: it goes to signatures.</p><button class="btn sm dark"><i class="ti ti-plus"></i>New requirement</button></div>
+        <div class="panel"><h2>Court Order</h2><p class="small" style="margin:0 0 8px">Only the coordinator starts it.</p><button class="btn sm"><i class="ti ti-message"></i>Ask the coordinator</button></div>
+      </div>
+      <div class="foot">Each button is on its own menu. What the educator can press comes from the rules of the service.</div>
+    </section>
+
+    <!-- ============ COORDINATOR APPROVES (AND SIGNS) ============ -->
+    <section id="vApprove" class="hide">
+      <span class="back"><i class="ti ti-chevron-left"></i>Medical Conditions</span>
+      <div class="top">
+        <div><h1 id="apTitle">Leo Brown · Anaphylaxis plan</h1><p class="sub">Written by Sarah Jones · version 1 · <span class="pill acc">Waiting for approval</span></p></div>
+        <div class="who"><a id="apOn" href="#approve">The service signs</a><a id="apOff" href="#approve-plain">The service does not sign</a></div>
+      </div>
+      <div class="panel" style="margin-bottom:14px">
+        <div class="flow" id="apFlow"></div>
+      </div>
+      <div class="plan">
+        <div class="sheet">
+          <h3>About the condition</h3><div class="ln" style="width:92%"></div><div class="ln" style="width:78%"></div><div class="ln" style="width:85%"></div>
+          <h3>Risk minimisation plan</h3>
+          <div class="rows"><div><span>Risk</span><span>Strategy</span><span>Level</span></div><div><span>Contact with peanuts</span><span>No nuts in the house; check labels</span><span><span class="pill bad">High</span></span></div><div><span>Outings</span><span>Carry the EpiPen and the plan</span><span><span class="pill warn">Medium</span></span></div></div>
+          <h3>Communication plan</h3><div class="ln" style="width:70%"></div><div class="ln" style="width:88%"></div>
+        </div>
+        <div class="panel">
+          <h2 id="apH">Approve and sign</h2>
+          <p class="small" id="apT" style="margin:0 0 8px;line-height:1.5"></p>
+          <div id="apPad">
+            <div class="pad"><svg viewBox="0 0 300 70" fill="none" stroke="#1F1F1D" stroke-width="2" stroke-linecap="round"><path d="M10 48 C 30 8, 48 8, 52 44 S 80 62, 96 30 S 126 12, 140 40 S 176 58, 196 26 S 232 14, 290 36"/></svg><span class="link clr">Clear</span></div>
+          </div>
+          <div style="display:flex;gap:8px;margin:10px 0">
+            <button class="btn dark" id="apBtn"></button>
+            <button class="btn"><i class="ti ti-arrow-back-up"></i>Request changes</button>
+          </div>
+          <div class="small" style="margin-bottom:4px">If you request changes, the comment is required:</div>
+          <textarea placeholder="What does Sarah need to change?"></textarea>
+          <p class="small" style="margin:8px 0 0;line-height:1.5" id="apF"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ TO DO ============ -->
+    <section id="vTodo" class="hide">
+      <div class="top"><div><h1>To do</h1><p class="sub">The same list as on Home, for two people.</p></div></div>
+      <div class="two" style="margin-top:0">
+        <div class="panel"><h2>Helen Clark (coordinator)</h2>
+          <div class="todo"><span class="dot"></span><div class="tx">Approve and sign the plan for Leo Brown<small>Anaphylaxis plan · written by Sarah Jones · 2 days</small></div><button class="btn sm">Review</button></div>
+          <div class="todo"><span class="dot"></span><div class="tx">Approve the plan for Noah Reid<small>Asthma plan · written by Sarah Jones · today</small></div><button class="btn sm">Review</button></div>
+          <div class="todo"><span class="dot grey"></span><div class="tx">Waiting for the parent to sign<small>Support plan for Ava Smith (you wrote it)</small></div><button class="btn sm">Remind</button></div>
+        </div>
+        <div class="panel"><h2>Sarah Jones (educator)</h2>
+          <div class="todo"><span class="dot red"></span><div class="tx">Changes requested: type 1 diabetes plan for Mia Chen<small>Helen: "The emergency contact is missing"</small></div><button class="btn sm">Open</button></div>
+          <div class="todo"><span class="dot"></span><div class="tx">Send the plan for approval<small>Anaphylaxis plan for Leo Brown · draft</small></div><button class="btn sm">Open</button></div>
+          <div class="todo"><span class="dot grey"></span><div class="tx">Waiting for Helen to approve<small>Asthma plan for Noah Reid</small></div></div>
+        </div>
+      </div>
+      <div class="foot">When the plan is approved, the parent gets "Read and sign the plan"; the educator signs after. Approvals shows the same request in the coordinator's inbox.</div>
+    </section>
+  </main>
+</div>
+
+<script>
+const SIG = { parent: "Parent signs", educator: "Educator signs", service: "Coordinator signs" };
+// order = the order of the design; writerFirst = Parent Requirements (whoever writes signs first, the coordinator last)
+const DOCS = [
+  { k: "medical", name: "Medical Conditions", sub: "Plan for a child with a condition", ic: "ti-heartbeat", writerFirst: false,
+    def: { start: 1, appr: 0, parent: 1, educator: 1, service: 1 }, cur: { start: 1, appr: 1, parent: 1, educator: 1, service: 1 } },
+  { k: "support", name: "Support Plans", sub: "Plan for a child who needs individual support", ic: "ti-heart-handshake", writerFirst: false,
+    def: { start: 1, appr: 0, parent: 1, educator: 1, service: 1 }, cur: { start: 1, appr: 1, parent: 1, educator: 1, service: 0 } },
+  { k: "req", name: "Parent Requirements", sub: "What a family asks for, signed by both", ic: "ti-file-text", writerFirst: true,
+    def: { start: 1, appr: 0, parent: 1, educator: 1, service: 0 }, cur: { start: 1, appr: 0, parent: 1, educator: 1, service: 0 } },
+  { k: "court", name: "Court Order", sub: "Plan for a child with a court order", ic: "ti-gavel", writerFirst: false,
+    def: { start: 0, appr: 0, parent: 1, educator: 1, service: 1 }, cur: { start: 0, appr: 0, parent: 1, educator: 1, service: 1 } },
+];
+let selected = "medical";
+
+function steps(d, author) {
+  const r = d.cur;
+  if (author === "educator" && !r.start) return null;
+  const out = [{ t: author === "educator" ? "Educator writes" : "Coordinator writes", c: "" }];
+  let order = d.writerFirst ? (author === "educator" ? ["educator", "parent"] : ["parent", "educator"]).concat("service") : ["parent", "educator", "service"];
+  order = order.filter((s) => r[s]);
+  let folded = false;
+  if (author === "educator" && r.appr) {
+    out.push({ t: r.service ? "Coordinator approves and signs" : "Coordinator approves", c: "ap" });
+    folded = !!r.service;
+  }
+  order.forEach((s) => { if (!(s === "service" && folded)) out.push({ t: SIG[s], c: "sg" }); });
+  out.push({ t: "Active", c: "ok" });
+  return out;
+}
+function flowHtml(list) {
+  return '<div class="flow">' + list.map((s, i) => (i ? '<i class="ti ti-arrow-right ar"></i>' : "") + '<span class="st ' + s.c + '">' + s.t + "</span>").join("") + "</div>";
+}
+function short(d) {
+  const r = d.cur;
+  const who = !r.start ? '<span class="pill">Coordinator only</span>' : r.appr ? '<span class="pill acc">Needs approval</span>' : '<span class="pill ok">Directly</span>';
+  const n = r.parent + r.educator + r.service;
+  const sig = '<span class="pill' + (r.parent ? "" : " warn") + '">' + n + " signature" + (n === 1 ? "" : "s") + "</span>";
+  return who + " " + sig;
+}
+function render() {
+  const tb = document.getElementById("rules");
+  let changed = 0;
+  tb.innerHTML = DOCS.map((d) => {
+    const r = d.cur, df = d.def;
+    const diff = (k) => (r[k] !== df[k] ? " chg" : "");
+    const rowChanged = Object.keys(df).some((k) => r[k] !== df[k]);
+    if (rowChanged) changed++;
+    const cb = (k, dis) => '<td class="c' + diff(k) + '"><input type="checkbox" ' + (r[k] ? "checked " : "") + (dis ? "disabled " : "") + 'onclick="event.stopPropagation();toggle(\'' + d.k + "','" + k + "')\"></td>";
+    return '<tr class="' + (d.k === selected ? "sel" : "") + '" onclick="pick(\'' + d.k + '\')">' +
+      '<td><div class="rn"><span class="ic"><i class="ti ' + d.ic + '"></i></span><div><b>' + d.name + "</b><small>" + d.sub + "</small>" + (rowChanged ? '<span class="link" onclick="event.stopPropagation();reset(\'' + d.k + "')\">Back to standard</span>" : "") + "</div></div></td>" +
+      '<td class="' + diff("start").trim() + '"><select onclick="event.stopPropagation()" onchange="setStart(\'' + d.k + '\',this.value)"><option value="0"' + (r.start ? "" : " selected") + '>Coordinator only</option><option value="1"' + (r.start ? " selected" : "") + ">Educator or coordinator</option></select></td>" + cb("appr", !r.start) + cb("parent") + cb("educator") + cb("service") + "<td>" + short(d) + "</td></tr>";
+  }).join("") +
+    '<tr class="off"><td><div class="rn"><span class="ic"><i class="ti ti-shield-check"></i></span><div><b>Risk Assessments</b><small>Comes with the Risk Assessments menu</small></div></div></td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td class="c">—</td><td><span class="pill">Not built yet</span></td></tr>';
+  document.getElementById("chgCount").textContent = changed ? changed + " of 4 documents differ from the standard rules" : "Every document follows the standard rules";
+  const d = DOCS.find((x) => x.k === selected);
+  document.getElementById("prevTitle").textContent = "What happens with " + d.name;
+  const e = steps(d, "educator"), c = steps(d, "coordinator");
+  document.getElementById("prevEdu").innerHTML = e ? flowHtml(e) : '<div class="flow"><span class="st">The educator can\'t start it: she asks the coordinator</span></div>';
+  document.getElementById("prevCoo").innerHTML = flowHtml(c);
+  const r = d.cur, w = [];
+  if (!r.parent) w.push("The family will not sign this document.");
+  if (!r.parent && !r.educator && !r.service) w.push("Nobody signs: the plan is active as soon as it is sent.");
+  if (d.k === "req" && !r.educator) w.push("The educator who writes it sends it without signing.");
+  if (r.start && r.appr && r.service) w.push("The coordinator approves and signs in one step (her signature comes first), so she does not sign again at the end.");
+  document.getElementById("warns").innerHTML = w.map((t, i) => '<div class="warnbox" style="' + (i === w.length - 1 && r.appr && r.service && r.start ? "background:#F3F8FD;color:#185FA5" : "") + '"><i class="ti ' + (i === w.length - 1 && r.appr && r.service && r.start ? "ti-info-circle" : "ti-alert-triangle") + '"></i>' + t + "</div>").join("");
+}
+function setStart(k, v) { const d = DOCS.find((x) => x.k === k); d.cur.start = Number(v); if (!d.cur.start) d.cur.appr = 0; selected = k; render(); }
+function pick(k) { selected = k; render(); }
+function toggle(k, f) { const d = DOCS.find((x) => x.k === k); d.cur[f] = d.cur[f] ? 0 : 1; if (f === "start" && !d.cur.start) d.cur.appr = 0; selected = k; render(); }
+function reset(k) { const d = DOCS.find((x) => x.k === k); d.cur = { ...d.def }; render(); }
+function resetAll() { DOCS.forEach((d) => (d.cur = { ...d.def })); render(); }
+function save() { const t = document.getElementById("toast"); t.classList.remove("hide"); setTimeout(() => t.classList.add("hide"), 4000); }
+
+function route() {
+  const h = (location.hash || "#list").slice(1);
+  const map = { list: "vList", educator: "vEducator", approve: "vApprove", "approve-plain": "vApprove", todo: "vTodo" };
+  Object.values(map).forEach((id) => document.getElementById(id).classList.add("hide"));
+  document.getElementById(map[h] || "vList").classList.remove("hide");
+  if (map[h] === "vApprove") {
+    const signs = h === "approve";
+    document.getElementById("apOn").className = signs ? "on" : "";
+    document.getElementById("apOff").className = signs ? "" : "on";
+    document.getElementById("apPad").classList.toggle("hide", !signs);
+    document.getElementById("apH").textContent = signs ? "Approve and sign" : "Approve";
+    document.getElementById("apBtn").innerHTML = signs ? '<i class="ti ti-signature"></i>Approve and sign' : '<i class="ti ti-check"></i>Approve';
+    document.getElementById("apT").textContent = signs
+      ? "Approving also signs the plan as the service. Draw your signature: it stays on this version."
+      : "Approving lets Sarah send the plan to the family. The service does not sign this document.";
+    document.getElementById("apF").textContent = signs
+      ? "When you approve, the plan goes to Noah's mother and then to Sarah to sign. Nothing can change in between: if it is reopened, it is a new version and you approve and sign again."
+      : "When you approve, the plan goes to the family and then to Sarah to sign.";
+    const list = [{ t: "Educator writes", c: "" }, { t: signs ? "Coordinator approves and signs" : "Coordinator approves", c: "ap" }, { t: "Parent signs", c: "sg" }, { t: "Educator signs", c: "sg" }, { t: "Active", c: "ok" }];
+    document.getElementById("apFlow").outerHTML = '<div id="apFlow">' + flowHtml(list) + "</div>";
+  }
+}
+window.addEventListener("hashchange", route);
+render();
+route();
+</script>
+</body>
+</html>

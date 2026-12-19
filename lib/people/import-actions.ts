@@ -69,12 +69,16 @@ const norm = (s: string) => s.toUpperCase().replace(/[^A-Z0-9]+/g, "");
  * The address of a home: found in Geoscape when the line is the same as one of its addresses (then it is verified),
  * otherwise kept as written, like an address typed by hand.
  */
-async function addressOf(line1: string, line2: string): Promise<{ answer: AddressAnswer; verified: boolean } | null> {
+async function addressOf(
+  line1: string,
+  line2: string,
+): Promise<{ answer: AddressAnswer; verified: boolean; reason?: "off" | "busy" | "not_found" } | null> {
   const m = ADDRESS_LINE2.exec(line2);
   if (!m) return null;
   const manual: AddressAnswer = { line1, suburb: m[1].trim(), state: m[2].toUpperCase(), postcode: m[3], source: "", sourceId: "" };
   const provider = getAddressProvider();
-  if (!provider) return { answer: manual, verified: false };
+  if (!provider) return { answer: manual, verified: false, reason: "off" };
+  let busy = false;
   try {
     const query = `${line1}, ${manual.suburb} ${manual.state} ${manual.postcode}`;
     const hit = (await provider.suggest(query)).find((s) => norm(s.label) === norm(query));
@@ -84,9 +88,10 @@ async function addressOf(line1: string, line2: string): Promise<{ answer: Addres
       return { answer: { line1: l1, suburb, state, postcode, source: provider.id, sourceId }, verified: true };
     }
   } catch (e) {
+    busy = true;
     console.error("Address search failed during the import:", e);
   }
-  return { answer: manual, verified: false };
+  return { answer: manual, verified: false, reason: busy ? "busy" : "not_found" };
 }
 
 /** One batch of the file. The screen sends the rows without errors, a few at a time, and this checks them again. */
@@ -140,6 +145,8 @@ export async function importBatch(
     }
 
     if (row.address && roleCode === "EDUCATOR" && checked.answers.relief_only !== "yes") {
+      // A short pause between addresses: Geoscape answers 429 when it is asked too fast.
+      await new Promise((resolve) => setTimeout(resolve, 300));
       const address = await addressOf(String(row.address.line1 ?? "").trim(), String(row.address.line2 ?? "").trim());
       if (!address) result.messages.push("Added, but the address was not valid: add it in My Home.");
       else {
@@ -147,7 +154,16 @@ export async function importBatch(
           .from("homes")
           .upsert({ educator_id: id, service_id: serviceId, answers: { address: address.answer }, updated_at: now, updated_by: manager.me.id });
         if (saved.error) result.messages.push(`Added, but My Home was not saved: ${saved.error.message}`);
-        else if (!address.verified) result.messages.push("The address was not found in Geoscape: kept as written.");
+        else if (!address.verified) {
+          // Each reason says what happened, so it is not read as a wrong address when it was not.
+          result.messages.push(
+            address.reason === "off"
+              ? "The address search is off: kept as written."
+              : address.reason === "busy"
+                ? "Geoscape did not answer in time (too many requests): kept as written. Check it in My Home."
+                : "The address was not found in Geoscape: kept as written.",
+          );
+        }
       }
     }
 

@@ -12,6 +12,8 @@ import { ChildButtons } from "@/components/children/child-buttons";
 import { CarePanel } from "@/components/children/care-panel";
 import { PeoplePanel } from "@/components/children/people-panel";
 import { NeedsPanel } from "@/components/children/needs-panel";
+import { ChildHistory } from "@/components/children/child-history";
+import { EntryTodo } from "@/components/todo/entry-todo";
 import { DeleteChildButton, LeavingButton } from "@/components/children/child-actions";
 import { Initials } from "@/components/children/children-screen";
 import { PlanAlerts } from "@/components/care-plans/child-alerts";
@@ -65,6 +67,9 @@ export function ChildFileView({ child, me }: { child: ChildFile; me: CurrentUser
         )}
       </div>
       <ChildButtons childId={child.id} firstName={child.firstName} access={child.access} current="file" />
+      {(edit || child.access === "view") && (
+        <EntryTodo entryKey="children" only={(r) => r.id.endsWith(`:${child.id}`)} title={`To do for ${child.firstName}`} />
+      )}
 
       {leaving.status === "waiting" && leaving.lastDay && (
         <p className="mb-4 rounded-lg bg-nq-warnbg px-3.5 py-2.5 text-sm text-nq-warn">
@@ -107,6 +112,13 @@ export function ChildFileView({ child, me }: { child: ChildFile; me: CurrentUser
             linkToPeople={hasAuth(me, AUTH.MASTER_DATA_PARENTS) && !care}
             siblings={child.siblings}
           />
+
+          {(edit || child.access === "view") && (
+            <>
+              <SectionLabel label="History" note="Who did what and when" className="mt-7" />
+              <ChildHistory history={child.history} createdAt={child.createdAt} dateFormat={dates.dateFormat} timeZone={dates.timeZone} />
+            </>
+          )}
         </div>
 
         <div className="min-w-0">

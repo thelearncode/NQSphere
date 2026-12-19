@@ -10,6 +10,7 @@ import { STATE_LABELS, STATE_TONES } from "@/lib/care-plans/model";
 import { childrenNeedingPlan, frameFor, NOT_SET_UP, readEvents, readPlans, readRevisions, readSignatureImages, UUID, type CarePlan } from "@/lib/care-plans/read";
 import { changedFields, daysBetween, nextSigner, REQUIREMENT_KIND, STATE_ORDER } from "@/lib/care-plans/requirement";
 import { requirementChildren } from "@/lib/care-plans/requirement-people";
+import { rulesFor } from "@/lib/care-plans/rules-read";
 import { todayIn } from "@/lib/time-zones";
 import { PageTitle, Panel, Pill } from "@/components/app-shell/page-parts";
 import { ChildButtons } from "@/components/children/child-buttons";
@@ -66,6 +67,9 @@ export async function RequirementList({ searchParams }: { searchParams: Promise<
   const everyChild = hers ? allChildren.filter((c) => hers.has(c.id)) : allChildren;
   const staff = everyChild.filter((c) => (c.access === "edit" || c.access === "view") && c.status !== "left");
   const family = everyChild.filter((c) => c.access === "parent" && c.status !== "left");
+  // The educator starts one only if the service says so (Plan rules); the coordinator and the parent always can.
+  const educatorStarts = (await rulesFor(kind, me.service?.id ?? "")).educatorStarts;
+  const canStart = staff.some((c) => c.access === "edit" || educatorStarts);
   // A parent only sees the current ones (as in the old app); the staff also see the archived.
   const all = read.filter((p) => p.access !== "parent" || p.status !== "archived");
   const parentOnly = staff.length === 0 && all.every((p) => p.access === "parent") && (family.length > 0 || all.length > 0);
@@ -132,7 +136,7 @@ export async function RequirementList({ searchParams }: { searchParams: Promise<
     const button =
       p.status === "waiting" && next && next === mine
         ? action(href(p.id), parent ? "Read and sign" : "Sign", true)
-        : next === "parent" && writes
+        : (next === "parent" && writes) || (next === "educator" && p.access === "edit")
           ? { value: "", show: <RemindButton planId={p.id} /> }
           : p.state === "renewal" && writes && !p.renewalId
             ? action(`${kind.href}/new?renew=${p.id}`, "Renew")
@@ -212,7 +216,7 @@ export async function RequirementList({ searchParams }: { searchParams: Promise<
             </Link>
           </>
         )}
-        {(staff.length > 0 || family.length > 0) && (
+        {(canStart || family.length > 0) && (
           <span className="ml-auto">
             <Button asChild size="sm">
               <Link href={`${kind.href}/new${base}`}>New requirement</Link>
@@ -238,14 +242,19 @@ export async function RequirementNew({ searchParams }: { searchParams: Promise<{
   let data;
   try {
     const renewing = params.renew && UUID.test(params.renew) ? (await readPlans(me, kind, { id: params.renew }))[0] : undefined;
-    data = { renewing, children: await requirementChildren(me), frame: await frameFor(kind, me.service?.id ?? "") };
+    const design = await frameFor(kind, me.service?.id ?? "");
+    const rules = await rulesFor(kind, me.service?.id ?? "", design);
+    // The sheet shows who signs: the coordinator's signature follows the Plan rules of the service.
+    data = { renewing, children: await requirementChildren(me), frame: { ...design, plan: { ...design.plan!, serviceSigns: rules.sign.service } }, educatorStarts: rules.educatorStarts };
   } catch (error) {
     if (!(error instanceof Error) || error.message !== NOT_SET_UP) throw error;
     return notSetUp(kind.label);
   }
   const { renewing, frame } = data;
   if (params.renew && (!renewing || renewing.status !== "signed" || renewing.access === "parent")) notFound();
-  const children = renewing ? data.children.filter((c) => c.id === renewing.childId) : data.children;
+  // Where only the coordinator starts it, the educator does not get to write one (the parent and the coordinator do).
+  const startable = data.children.filter((c) => c.access !== "view" || data.educatorStarts || renewing);
+  const children = renewing ? startable.filter((c) => c.id === renewing.childId) : startable;
   const wanted = renewing?.childId ?? (params.child && children.some((c) => c.id === params.child) ? params.child : "");
   const timeZone = timeZoneOf(me);
   const fmt = me.profile?.dateFormat ?? "dd/mm/yyyy";

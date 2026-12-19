@@ -14,11 +14,12 @@ import { Input } from "@/components/ui/input";
 // page that edits one template: `${editor}/${id}`.
 
 /** "New template": a name and what it is for; it opens the editor. */
-export function NewTemplateButton({ kindKey, editor }: { kindKey: string; editor: string }) {
+export function NewTemplateButton({ kindKey, kinds, editor }: { kindKey?: string; /** Several kinds of plan have templates: choose the one it is for. */ kinds?: { key: string; label: string }[]; editor: string }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
+  const [forKind, setForKind] = useState(kindKey ?? kinds?.[0]?.key ?? "");
   const { pending, error, run } = useAction();
   return (
     <>
@@ -27,6 +28,17 @@ export function NewTemplateButton({ kindKey, editor }: { kindKey: string; editor
       </Button>
       <Modal open={open} onClose={() => setOpen(false)} title="New template">
         <div className="space-y-3.5">
+          {kinds && kinds.length > 1 && (
+            <Field label="Plan it is for" htmlFor="nt-kind">
+              <select id="nt-kind" value={forKind} onChange={(e) => setForKind(e.target.value)} className={selectClass}>
+                {kinds.map((k) => (
+                  <option key={k.key} value={k.key}>
+                    {k.label}
+                  </option>
+                ))}
+              </select>
+            </Field>
+          )}
           <Field label="Name" htmlFor="nt-name">
             <Input id="nt-name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />
           </Field>
@@ -43,7 +55,7 @@ export function NewTemplateButton({ kindKey, editor }: { kindKey: string; editor
               disabled={pending}
               onClick={() =>
                 run(async () => {
-                  const r = await createTemplate(kindKey, name, description);
+                  const r = await createTemplate(forKind, name, description);
                   if (r.id) router.push(`${editor}/${r.id}`);
                   return r;
                 })
@@ -55,6 +67,33 @@ export function NewTemplateButton({ kindKey, editor }: { kindKey: string; editor
         </div>
       </Modal>
     </>
+  );
+}
+
+/** The name of a template in the Forms list: it opens the editor like "Edit" (a template of the code or the base first gets its copy). */
+export function OpenTemplateLink({ kindKey, templateKey, id, editor, label }: { kindKey: string; templateKey: string; id?: string; editor: string; label: string }) {
+  const router = useRouter();
+  const { pending, error, run } = useAction();
+  return (
+    <span>
+      <button
+        type="button"
+        disabled={pending}
+        className="text-left font-medium hover:underline"
+        onClick={() =>
+          id
+            ? router.push(`${editor}/${id}`)
+            : run(async () => {
+                const r = await startTemplate(kindKey, templateKey);
+                if (r.id) router.push(`${editor}/${r.id}`);
+                return r;
+              })
+        }
+      >
+        {label}
+      </button>
+      {error && <span className="ml-2 text-xs text-nq-bad">{error}</span>}
+    </span>
   );
 }
 

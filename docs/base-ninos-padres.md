@@ -180,6 +180,36 @@ Pedido: "en riskcare en los niños teníamos unos checks para indicar si hay med
 - **Opción** (de Claude): **todavía no avisa en To do**. Para decir "lo necesita y no lo tiene" hace falta saber si el documento existe, y esos menús no están construidos. Cuando se construya cada menú (Medical Conditions, Individual Support, Parent Requirements, Court Order), engancha ahí "este niño tiene su documento" y entonces el niño que lo necesita y no lo tiene sale en rojo en To do. Mientras, se persigue con la columna de la lista y el report.
 - **Pendiente**: si hay que poder marcarlas al dar de alta al niño (hoy se marcan en su ficha, que se abre sola al añadirlo), y los avisos de Safe Control cuando exista.
 
+## Email obligatorio para un parent or guardian (Irene, 19/12/2026)
+Pedido: "cuando doy de alta un padre el email debería ser obligatorio porque debe poder entrar en la app o recibir avisos".
+
+- **Decidido** (Irene, 19/12/2026): un parent or guardian no se puede dar de alta sin email.
+- **Decidido** (Irene, 19/12/2026: "Sí, solo ellos"): solo se pide a quien tiene marcada "Parent or guardian". Los demás (la abuela que solo recoge, un contacto de emergencia) no lo necesitan para la app y a veces no lo tienen. Alternativa: pedirlo a todas las personas, pero obliga a inventar un email a quien no lo tiene.
+- **Construido** (sin probar en pantalla):
+  - Al añadir una persona nueva con "Parent or guardian" marcada, el email es obligatorio (la etiqueta lo dice). Si se elige una persona que ya existe y no tiene email, avisa de que se lo añadan primero en su ficha.
+  - Al marcar "Parent or guardian" a alguien que no la tenía y no tiene email, pasa lo mismo.
+  - La base de datos lo comprueba también (triggers `child_contacts_parent_email` y `contacts_parent_email`): tampoco se puede vaciar el email de un parent or guardian desde su formulario.
+- **Pendiente**: los parents o guardians que ya estén dados de alta sin email siguen como están (el SQL del chat los lista para completarlos).
+
+## Historial del niño (Irene, 19/12/2026)
+Pedido: "estoy viendo un niño que he creado, pero no veo el historial. O sea, quién lo creó, por ejemplo, y cuándo".
+
+- **Decidido** (Irene, 19/12/2026, entre "historial completo" y "solo quién y cuándo se creó"): **historial completo**.
+- **Construido** (sin probar en pantalla): tabla común `record_log` (servicio, tipo de ficha, ficha, quién, cuándo, qué tabla, qué operación, fila antes y después). La rellenan triggers de la base de datos, así que no se puede olvidar ni saltar.
+  - Qué se apunta: el niño añadido y su "is leaving"; Cared for by (añadir, cambiar, quitar); las personas (añadir, cambiar casillas, quitar); los documentos que necesita (marcar, desmarcar con su motivo); y el Child Registration Form.
+  - Del formulario se apunta **qué preguntas cambiaron, nunca su respuesta**: el historial no es una segunda copia de datos personales. De la persona no se guarda la nota de "Must not collect".
+  - Se ve en la ficha, abajo a la izquierda, en "History" (la lista común: When, What, By). Lo ven quienes ven el formulario (Service Admin, coordinadora y educadora del niño); la assistant y el padre, no.
+  - Un niño creado antes del historial sale con una sola línea, "Child added", con la fecha y sin nombre.
+- **Opción** (de Claude): `record_log` lleva una columna `scope` ("child") para que Parents y los demás menús (animales, aparatos…) usen la misma tabla y el mismo patrón. Hoy solo se usa para niños. Lo mismo para la ficha del adulto (Parents) queda **pendiente**.
+
+## El número del menú: dónde se ve lo que cuenta (Irene, 19/12/2026)
+Pedido: "me confunde el 2 en la bola. Eso es que faltan dos cosas, hay dos mensajes. ¿Dónde veo esos mensajes? Entro y no veo nada".
+
+- Lo que cuenta ese número es el To do de Children (`lib/todo/providers/children.ts`), que hasta ahora solo se veía en Home, en la campana y en /todo, no en la pantalla del menú.
+- **Decidido** (Irene, 19/12/2026, al pedirlo): la pantalla de un menú enseña su propio To do arriba, con las mismas filas.
+- **Construido** (sin probar en pantalla): pieza común `components/todo/entry-todo.tsx` ("To do here"; sirve para cualquier menú: se le da la clave de la entrada). Puesta en la lista de Children y, en la ficha del niño, con solo lo de ese niño ("To do for Alicia"). No sale si no hay nada.
+- **Pendiente**: ponerla en Parents (hoy "N parents are not in the app" cuenta en Children) y que otros menús (Documents, Care…) la usen: es una línea en cada pantalla.
+
 **Reports** (Irene, 05/12/2026: "uno para los padres y otro para los niños"): Children y Parents and contacts, en el menú Reports. Ver `base-reports.md`.
 
 **Abierto:**

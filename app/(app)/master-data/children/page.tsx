@@ -6,6 +6,7 @@ import { openRows } from "@/lib/children/types";
 import { PageLoading, PageTitle } from "@/components/app-shell/page-parts";
 import { EducatorTop } from "@/components/people/educator-top";
 import { ChildrenScreen } from "@/components/children/children-screen";
+import { EntryTodo } from "@/components/todo/entry-todo";
 
 // Master Data -> Children (docs/base-ninos-padres.md, Irene, 05/12/2026): the hub of the children. One list for every
 // role, with the children each one sees (the database decides: public.child_access). The Service Admin and the
@@ -32,6 +33,7 @@ async function ChildrenPage({ searchParams }: { searchParams: Promise<{ educator
               : "The children, with their educator and their days."
         }
       />
+      <EntryTodo entryKey="children" />
       <ChildrenScreen
         rows={rows}
         educators={educators}

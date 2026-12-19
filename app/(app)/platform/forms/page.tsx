@@ -7,8 +7,12 @@ import { createClient } from "@/lib/supabase/server";
 import { FORM_KINDS } from "@/lib/forms/kinds";
 import { designStatus } from "@/lib/forms/status";
 import { PageLoading, PageTitle, Pill } from "@/components/app-shell/page-parts";
+import { archiveBlock, formApplies } from "@/lib/forms/applies-to";
+import { ArchiveBlocked, EditFormLink } from "@/components/forms/row-actions";
 import { DataList, type ListRow } from "@/components/list/data-list";
-import { CreateBaseButton, DeleteUnpublishedButton, DuplicateButton } from "@/components/forms/form-list-actions";
+import { NewTemplateButton } from "@/components/care-plans/template-buttons";
+import { templateRows } from "@/components/care-plans/templates-page";
+import { CreateBaseButton, DeleteUnpublishedButton, DuplicateButton, PublishAllButton } from "@/components/forms/form-list-actions";
 
 type Row = {
   id: string;
@@ -35,6 +39,8 @@ async function PlatformFormsPage() {
   if (defs.error) throw new Error(`Could not read the forms: ${defs.error.message}`);
   if (services.error) throw new Error(`Could not read the services: ${services.error.message}`);
   const rows = defs.data as unknown as Row[];
+  // The base templates of the plans of the child are rows of this list too (Irene, 19/12/2026).
+  const templates = await templateRows("platform", null);
 
   return (
     <>
@@ -42,24 +48,23 @@ async function PlatformFormsPage() {
         title="Forms"
         subtitle="The questions each screen asks. You design the base; a service can get its own copy and adapt it."
       />
-      <p className="mb-3 text-[13px]">
-        <Link href="/platform/forms/templates" className="text-nq-acc">
-          Plan templates
-        </Link>
-        <span className="text-nq-ink3"> · the base templates of the plans of the child</span>
-      </p>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <NewTemplateButton kinds={templates.kinds} editor="/platform/forms/templates" />
+        <PublishAllButton count={FORM_KINDS.filter((k) => !rows.some((r) => r.kind === k.key && r.service_id === null)).length} />
+      </div>
       <DataList
         id="forms"
         noun={["design", "designs"]}
         empty="No forms yet."
         columns={[
           { key: "form", label: "Form" },
-          { key: "service", label: "Whose" },
+          { key: "applies", label: "Applies to" },
           { key: "describes", label: "What it describes" },
           { key: "status", label: "Status" },
+          { key: "service", label: "Whose" },
           { key: "actions", label: "", align: "right" },
         ]}
-        rows={FORM_KINDS.flatMap((kind): ListRow[] => {
+        rows={[...FORM_KINDS.flatMap((kind): ListRow[] => {
           const base = rows.find((r) => r.kind === kind.key && r.service_id === null);
           const copies = rows
             .filter((r) => r.kind === kind.key && r.service_id !== null)
@@ -67,6 +72,7 @@ async function PlatformFormsPage() {
           const withCopy = new Set(copies.map((c) => c.service_id));
           const free = services.data.filter((s) => !withCopy.has(s.id)).map((s) => ({ value: s.id, label: s.name }));
           const st = base ? designStatus(base) : { label: "Not started · services use the Standard design", tone: "neutral" as const };
+          const applies = { value: formApplies(kind.key) };
           const describes = { value: kind.describes, show: <span className="text-nq-ink2">{kind.describes}</span> };
           const baseRow: ListRow = {
             id: kind.key,
@@ -75,23 +81,16 @@ async function PlatformFormsPage() {
                 value: kind.label,
                 show: <span className="font-medium">{base ? <Link href={`/platform/forms/${base.id}`}>{kind.label}</Link> : kind.label}</span>,
               },
+              applies,
               service: { value: BASE, show: <Pill tone="accent">{BASE}</Pill> },
               describes,
               status: { value: st.label, show: <Pill tone={st.tone}>{st.label}</Pill> },
               actions: {
                 show: (
-                  <span className="inline-flex items-center gap-2 whitespace-nowrap">
-                    {base ? (
-                      <Link
-                        href={`/platform/forms/${base.id}`}
-                        className="rounded-md border border-input px-3 py-1 text-[13px] shadow-sm hover:bg-nq-hover"
-                      >
-                        Edit
-                      </Link>
-                    ) : (
-                      <CreateBaseButton kindKey={kind.key} />
-                    )}
+                  <span className="inline-flex flex-wrap items-center justify-end gap-2">
+                    {base ? <EditFormLink href={`/platform/forms/${base.id}`} label={kind.label} /> : <CreateBaseButton kindKey={kind.key} />}
                     <DuplicateButton kindKey={kind.key} kindLabel={kind.label} services={free} />
+                    <ArchiveBlocked reason={archiveBlock(kind.key)} />
                     {base && base.content === null && <DeleteUnpublishedButton id={base.id} what={`The base of ${kind.label}`} />}
                   </span>
                 ),
@@ -115,16 +114,15 @@ async function PlatformFormsPage() {
                       </span>
                     ),
                   },
+                  applies,
                   service: { value: name, show: name },
                   describes,
                   status: { value: cs.label, show: <Pill tone={cs.tone}>{cs.label}</Pill> },
                   actions: {
                     show:
                       c.content === null ? (
-                        <span className="inline-flex items-center gap-2 whitespace-nowrap text-[13px]">
-                          <Link href={`/platform/forms/${c.id}`} className="rounded-md border border-input px-3 py-1 shadow-sm hover:bg-nq-hover">
-                            Edit
-                          </Link>
+                        <span className="inline-flex items-center justify-end gap-2 whitespace-nowrap text-[13px]">
+                          <EditFormLink href={`/platform/forms/${c.id}`} label={`${kind.label} of ${name}`} />
                           <DeleteUnpublishedButton id={c.id} what={`The copy of ${name}`} />
                         </span>
                       ) : (
@@ -137,7 +135,7 @@ async function PlatformFormsPage() {
               };
             }),
           ];
-        })}
+        }), ...templates.rows]}
       />
       <p className="mt-3.5 flex items-start gap-2 text-[13px] text-nq-ink3">
         <Info className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} />

@@ -3,7 +3,7 @@ import type { CurrentUser } from "@/lib/auth/current-user";
 import { readChildren, todayOf } from "@/lib/children/read";
 import { fullName } from "@/lib/children/types";
 import { readPlanChildren, readStartPeople } from "@/lib/care-plans/read";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
 
 // Who a Parent Requirement is for (docs/base-parent-requirements.md, "NQSphere"; Irene, 16/12/2026): the children a
 // person can start one for, their educators and their parents.
@@ -21,25 +21,22 @@ export type RequirementChild = {
 };
 
 /**
- * The educators who care for each child now. Read with the service key, because a parent can not read who cares for
- * their child (children_care is for the staff): only call it for children the person was already found to reach.
+ * The educators who care for each child now. A parent can not read who cares for their child (child_care is for the
+ * staff), so it is read with a database function that only answers for children the person reaches
+ * (care_requirement_educators).
  */
 export async function educatorsOf(me: CurrentUser, childIds: string[]): Promise<Map<string, RequirementEducator[]>> {
   const out = new Map<string, RequirementEducator[]>(childIds.map((id) => [id, []]));
   if (childIds.length === 0 || !me.service) return out;
-  const { data, error } = await createAdminClient()
-    .from("child_care")
-    .select("child_id, educator_id, ends_on, app_users!child_care_educator_id_fkey(full_name)")
-    .eq("service_id", me.service.id)
-    .in("child_id", childIds)
-    .order("starts_on");
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("care_requirement_educators", { p_children: childIds });
   if (error) throw new Error(`Could not read who cares for the child: ${error.message}`);
-  type Row = { child_id: string; educator_id: string; ends_on: string | null; app_users: { full_name: string } };
+  type Row = { child_id: string; educator_id: string; educator_name: string; ends_on: string | null };
   const today = todayOf(me);
   for (const r of data as unknown as Row[]) {
     const list = out.get(r.child_id);
     if (!list || (r.ends_on && r.ends_on < today) || list.some((e) => e.id === r.educator_id)) continue;
-    list.push({ id: r.educator_id, name: r.app_users.full_name });
+    list.push({ id: r.educator_id, name: r.educator_name });
   }
   return out;
 }
@@ -53,21 +50,15 @@ export async function parentsOf(childId: string): Promise<RequirementParent[]> {
 
 /**
  * The contact of the parent who is logged in, for one of their children. A parent can not read the contacts, so this is
- * read with the service key: only their own row, and only after the database said the child is theirs.
+ * read with a database function that answers only with their own row (care_requirement_own_contact).
  */
 export async function ownContact(me: CurrentUser, childId: string): Promise<{ contactId: string; name: string; email: string } | null> {
-  const { data, error } = await createAdminClient()
-    .from("child_contacts")
-    .select("contact_id, contacts!inner(first_name, last_name, email, user_id)")
-    .eq("child_id", childId)
-    .eq("parent_guardian", true)
-    .eq("contacts.user_id", me.id)
-    .limit(1);
+  void me;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("care_requirement_own_contact", { p_child: childId });
   if (error) throw new Error(`Could not read your details: ${error.message}`);
-  const row = (data ?? [])[0] as unknown as { contact_id: string; contacts: { first_name: string; last_name: string; email: string | null } } | undefined;
-  return row
-    ? { contactId: row.contact_id, name: fullName({ firstName: row.contacts.first_name, lastName: row.contacts.last_name }), email: row.contacts.email ?? "" }
-    : null;
+  const row = ((data ?? []) as { contact_id: string; first_name: string; last_name: string; email: string | null }[])[0];
+  return row ? { contactId: row.contact_id, name: fullName({ firstName: row.first_name, lastName: row.last_name }), email: row.email ?? "" } : null;
 }
 
 /** The children this person can write one for: their own (a parent) or the ones they care for or coordinate. */

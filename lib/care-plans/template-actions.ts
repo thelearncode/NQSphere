@@ -7,6 +7,7 @@ import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { planKind } from "@/lib/care-plans/kinds";
 import { readTemplateRows, standardTemplates } from "@/lib/care-plans/template-admin";
 import type { TemplateRows } from "@/lib/care-plans/templates";
+import { splitRisk } from "@/lib/forms/risk-matrix";
 import { createClient } from "@/lib/supabase/server";
 
 // The life of a template (the same as the forms; docs/base-medical-condition.md, B):
@@ -40,7 +41,13 @@ function checkRows(raw: unknown): { ok: true; rows: TemplateRows } | { ok: false
     .map((x) => ({ who: text(x.who, 100), will: text(x.will, 2000) }))
     .filter((x) => x.who || x.will);
   const risks = list(r.risks)
-    .map((x) => ({ risk: text(x.risk, 1000), strategy: text(x.strategy, 3000), who: WHO.includes(x.who as string) ? (x.who as string) : "" }))
+    .map((x) => ({
+      risk: text(x.risk, 1000),
+      strategy: text(x.strategy, 3000),
+      who: WHO.includes(x.who as string) ? (x.who as string) : "",
+      // The starting level: a square of the matrix ("major.unlikely") or none.
+      ...(splitRisk(x.level) ? { level: x.level as string } : {}),
+    }))
     .filter((x) => x.risk || x.strategy);
   if (comm.length > MAX_ROWS || risks.length > MAX_ROWS) return { ok: false, error: `At most ${MAX_ROWS} rows in each table.` };
   return { ok: true, rows: { comm, risks } };

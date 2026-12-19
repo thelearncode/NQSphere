@@ -315,6 +315,8 @@ function normalisePlan(kind: FormKind, raw: unknown, problems: string[]): PlanSe
     reviewMonths,
     quickTitle: str(r.quickTitle).slice(0, 60) || base.quickTitle,
     ...(byAuthor ? { serviceSigns: r.serviceSigns === true } : {}),
+    // Set by the Plan rules when a plan starts, never by the designer: it only stays if it is already in the plan.
+    ...(r.approval === true && !byAuthor ? { approval: true } : {}),
   };
 }
 
