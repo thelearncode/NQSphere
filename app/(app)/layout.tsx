@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { HeaderActions } from "@/components/app-shell/header-actions";
+import { ModeBand, ModeNoteGate } from "@/components/app-shell/mode-band";
 import { MobileMenuButton, MobileMenuProvider, ShellAside } from "@/components/app-shell/mobile-menu";
 import { Sidebar, SidebarSkeleton } from "@/components/app-shell/sidebar";
 import { MenuTodayGate } from "@/components/weekly-menu/today-gate";
@@ -29,6 +30,11 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
           <main className="px-4 pb-24 pt-4 md:px-8 md:py-7">{children}</main>
         </div>
+        {/* Admin mode (a person who is also Coordinator): the band at the top and the violet accent; and the note when the app changed the mode by itself. */}
+        <Suspense fallback={null}>
+          <ModeBand />
+          <ModeNoteGate />
+        </Suspense>
         {/* The educator's reminder when today's menu is not published (docs/base-weekly-menu.md). */}
         <Suspense fallback={null}>
           <MenuTodayGate />

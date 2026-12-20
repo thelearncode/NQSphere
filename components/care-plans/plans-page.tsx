@@ -294,7 +294,7 @@ export async function PlanDetail({
       revision={plan.revision}
       frame={frame}
       answers={answers}
-      parts={plan.parts}
+      parentReturn={plan.parentReturn}
       steps={plan.steps}
       links={links}
       sheet={{ serviceId: me.service?.id ?? "", dateFormat, timeZone, today: todayIn(timeZone), serviceName: me.service?.name ?? "" }}

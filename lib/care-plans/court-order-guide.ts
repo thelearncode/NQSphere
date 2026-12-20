@@ -44,7 +44,7 @@ export function courtOrderGuide(): Guide {
           "Upload the copy of the order and write what it says and when it ends.",
           'For a court order, write what to do "If that person arrives" and add their photo if the parent agrees.',
           "Change the risks to fit this family and set the level of each one.",
-          'Mark every part as done and press "Send for signatures".',
+          'When it is done, press "Send for signatures".',
         ],
         then: "The parent gets an email.",
       },

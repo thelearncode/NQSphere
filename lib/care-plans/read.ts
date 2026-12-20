@@ -8,7 +8,7 @@ import { effectiveForm, storedAnswers } from "@/lib/forms/read";
 import { formKind } from "@/lib/forms/kinds";
 import type { Answers, FormContent, PlanSigner } from "@/lib/forms/types";
 import type { PlanKind, PlanKindKey } from "@/lib/care-plans/kinds";
-import { lifeSteps, planLevel, stateOf, takesMedication, whoHasIt, type ApprovalState, type LifeStep, type MedicationFact, type Parts, type PlanState, type PlanStatus, type SignatureFact } from "@/lib/care-plans/model";
+import { lifeSteps, PARENT_RETURN, planLevel, stateOf, takesMedication, whoHasIt, type ApprovalState, type LifeStep, type MedicationFact, type Parts, type PlanState, type PlanStatus, type SignatureFact } from "@/lib/care-plans/model";
 import type { RiskLevel } from "@/lib/forms/risk-matrix";
 import { createClient } from "@/lib/supabase/server";
 import { todayIn } from "@/lib/time-zones";
@@ -101,6 +101,8 @@ export type CarePlan = {
   steps: LifeStep[];
   /** The Medication forms linked to the plan (only if it says the child takes medication). */
   medication: MedicationFact[];
+  /** The parent returned the plan with this comment and it was not sent again yet (only a draft); null = no. */
+  parentReturn: string | null;
   /** Parent Requirements: the one this renews; the one that renews this (not signed yet). */
   replacesId: string | null;
   renewalId: string | null;
@@ -208,6 +210,19 @@ export async function readPlans(me: CurrentUser, kind: PlanKind, only: { childId
       }),
   );
 
+  // A draft the parent returned with a comment: the last thing written in its history says so (care_plan_parent_return).
+  const returned = new Map<string, string>();
+  const draftIds = rows.filter((r) => r.status === "draft").map((r) => r.id);
+  if (draftIds.length > 0) {
+    const { data } = await supabase.from("care_plan_events").select("plan_id, text, at").in("plan_id", draftIds).order("at", { ascending: false });
+    const seen = new Set<string>();
+    for (const e of (data ?? []) as { plan_id: string; text: string }[]) {
+      if (seen.has(e.plan_id)) continue;
+      seen.add(e.plan_id);
+      if (e.text.startsWith(PARENT_RETURN)) returned.set(e.plan_id, e.text.slice(PARENT_RETURN.length).trim());
+    }
+  }
+
   // The Medication forms of each plan: a function of Medication (care_plan_medication). Until it exists, there are none.
   const meds = new Map<string, MedicationFact[]>();
   await Promise.all(
@@ -248,7 +263,7 @@ export async function readPlans(me: CurrentUser, kind: PlanKind, only: { childId
       status: r.status,
       revision: r.revision,
       content: frame,
-      parts: planParts,
+      returnedByParent: returned.has(r.id),
       answers,
       signatures: sigs,
       medication: meds.get(r.id) ?? [],
@@ -274,6 +289,7 @@ export async function readPlans(me: CurrentUser, kind: PlanKind, only: { childId
       frame,
       answers,
       parts: planParts,
+      parentReturn: returned.get(r.id) ?? null,
       parentContactId: r.parent_contact_id,
       parentName,
       isParent: mine.get(r.id) ?? false,

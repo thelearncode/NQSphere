@@ -130,9 +130,17 @@ export function ArchiveTemplateButton({ kindKey, templateKey, archived }: { kind
   return (
     <span className="inline-flex items-center gap-2">
       {error && <span className="text-xs text-nq-bad">{error}</span>}
-      <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => run(() => archiveTemplate(kindKey, templateKey, !archived))}>
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        className="w-8 px-0"
+        title={archived ? "Restore" : "Archive"}
+        aria-label={archived ? "Restore" : "Archive"}
+        disabled={pending}
+        onClick={() => run(() => archiveTemplate(kindKey, templateKey, !archived))}
+      >
         {archived ? <RotateCcw className="size-4" strokeWidth={1.75} /> : <Archive className="size-4" strokeWidth={1.75} />}
-        {archived ? "Restore" : "Archive"}
       </Button>
     </span>
   );
@@ -158,8 +166,17 @@ export function DuplicateTemplateButton({
   const { pending, error, run } = useAction();
   return (
     <>
-      <Button type="button" size="sm" variant="outline" disabled={services.length === 0} onClick={() => setOpen(true)}>
-        <Copy className="size-4" strokeWidth={1.75} /> Duplicate for a service
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        className="w-8 px-0"
+        title="Duplicate for a service"
+        aria-label="Duplicate for a service"
+        disabled={services.length === 0}
+        onClick={() => setOpen(true)}
+      >
+        <Copy className="size-4" strokeWidth={1.75} />
       </Button>
       <Modal open={open} onClose={() => setOpen(false)} title={`${name}: copy for a service`}>
         <div className="space-y-3.5">

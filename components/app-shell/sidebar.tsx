@@ -4,8 +4,9 @@ import { visibleMenu } from "@/lib/menu/visible";
 import { OPEN_BLOCKS_COOKIE, parseOpenBlocks } from "@/lib/menu/open-blocks";
 import { Brand } from "@/components/app-shell/brand";
 import { SidebarNav } from "@/components/app-shell/sidebar-nav";
+import { ModeSwitch } from "@/components/app-shell/mode-switch";
 import { readLogo } from "@/lib/services/logo";
-import { getMyTodos } from "@/lib/todo/engine";
+import { getMyTodos, getOtherModeWaiting } from "@/lib/todo/engine";
 import { countByEntry, type TodoCounts } from "@/lib/todo/types";
 import { getCommCounts, type CommCounts } from "@/lib/menu/comm-counts";
 
@@ -22,10 +23,15 @@ export async function Sidebar() {
     .catch(() => ({}));
   // The numbers of the communication bar (what is new: unread updates...), also not awaited.
   const commCounts: Promise<CommCounts> = getCommCounts().catch(() => ({}));
+  // What waits in the other mode (only for who is Coordinator and Service Admin), also not awaited.
+  const otherCount: Promise<number> = getOtherModeWaiting()
+    .then((r) => r.count)
+    .catch(() => 0);
 
   return (
     <>
       <Brand name={user?.service?.name ?? "NQSphere"} logo={logo} />
+      {user?.modes && <ModeSwitch active={user.modes.active} otherCount={otherCount} />}
       <SidebarNav menu={menu} openBlocks={openBlocks} todoCounts={todoCounts} commCounts={commCounts} />
     </>
   );

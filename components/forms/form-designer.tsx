@@ -439,26 +439,6 @@ export function FormDesigner({
                   onChange={(fn) => changeLook(si, fn)}
                 />
               )}
-              {plan && section.key !== "signatures" && content.plan?.serviceSigns === undefined && (
-                <label className="flex items-center gap-2 px-5 pt-2 text-xs text-nq-ink3">
-                  Filled in by:
-                  <select
-                    className="rounded-md border border-nq-line bg-white px-2 py-1 text-xs text-nq-ink2 disabled:opacity-60"
-                    value={section.who ?? "staff"}
-                    disabled={plan.locked}
-                    onChange={(e) =>
-                      change((c) => {
-                        if (e.target.value === "parent") c.sections[si].who = "parent";
-                        else delete c.sections[si].who;
-                      })
-                    }
-                  >
-                    <option value="staff">The staff</option>
-                    <option value="parent">The parent (their turn)</option>
-                  </select>
-                  {plan.locked && <Lock className="size-3.5" strokeWidth={1.75} aria-label="Only the platform team changes this" />}
-                </label>
-              )}
               {sectionsByRole && (
                 <div className="flex flex-wrap items-center gap-1.5 px-5 pt-2 text-xs text-nq-ink3">
                   Only for:

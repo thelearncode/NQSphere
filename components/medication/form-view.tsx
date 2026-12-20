@@ -237,7 +237,7 @@ export function MedicationView({
       </div>
 
       <div className="mb-4 flex flex-wrap gap-2">
-        {form.carePlanId && !parent && (
+        {form.carePlanId && (
           <Button asChild size="sm" variant="outline">
             <Link href={`/care/medical-conditions/${form.carePlanId}`}>
               <HeartPulse className="size-4" strokeWidth={1.75} /> Medical condition plan

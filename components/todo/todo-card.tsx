@@ -1,9 +1,11 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { getMyTodos } from "@/lib/todo/engine";
 import { totalOf } from "@/lib/todo/types";
 import { Panel, SectionLabel } from "@/components/app-shell/page-parts";
 import { TodoFailed, TodoRows } from "@/components/todo/todo-rows";
+import { OtherModeLine } from "@/components/todo/other-mode-line";
 
 /** How many rows the card of Home shows; the rest is behind "View all". */
 const ON_HOME = 5;
@@ -26,6 +28,9 @@ export async function TodoCard() {
         )}
         <TodoFailed failed={failed} />
       </Panel>
+      <Suspense fallback={null}>
+        <OtherModeLine />
+      </Suspense>
     </>
   );
 }

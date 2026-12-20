@@ -34,9 +34,9 @@ async function ServiceFormPage({ params }: { params: Promise<{ kind: string }> }
     <>
       <BackLink href={BACK.href} label={BACK.label} />
       <PageTitle title={kind.label} subtitle={`${kind.describes}.`} />
-      <p className="mb-4 max-w-2xl text-[13px] text-nq-ink2">
-        Your service uses the {form.source === "base" ? "NQSphere base" : "Standard design"} of this form. To adapt the
-        questions to your service, ask NQSphere for your own copy.
+      <p className="mb-4 text-[13px] text-nq-ink2">
+        Your service uses the {form.source === "base" ? "NQSphere base" : "Standard design"} of this form, so you can only
+        look at it. If you want to change its fields, contact NQSphere to get a copy of the form that you can customise.
       </p>
       {kind.board ? (
         <BoardPreview content={form.content} />

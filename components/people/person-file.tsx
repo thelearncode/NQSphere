@@ -14,6 +14,9 @@ import { InvitationButton } from "@/components/people/invitation-button";
 import { EducatorButtons, type HomeButton } from "@/components/people/educator-buttons";
 import { FileSection } from "@/components/people/file-section";
 import { FileNotices, type FileNotice } from "@/components/people/file-notices";
+import { canSeeFollowUp, FollowUpSection, readFollowUp } from "@/components/educator-log/follow-up";
+import { SituationBanner } from "@/components/educator-log/situation-banner";
+import { todayIn } from "@/lib/time-zones";
 import { PersonDetails, PersonStatus } from "@/components/people/person-details";
 import { PersonExceptions, type ExceptionRow } from "@/components/people/person-exceptions";
 import { readList, readRecord, type ListView, type RecordView } from "@/lib/forms/records";
@@ -94,6 +97,11 @@ export async function PersonFile({ id, me, mode }: { id: string; me: CurrentUser
   const showAiCredit = platform && hasAuth(me, AUTH.PLATFORM_BILLING_MANAGE);
   const aiCredit = showAiCredit ? await readAiCredit(p.id, me) : null;
 
+  // What asks for something, and Follow-up (notes, contacts and to dos about an educator: docs/base-notas-educadora.md).
+  // The automatic to dos of Follow-up are the same notices that show above the sections.
+  const notices = team?.visible ? await noticesOf(p.id, me, team) : [];
+  const followUp = team?.visible && team.isEducator && !isMe && canSeeFollowUp(me) ? await readFollowUp(p.id, me, notices) : null;
+
   const details = (
     <PersonDetails
       userId={p.id}
@@ -150,7 +158,17 @@ export async function PersonFile({ id, me, mode }: { id: string; me: CurrentUser
       {team?.visible && (team.isEducator || team.isAssistant) && (
         <EducatorButtons me={me} educatorId={p.id} home={homeButtons(p.id, team)} care={team.isEducator} />
       )}
-      {team?.visible && <Notices personId={p.id} me={me} team={team} />}
+      {followUp && (
+        <SituationBanner
+          entries={followUp.entries}
+          today={todayIn(timeZone)}
+          format={format}
+          zone={timeZone}
+          counts={followUp.counts}
+        />
+      )}
+      {team?.visible && <FileNotices notices={notices} />}
+      {followUp && me.service && <FollowUpSection educatorId={p.id} educatorName={p.full_name} serviceId={me.service.id} followUp={followUp} />}
 
       {/* In The Team the file folds; on Platform -> Users it stays as it was (name and roles are most of it). */}
       {platform ? (
@@ -442,7 +460,7 @@ function homeButtons(id: string, team: TeamRecords): HomeButton[] {
 }
 
 /** What asks for something, above the sections, so nobody has to open them to find out. */
-async function Notices({ personId, me, team }: { personId: string; me: CurrentUser; team: TeamRecords }) {
+async function noticesOf(personId: string, me: CurrentUser, team: TeamRecords): Promise<FileNotice[]> {
   const notices: FileNotice[] = [];
   const documents = await readPersonDocuments(personId, me);
   if (documents) {
@@ -475,7 +493,7 @@ async function Notices({ personId, me, team }: { personId: string; me: CurrentUs
   if (team.home && !team.home.exists) {
     notices.push({ tone: "warn", text: "Home Registration Form not filled in yet", href: `${base}/home`, link: "Home" });
   }
-  return <FileNotices notices={notices} />;
+  return notices;
 }
 
 /** Only on Platform -> Users: exceptions, what they can open today and the history of authorizations. */

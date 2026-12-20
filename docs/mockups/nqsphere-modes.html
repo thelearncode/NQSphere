@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NQSphere – One person, two modes: Coordinator and Admin (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+/* Same tokens as every NQSphere mockup. Only the ACCENT (and a hint of the page tone) change with the mode. */
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--accln:#B5D4F4;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--badfill:#E24B4A;--warnfill:#EF9F27;--hl:#FFF6D6;
+--sidebg:#fff;--sideln:#E7E6E1;--sidet:#5F5E5A;--sidet3:#8A8984;--sidehov:#F1F0EC}
+[data-mode=admin]{--acc:#5B3FA8;--accbg:#EFEAFA;--accln:#CFC3EE;--bg:#F7F6FA}
+/* Option 2 (#dark): the Admin sidebar turns dark. */
+[data-mode=admin][data-theme=dark]{--sidebg:#262244;--sideln:#262244;--sidet:#C9C4E6;--sidet3:#8F89BC;--sidehov:#322D58}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px;transition:background .2s}
+.stripe{position:fixed;left:0;right:0;top:0;height:4px;background:var(--acc);z-index:30;display:none}
+[data-mode=admin] .stripe{display:block}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:var(--sidebg);border-right:1px solid var(--sideln);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;transition:background .2s}
+.brand{display:flex;align-items:center;gap:10px;padding:20px 22px 12px;font-weight:500;font-size:16px}
+[data-theme=dark] .brand{color:#fff}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:15px}
+/* THE SWITCH: a two-part control under the logo, always in the same place */
+.mode{padding:0 14px 6px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:#F1F0EC;border:1px solid var(--line);border-radius:10px;padding:3px}
+[data-theme=dark] .seg{background:#1B1836;border-color:#3B3566}
+.sg{font:inherit;font-size:13px;border:0;background:transparent;color:var(--t2);border-radius:8px;padding:6px 4px;display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;position:relative;white-space:nowrap}
+.sg i{font-size:16px}
+.sg:hover{color:var(--t1)}
+.sg.on{background:var(--card);color:var(--acc);font-weight:500;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+[data-theme=dark] .sg{color:#B9B3E0}
+[data-theme=dark] .sg.on{background:#fff;color:#4A3394}
+.sg .bd{font-size:10px;font-weight:500;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--badfill);color:#fff;display:flex;align-items:center;justify-content:center}
+.sg.on .bd{display:none}
+.navs{flex:1;overflow-y:auto;padding:0 14px 14px;scrollbar-width:thin}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--sidet);white-space:nowrap;cursor:pointer}
+.nv:hover{background:var(--sidehov)}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+[data-theme=dark] .nv.on{background:#4A3E8C;color:#fff}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500}
+.n.r{background:var(--badbg);color:var(--bad)}.n.o{background:var(--warnbg);color:var(--warn)}
+.bh{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--sidet3);margin:14px 0 3px;padding:4px 10px;border-radius:6px;cursor:pointer;user-select:none}
+.bh:hover{background:var(--sidehov)}
+.bh .cv{margin-left:auto;font-size:14px;transition:transform .15s}
+.bk.shut .bh .cv{transform:rotate(-90deg)}.bk.shut .bi{display:none}
+.bh .n{display:none;margin-left:auto;font-size:11px;min-width:20px;height:20px;padding:0 6px;border-radius:10px;align-items:center;justify-content:center;font-weight:500}
+.bk.shut .bh .n{display:flex}.bk.shut .bh .n+.cv{margin-left:6px}
+.divl{border-top:1px solid var(--sideln);margin:16px 10px 2px}
+[data-theme=dark] .divl{border-color:#3B3566}
+.comm{border-top:1px solid var(--sideln);padding:10px 14px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+[data-theme=dark] .comm{border-color:#3B3566}
+.cm{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border-radius:8px;color:var(--sidet);cursor:pointer;font-size:11px}
+.cm:hover{background:var(--sidehov)}.cm i{font-size:20px}
+.cm b{position:absolute;top:2px;right:12px;background:var(--badfill);color:#fff;font-size:10px;font-weight:500;min-width:16px;height:16px;border-radius:8px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.col{min-width:0;position:relative}
+.hdr{position:absolute;right:32px;top:26px;display:flex;align-items:center;gap:18px;color:var(--t2);z-index:6}
+.bell{position:relative;font-size:22px}
+.bell b{position:absolute;right:-9px;top:-6px;background:var(--badfill);color:#fff;border-radius:9px;font-size:10px;font-weight:500;min-width:17px;height:17px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.me{width:34px;height:34px;border-radius:50%;background:#EDECE7;font-size:13px;display:flex;align-items:center;justify-content:center;color:var(--t1);cursor:pointer;position:relative}
+[data-mode=admin] .me{background:var(--accbg);color:var(--acc);box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--acc)}
+/* The "you are in Admin mode" tag next to the photo: not only colour, also words and an icon */
+.chip{display:none;align-items:center;gap:5px;font-size:12.5px;font-weight:500;color:var(--acc);background:var(--accbg);border:1px solid var(--accln);border-radius:20px;padding:4px 11px 4px 8px;cursor:pointer}
+[data-mode=admin] .chip{display:inline-flex}
+.menu{position:absolute;right:0;top:44px;width:276px;background:#fff;border:1px solid var(--line2);border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);padding:6px;display:none;color:var(--t1);z-index:9}
+.menu.open{display:block}
+.menu .who{padding:8px 10px 10px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.menu .who small{display:block;color:var(--t3);font-size:12px;margin-top:2px}
+.menu .it{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13.5px}
+.menu .it:hover{background:#F1F0EC}.menu .it i{font-size:18px;color:var(--t2)}
+.menu .lbl{font-size:11.5px;color:var(--t3);padding:8px 10px 3px}
+.menu .rad{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13.5px}
+.menu .rad:hover{background:#F1F0EC}
+.menu .rad .dotr{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--line2);flex:none}
+.menu .rad.on .dotr{border:5px solid var(--acc)}
+.main{padding:28px 32px 40px;min-width:0}
+.top{padding-right:360px;margin-bottom:22px}
+h1{font-size:24px;font-weight:500;margin:0}.sub{color:var(--t2);margin:4px 0 0}
+.lb{font-size:13px;color:var(--t2);margin:0 0 10px;display:flex;justify-content:space-between}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:28px;align-items:start}
+.row{display:flex;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0;padding-top:2px}.row:last-child{padding-bottom:2px}
+.row p{margin:0}.row .gt{flex:1;min-width:0}.row small{display:block;color:var(--t3);font-size:12px;margin-top:2px}
+.ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;background:#F1F0EC;color:var(--t2)}
+.btn{font:inherit;font-size:13px;padding:6px 13px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap}
+.btn:hover{background:#F1F0EC}
+.pl{flex:none;font-size:12px;padding:2px 9px;border-radius:8px;white-space:nowrap}
+.pl.r{background:var(--badbg);color:var(--bad)}.pl.o{background:var(--warnbg);color:var(--warn)}.pl.g{background:var(--okbg);color:var(--ok)}.pl.a{background:var(--accbg);color:var(--acc)}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;margin-top:1px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.tile{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.tile b{display:block;font-size:24px;font-weight:500}.tile span{font-size:12.5px;color:var(--t2)}
+/* The line under To do: what is waiting in the OTHER mode, so nothing gets lost */
+.other{display:flex;align-items:center;gap:10px;margin-top:10px;border:1px dashed var(--line2);border-radius:12px;padding:10px 14px;font-size:13px;color:var(--t2);cursor:pointer;background:transparent}
+.other:hover{border-color:var(--acc);color:var(--t1)}
+.other i{font-size:18px;color:var(--acc)}.other .go{margin-left:auto;color:var(--acc)}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:var(--t1);color:#fff;border-radius:12px;padding:11px 14px 11px 16px;display:none;align-items:center;gap:12px;font-size:13.5px;z-index:40;box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.toast.show{display:flex}.toast i{font-size:18px;color:#CFC3EE}.toast u{color:#CFC3EE;cursor:pointer;margin-left:6px}
+.note{background:var(--hl);border:1px solid #F0DC9A;border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--t2);margin:0 0 14px;line-height:1.5;max-width:1000px}
+.note b{color:var(--t1);font-weight:500}
+.parts{display:flex;gap:6px;margin:0 0 16px;flex-wrap:wrap}
+.parts a{font-size:12px;color:var(--t2);border:1px dashed var(--line2);border-radius:7px;padding:3px 9px;text-decoration:none}
+.parts a:hover,.parts a.cur{color:var(--t1);border-color:var(--t2)}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="app" id="app" data-mode="coord">
+  <div class="stripe" id="stripe"></div>
+  <aside class="side">
+    <div class="brand"><div class="logo">K</div><span>Koolanga</span></div>
+    <div class="mode" id="modebox">
+      <div class="seg">
+        <button class="sg on" data-m="coord"><i class="ti ti-users-group"></i>Coordinator<b class="bd">9</b></button>
+        <button class="sg" data-m="admin"><i class="ti ti-adjustments"></i>Admin<b class="bd">3</b></button>
+      </div>
+    </div>
+    <div class="navs" id="navs"></div>
+    <div class="comm">
+      <div class="cm"><i class="ti ti-news"></i>News<b>1</b></div>
+      <div class="cm"><i class="ti ti-messages"></i>Chats<b>6</b></div>
+      <div class="cm"><i class="ti ti-headset"></i>Help<b>2</b></div>
+      <div class="cm"><i class="ti ti-bulb"></i>Ideas</div>
+    </div>
+  </aside>
+  <div class="col">
+    <div class="hdr">
+      <span class="chip" id="chip" title="Back to Coordinator"><i class="ti ti-adjustments"></i>Admin mode</span>
+      <span class="bell"><i class="ti ti-bell"></i><b id="bellN">9</b></span>
+      <div class="me" id="me">AL
+        <div class="menu" id="menu" onclick="event.stopPropagation()">
+          <div class="who"><b style="font-weight:500">Anna Lee</b><small>anna@koolanga.example</small></div>
+          <div id="radios">
+            <div class="lbl">Working as</div>
+            <div class="rad on" data-m="coord"><span class="dotr"></span>Coordinator</div>
+            <div class="rad" data-m="admin"><span class="dotr"></span>Service Admin</div>
+          </div>
+          <div class="it"><i class="ti ti-user"></i>My profile</div>
+          <div class="it"><i class="ti ti-logout"></i>Log out</div>
+        </div>
+      </div>
+    </div>
+    <main class="main">
+      <div class="parts" id="parts"></div>
+      <div class="note" id="note"></div>
+      <div id="page"></div>
+    </main>
+  </div>
+</div>
+<div class="toast" id="toast"><i class="ti ti-adjustments"></i><span>Switched to <b style="font-weight:500">Admin mode</b> to open this.<u id="back">Back to Coordinator</u></span></div>
+
+<script>
+// [block, open, [[icon, label, count, tone]]]. Same screens for both modes: an entry that BOTH roles have shows in both, and opens the same screen.
+var COORD={top:[['home','Home',0,'',1],['calendar','Calendar'],['inbox','Approvals',5,'r']],
+ blocks:[['Child Learning',0,[['refresh','Planning Cycle'],['chart-bar','Reporting']]],
+  ['Care',0,[['heart-rate-monitor','Medical Conditions',1,'o'],['heart-handshake','Support Plans'],['pill','Medication'],['sun','Daily Routine'],['tools-kitchen-2','Weekly Menu']]],
+  ['Safety',1,[['calendar-user','Roster'],['list-check','Daily Checklist'],['shield-check','Risk Assessments',2,'o'],['alert-triangle','Incident',1,'r'],['shield-heart','Child Safety Concern'],['eye','Compliance Visits']]],
+  ['Master Data',0,[['users','The Team'],['baby-carriage','Children'],['users-group','Parents'],['file-certificate','Documents',3,'o']]],
+  ['People',0,[['target','Growth Plans'],['school','Training'],['book','Courses']]]],
+ bottom:[['chart-dots','Reports']]};
+var ADMIN={top:[['home','Home',0,'',1],['calendar','Calendar'],['inbox','Approvals',2,'o']],
+ blocks:[['Master Data',1,[['users','The Team',2,'o'],['baby-carriage','Children'],['users-group','Parents'],['file-certificate','Documents'],['clipboard-list','Forms',1,'o'],['list-check','Plan rules']]],
+  ['Governance',0,[['file-text','Policies'],['list-numbers','Procedures'],['users','Meetings and Decisions'],['message-report','Complaints'],['id-badge-2','Worker Register']]],
+  ['Quality',0,[['bulb','Vision'],['clipboard-check','Self-Assessment'],['list-details','QIP'],['list-check','Actions']]],
+  ['Reconciliation',0,[['bulb','Vision'],['list-details','RAP']]],
+  ['People',0,[['user-plus','Onboarding'],['repeat','Staffing Arrangements'],['target','Growth Plans'],['school','Training'],['book','Courses']]]],
+ bottom:[['chart-dots','Reports'],['chart-bar','Analytics']]};
+var single=false;
+function nv(e,on){return '<div class="nv'+(on?' on':'')+'"><i class="ti ti-'+e[0]+'"></i>'+e[1]+(e[2]?'<span class="n '+e[3]+'">'+e[2]+'</span>':'')+'</div>'}
+function buildNav(m){
+  var d=m==='admin'?ADMIN:COORD,h='';
+  d.top.forEach(function(e){h+=nv(e,e[4])});
+  d.blocks.forEach(function(b){
+    if(b[0]==='Governance')h+='<div class="divl"></div>';
+    var n=b[2].filter(function(e){return e[2]}).length,tone=b[2].some(function(e){return e[3]==='r'})?'r':'o';
+    h+='<div class="bk'+(b[1]?'':' shut')+'"><div class="bh" onclick="this.parentNode.classList.toggle(\'shut\')"><span>'+b[0]+'</span>'+(n?'<span class="n '+tone+'">'+n+'</span>':'')+'<i class="ti ti-chevron-down cv"></i></div><div class="bi">'+b[2].map(function(e){return nv(e)}).join('')+'</div></div>';
+  });
+  h+='<div class="divl"></div>'+d.bottom.map(function(e){return nv(e)}).join('');
+  document.getElementById('navs').innerHTML=h;
+}
+function row(ic,t,s,right,tone){return '<div class="row"><div class="ic"'+(tone?' style="background:var(--'+tone+'bg);color:var(--'+tone+')"':'')+'><i class="ti ti-'+ic+'"></i></div><div class="gt"><p>'+t+'</p><small>'+s+'</small></div>'+right+'</div>'}
+function todo(t,s,dot){return '<div class="row" style="align-items:flex-start"><span class="dot" style="background:var(--'+dot+');margin-top:6px"></span><div class="gt"><p>'+t+'</p><small>'+s+'</small></div></div>'}
+function pageCoord(){return '<div class="top"><h1>Good morning, Anna</h1><p class="sub">Thursday 3 December · Coordinator · 12 educators</p></div>'+
+ '<div class="cols"><div>'+
+ '<p class="lb"><span>Waiting for your approval</span><span style="color:var(--t3)">5</span></p><div class="card">'+
+  row('shield-check','Risk assessment · Perth Zoo','Sarah Jones · sent today','<span class="btn">Review</span>')+
+  row('device-tablet','Digital device · Tablet','Sarah Jones · new','<span class="btn">Review</span>')+
+  row('alert-triangle','Incident · slipped on the deck','Priya Patel · yesterday','<span class="btn">Review</span>')+'</div>'+
+ '<p class="lb" style="margin-top:22px"><span>Your educators</span><span style="color:var(--acc)">The Team →</span></p><div class="card">'+
+  row('user','Sarah Jones','6 children today','<span class="pl o">2 to do</span>')+
+  row('user','Priya Patel','5 children today','<span class="pl r">1 incident</span>')+
+  row('user','Kate Wilson','4 children today','<span class="pl g">All good</span>')+'</div>'+
+ '</div><div>'+
+ '<p class="lb"><span>To do</span><span style="color:var(--t3)">4 pending</span></p><div class="card">'+
+  todo('Review Leo\'s medical plan change','Medical Conditions · Sarah Jones','badfill')+
+  todo('Roster for next week is not published','Safety · Roster','warnfill')+
+  todo('Compliance visit: Priya Patel','Safety · Thursday 10 December','warnfill')+'</div>'+
+ '<div class="other" data-go="admin"><i class="ti ti-adjustments"></i><span><b style="font-weight:500;color:var(--t1)">3 more</b> in Admin mode</span><span class="go">Open →</span></div>'+
+ '</div></div>'}
+function pageAdmin(){return '<div class="top"><h1>Good morning, Anna</h1><p class="sub">Thursday 3 December · Service Admin · Koolanga</p></div>'+
+ '<div class="tiles"><div class="tile"><b>14</b><span>People in the team</span></div><div class="tile"><b style="color:var(--warn)">2</b><span>Invitations not accepted</span></div><div class="tile"><b style="color:var(--warn)">3</b><span>Documents about to expire</span></div><div class="tile"><b>1</b><span>Form changed, not published</span></div></div>'+
+ '<div class="cols"><div>'+
+ '<p class="lb"><span>People waiting to join</span><span style="color:var(--acc)">The Team →</span></p><div class="card">'+
+  row('mail','Lucy Nguyen · Assistant','Invited 5 days ago, has not opened it','<span class="btn">Resend invitation</span>')+
+  row('mail','Mark Ellis · Educator','Invited 12 days ago, has not opened it','<span class="btn">Resend invitation</span>')+'</div>'+
+ '<p class="lb" style="margin-top:22px"><span>Forms and rules</span><span style="color:var(--acc)">Forms →</span></p><div class="card">'+
+  row('clipboard-list','Medication form','Changed by you yesterday, not published','<span class="btn">Publish</span>')+
+  row('list-check','Plan rules','Last changed 19 December','<span class="pl g">Up to date</span>')+'</div>'+
+ '</div><div>'+
+ '<p class="lb"><span>To do</span><span style="color:var(--t3)">3 pending</span></p><div class="card">'+
+  todo('Invitation not accepted','The Team · Mark Ellis','warnfill')+
+  todo('Publish the Medication form','Forms','warnfill')+
+  todo('3 documents expire this month','Documents','warnfill')+'</div>'+
+ '<div class="other" data-go="coord"><i class="ti ti-users-group"></i><span><b style="font-weight:500;color:var(--t1)">9 more</b> in Coordinator mode</span><span class="go">Open →</span></div>'+
+ '</div></div>'}
+var NOTES={
+ coordinator:'<b>Same person, two modes.</b> One login (Anna Lee, roles Coordinator + Service Admin). Under the logo there is a switch, always in the same place. The page opens in <b>Coordinator</b>, her daily work. The small red number on <b>Admin</b> tells her something waits in the other mode. Try it: click Admin.',
+ admin:'<b>Admin mode.</b> Only the accent changes (blue → violet), plus a thin band across the top, the “Admin mode” tag next to the photo and a ring around the photo. Colour is never the only signal: the words and the icon say it too. White sidebar, same layout, same components; nothing else moves.',
+ dark:'<b>Option 2 for Admin: dark sidebar.</b> Impossible to miss, but it is a bigger change (every sidebar component needs a dark variant), it breaks “white sidebar, one accent” and it looks heavy for a mode she may use every day. Compare it with the previous one.',
+ avatar:'<b>Option B: the switch inside the photo menu.</b> Cleaner sidebar, but the mode is hidden behind two clicks, nothing says there is another mode, and the pending count of the other mode has nowhere to show. Not recommended; here only to compare.',
+ jump:'<b>From a To do or the bell.</b> If she opens something that belongs to the other mode (for example, “Invitation not accepted” while she is a Coordinator), the app switches mode by itself, opens it and says so for a few seconds, with “Back to Coordinator”.',
+ single:'<b>A person with one role</b> (an ordinary coordinator): no switch, no tag, no band. The sidebar is exactly the one she has today. The switch appears only for people with two roles.'};
+var PARTS=[['coordinator','Coordinator (default)'],['admin','Admin'],['dark','Admin, option 2: dark'],['avatar','Option B: in the photo menu'],['jump','From a To do'],['single','One role only']];
+var mode='coord',theme='',toastT;
+function setMode(m,fromJump){
+  mode=m;var app=document.getElementById('app');app.dataset.mode=m;
+  document.getElementById('page').innerHTML=m==='admin'?pageAdmin():pageCoord();
+  buildNav(m);
+  document.querySelectorAll('.sg').forEach(function(b){b.classList.toggle('on',b.dataset.m===m)});
+  document.querySelectorAll('.rad').forEach(function(b){b.classList.toggle('on',b.dataset.m===m)});
+  document.querySelector('.sg[data-m=coord] .bd').textContent='9';document.querySelector('.sg[data-m=admin] .bd').textContent='3';
+  document.getElementById('bellN').textContent=m==='admin'?'3':'9';
+  document.querySelectorAll('[data-go]').forEach(function(el){el.onclick=function(){setMode(el.dataset.go)}});
+}
+function route(){
+  var h=(location.hash||'#coordinator').slice(1);if(!NOTES[h])h='coordinator';
+  var app=document.getElementById('app');
+  app.dataset.theme=h==='dark'?'dark':'';
+  document.getElementById('modebox').classList.toggle('hide',h==='single'||h==='avatar');
+  document.getElementById('chip').classList.toggle('hide',h==='single');
+  document.getElementById('radios').classList.toggle('hide',h!=='avatar');
+  document.getElementById('menu').classList.toggle('open',h==='avatar');
+  document.getElementById('toast').classList.toggle('show',h==='jump');
+  setMode(h==='admin'||h==='dark'||h==='jump'?'admin':'coord');
+  // One role only: nothing waits in another mode.
+  document.querySelectorAll('.other').forEach(function(el){el.classList.toggle('hide',h==='single')});
+  if(h==='single')document.getElementById('bellN').textContent='6';
+  document.getElementById('note').innerHTML=NOTES[h];
+  document.getElementById('parts').innerHTML=PARTS.map(function(p){return '<a href="#'+p[0]+'"'+(p[0]===h?' class="cur"':'')+'>'+p[1]+'</a>'}).join('');
+}
+document.querySelectorAll('.sg').forEach(function(b){b.onclick=function(){setMode(b.dataset.m)}});
+document.querySelectorAll('.rad').forEach(function(b){b.onclick=function(){setMode(b.dataset.m)}});
+document.getElementById('chip').onclick=function(){setMode('coord')};
+document.getElementById('back').onclick=function(){document.getElementById('toast').classList.remove('show');setMode('coord')};
+document.getElementById('me').onclick=function(){document.getElementById('menu').classList.toggle('open')};
+window.addEventListener('hashchange',route);route();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 import { highestRisk, type RiskLevel } from "@/lib/forms/risk-matrix";
 import { cellText, rowsOf } from "@/lib/forms/table";
-import type { Answers, FieldDef, FormContent, PlanSigner, SectionDef } from "@/lib/forms/types";
+import type { Answers, FieldDef, FormContent, PlanSigner } from "@/lib/forms/types";
 import { planKind, type PlanKindKey } from "@/lib/care-plans/kinds";
 
 // The rules of the plans of the child (docs/base-medical-condition.md, NQSphere; Irene, 16/12/2026). Pure: the screens,
@@ -52,27 +52,18 @@ export type PartState = "open" | "with_parent" | "done";
 /** `returned`: who filled it in and sent it back; the staff check it and mark it done. */
 export type Parts = Record<string, { state: PartState; by?: string; at?: string; returned?: string }>;
 
-export const PART_LABELS: Record<PartState, string> = { open: "To do", with_parent: "With the parent", done: "Done" };
-
-export function partsOf(content: FormContent, parts: Parts) {
-  return content.sections
-    // The signatures part is not filled in: it is the signatures.
-    .filter((s) => s.key !== SIGNATURES_SECTION)
-    .map((s) => ({ section: s, state: parts[s.key]?.state ?? ("open" as PartState), by: parts[s.key]?.by, at: parts[s.key]?.at, returned: parts[s.key]?.returned }));
-}
-
 export const SIGNATURES_SECTION = "signatures";
 
-/** The sections the staff may write now (not the ones with the parent). */
-export function staffSections(content: FormContent, parts: Parts): string[] {
-  return content.sections.filter((s) => s.key !== SIGNATURES_SECTION && parts[s.key]?.state !== "with_parent").map((s) => s.key);
+/** How the history of a plan starts when the parent returns it with a comment (the database function writes it). */
+export const PARENT_RETURN = "Returned by the parent:";
+
+/**
+ * The sections the staff write: all of them (Irene, 20/12/2026: there are no parts to mark; the staff fill in the plan
+ * and send it; the parent reads it and signs it or returns it with a comment). The signatures are not written.
+ */
+export function staffSections(content: FormContent): string[] {
+  return content.sections.filter((s) => s.key !== SIGNATURES_SECTION).map((s) => s.key);
 }
-
-export const allPartsDone = (content: FormContent, parts: Parts) =>
-  partsOf(content, parts).every((p) => p.state === "done");
-
-/** A part with the parent: only the questions the parent may answer open for them (the parent's own sections). */
-export const isParentPart = (s: SectionDef) => s.who === "parent";
 
 // ---- Quick guide (the red box on top of the plan, the cards, the child's file and the home page)
 
@@ -132,15 +123,16 @@ export type LifeInput = {
   status: PlanStatus;
   revision: number;
   content: FormContent;
-  parts: Parts;
   answers: Answers;
   signatures: SignatureFact[];
   /** The medication forms of the plan; null = not asked yet. */
   medication: MedicationFact[] | null;
   names: { parent: string; educator: string; service: string; creator: string };
   day: (iso: string) => string;
-  /** One sheet (Parent Requirements): there are no parts to fill in, only the signatures. */
+  /** One sheet (Parent Requirements): only the signatures. */
   oneSheet?: boolean;
+  /** The parent returned the plan with a comment and it was not sent again yet. */
+  returnedByParent?: boolean;
   /** "asked" = the educator sent it to the coordinator and nobody decided yet (Plan rules; frame.plan.approval). */
   approval?: ApprovalState;
 };
@@ -149,9 +141,8 @@ export type LifeInput = {
 export type ApprovalState = "asked" | null;
 
 export function lifeSteps(i: LifeInput): LifeStep[] {
-  const parts = i.oneSheet ? [] : partsOf(i.content, i.parts);
-  const done = parts.filter((p) => p.state === "done").length;
-  const prepared = done === parts.length;
+  // Prepared = the staff sent it: for signatures, or to the coordinator (an educator's plan). Until then it is theirs.
+  const prepared = i.oneSheet || i.status !== "draft" || i.approval === "asked";
   const signers = i.content.plan?.signers ?? ["parent", "educator", "service"];
   const signedBy = (role: PlanSigner) => i.signatures.find((s) => s.role === role && s.revision === i.revision);
   const steps: LifeStep[] = [];
@@ -159,7 +150,7 @@ export function lifeSteps(i: LifeInput): LifeStep[] {
     key: "created",
     title: "Created and prepared",
     who: i.names.creator,
-    detail: `${done} of ${parts.length} parts done`,
+    detail: prepared ? "Sent" : i.returnedByParent ? "Returned by the parent" : "Not sent yet",
     state: prepared ? "done" : "now",
   });
   let nextFound = !prepared;
@@ -229,7 +220,7 @@ export function whoHasIt(steps: LifeStep[], status: PlanStatus): { with: string;
   const signatures = pending.filter((s) => s.key.startsWith("sign_")).length;
   const parts: string[] = [];
   const created = steps.find((s) => s.key === "created");
-  if (created && created.state !== "done") parts.push(created.detail.replace(/^(\d+) of (\d+) parts done$/, (_, a, b) => `${Number(b) - Number(a)} part${Number(b) - Number(a) === 1 ? "" : "s"}`));
+  if (created && created.state !== "done") parts.push(created.detail === "Returned by the parent" ? "returned by the parent" : "plan not sent");
   if (pending.some((s) => s.key === "approval")) parts.push("approval");
   if (signatures) parts.push(`${signatures} signature${signatures === 1 ? "" : "s"}`);
   for (const s of pending) if (s.medication) parts.push(s.key === "med_signed" ? "Medication form" : "Medicine received");
@@ -260,9 +251,10 @@ export function pendingFor(
     status: PlanStatus;
     state: PlanState;
     frame: FormContent;
-    parts: Parts;
     steps: LifeStep[];
     reviewOn: string | null;
+    /** The comment of the parent who returned the plan (not sent again yet); null = none. */
+    parentReturn?: string | null;
     kind?: PlanKindKey;
     /** Changes an educator suggested and nobody decided yet. */
     pendingSuggestions?: number;
@@ -291,12 +283,9 @@ export function pendingFor(
     if (role !== "parent" && plan.state === "renewal" && !plan.renewalId) out.push({ key: "renewal", text: "Renew the parent requirement", urgent: true });
     return out;
   }
-  const rows = partsOf(plan.frame, plan.parts);
-  const withParent = rows.filter((r) => r.state === "with_parent");
   const now = (key: string) => plan.steps.some((s) => s.key === key && s.state === "now");
   if (plan.status === "archived") return out;
   if (role === "parent") {
-    if (plan.status === "draft" && withParent.length > 0) out.push({ key: "fill", text: `Fill in your part: ${withParent.map((r) => r.section.title).join(", ")}` });
     if (plan.status === "waiting" && now("sign_parent")) out.push({ key: "sign", text: "Read and sign the plan" });
     const med = plan.steps.find((x) => x.key === "med_signed" && x.state === "now");
     if (med) out.push({ key: "med_signed", text: med.detail === "No Medication form yet" ? "Fill in the Medication form" : "Sign the Medication form" });
@@ -304,18 +293,15 @@ export function pendingFor(
   }
   if (role === "service" && plan.pendingSuggestions) out.push({ key: "suggestion", text: "Decide a suggested change" });
   if (plan.status === "draft") {
-    const open = rows.filter((r) => r.state === "open").length;
-    const returned = rows.filter((r) => r.state === "open" && r.returned);
     const approves = plan.frame.plan?.approval === true;
     if (approves && plan.approval === "asked") {
       // The educator waits; the coordinator decides.
       if (role === "service") out.push({ key: "approve", text: plan.frame.plan?.signers[0] === "service" ? "Approve and sign the plan" : "Approve the plan", urgent: true });
-    } else if (returned.length > 0) out.push({ key: "check", text: `Check what ${returned[0].returned} filled in` });
-    else if (open > 0) out.push({ key: "prepare", text: `Finish ${open} part${open === 1 ? "" : "s"} of the plan` });
-    else if (withParent.length === 0) {
+    } else if (plan.parentReturn) out.push({ key: "returned", text: "The parent returned the plan: read the comment", urgent: true });
+    else {
       // What the educator writes goes to the coordinator first; the coordinator's draft does not.
-      if (!approves) out.push({ key: "send", text: "Send the plan for signatures" });
-      else if (role === "educator") out.push({ key: "send", text: "Send the plan for approval" });
+      if (!approves) out.push({ key: "send", text: "Finish the plan and send it for signatures" });
+      else if (role === "educator") out.push({ key: "send", text: "Finish the plan and send it for approval" });
     }
   }
   if (plan.status === "waiting" && now(`sign_${role}`) && !(role === "educator" && plan.notMySignature)) out.push({ key: "sign", text: role === "service" ? "Sign the plan as the service" : "Sign the plan" });

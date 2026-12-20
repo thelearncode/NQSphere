@@ -6,19 +6,15 @@ import { useRouter } from "next/navigation";
 import { Check, Circle, CircleDot, Compass, Siren } from "lucide-react";
 import { formatDate, formatDateTime, type DateFormat } from "@/lib/date-format";
 import { planKind } from "@/lib/care-plans/kinds";
-import { addNote, archivePlan, askApproval, changePlan, decideApproval, openPlanChat, parentSave, remindParent, savePlan, sendPlan, setPart, signPlan, takeBackApproval, updateDesign, withdrawPlan } from "@/lib/care-plans/actions";
+import { addNote, archivePlan, askApproval, changePlan, decideApproval, deletePlan, openPlanChat, remindParent, returnPlan, savePlan, sendPlan, signPlan, takeBackApproval, updateDesign, withdrawPlan } from "@/lib/care-plans/actions";
 import type { ApprovalState } from "@/lib/care-plans/model";
 import {
-  PART_LABELS,
-  partsOf,
   quickItems,
   SIGNATURES_SECTION,
   staffSections,
   STATE_LABELS,
   STATE_TONES,
   type LifeStep,
-  type PartState,
-  type Parts,
   type PlanState,
   type PlanStatus,
 } from "@/lib/care-plans/model";
@@ -48,7 +44,6 @@ export type SignatureShown = { id: string; role: PlanSigner; name: string; at: s
 export type EventShown = { id: string; revision: number; text: string; byName: string; at: string };
 export type VersionShown = { revision: number; savedAt: string; savedBy: string; changed: string; signedBy: string };
 
-const PART_TONES: Record<PartState, "neutral" | "accent" | "ok"> = { open: "neutral", with_parent: "accent", done: "ok" };
 const ROLE_LABELS: Record<PlanSigner, string> = { parent: "Parent", educator: "Educator", service: "Service" };
 
 function Strip({ steps }: { steps: LifeStep[] }) {
@@ -301,7 +296,7 @@ export function PlanView({
   revision,
   frame,
   answers,
-  parts,
+  parentReturn,
   steps,
   links,
   sheet,
@@ -345,7 +340,8 @@ export function PlanView({
   revision: number;
   frame: FormContent;
   answers: Answers;
-  parts: Parts;
+  /** The parent returned the plan with this comment and it was not sent again yet. */
+  parentReturn: string | null;
   steps: LifeStep[];
   links: Record<string, string>;
   sheet: PlanSheetBasics;
@@ -389,7 +385,7 @@ export function PlanView({
 }) {
   const router = useRouter();
   const [notice, setNotice] = useState<string | null>(null);
-  const [win, setWin] = useState<"sign" | "withdraw" | "archive" | "note" | "reopen" | "approve" | null>(null);
+  const [win, setWin] = useState<"sign" | "return" | "withdraw" | "archive" | "note" | "reopen" | "approve" | "delete" | null>(null);
   const { pending, error, run } = useAction();
   const staff = access === "edit" || access === "view";
   const current = reading === null;
@@ -409,9 +405,6 @@ export function PlanView({
   const GuideIcon = calm ? Compass : Siren;
   // The signatures are not a part to fill in: they come with the signing.
   const content: FormContent = { ...frame, sections: frame.sections.filter((s) => s.key !== SIGNATURES_SECTION) };
-  const rows = partsOf(frame, parts);
-  const withParent = rows.filter((r) => r.state === "with_parent");
-  const parentTurn = access === "parent" && isParent && draft && withParent.length > 0;
   const staffCanWrite = staff && draft && !(withCoordinator && access === "view");
   const signNow = current && status === "waiting" && myRole !== null && (myRole !== "parent" || isParent) && steps.some((s) => s.key === `sign_${myRole}` && s.state === "now");
   // What is read before signing: the texts of the Signatures part and its sentence to agree with.
@@ -421,8 +414,10 @@ export function PlanView({
       .map((f) => f.label)
       .join("\n\n") || "I have read the whole plan and I agree to it";
   const signers = frame.plan?.signers ?? (["parent", "educator", "service"] as PlanSigner[]);
-  const allDone = rows.every((r) => r.state === "done");
-  const parentsTurn = current && ((status === "draft" && withParent.length > 0) || (status === "waiting" && steps.some((s) => s.key === "sign_parent" && s.state === "now")));
+  const parentsTurn = current && status === "waiting" && steps.some((s) => s.key === "sign_parent" && s.state === "now");
+  const parentSigns = signNow && myRole === "parent";
+  // The parent returned it: the staff read the comment first (Irene, 20/12/2026).
+  const returnedByParent = draft && staff && parentReturn !== null;
   const openChatButton = (label: string) => (
     <Button
       type="button"
@@ -485,13 +480,19 @@ export function PlanView({
               Read and sign
             </Button>
           )}
+          {parentSigns && (
+            <Button type="button" variant="outline" disabled={pending} onClick={() => setWin("return")}>
+              Return with a comment
+            </Button>
+          )}
+          {/* One button when the staff decide it is done (Irene, 20/12/2026): the server says what is missing, if anything. */}
           {staff && status === "draft" && !needsApproval && (
-            <Button type="button" disabled={pending || !allDone || withParent.length > 0} onClick={() => act(() => sendPlan(kindKey, planId))}>
-              Send for signatures
+            <Button type="button" disabled={pending} onClick={() => act(() => sendPlan(kindKey, planId))}>
+              {coordinatorSigns || frame.plan?.signers[0] !== "parent" ? "Send for signatures" : "Send to the parent"}
             </Button>
           )}
           {access === "view" && draft && needsApproval && !withCoordinator && (
-            <Button type="button" disabled={pending || !allDone || withParent.length > 0} onClick={() => act(() => askApproval(kindKey, planId))}>
+            <Button type="button" disabled={pending} onClick={() => act(() => askApproval(kindKey, planId))}>
               Send for approval
             </Button>
           )}
@@ -520,6 +521,12 @@ export function PlanView({
               Archive
             </Button>
           )}
+          {/* Never signed (in any version): it can be deleted; a signed one is only archived (Irene, 20/12/2026). */}
+          {access === "edit" && (status === "draft" || status === "waiting") && revision === 1 && signatures.length === 0 && (
+            <Button type="button" variant="outline" disabled={pending} onClick={() => setWin("delete")}>
+              Delete
+            </Button>
+          )}
           {staff && parentName && openChatButton(`Chat with ${parentName.split(" ")[0]}`)}
           {access === "parent" && openChatButton("Chat with the educators")}
           {staff && ((parentName && parentsTurn) || (confidential && status === "waiting" && steps.some((s) => s.key === "sign_educator" && s.state === "now"))) && (
@@ -532,9 +539,7 @@ export function PlanView({
               Update to the current design
             </Button>
           )}
-          {staff && status === "draft" && !allDone && <span className="text-[13px] text-nq-ink3">Mark every part as done to send it.</span>}
           {withCoordinator && access === "view" && <span className="text-[13px] text-nq-ink3">With the coordinator for approval. Take it back if you need to change it.</span>}
-          {staff && status === "draft" && allDone && withParent.length > 0 && <span className="text-[13px] text-nq-ink3">The parent is filling in a part.</span>}
         </div>
       )}
       <FormError message={error} />
@@ -550,14 +555,39 @@ export function PlanView({
           <span className="font-medium">The coordinator asks for changes:</span> {events[0].text.replace("Changes requested:", "").trim()}
         </Panel>
       )}
-      {parentTurn && (
-        <Panel className="mb-4 max-w-4xl border-nq-acc bg-nq-accbg text-[13px]">
-          <span className="font-medium">Your turn:</span> fill in {withParent.map((r) => r.section.title).join(", ")} and save it. The staff do the rest.
+      {returnedByParent && (
+        <Panel className="mb-4 max-w-4xl border-nq-warn/40 bg-nq-warnbg text-[13px]">
+          <span className="font-medium">The parent returned the plan:</span> {parentReturn}
+          <span className="block text-nq-ink3">Change what they ask and send it again: everything starts again.</span>
         </Panel>
       )}
-      {signNow && myRole === "parent" && (
+      {parentSigns && (
         <Panel className="mb-4 max-w-4xl border-nq-acc bg-nq-accbg text-[13px]">
-          <span className="font-medium">Your turn:</span> read the whole plan below and sign it at the end.
+          <span className="font-medium">Your turn:</span> read the whole plan below. If it is all right, sign it at the end. If not, return it with a
+          comment and the educators will change it.
+        </Panel>
+      )}
+
+      {/* The plan says the child takes medication: whoever reads it (the parent too: to review, to sign...) is told that a
+          Medication form is needed and goes to it. The form is linked to this plan, and the form links back (Irene, 20/12/2026). */}
+      {medication && current && status !== "archived" && access !== "care" && (medication.length === 0 || medication.some((m) => !m.signed)) && (
+        <Panel className="mb-4 max-w-4xl border-nq-acc bg-nq-accbg text-[13px]">
+          <span className="font-medium">Medication:</span>{" "}
+          {medication.length === 0 ? (
+            <>
+              this plan says {childName} takes medication, so a Medication form is needed.{" "}
+              <Link href={medicationHref} className="font-medium text-nq-acc underline">
+                Create the Medication form
+              </Link>
+            </>
+          ) : (
+            <>
+              the Medication form for {medication.filter((m) => !m.signed).map((m) => m.medicine).join(", ")} is not signed yet.{" "}
+              <Link href={`/care/medication/${medication.find((m) => !m.signed)!.id}`} className="font-medium text-nq-acc underline">
+                Open the Medication form
+              </Link>
+            </>
+          )}
         </Panel>
       )}
 
@@ -597,51 +627,13 @@ export function PlanView({
         <>
           <SectionLabel label="Life of the plan" />
           <Strip steps={steps} />
-          <SectionLabel label="Parts" note={`${rows.filter((r) => r.state === "done").length} of ${rows.length} done`} />
-          <div className="mb-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {rows.map((r) => (
-              <div key={r.section.key} className="flex flex-col gap-2 rounded-[14px] border border-nq-line bg-white px-4 py-3">
-                <p className="text-[13px] font-medium">{r.section.title}</p>
-                <p className="text-xs text-nq-ink3">{r.section.who === "parent" ? "Filled in by the parent" : "Filled in by the staff"}</p>
-                <div>
-                  {r.state === "open" && r.returned ? <Pill tone="warn">To check</Pill> : <Pill tone={PART_TONES[r.state]}>{PART_LABELS[r.state]}</Pill>}
-                  {r.state === "open" && r.returned && <span className="ml-1.5 text-xs text-nq-ink3">Filled in by {r.returned}</span>}
-                  {r.by && r.state === "done" && <span className="ml-1.5 text-xs text-nq-ink3">{r.by}</span>}
-                </div>
-                {staffCanWrite && (
-                  <div className="mt-auto flex flex-col gap-1.5">
-                    {r.state === "open" && (
-                      <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => act(() => setPart(kindKey, planId, r.section.key, "done"))}>
-                        Mark as done
-                      </Button>
-                    )}
-                    {r.state === "open" && r.section.who === "parent" && (
-                      <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => act(() => setPart(kindKey, planId, r.section.key, "with_parent"))}>
-                        Give to the parent
-                      </Button>
-                    )}
-                    {r.state === "with_parent" && (
-                      <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => act(() => setPart(kindKey, planId, r.section.key, "open"))}>
-                        Take it back
-                      </Button>
-                    )}
-                    {r.state === "done" && (
-                      <Button type="button" size="sm" variant="outline" disabled={pending} onClick={() => act(() => setPart(kindKey, planId, r.section.key, "open"))}>
-                        Open again
-                      </Button>
-                    )}
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
         </>
       )}
 
       <div className="max-w-4xl">
         <FormSheet
           // New answers from the server: the sheet starts again from them.
-          key={`${planId}:${reading ?? "now"}:${updatedAt}:${parentTurn ? "parent" : ""}`}
+          key={`${planId}:${reading ?? "now"}:${updatedAt}`}
           kindKey={frameKind}
           title={title}
           subtitle={`${childName}${born ? ` · born ${born}` : ""}`}
@@ -654,18 +646,17 @@ export function PlanView({
           serviceName={sheet.serviceName}
           dateFormat={sheet.dateFormat}
           timeZone={sheet.timeZone}
-          canEdit={staffCanWrite || parentTurn}
-          startEditing={parentTurn}
-          editSections={parentTurn ? withParent.map((r) => r.section.key) : staffSections(frame, parts)}
-          lockedNote="With the parent"
-          saveLabel={parentTurn ? "Save and send back" : undefined}
+          canEdit={staffCanWrite}
+          // Editable as soon as the person comes in (no "Edit" first), unless there is nothing for them to change (Irene, 20/12/2026).
+          startEditing={staffCanWrite}
+          editSections={staffSections(frame)}
           freshRows={freshRows}
           printLines={[["Child", childName], ["Version", String(reading ?? revision)]]}
           printSignatures={signers.map((role) => {
             const sig = signatures.find((s) => s.role === role && s.revision === (reading ?? revision));
             return { title: ROLE_LABELS[role], name: sig?.name ?? null, when: sig ? day(sig.at) : null, image: sig?.image ?? null };
           })}
-          onSave={(draft) => (parentTurn ? parentSave(kindKey, planId, draft) : savePlan(kindKey, planId, draft))}
+          onSave={(draft) => savePlan(kindKey, planId, draft)}
           onSaved={(message) => setNotice(message)}
         />
       </div>
@@ -872,6 +863,40 @@ export function PlanView({
         onClose={() => setWin(null)}
         onDone={async (reason) => {
           const result = await changePlan(kindKey, planId, reason);
+          if (result.error === undefined) setNotice(result.ok);
+          return result;
+        }}
+      />
+      <Modal open={win === "delete"} onClose={() => setWin(null)} title="Delete the plan">
+        <div className="space-y-3">
+          <p className="text-[13px] text-nq-ink2">
+            This plan was never signed. Deleting it removes it and its history for good, and {childName} will be missing a plan again until you
+            make a new one. Medication forms linked to it stay, without the link. A signed plan can only be archived.
+          </p>
+          <FormError message={error} />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" disabled={pending} onClick={() => setWin(null)}>
+              Cancel
+            </Button>
+            <Button
+              type="button"
+              variant="destructive"
+              disabled={pending}
+              onClick={() => run(() => deletePlan(kindKey, planId), () => router.push(backHref))}
+            >
+              Delete the plan
+            </Button>
+          </div>
+        </div>
+      </Modal>
+      <ReasonWindow
+        open={win === "return"}
+        title="Return the plan"
+        question="What is not right? The educators read your comment, change the plan and send it to you again."
+        button="Return the plan"
+        onClose={() => setWin(null)}
+        onDone={async (comment) => {
+          const result = await returnPlan(kindKey, planId, comment);
           if (result.error === undefined) setNotice(result.ok);
           return result;
         }}

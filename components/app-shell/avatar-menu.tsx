@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { LogOut, UserRound } from "lucide-react";
+import { cn } from "@/lib/utils";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -18,11 +19,14 @@ export function AvatarMenu({
   name,
   email,
   roles,
+  adminMode = false,
 }: {
   initials: string;
   name: string;
   email: string | null;
   roles: string[];
+  /** Admin mode of a person who is also Coordinator: a ring in the accent colour around the photo. */
+  adminMode?: boolean;
 }) {
   const [loggingOut, setLoggingOut] = useState(false);
   const form = useRef<HTMLFormElement>(null);
@@ -38,7 +42,10 @@ export function AvatarMenu({
       <form ref={form} method="post" action="/auth/logout" className="hidden" />
       <DropdownMenu>
         <DropdownMenuTrigger
-          className="flex size-[34px] items-center justify-center rounded-full bg-[#EDECE7] text-[13px] text-nq-ink outline-none focus-visible:ring-2 focus-visible:ring-nq-acc"
+          className={cn(
+            "flex size-[34px] items-center justify-center rounded-full bg-[#EDECE7] text-[13px] text-nq-ink outline-none focus-visible:ring-2 focus-visible:ring-nq-acc",
+            adminMode && "bg-nq-accbg text-nq-acc ring-2 ring-nq-acc ring-offset-2 ring-offset-white",
+          )}
           aria-label="Your account"
         >
           {initials}

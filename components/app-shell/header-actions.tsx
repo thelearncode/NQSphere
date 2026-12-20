@@ -1,10 +1,14 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { Bell } from "lucide-react";
-import { getCurrentUser, initialsOf } from "@/lib/auth/current-user";
+import { Bell, Settings2 } from "lucide-react";
+import { canUseEducatorLog } from "@/lib/educator-log/access";
+import { getCurrentUser, initialsOf, timeZoneOf } from "@/lib/auth/current-user";
 import { getMyTodos } from "@/lib/todo/engine";
 import { totalOf } from "@/lib/todo/types";
 import { AvatarMenu } from "@/components/app-shell/avatar-menu";
+import { LogButton } from "@/components/educator-log/log-button";
+import { todayIn } from "@/lib/time-zones";
+import { MODE_LABEL, modeHref } from "@/lib/auth/modes";
 
 /** The number on the bell: the total of To do. Read apart, so the photo does not wait for it. */
 async function BellCount() {
@@ -26,16 +30,30 @@ export async function HeaderActions() {
   const user = await getCurrentUser();
   if (!user) return null;
   const name = user.profile?.fullName ?? user.email ?? "Unknown user";
+  const admin = user.modes?.active === "SERVICE_ADMIN";
 
   return (
     <div className="flex items-center gap-[18px] text-nq-ink2">
+      {/* Notes, contacts and to dos about an educator, from any page (docs/base-notas-educadora.md). */}
+      {canUseEducatorLog(user) && <LogButton today={todayIn(timeZoneOf(user))} />}
+      {/* Admin mode: the words and the icon say it too, not only the colour; a click goes back to the other mode. */}
+      {admin && user.modes && (
+        <a
+          href={modeHref(user.modes.other)}
+          title={`Back to ${MODE_LABEL[user.modes.other]} mode`}
+          className="hidden items-center gap-[5px] rounded-full border border-nq-acc/30 bg-nq-accbg py-1 pl-2 pr-[11px] text-[12.5px] font-medium text-nq-acc sm:inline-flex"
+        >
+          <Settings2 className="size-3.5" strokeWidth={1.75} />
+          Admin mode
+        </a>
+      )}
       <Link href="/todo" className="relative rounded-md p-0.5 hover:text-nq-ink" aria-label="To do" title="To do">
         <Bell className="size-[22px]" strokeWidth={1.75} />
         <Suspense fallback={null}>
           <BellCount />
         </Suspense>
       </Link>
-      <AvatarMenu initials={initialsOf(name)} name={name} email={user.email} roles={user.roles} />
+      <AvatarMenu initials={initialsOf(name)} name={name} email={user.email} roles={user.roles} adminMode={admin} />
     </div>
   );
 }

@@ -10,7 +10,8 @@ import { planApplies } from "@/lib/forms/applies-to";
 import { Pill } from "@/components/app-shell/page-parts";
 import { ArchiveTemplateButton, DuplicateTemplateButton, EditTemplateButton, OpenTemplateLink } from "@/components/care-plans/template-buttons";
 import { TemplateEditor } from "@/components/care-plans/template-editor";
-import type { ListRow } from "@/components/list/data-list";
+import type { FormsRow } from "@/components/forms/forms-list";
+import { ACTIONS_CLASS } from "@/components/forms/row-actions";
 
 // The templates of the plans (docs/base-medical-condition.md, "El modelo", B; mockups #templates, #template, #platform):
 // the same two screens for the service (Master Data -> Forms -> Plan templates) and for Irene (Platform -> Forms -> Plan
@@ -52,7 +53,7 @@ function describes(kind: PlanKind, description: string): string {
  * plantillas en la propia lista de Forms"). The cells have the keys of both lists (Master Data and Platform): form,
  * service, describes, status and the buttons (open / actions). Irene also sees the copy of each service under its base.
  */
-export async function templateRows(scope: Scope, serviceId: string | null): Promise<{ rows: ListRow[]; kinds: { key: string; label: string }[] }> {
+export async function templateRows(scope: Scope, serviceId: string | null): Promise<{ rows: FormsRow[]; kinds: { key: string; label: string }[] }> {
   const where = BASES[scope];
   const supabase = await createClient();
   const services = scope === "platform" ? await supabase.from("services").select("id, name").eq("status", "active").order("name") : null;
@@ -61,7 +62,7 @@ export async function templateRows(scope: Scope, serviceId: string | null): Prom
       const rows = await readTemplateRows(kind.key);
       const std = standardTemplates(kind.key);
       const keys = [...new Set([...std.map((t) => t.key), ...rows.filter((r) => r.serviceId === null || r.serviceId === serviceId).map((r) => r.key)])];
-      const list: ListRow[] = keys.map((key) => {
+      const list: FormsRow[] = keys.map((key) => {
         const own = rows.find((r) => r.key === key && r.serviceId === serviceId);
         const base = rows.find((r) => r.key === key && r.serviceId === null);
         const code = std.find((t) => t.key === key);
@@ -73,7 +74,7 @@ export async function templateRows(scope: Scope, serviceId: string | null): Prom
         const free = (services?.data ?? []).filter((x) => !rows.some((r) => r.key === key && r.serviceId === x.id)).map((x) => ({ value: x.id as string, label: x.name as string }));
         const text = describes(kind, description);
         const buttons = (
-          <span className="inline-flex flex-wrap items-center justify-end gap-2">
+          <span className={ACTIONS_CLASS}>
             <EditTemplateButton kindKey={kind.key} templateKey={key} id={own?.id} editor={where.list} />
             {scope === "platform" && <DuplicateTemplateButton kindKey={kind.key} templateKey={key} name={name} services={free} editor={where.list} />}
             <ArchiveTemplateButton kindKey={kind.key} templateKey={key} archived={own?.status === "archived"} />
@@ -81,6 +82,7 @@ export async function templateRows(scope: Scope, serviceId: string | null): Prom
         );
         return {
           id: `template:${kind.key}:${key}`,
+          archived: own?.status === "archived",
           cells: {
             form: { value: name, also: kind.noun, show: <OpenTemplateLink kindKey={kind.key} templateKey={key} id={own?.id} editor={where.list} label={name} /> },
             applies: { value: planApplies(kind.key) },
@@ -91,7 +93,7 @@ export async function templateRows(scope: Scope, serviceId: string | null): Prom
           },
         };
       });
-      const copies: ListRow[] =
+      const copies: FormsRow[] =
         scope === "platform"
           ? rows
               .filter((r) => r.serviceId !== null)
@@ -100,6 +102,7 @@ export async function templateRows(scope: Scope, serviceId: string | null): Prom
                 const text = describes(kind, r.description);
                 return {
                   id: `template-copy:${r.id}`,
+                  archived: r.status === "archived",
                   cells: {
                     form: {
                       value: r.name,

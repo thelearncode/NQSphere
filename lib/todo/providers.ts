@@ -16,6 +16,7 @@ import { policyReadsTodo, policyReviewTodo } from "@/lib/todo/providers/policies
 import { invoicesTodo } from "@/lib/todo/providers/invoices";
 import { proceduresTodo } from "@/lib/todo/providers/procedures";
 import { meetingsTodo, myActionsTodo } from "@/lib/todo/providers/meetings";
+import { educatorTasksTodo } from "@/lib/todo/providers/educator-log";
 import { weeklyMenuTodo } from "@/lib/todo/providers/weekly-menu";
 import { medicationTodo } from "@/lib/todo/providers/medication";
 import { carePlansTodos } from "@/lib/todo/providers/care-plans";
@@ -61,6 +62,8 @@ export const TODO_PROVIDERS: TodoProvider[] = [
   // Meetings and Decisions: my actions, and for who has the menu what is unfinished (docs/base-reuniones.md).
   myActionsTodo,
   meetingsTodo,
+  // Educator log: what a coordinator asked the person to do, with a photo if wanted (docs/base-notas-educadora.md).
+  educatorTasksTodo,
   // Weekly Menu: today's menu not published, and next week's from Friday (docs/base-weekly-menu.md).
   weeklyMenuTodo,
   // Medication: doses to give, medicine not received, forms to sign (docs/base-medication.md).

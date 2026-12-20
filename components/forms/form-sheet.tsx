@@ -302,7 +302,7 @@ export function FormSheet(props: FormSheetProps) {
           const writes = !props.editSections || props.editSections.includes(section.key);
           const compared = props.compare ? section.fields.filter((f) => f.type === "rating") : [];
           return (
-            <section key={section.key} className="break-inside-avoid-page">
+            <section key={section.key} id={`section-${section.key}`} className="scroll-mt-4 break-inside-avoid-page">
               <h3 className="bg-nq-page px-6 py-2 text-[13px] font-medium text-nq-ink2">
                 {index + 1}. {section.title}
                 {editing && !writes && props.lockedNote && (

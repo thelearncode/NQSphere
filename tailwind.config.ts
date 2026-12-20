@@ -44,15 +44,16 @@ export default {
         // The colours of the mockups (docs/mockups/*.html, :root): warm greys, ONE accent (blue), and red and orange only
         // for alerts (docs/base-bocetos.md). Used by the app frame and the new screens.
         nq: {
-          page: "#F6F6F3",
+          // page, acc and accbg follow the mode (app/globals.css: Admin mode is violet), as channels so /30 still works.
+          page: "rgb(var(--nq-page-rgb) / <alpha-value>)",
           hover: "#F1F0EC",
           line: "#E7E6E1",
           line2: "#D6D4CC",
           ink: "#1F1F1D",
           ink2: "#5F5E5A",
           ink3: "#8A8984",
-          acc: "#185FA5",
-          accbg: "#E6F1FB",
+          acc: "rgb(var(--nq-acc-rgb) / <alpha-value>)",
+          accbg: "rgb(var(--nq-accbg-rgb) / <alpha-value>)",
           bad: "#A32D2D",
           badbg: "#FCEBEB",
           badfill: "#E24B4A",

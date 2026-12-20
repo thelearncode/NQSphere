@@ -45,8 +45,17 @@ export function DuplicateButton({ kindKey, kindLabel, services }: { kindKey: str
   const { pending, error, run } = useAction();
   return (
     <>
-      <Button type="button" size="sm" variant="outline" disabled={services.length === 0} onClick={() => setOpen(true)}>
-        <Copy className="size-4" strokeWidth={1.75} /> Duplicate for a service
+      <Button
+        type="button"
+        size="sm"
+        variant="outline"
+        className="w-8 px-0"
+        title="Duplicate for a service"
+        aria-label="Duplicate for a service"
+        disabled={services.length === 0}
+        onClick={() => setOpen(true)}
+      >
+        <Copy className="size-4" strokeWidth={1.75} />
       </Button>
       <Modal open={open} onClose={() => setOpen(false)} title={`${kindLabel}: copy for a service`}>
         <div className="space-y-3.5">

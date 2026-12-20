@@ -26,6 +26,17 @@
     --input: 0 0% 89.8%;
     --ring: 0 0% 3.9%;
     --radius: 0.5rem;
+    /* The accent of the app frame (tailwind.config.ts, nq-acc / nq-accbg / nq-page): blue; violet in Admin mode below. */
+    --nq-acc-rgb: 24 95 165;
+    --nq-accbg-rgb: 230 241 251;
+    --nq-page-rgb: 246 246 243;
+  }
+  /* Admin mode of a person who is also Coordinator (docs/base-usuarios-autorizaciones.md, mockup nqsphere-modes.html):
+     only the accent and a hint of the page tone change. Found from :root because modals are drawn outside the frame. */
+  :root:has(.mode-admin) {
+    --nq-acc-rgb: 91 63 168;
+    --nq-accbg-rgb: 239 234 250;
+    --nq-page-rgb: 247 246 250;
   }
   * {
     @apply border-border;

@@ -12,6 +12,7 @@ import { sheetProps } from "@/components/forms/record-sheet";
 import { AiCreditSection } from "@/components/ai-credit/ai-credit-section";
 import { readAiCredit } from "@/lib/ai-credit/read";
 import { ChangeEmail } from "@/components/people/change-email";
+import { MyEmails } from "@/components/educator-log/my-emails";
 import { ProfileForm } from "./profile-form";
 
 // My profile (from the photo at the top right): the same page for every role. What a person can change about themself;
@@ -86,6 +87,8 @@ async function ProfilePage() {
           </Panel>
         </div>
       </div>
+      {/* What coordinators emailed her from the app (docs/base-notas-educadora.md). */}
+      <MyEmails me={me} />
       <div className="max-w-4xl">
         <SectionLabel label="AI credit" className="mt-7" />
         <AiCreditSection credit={aiCredit} />

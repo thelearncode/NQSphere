@@ -10,6 +10,9 @@ function isPublicPath(pathname: string) {
 }
 
 export async function updateSession(request: NextRequest) {
+  // The address of the request, for the server components (requireAuth sends a person to the other mode with it).
+  // Always set here, so nobody can send their own.
+  request.headers.set("x-nq-path", request.nextUrl.pathname + request.nextUrl.search);
   let supabaseResponse = NextResponse.next({
     request,
   });

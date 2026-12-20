@@ -122,6 +122,11 @@ export const AUTH = {
   MASTER_DATA_DOCUMENTS: "MASTER_DATA.DOCUMENTS",
   /** Change "What we ask for", the list of the service. Its own code: each service decides who (Irene, 05/12/2026). */
   MASTER_DATA_DOCUMENTS_MANAGE: "MASTER_DATA.DOCUMENTS.MANAGE",
+  /**
+   * Educator log (Irene, 20/12/2026; docs/base-notas-educadora.md): notes, contacts and to dos about the educators I work
+   * with (the whole team with SERVICE.ALL_DATA). The Log button and Follow-up in her file. Module Basic. Not a menu entry.
+   */
+  MASTER_DATA_EDUCATOR_LOG: "MASTER_DATA.EDUCATOR_LOG",
 
   // Governance
   GOVERNANCE_POLICIES: "GOVERNANCE.POLICIES",

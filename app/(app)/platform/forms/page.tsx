@@ -8,8 +8,8 @@ import { FORM_KINDS } from "@/lib/forms/kinds";
 import { designStatus } from "@/lib/forms/status";
 import { PageLoading, PageTitle, Pill } from "@/components/app-shell/page-parts";
 import { archiveBlock, formApplies } from "@/lib/forms/applies-to";
-import { ArchiveBlocked, EditFormLink } from "@/components/forms/row-actions";
-import { DataList, type ListRow } from "@/components/list/data-list";
+import { ACTIONS_CLASS, ArchiveBlocked, EditFormLink } from "@/components/forms/row-actions";
+import { FormsList, type FormsRow } from "@/components/forms/forms-list";
 import { NewTemplateButton } from "@/components/care-plans/template-buttons";
 import { templateRows } from "@/components/care-plans/templates-page";
 import { CreateBaseButton, DeleteUnpublishedButton, DuplicateButton, PublishAllButton } from "@/components/forms/form-list-actions";
@@ -48,23 +48,23 @@ async function PlatformFormsPage() {
         title="Forms"
         subtitle="The questions each screen asks. You design the base; a service can get its own copy and adapt it."
       />
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <NewTemplateButton kinds={templates.kinds} editor="/platform/forms/templates" />
-        <PublishAllButton count={FORM_KINDS.filter((k) => !rows.some((r) => r.kind === k.key && r.service_id === null)).length} />
-      </div>
-      <DataList
+      <FormsList
         id="forms"
-        noun={["design", "designs"]}
-        empty="No forms yet."
+        actions={
+          <>
+            <NewTemplateButton kinds={templates.kinds} editor="/platform/forms/templates" />
+            <PublishAllButton count={FORM_KINDS.filter((k) => !rows.some((r) => r.kind === k.key && r.service_id === null)).length} />
+          </>
+        }
         columns={[
           { key: "form", label: "Form" },
           { key: "applies", label: "Applies to" },
           { key: "describes", label: "What it describes" },
           { key: "status", label: "Status" },
           { key: "service", label: "Whose" },
-          { key: "actions", label: "", align: "right" },
+          { key: "actions", label: "", align: "right", className: "w-px whitespace-nowrap" },
         ]}
-        rows={[...FORM_KINDS.flatMap((kind): ListRow[] => {
+        rows={[...FORM_KINDS.flatMap((kind): FormsRow[] => {
           const base = rows.find((r) => r.kind === kind.key && r.service_id === null);
           const copies = rows
             .filter((r) => r.kind === kind.key && r.service_id !== null)
@@ -74,7 +74,7 @@ async function PlatformFormsPage() {
           const st = base ? designStatus(base) : { label: "Not started · services use the Standard design", tone: "neutral" as const };
           const applies = { value: formApplies(kind.key) };
           const describes = { value: kind.describes, show: <span className="text-nq-ink2">{kind.describes}</span> };
-          const baseRow: ListRow = {
+          const baseRow: FormsRow = {
             id: kind.key,
             cells: {
               form: {
@@ -87,7 +87,7 @@ async function PlatformFormsPage() {
               status: { value: st.label, show: <Pill tone={st.tone}>{st.label}</Pill> },
               actions: {
                 show: (
-                  <span className="inline-flex flex-wrap items-center justify-end gap-2">
+                  <span className={ACTIONS_CLASS}>
                     {base ? <EditFormLink href={`/platform/forms/${base.id}`} label={kind.label} /> : <CreateBaseButton kindKey={kind.key} />}
                     <DuplicateButton kindKey={kind.key} kindLabel={kind.label} services={free} />
                     <ArchiveBlocked reason={archiveBlock(kind.key)} />
@@ -99,7 +99,7 @@ async function PlatformFormsPage() {
           };
           return [
             baseRow,
-            ...copies.map((c): ListRow => {
+            ...copies.map((c): FormsRow => {
               const cs = designStatus(c);
               const name = c.services?.name ?? "Service";
               return {
@@ -121,7 +121,7 @@ async function PlatformFormsPage() {
                   actions: {
                     show:
                       c.content === null ? (
-                        <span className="inline-flex items-center justify-end gap-2 whitespace-nowrap text-[13px]">
+                        <span className={ACTIONS_CLASS}>
                           <EditFormLink href={`/platform/forms/${c.id}`} label={`${kind.label} of ${name}`} />
                           <DeleteUnpublishedButton id={c.id} what={`The copy of ${name}`} />
                         </span>

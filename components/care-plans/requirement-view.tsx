@@ -3,8 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Archive, History, MessageCircle, Plus } from "lucide-react";
-import { addNote, archivePlan, openPlanChat, signPlan } from "@/lib/care-plans/actions";
+import { Archive, History, MessageCircle, Plus, Trash2 } from "lucide-react";
+import { addNote, archivePlan, deletePlan, openPlanChat, signPlan } from "@/lib/care-plans/actions";
 import { saveRequirement } from "@/lib/care-plans/requirement-actions";
 import { changedFields, REPLACED_BY_RENEWAL, type ChangedField } from "@/lib/care-plans/requirement";
 import { STATE_LABELS, STATE_TONES, type PlanState, type PlanStatus } from "@/lib/care-plans/model";
@@ -108,7 +108,7 @@ export function RequirementView({
 }) {
   const router = useRouter();
   const [notice, setNotice] = useState<string | null>(null);
-  const [win, setWin] = useState<"history" | "archive" | null>(null);
+  const [win, setWin] = useState<"history" | "archive" | "delete" | null>(null);
   const [image, setImage] = useState<string | null>(null);
   const [reason, setReason] = useState("");
   const { pending, error, run } = useAction();
@@ -248,6 +248,12 @@ export function RequirementView({
         {staff && open && (
           <Button type="button" variant="outline" onClick={() => setWin("archive")}>
             <Archive className="size-4" strokeWidth={1.75} /> Archive
+          </Button>
+        )}
+        {/* Never signed: it can be deleted; once signed it is only archived (Irene, 20/12/2026). */}
+        {staff && open && (plan.status === "draft" || plan.status === "waiting") && plan.revision === 1 && signatures.length === 0 && (
+          <Button type="button" variant="outline" onClick={() => setWin("delete")}>
+            <Trash2 className="size-4" strokeWidth={1.75} /> Delete
           </Button>
         )}
       </div>
@@ -401,6 +407,23 @@ export function RequirementView({
           current={plan.currentRevision}
           sheet={sheet}
         />
+      </Modal>
+      <Modal open={win === "delete"} onClose={() => setWin(null)} title="Delete this acknowledgement?">
+        <div className="space-y-3">
+          <p className="text-[13px] text-nq-ink2">
+            It was never signed. Deleting it removes it and its history for good, and the child will be missing it again until you make a new one. Once
+            signed, it can only be archived.
+          </p>
+          <FormError message={error} />
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" disabled={pending} onClick={() => setWin(null)}>
+              Cancel
+            </Button>
+            <Button type="button" variant="destructive" disabled={pending} onClick={() => run(() => deletePlan(kindKey, plan.id), () => router.push(href))}>
+              Delete
+            </Button>
+          </div>
+        </div>
       </Modal>
       <Modal open={win === "archive"} onClose={() => setWin(null)} title="Archive this acknowledgement?">
         <ArchiveForm

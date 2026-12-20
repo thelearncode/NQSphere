@@ -40,18 +40,17 @@ export function supportPlansGuide(): Guide {
         why:
           "The parent knows what the child is like at home and what the doctor or therapist said. The educator knows what happens in the service day. " +
           "The professional's report is the reason for the strategies: without it, or without a reason why there is none, the plan rests on guesses.",
-        who: `${STAFF}, and the parent for their part`,
+        who: STAFF,
         where: `${WHERE}, the plan`,
         does: [
-          'Use "Give to the parent" on "About the support need": they get an email and write the strengths, the hard situations and what helps. "Remind" sends it again.',
+          'Fill in "About the support need" with the strengths, the hard situations and what helps, using what the parent wrote when the child enrolled.',
           "Write the professionals who support the child (the paediatrician, the therapist) and their phones.",
           "Upload the report from a professional and write the day a new one is due.",
           'If there is no report: write why in "If there is no report, why". One of the two is needed to send the plan.',
           "Change the communication plan and the strategies to fit this child.",
           'If the child takes medication for this: answer "Yes". The medicine is given only with a Medication form, in Care > Medication.',
-          'Check what the parent wrote and press "Mark as done" on every part.',
         ],
-        then: "Every part is done and the plan can be sent for signatures.",
+        then: "When it is done, send it to the parent.",
       },
       {
         key: "sign",
@@ -61,7 +60,7 @@ export function supportPlansGuide(): Guide {
         who: "The parent, then the educator, then the service",
         where: `${WHERE}, the plan`,
         does: [
-          '"Send for signatures": the parent gets an email.',
+          '"Send to the parent": they get an email. The parent signs it, or returns it with a comment and it comes back to you as a draft.',
           'Each one reads the whole plan and presses "Read and sign", in order.',
           'If something is wrong before everybody signed: "Take back to draft" and write why.',
         ],

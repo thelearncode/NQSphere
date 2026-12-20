@@ -3,6 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AUTH } from "@/lib/auth/codes";
 import { DEFAULT_TIME_ZONE, getCurrentUser, hasAuth, type CurrentUser } from "@/lib/auth/current-user";
+import { MODE_ROLE_NAME } from "@/lib/auth/modes";
 import { createClient } from "@/lib/supabase/server";
 import { hasEnvVars } from "@/lib/utils";
 import { PageLoading, PageTitle, Panel, SectionLabel } from "@/components/app-shell/page-parts";
@@ -76,7 +77,8 @@ async function HomeContent() {
   const timeZone = user.service?.timeZone ?? DEFAULT_TIME_ZONE;
   const firstName = user.profile.fullName.split(/\s+/)[0];
   const today = new Intl.DateTimeFormat("en-AU", { weekday: "long", day: "numeric", month: "long", timeZone }).format(now);
-  const subtitle = [today.replace(",", ""), ...user.roles].join(" · ");
+  // A person with two modes sees the role they work as, not both.
+  const subtitle = [today.replace(",", ""), ...(user.modes ? [MODE_ROLE_NAME[user.modes.active]] : user.roles)].join(" · ");
   const isPlatform =
     hasAuth(user, AUTH.PLATFORM_SERVICES_MANAGE) ||
     hasAuth(user, AUTH.PLATFORM_USERS_MANAGE) ||

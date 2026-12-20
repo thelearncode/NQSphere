@@ -12,7 +12,7 @@ import { checkAnswers, designKeys, visibleKeys } from "@/lib/forms/answers";
 import { newRowId, rowsOf, startingRows } from "@/lib/forms/table";
 import type { Answers, FieldDef, FormContent, TableRow } from "@/lib/forms/types";
 import { planKind, type PlanKind } from "@/lib/care-plans/kinds";
-import { reviewDayAfter, roleOfAccess, SIGNATURES_SECTION, staffSections, type PartState, type Parts } from "@/lib/care-plans/model";
+import { reviewDayAfter, roleOfAccess, SIGNATURES_SECTION, staffSections } from "@/lib/care-plans/model";
 import { frameFor, isMissing, NOT_SET_UP, readPlans, readStartPeople, UUID, type CarePlan } from "@/lib/care-plans/read";
 import { frameWithRules } from "@/lib/care-plans/rules";
 import { rulesFor } from "@/lib/care-plans/rules-read";
@@ -222,7 +222,7 @@ export async function savePlan(kindKey: string, planId: string, draft: Record<st
   if (!result.ok) return fail(result.error);
   const shown = visibleKeys(plan.frame, result.answers, { today });
   const open = new Set(
-    plan.frame.sections.filter((s) => staffSections(plan.frame, plan.parts).includes(s.key)).flatMap((s) => s.fields.map((f) => f.key)),
+    plan.frame.sections.filter((s) => staffSections(plan.frame).includes(s.key)).flatMap((s) => s.fields.map((f) => f.key)),
   );
   // What is not the staff's now (a part with the parent) and what the frame no longer asks stay as they were.
   const frameKeys = designKeys(plan.frame);
@@ -259,53 +259,25 @@ async function parentMarked(plan: CarePlan, answers: Answers): Promise<{ parent_
   return { parent_contact_id: person?.contactId ?? null, parent_name: person?.name ?? null };
 }
 
-/** Marks a part done, or open again. */
-export async function setPart(kindKey: string, planId: string, section: string, state: PartState): Promise<ActionResult> {
-  const who = await user(kindKey);
-  if (!who) return fail(NO);
-  const { me, kind } = who;
-  if (state !== "open" && state !== "done" && state !== "with_parent") return fail("This can't be done here.");
-  const plan = await planOf(me, kind, planId);
-  if (!plan) return fail("This plan does not exist.");
-  if (plan.access !== "edit" && plan.access !== "view") return fail(NO);
-  if (plan.status !== "draft") return fail("A plan that was sent for signatures can't be changed here.");
-  if (plan.approval === "asked" && plan.access === "view") return fail(WITH_COORDINATOR);
-  const part = plan.frame.sections.find((s) => s.key === section);
-  if (!part) return fail("This part does not exist.");
-  if (plan.parts[section]?.state === "with_parent" && state === "done") return fail("This part is with the parent.");
-  if (state === "with_parent") {
-    if (part.who !== "parent") return fail("Only the parts the parent fills in can go to the parent.");
-    if (!plan.parentContactId) return fail("Choose a parent who gets the plan first (the radio \"Gets the plan\").");
+/**
+ * A plan that was never signed (a draft, or sent but with no signature yet, and never changed) can be deleted: it was
+ * made by mistake or is not needed (Irene, 20/12/2026). The child is then "missing" the plan again in To do and in the
+ * list. A plan that was signed in any version is archived instead. The Medication forms linked to it stay, unlinked.
+ */
+export async function deletePlan(kindKey: string, planId: string): Promise<ActionResult> {
+  const found = await staffPlan(kindKey, planId);
+  // As archiving: the coordinator, and the educator of the child in Parent Requirements.
+  if (!found || (found.plan.access !== "edit" && !found.kind.acknowledgement)) return fail(NO);
+  const { me, kind, plan } = found;
+  if ((plan.status !== "draft" && plan.status !== "waiting") || plan.revision !== 1 || plan.signatures.length > 0) {
+    return fail("A plan that was signed is archived, not deleted.");
   }
-
-  const parts: Parts = { ...plan.parts };
-  parts[section] =
-    state === "done" ? { state, by: me.profile?.fullName ?? "Someone", at: new Date().toISOString() } : { state };
   const supabase = await createClient();
-  const { error } = await supabase.from("care_plans").update({ parts, updated_at: new Date().toISOString() }).eq("id", plan.id);
-  if (error) return dbMessage(error);
-  const text = state === "done" ? "done." : state === "with_parent" ? "given to the parent." : plan.parts[section]?.state === "with_parent" ? "taken back from the parent." : "opened again.";
-  await logEvent(plan.id, me.service!.id, me, `${part.title}: ${text}`, plan.revision);
-  if (state === "with_parent") {
-    await tellParent(plan, `Your part of the plan for ${plan.childName.split(" ")[0]} is ready: ${part.title}.`, "Fill in your part");
-  }
-  refresh();
-  return { ok: state === "done" ? "Part marked as done." : state === "with_parent" ? "Given to the parent: they get an email." : "Part opened again." };
-}
-
-/** A draft that is not needed any more is deleted (a plan that was sent for signatures is archived instead). */
-export async function deleteDraft(kindKey: string, planId: string): Promise<ActionResult> {
-  const who = await user(kindKey);
-  if (!who) return fail(NO);
-  const { me, kind } = who;
-  const plan = await planOf(me, kind, planId);
-  if (!plan) return fail("This plan does not exist.");
-  if (plan.status !== "draft" || plan.access !== "edit") return fail(NO);
-  const supabase = await createClient();
-  const { error } = await supabase.from("care_plans").delete().eq("id", plan.id);
+  if (kind.confidential) await removeOrderPhotos(plan.id, me.service!.id);
+  const { error } = await supabase.rpc("care_plan_delete", { p_plan: plan.id });
   if (error) return dbMessage(error);
   refresh();
-  return { ok: "Draft deleted." };
+  return ok("Deleted.");
 }
 
 // ---- The flow: send, sign, take back, change, archive (the database functions do the change and check who may)
@@ -348,8 +320,6 @@ async function staffPlan(kindKey: string, planId: string) {
 
 /** What is missing before a plan can leave the writer (to the signatures, or to the coordinator): null = nothing. */
 async function readyProblem(me: CurrentUser, plan: CarePlan): Promise<string | null> {
-  const left = plan.frame.sections.filter((s) => s.key !== SIGNATURES_SECTION && plan.parts[s.key]?.state !== "done");
-  if (left.length) return `Finish first: ${left.map((s) => s.title).join(", ")}.`;
   const checked = checkAnswers(withoutSignatures(plan.frame), plan.answers, { today: todayIn(timeZoneOf(me)) }, me.service!.id);
   if (!checked.ok) return checked.error;
   // A frame that asks for a report "or why there is none" (Support Plans): one of the two.
@@ -362,7 +332,7 @@ async function readyProblem(me: CurrentUser, plan: CarePlan): Promise<string | n
   return peopleProblem(plan);
 }
 
-/** Sends the plan for signatures: every part done and every required question answered. */
+/** Sends the plan for signatures (to the parent first, where the design says so): every required question answered. */
 export async function sendPlan(kindKey: string, planId: string): Promise<ActionResult> {
   const found = await staffPlan(kindKey, planId);
   if (!found) return fail(NO);
@@ -529,26 +499,24 @@ export async function signPlan(kindKey: string, planId: string, signature: strin
   return ok("Signed.");
 }
 
-/** The parent fills in their part (the parts with them) and sends it back. */
-export async function parentSave(kindKey: string, planId: string, draft: Record<string, unknown>): Promise<ActionResult> {
+/**
+ * The parent reads the plan and, if it is not all right, returns it with a comment (Irene, 20/12/2026): the plan goes back
+ * to the staff as a draft, the signatures of this version are withdrawn and everything starts again. The comment is
+ * the first thing the staff see. The other way is to sign it (signPlan).
+ */
+export async function returnPlan(kindKey: string, planId: string, comment: string): Promise<ActionResult> {
   const who = await user(kindKey);
   if (!who) return fail(NO);
   const { me, kind } = who;
   const plan = await planOf(me, kind, planId);
   if (!plan || plan.access !== "parent" || !plan.isParent) return fail(NO);
-  const mine = plan.frame.sections.filter((s) => s.who === "parent" && plan.parts[s.key]?.state === "with_parent");
-  if (mine.length === 0) return fail("There is nothing for you to fill in now.");
-  const content: FormContent = { ...plan.frame, sections: mine };
-  const today = todayIn(timeZoneOf(me));
-  const result = checkAnswers(content, draft, { today }, me.service!.id);
-  if (!result.ok) return fail(result.error);
-  const shown = visibleKeys(content, result.answers, { today });
-  const answers = Object.fromEntries(Object.entries(result.answers).filter(([k]) => shown.has(k)));
+  const text = typeof comment === "string" ? comment.trim().slice(0, 300) : "";
+  if (!text) return fail("Write what is not right, so the educators know what to change.");
   const supabase = await createClient();
-  const { error } = await supabase.rpc("care_plan_parent_save", { p_plan: plan.id, p_answers: answers, p_name: plan.parentName ?? nameOf(me) });
+  const { error } = await supabase.rpc("care_plan_parent_return", { p_plan: plan.id, p_comment: text, p_name: plan.parentName ?? nameOf(me) });
   if (error) return dbMessage(error);
   refresh();
-  return ok("Thank you. Your part is sent back.");
+  return ok("Returned. The educators will change it and send it to you again.");
 }
 
 /** "Chat with Helen": opens the parent chat of the parent the plan goes to (Chat, docs/base-chat.md); answers its id in `ok`. */
@@ -620,14 +588,13 @@ export async function remindParent(kindKey: string, planId: string): Promise<Act
   const found = await staffPlan(kindKey, planId);
   if (!found) return fail(NO);
   const { me, plan } = found;
-  const filling = plan.status === "draft" && Object.values(plan.parts).some((p) => p.state === "with_parent");
   const signing = plan.status === "waiting" && plan.steps.some((s) => s.key === "sign_parent" && s.state === "now");
   // A confidential plan, and a parent requirement, also remind the educator when the signature is hers.
   const educator =
     (found.kind.confidential || found.kind.acknowledgement) && plan.status === "waiting" && plan.steps.some((s) => s.key === "sign_educator" && s.state === "now")
       ? plan.educatorId
       : null;
-  if (!filling && !signing && !educator) return fail("It is not their turn now.");
+  if (!signing && !educator) return fail("It is not their turn now.");
   const supabase = await createClient();
   const { data } = await supabase
     .from("care_plan_events")
@@ -650,11 +617,7 @@ export async function remindParent(kindKey: string, planId: string): Promise<Act
       button: "Read and sign",
     });
   } else {
-    await tellParent(
-      plan,
-      filling ? `A reminder: your part of the plan for ${first} is waiting for you.` : `A reminder: the ${what} for ${first} is waiting for your signature.`,
-      filling ? "Fill in your part" : "Read and sign",
-    );
+    await tellParent(plan, `A reminder: the ${what} for ${first} is waiting for your signature.`, "Read and sign");
   }
   await logEvent(plan.id, me.service!.id, me, educator ? REMINDED_EDUCATOR : REMINDED, plan.revision);
   refresh();

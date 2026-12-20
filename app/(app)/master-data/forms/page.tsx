@@ -7,8 +7,8 @@ import { FORM_KINDS } from "@/lib/forms/kinds";
 import { designStatus } from "@/lib/forms/status";
 import { PageLoading, PageTitle, Pill } from "@/components/app-shell/page-parts";
 import { archiveBlock, formApplies } from "@/lib/forms/applies-to";
-import { ArchiveBlocked, EditFormLink } from "@/components/forms/row-actions";
-import { DataList } from "@/components/list/data-list";
+import { ACTIONS_CLASS, ArchiveBlocked, EditFormLink } from "@/components/forms/row-actions";
+import { FormsList } from "@/components/forms/forms-list";
 import { NewTemplateButton } from "@/components/care-plans/template-buttons";
 import { templateRows } from "@/components/care-plans/templates-page";
 
@@ -31,19 +31,15 @@ async function ServiceFormsPage() {
   return (
     <>
       <PageTitle title="Forms" subtitle="The questions each screen asks in your service." />
-      <div className="mb-3 flex justify-end">
-        <NewTemplateButton kinds={templates.kinds} editor="/master-data/forms/templates" />
-      </div>
-      <DataList
+      <FormsList
         id="forms"
-        noun={["form", "forms"]}
-        empty="No forms yet."
+        actions={<NewTemplateButton kinds={templates.kinds} editor="/master-data/forms/templates" />}
         columns={[
           { key: "form", label: "Form" },
           { key: "applies", label: "Applies to" },
           { key: "describes", label: "What it describes" },
           { key: "status", label: "Status" },
-          { key: "actions", label: "", align: "right" },
+          { key: "actions", label: "", align: "right", className: "w-px whitespace-nowrap" },
         ]}
         rows={[...FORM_KINDS.map((kind) => {
           const own = data.find((r) => r.kind === kind.key && r.service_id === serviceId);
@@ -68,8 +64,8 @@ async function ServiceFormsPage() {
               status: { value: st.label, show: <Pill tone={st.tone}>{st.label}</Pill> },
               actions: {
                 show: (
-                  <span className="inline-flex flex-wrap items-center justify-end gap-2">
-                    <EditFormLink href={href} label={kind.label} />
+                  <span className={ACTIONS_CLASS}>
+                    <EditFormLink href={href} label={kind.label} viewOnly={!own} />
                     <ArchiveBlocked reason={archiveBlock(kind.key)} />
                   </span>
                 ),

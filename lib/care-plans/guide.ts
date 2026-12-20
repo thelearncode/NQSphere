@@ -34,18 +34,17 @@ export function medicalConditionsGuide(): Guide {
       },
       {
         key: "prepare",
-        title: "Fill in the parts",
+        title: "Fill in the plan",
         why:
           "The parent knows how the condition shows in their child; the service knows its own rooms, outings and routines. The plan needs both.",
-        who: `${STAFF}, and the parent for their part`,
+        who: STAFF,
         where: `${WHERE}, the plan`,
         does: [
-          'Use "Give to the parent" on "About the condition": they get an email and fill it in. "Remind" sends it again.',
+          'Fill in "About the condition" with what the parent wrote when the child enrolled, and add what is missing.',
           "Upload the doctor's action plan and write the day it has to be renewed.",
           "Change the communication plan and the risks to fit this child. Set the level of each risk.",
-          'Check what the parent wrote and press "Mark as done" on every part.',
         ],
-        then: "Every part is done and the plan can be sent for signatures.",
+        then: "When it is done, send it to the parent.",
       },
       {
         key: "sign",
@@ -55,7 +54,7 @@ export function medicalConditionsGuide(): Guide {
         who: "The parent, then the educator, then the coordinator",
         where: `${WHERE}, the plan`,
         does: [
-          '"Send for signatures": the parent gets an email.',
+          '"Send to the parent": they get an email. The parent reads the plan and signs it, or returns it with a comment: then it comes back to you as a draft, you change it and send it again.',
           'Each one reads the whole plan and presses "Read and sign", in order.',
           "If something is wrong before everybody signed, take it back to draft and write why.",
         ],
