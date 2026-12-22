@@ -35,7 +35,7 @@ export async function savePlanRules(rows: RulesInput[]): Promise<ActionResult> {
     const frame = await frameFor(kind, service);
     const standard = defaultRules(kind, frame);
     // Parent Requirements: the one who writes it signs when sending it, so Parent and Educator are not a choice there.
-    const sign = signaturesFixed(kind) ? { parent: true, educator: true, service: r.sign.service } : r.sign;
+    const sign = signaturesFixed(kind) ? { parent: true, educator: true, service: r.sign.service } : { ...r.sign, parent: r.sign.parent && !kind.noParent };
     if (!sign.parent && !sign.educator && !sign.service) return fail(`${kind.label}: somebody has to sign it.`);
     // Approval is only for what the educator writes, and not in Parent Requirements (its own sheet: the one who writes it signs).
     const needsApproval = r.needsApproval && r.educatorStarts && !kind.acknowledgement;

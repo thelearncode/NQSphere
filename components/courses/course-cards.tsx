@@ -90,7 +90,7 @@ function CourseCard({ course, urls, fromNqsphere, standing, compulsory, outside,
 
 export function CourseCards({ courses }: { courses: CardData[] }) {
   return (
-    <div className="grid max-w-[1088px] grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-[18px]">
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-[18px]">
       {courses.map((c) => (
         <CourseCard key={c.course.id} {...c} />
       ))}

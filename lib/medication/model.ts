@@ -152,6 +152,22 @@ export function statusOf(f: FormFacts, today: string): Status {
   return f.verbalDay ? "verbal" : "waiting";
 }
 
+/**
+ * The status as it shows. While the medicine is not there (never received, or the box expired) a signed form is not
+ * done: it shows as an alert, in red (Irene, 22/12/2026).
+ */
+export function statusShown(f: FormFacts, today: string): { label: string; tone: "bad" | "warn" | "ok" | "neutral" } {
+  const status = statusOf(f, today);
+  if (status === "archived") return { label: STATUS_LABELS.archived, tone: "neutral" };
+  // Without a signature, that is what the status says; the medicine shows in its own column.
+  if (status !== "waiting") {
+    const box = boxState(f, today).state;
+    if (box === "none") return { label: "Medicine not received", tone: "bad" };
+    if (box === "expired") return { label: "Medicine expired", tone: "bad" };
+  }
+  return { label: STATUS_LABELS[status], tone: status === "signed" ? "ok" : "warn" };
+}
+
 export function archivedWhy(f: FormFacts): string {
   if (f.closed?.reason === "replaced") return "Replaced by a new form";
   if (f.closed?.reason === "stopped") return "Stopped";

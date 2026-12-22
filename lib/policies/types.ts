@@ -93,6 +93,17 @@ export function reviewState(nextReview: string | null, today: string): ReviewSta
   return nextReview <= addDays(today, REVIEW_SOON_DAYS) ? "soon" : "ok";
 }
 
+/**
+ * The Amendments of a version as they are shown: the day it was published (the day of the review that caused the change)
+ * and what changed (Irene, 21/12/2026). From version 2 only: the first one, often loaded from a Word, has no such day
+ * and its text already carries its own dates. `write` puts a date the way the person reads it.
+ */
+export function amendmentsOf(v: Pick<Version, "version" | "changeNote" | "publishedAt">, write: (date: string) => string): string {
+  const note = v.changeNote.trim();
+  if (!note || v.version === null || v.version < 2 || !v.publishedAt) return note;
+  return `Reviewed ${write(v.publishedAt)}: ${note}`;
+}
+
 export type ReviewReason = "Overdue" | "Due soon" | "Has notes" | "Draft open" | "AI review pending";
 
 /**

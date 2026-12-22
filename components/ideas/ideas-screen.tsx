@@ -1,5 +1,6 @@
 "use client";
 
+import { Segmented } from "@/components/app-shell/segmented";
 import { useState } from "react";
 import Link from "next/link";
 import { Bug, ChevronRight, Eye, GitMerge, Lightbulb, MoreHorizontal, Pencil, Plus, Route, Split, Tags, Trash2 } from "lucide-react";
@@ -13,7 +14,6 @@ import {
 import { FormError, Notice } from "@/components/app-shell/form-parts";
 import { useAction } from "@/components/app-shell/use-action";
 import { DataList, type ListColumn, type ListRow } from "@/components/list/data-list";
-import { cn } from "@/lib/utils";
 import { formatDate, type DateFormat } from "@/lib/date-format";
 import { voteIdea } from "@/lib/ideas/actions";
 import {
@@ -151,11 +151,11 @@ export function IdeasScreen({
           value={view}
           onChange={go}
           options={[
-            { value: "ideas", label: "Ideas", icon: <Lightbulb className="size-4" strokeWidth={1.75} /> },
-            { value: "roadmap", label: "Roadmap", icon: <Route className="size-4" strokeWidth={1.75} /> },
+            { key: "ideas", label: "Ideas", icon: <Lightbulb className="size-4" strokeWidth={1.75} /> },
+            { key: "roadmap", label: "Roadmap", icon: <Route className="size-4" strokeWidth={1.75} /> },
           ]}
         />
-        <div className="ml-auto flex gap-2">
+        <div className="ml-auto flex gap-2 [&>a]:h-9 [&>button]:h-9">
           {isTeam ? (
             <Button variant="outline" size="sm" onClick={() => setShowCategories(true)}>
               <Tags strokeWidth={1.75} /> Categories
@@ -247,8 +247,8 @@ export function IdeasScreen({
                 value={archived ? "archived" : "active"}
                 onChange={(v) => setArchived(v === "archived")}
                 options={[
-                  { value: "active", label: "Active", count: active.length },
-                  { value: "archived", label: "Archived", count: declined.length },
+                  { key: "active", label: "Active", count: active.length },
+                  { key: "archived", label: "Archived", count: declined.length },
                 ]}
               />
             }
@@ -299,38 +299,6 @@ export function IdeasScreen({
         <CategoriesWindow categories={categories} ideas={ideas} onClose={() => setShowCategories(false)} onDone={setNotice} />
       )}
     </div>
-  );
-}
-
-/** Two or three buttons side by side, one chosen. */
-function Segmented<T extends string>({
-  value,
-  onChange,
-  options,
-}: {
-  value: T;
-  onChange: (v: T) => void;
-  options: { value: T; label: string; icon?: React.ReactNode; count?: number }[];
-}) {
-  return (
-    <span className="inline-flex gap-0.5 rounded-[9px] border border-nq-line2 bg-white p-0.5">
-      {options.map((o) => (
-        <button
-          key={o.value}
-          type="button"
-          aria-pressed={value === o.value}
-          onClick={() => onChange(o.value)}
-          className={cn(
-            "inline-flex items-center gap-1.5 rounded-[7px] px-3.5 py-[5px] text-[13px]",
-            value === o.value ? "bg-nq-ink text-white" : "text-nq-ink2 hover:bg-nq-page",
-          )}
-        >
-          {o.icon}
-          {o.label}
-          {o.count !== undefined && <span className="text-[11px] opacity-75">{o.count}</span>}
-        </button>
-      ))}
-    </span>
   );
 }
 

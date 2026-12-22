@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Plus } from "lucide-react";
-import { createPlan, planSigners, type SignerOption } from "@/lib/care-plans/actions";
+import { createPlan } from "@/lib/care-plans/actions";
 import { Field, FormError, selectClass } from "@/components/app-shell/form-parts";
 import { Modal } from "@/components/app-shell/modal";
 import { useAction } from "@/components/app-shell/use-action";
@@ -30,10 +30,7 @@ export function NewPlanButton({
   variant,
   size = "sm",
   rowsTitle = "Risk minimisation plan",
-  askSigner,
 }: {
-  /** Court Order: the parent who signs and sees the plan is chosen here. */
-  askSigner?: boolean;
   /** What the table of the template rows is called in this kind. */
   rowsTitle?: string;
   kindKey: string;
@@ -64,7 +61,6 @@ export function NewPlanButton({
           templates={templates}
           childId={childId}
           rowsTitle={rowsTitle}
-          askSigner={askSigner}
           onCancel={() => setOpen(false)}
           onCreated={(id) => router.push(`${href}/${id}`)}
         />
@@ -80,12 +76,10 @@ function NewPlanForm({
   templates,
   childId: first,
   rowsTitle,
-  askSigner,
   onCancel,
   onCreated,
 }: {
   rowsTitle: string;
-  askSigner?: boolean;
   kindKey: string;
   titleLabel: string;
   childOptions: { id: string; name: string }[];
@@ -99,29 +93,12 @@ function NewPlanForm({
   const [template, setTemplate] = useState(BLANK);
   const { pending, error, setError, run } = useAction();
   const picked = templates.find((t) => t.key === template);
-  // The parents of the chosen child (only where the plan asks who signs); kept with the child they belong to.
-  const [signers, setSigners] = useState<{ childId: string; list: SignerOption[]; chosen: string } | null>(null);
-  useEffect(() => {
-    if (!askSigner || !childId) return;
-    let current = true;
-    void planSigners(kindKey, childId).then((list) => {
-      const first = list.find((p) => !p.blocked && p.inApp) ?? list.find((p) => !p.blocked);
-      if (current) setSigners({ childId, list, chosen: first?.id ?? "" });
-    });
-    return () => {
-      current = false;
-    };
-  }, [askSigner, childId, kindKey]);
-  const parents = signers?.childId === childId ? signers : null;
-
   function submit() {
     if (!childId) return setError("Choose the child.");
     if (title.trim().length < 2) return setError(`${titleLabel} is required.`);
-    if (askSigner && !parents) return setError("One moment: reading the parents of the child.");
-    if (askSigner && !parents?.chosen) return setError("Choose the parent who signs. If there is none, add them in the child's People.");
     run(
       async () => {
-        const result = await createPlan(kindKey, childId, title, template || null, parents?.chosen ?? null);
+        const result = await createPlan(kindKey, childId, title, template || null);
         if (result.error === undefined && result.id) onCreated(result.id);
         return result;
       },
@@ -161,32 +138,6 @@ function NewPlanForm({
           ))}
         </select>
       </Field>
-      {askSigner && parents && (
-        <fieldset className="space-y-1.5 text-sm">
-          <legend className="mb-1 text-[13px] text-nq-ink2">Parent who signs and sees this plan</legend>
-          {parents.list.map((p) => (
-            <label key={p.id} className={`flex items-start gap-2 ${p.blocked ? "text-nq-ink3" : "cursor-pointer"}`}>
-              <input
-                type="radio"
-                name="np-signer"
-                className="mt-1 accent-nq-acc"
-                disabled={p.blocked}
-                checked={parents.chosen === p.id}
-                onChange={() => setSigners({ ...parents, chosen: p.id })}
-              />
-              <span>
-                {p.name}
-                <span className="block text-xs text-nq-ink3">
-                  {p.relationship}
-                  {p.blocked ? " · Must not collect: can never sign or see this plan" : p.inApp ? " · in the app" : " · not in the app yet"}
-                </span>
-              </span>
-            </label>
-          ))}
-          {parents.list.length === 0 && <p className="text-[13px] text-nq-bad">This child has no parent or guardian in People.</p>}
-          <p className="text-xs text-nq-ink3">The child&apos;s other parents do not see this plan, its emails or its To do.</p>
-        </fieldset>
-      )}
       <FormError message={error} />
       <div className="flex justify-end gap-2 pt-2">
         <Button type="button" variant="outline" disabled={pending} onClick={onCancel}>

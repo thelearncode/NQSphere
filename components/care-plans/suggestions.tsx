@@ -41,7 +41,7 @@ export function Suggestions({
   const [deciding, setDeciding] = useState<Suggestion | null>(null);
   if (!canSuggest && suggestions.length === 0) return null;
   return (
-    <div className="mt-6 max-w-4xl">
+    <div className="mt-6">
       <SectionLabel
         label="Suggested changes"
         note={

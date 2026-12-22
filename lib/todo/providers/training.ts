@@ -2,7 +2,7 @@ import "server-only";
 import { AUTH } from "@/lib/auth/codes";
 import { formatDate } from "@/lib/date-format";
 import { daysBetween } from "@/lib/documents/types";
-import { myTraining } from "@/lib/training/read";
+import { myTraining, trainingOf } from "@/lib/training/read";
 import type { TrainingLine } from "@/lib/training/lines";
 import type { TodoProvider } from "@/lib/todo/provider";
 import type { TodoItem } from "@/lib/todo/types";
@@ -45,6 +45,18 @@ function row(line: TrainingLine, today: string, write: (day: string) => string):
 export const myTrainingTodo: TodoProvider = {
   key: "training-mine",
   entryKey: "my-training",
+  // For her coordinator (Follow-up): the same lines, read for her, with the link to her file.
+  forPerson: {
+    how: "own",
+    async load({ user, today, timeZone }, person) {
+      if (!user.service) return [];
+      const training = await trainingOf(user.service.id, person.id, person.name, today);
+      const write = (day: string) => formatDate(day, user.profile.dateFormat, timeZone);
+      return training.lines
+        .filter((l) => l.pending && l.kind !== "course")
+        .map((l) => ({ ...row(l, today, write), id: `training-person:${person.id}:${l.key}`, href: `/master-data/the-team/${person.id}` }));
+    },
+  },
   async load({ user, today, timeZone }) {
     const training = await myTraining();
     if (!training) return [];
@@ -56,6 +68,26 @@ export const myTrainingTodo: TodoProvider = {
 export const myCoursesTodo: TodoProvider = {
   key: "courses-mine",
   entryKey: "courses",
+  forPerson: {
+    how: "own",
+    async load({ user, today, timeZone }, person) {
+      if (!user.service) return [];
+      const training = await trainingOf(user.service.id, person.id, person.name, today);
+      const write = (day: string) => formatDate(day, user.profile.dateFormat, timeZone);
+      const seesTraining = user.authorizations.has(AUTH.PEOPLE_MY_TRAINING);
+      return training.lines
+        .filter((l) => l.pending && l.courseId && (l.kind === "course" || !seesTraining))
+        .map((l) => ({
+          id: `courses-person:${person.id}:${l.courseId}`,
+          urgency: l.status.tone === "bad" ? ("red" as const) : ("orange" as const),
+          title: `${l.status.label === "Overdue" ? "Course overdue" : "Compulsory course"}: ${l.name}`,
+          detail: l.due ? `Due ${write(l.due)}` : "Not done yet",
+          action: "Open",
+          href: `/master-data/the-team/${person.id}`,
+          due: l.due ?? undefined,
+        }));
+    },
+  },
   async load({ user, timeZone }) {
     const training = await myTraining();
     if (!training) return [];

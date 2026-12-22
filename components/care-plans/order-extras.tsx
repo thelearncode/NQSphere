@@ -56,7 +56,7 @@ export function OrderFiles({
   }
 
   return (
-    <div className="mt-4 max-w-4xl">
+    <div className="mt-4">
       <SectionLabel label="Copies of the order" note="Not part of what is signed" />
       <Panel className="space-y-1.5 text-[13px]">
         {files.map((f) => (
@@ -104,7 +104,7 @@ export function OrderFiles({
 
 export function WhoOpened({ rows }: { rows: { id: string; when: string; at: string; byName: string; role: string; what: string }[] }) {
   return (
-    <div className="mt-4 max-w-4xl">
+    <div className="mt-4">
       <SectionLabel label="Who opened it" note="Only the coordinator and the Service Admin see this" />
       <DataList
         id="plan-opened"

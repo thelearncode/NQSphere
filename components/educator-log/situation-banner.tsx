@@ -29,7 +29,8 @@ export function SituationBanner({
     counts.situations ? plural(counts.situations, "situation", "situations") : "",
     counts.notes ? plural(counts.notes, "note", "notes") : "",
     counts.toClarify ? `${counts.toClarify} to clarify with her` : "",
-    counts.todoOpen ? `${counts.todoOpen} to do open${counts.late ? ` (${counts.late} overdue)` : ""}` : "",
+    counts.toConfirm ? `${counts.toConfirm} to confirm it is over` : "",
+    counts.todoOpen ? `${counts.todoOpen} to do open${counts.late ? ` (${counts.late} urgent)` : ""}` : "",
   ].filter(Boolean);
   if (!current.length && !parts.length) return null;
   return (

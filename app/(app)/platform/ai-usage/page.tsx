@@ -13,7 +13,7 @@ async function Usage() {
     <>
       <PageTitle title="AI usage" subtitle="What each use was charged and what it cost you." />
       {!report ? (
-        <Panel className="max-w-xl">
+        <Panel>
           <p className="text-sm text-nq-ink2">The AI credit is not ready yet: run its SQL in Supabase.</p>
         </Panel>
       ) : (

@@ -22,6 +22,7 @@ const nameOf = (answers: { name?: unknown } | null) =>
 export const myDevicesTodo: TodoProvider = {
   key: "my-devices",
   entryKey: "digital-devices",
+  forPerson: { how: "as-her", href: (item, p) => item.href.replace("/master-data/digital-devices", `/master-data/the-team/${p.id}/digital-devices`) },
   async load({ supabase, user }) {
     const { data, error } = await supabase
       .from("digital_devices")

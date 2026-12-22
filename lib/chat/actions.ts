@@ -2,20 +2,22 @@
 
 import { refresh } from "next/cache";
 import { AUTH } from "@/lib/auth/codes";
-import { getCurrentUser, hasAuth } from "@/lib/auth/current-user";
+import { getCurrentUser, hasAuth, timeZoneOf } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { removePaths } from "@/lib/files/sign";
 import type { StoredFile } from "@/lib/files/upload";
-import { readFiles, readMessages } from "@/lib/chat/read";
+import { myRoleCodes, readConversation, readFiles, readMessages } from "@/lib/chat/read";
 import {
   chatFolder,
   GROUP_NAME_MAX,
   MAX_MESSAGE_FILES,
   MESSAGE_MAX,
   type ChatMessage,
+  type Conversation,
   type GroupFile,
 } from "@/lib/chat/types";
+import type { DateFormat } from "@/lib/date-format";
 
 // Changing Chat (docs/base-chat.md). The database decides (public.chat_* functions, SQL of 06/12/2026): these checks
 // only give a clear message first. The screen hears new messages by Realtime and reloads (router.refresh).
@@ -84,6 +86,43 @@ export async function deleteMessage(conversationId: string, messageId: string): 
   await removePaths(chatFolder(user.service.id, conversationId), gone);
   refresh();
   return ok("Deleted.");
+}
+
+export type ChatPanelData = {
+  conversation: Conversation;
+  myId: string;
+  myName: string;
+  myRole: string;
+  dates: { dateFormat: DateFormat; timeZone: string };
+  serviceName: string;
+  parentMode: boolean;
+};
+
+/** What the side chat panel of a record shows (components/chat/chat-panel.tsx): the same as the Chats screen. */
+export async function loadChatPanel(conversationId: string): Promise<{ data: ChatPanelData } | { error: string }> {
+  const user = await me();
+  if (!user || !UUID.test(conversationId)) return { error: "Not allowed." };
+  const [codes, conversation] = await Promise.all([myRoleCodes(user), readConversation(user, conversationId)]);
+  if (!conversation) return { error: "The chat could not be opened." };
+  const parentMode = codes.length > 0 && codes.every((x) => x === "PARENT");
+  return {
+    data: {
+      conversation,
+      myId: user.id,
+      myName: user.profile!.fullName ?? "",
+      myRole: parentMode ? "Parent" : hasAuth(user, AUTH.SERVICE_ALL_DATA) ? "Service Admin" : (user.roles[0] ?? ""),
+      dates: { dateFormat: user.profile!.dateFormat ?? "dd/mm/yyyy", timeZone: timeZoneOf(user) },
+      serviceName: user.service!.name ?? "",
+      parentMode,
+    },
+  };
+}
+
+/** A parent's own chat with the educators (from a record that is not a plan); answers its id in `ok`. */
+export async function openMyChat(): Promise<ActionResult> {
+  const user = await me();
+  if (!user) return fail("Not allowed.");
+  return openChat({ kind: "parent", personId: user.id });
 }
 
 /** Opens a chat (creating it the first time) and answers its id in `ok`. */

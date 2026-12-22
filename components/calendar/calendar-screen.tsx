@@ -1,5 +1,6 @@
 "use client";
 
+import { Segmented } from "@/components/app-shell/segmented";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Check, ChevronLeft, ChevronRight, Plus, RefreshCw } from "lucide-react";
@@ -140,19 +141,14 @@ export function CalendarScreen({
             {waiting.length} waiting for your answer
           </button>
         )}
-        <div className="inline-flex overflow-hidden rounded-lg border border-nq-line2 bg-white text-[13px]" role="group">
-          {(["month", "week"] as const).map((v) => (
-            <button
-              key={v}
-              type="button"
-              aria-pressed={view === v}
-              onClick={() => setView(v)}
-              className={cn("px-3.5 py-[7px]", view === v ? "bg-nq-ink text-white" : "text-nq-ink2 hover:bg-nq-hover")}
-            >
-              {v === "month" ? "Month" : "Week"}
-            </button>
-          ))}
-        </div>
+        <Segmented
+          options={[
+            { key: "month", label: "Month" },
+            { key: "week", label: "Week" },
+          ]}
+          value={view}
+          onChange={setView}
+        />
         {canCreate && (
           <Button type="button" className="ml-auto" onClick={() => setForm({ edit: null })}>
             <Plus /> New appointment
@@ -620,7 +616,7 @@ function EntryWindow({ entry, dateFormat, timeZone }: { entry: CalendarEntry; da
         <span>This date comes from {entry.entryLabel}. If the date changes there, it changes here by itself.</span>
       </p>
       <div className="flex justify-end pt-1">
-        <Link href={entry.href} className="rounded-lg bg-nq-ink px-3.5 py-[7px] text-[13px] text-white hover:opacity-90">
+        <Link href={entry.href} className="rounded-lg bg-primary px-3.5 py-[7px] text-[13px] text-white hover:opacity-90">
           {entry.action}
         </Link>
       </div>

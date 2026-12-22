@@ -7,6 +7,7 @@ import { formatDate } from "@/lib/date-format";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
+import { isCondition } from "@/lib/documents/conditions";
 import { readTypes } from "@/lib/documents/read";
 import { FILES_BUCKET, MAX_FILE_BYTES, MAX_FILES_PER_FIELD, type FileAnswer } from "@/lib/forms/types";
 import {
@@ -43,6 +44,8 @@ export type TypeInput = {
   roles: string[];
   /** The roles of `roles` for which it is optional (required for the rest). */
   optionalRoles: string[];
+  /** Asked only of the people whose professional details say so (lib/documents/conditions.ts). null = of all of them. */
+  onlyIf: string | null;
   expiry: ExpiryMode;
   periodValue: number | null;
   periodUnit: PeriodUnit | null;
@@ -129,6 +132,7 @@ function cleanType(input: TypeInput, area: Area): { value: Record<string, unknow
       help,
       roles,
       optional_roles: optionalRoles,
+      only_if: input.onlyIf && isCondition(input.onlyIf) && roles.length > 0 ? input.onlyIf : null,
       expiry: input.expiry,
       period_value: periodValue,
       period_unit: periodUnit,

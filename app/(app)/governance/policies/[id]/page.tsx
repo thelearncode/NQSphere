@@ -13,7 +13,7 @@ import { readLatestReview } from "@/lib/policies/ai-read";
 import { suggestionsLeft } from "@/lib/policies/ai-review";
 import { paperPolicy } from "@/lib/policies/paper";
 import { readNotes, readParts, readPendingReads, readPolicy, readReaders } from "@/lib/policies/read";
-import { addYear, labelOf, reviewState, standingOf } from "@/lib/policies/types";
+import { addYear, amendmentsOf, labelOf, reviewState, standingOf } from "@/lib/policies/types";
 
 // One policy (or opening page): the version in force, and next to it what each person can do with it. "?v=" shows
 // another version (the one waiting for its day, an old one).
@@ -143,7 +143,7 @@ async function PolicyPage({ params, searchParams }: Props) {
               effective={write(shown.effectiveDate!)}
               // The review date is the one of the policy today: an old version has none.
               review={shown.id === latest?.id && policy.nextReview ? write(policy.nextReview) : null}
-              amendments={shown.changeNote}
+              amendments={amendmentsOf(shown, write)}
             />
           )}
         </Panel>

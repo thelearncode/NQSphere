@@ -128,6 +128,29 @@ export async function readMyTasks(userId: string): Promise<EducatorTask[]> {
   return readTasks(userId);
 }
 
+/**
+ * The Situations the person wrote whose date has passed and are still current: she confirms they are over and closes
+ * them (Irene, 21/12/2026). It is her To do, not the educator's: it is calculated here, with no table of its own.
+ */
+export async function readSituationsToConfirm(userId: string, today: string): Promise<{ id: string; educatorId: string; educatorName: string; title: string; untilOn: string }[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("educator_log")
+    .select("id, educator_id, title, until_on")
+    .eq("kind", "situation")
+    .eq("state", "current")
+    .eq("created_by", userId)
+    .is("archived_at", null)
+    .lt("until_on", today)
+    .order("until_on");
+  if (error) throw new Error(`Could not read the situations to confirm: ${error.message}`);
+  const rows = (data ?? []) as { id: string; educator_id: string; title: string; until_on: string }[];
+  if (!rows.length) return [];
+  const names = await supabase.from("app_users").select("id, full_name").in("id", [...new Set(rows.map((r) => r.educator_id))]);
+  const nameOf = new Map(((names.data ?? []) as { id: string; full_name: string }[]).map((n) => [n.id, n.full_name]));
+  return rows.map((r) => ({ id: r.id, educatorId: r.educator_id, educatorName: nameOf.get(r.educator_id) ?? "an educator", title: r.title, untilOn: r.until_on }));
+}
+
 /** The educators the person may write about (public.el_educators): hers, or all with SERVICE.ALL_DATA. */
 export async function readEducatorOptions(): Promise<EducatorOption[]> {
   const supabase = await createClient();

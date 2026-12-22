@@ -66,7 +66,7 @@ export function StoreCards({ items }: { items: StoreCard[] }) {
     <>
       <Notice message={notice} onClose={() => setNotice(null)} />
       <FormError message={asked ? null : error} />
-      <div className="grid max-w-[1088px] grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-[18px]">
+      <div className="grid grid-cols-[repeat(auto-fill,minmax(270px,1fr))] gap-[18px]">
         {items.map((item) => (
           <article key={item.id} className="flex flex-col overflow-hidden rounded-[14px] border border-nq-line bg-white">
             <div className="relative flex aspect-video items-center justify-center bg-nq-ink text-white">

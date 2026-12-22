@@ -378,7 +378,7 @@ function MoveOne({ checkIn: c, onClose }: { checkIn: CheckIn; onClose: () => voi
   const { pending, error, run } = useAction();
   const dayOrTime = when.date !== c.date || when.start !== (c.startTime ?? "") || when.end !== (c.endTime ?? "");
   return (
-    <div className="max-w-xl space-y-3 rounded-[14px] border border-dashed border-nq-line2 p-4">
+    <div className="space-y-3 rounded-[14px] border border-dashed border-nq-line2 p-4">
       <WhenFields id={`move-${c.id}`} value={when} onChange={setWhen} />
       {dayOrTime && (
         <p className="text-[13px] text-nq-ink2">The educator will be asked to accept the new day or time.</p>
@@ -412,7 +412,7 @@ function PlanOne({ planId, canCalendar }: { planId: string; canCalendar: boolean
     );
   }
   return (
-    <div className="w-full max-w-xl space-y-3 rounded-[14px] border border-dashed border-nq-line2 p-4">
+    <div className="w-full space-y-3 rounded-[14px] border border-dashed border-nq-line2 p-4">
       <p className="text-[13px] text-nq-ink2">
         It goes to your Calendar and the educator is invited, with a reminder the day before. You can change the day
         later.

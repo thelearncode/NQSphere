@@ -8,8 +8,10 @@ import { effectiveForm, storedAnswers } from "@/lib/forms/read";
 import { formKind } from "@/lib/forms/kinds";
 import type { Answers, FormContent, PlanSigner } from "@/lib/forms/types";
 import type { PlanKind, PlanKindKey } from "@/lib/care-plans/kinds";
-import { lifeSteps, PARENT_RETURN, planLevel, stateOf, takesMedication, whoHasIt, type ApprovalState, type LifeStep, type MedicationFact, type Parts, type PlanState, type PlanStatus, type SignatureFact } from "@/lib/care-plans/model";
+import { withoutParent } from "@/lib/care-plans/rules";
+import { lifeSteps, PARENT_CHANGE, PARENT_RETURN, parentHistory, planLevel, stateOf, takesMedication, whoHasIt, withComment, withDates, RENEWAL_FIELD, type ApprovalState, type LifeStep, type MedicationFact, type Parts, type PlanState, type PlanStatus, type SignatureFact } from "@/lib/care-plans/model";
 import type { RiskLevel } from "@/lib/forms/risk-matrix";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { todayIn } from "@/lib/time-zones";
 
@@ -85,6 +87,8 @@ export type CarePlan = {
   parentName: string | null;
   /** The parent who is logged in is the one the plan goes to (the only one who fills and signs). */
   isParent: boolean;
+  /** false = a parent without "Can authorise medication" in the child's file: no Medication form for them (Irene, 16/12/2026). */
+  mayCreateMedication?: boolean;
   reviewOn: string | null;
   archivedReason: string | null;
   createdByName: string;
@@ -92,6 +96,8 @@ export type CarePlan = {
   updatedAt: string;
   startedOn: string;
   educators: string[];
+  /** The ids of the same educators: to know whose plan it is (To do of an educator, seen by her coordinator). */
+  educatorIds: string[];
   /** The child has care today (Cared for by). */
   hereToday: boolean;
   /** Changes an educator suggested and nobody decided yet. */
@@ -103,6 +109,8 @@ export type CarePlan = {
   medication: MedicationFact[];
   /** The parent returned the plan with this comment and it was not sent again yet (only a draft); null = no. */
   parentReturn: string | null;
+  /** What the parent changed in this version before signing; null = nothing. */
+  parentChanged: string | null;
   /** Parent Requirements: the one this renews; the one that renews this (not signed yet). */
   replacesId: string | null;
   renewalId: string | null;
@@ -119,6 +127,8 @@ export type CarePlan = {
   approval: ApprovalState;
   with: string;
   missing: string;
+  /** What is missing and with whom, as one sentence (the cards). */
+  missingLine: string;
 };
 
 const parts = (raw: unknown): Parts => (typeof raw === "object" && raw !== null && !Array.isArray(raw) ? (raw as Parts) : {});
@@ -210,6 +220,17 @@ export async function readPlans(me: CurrentUser, kind: PlanKind, only: { childId
       }),
   );
 
+  // The children of her plans whose Medication form this parent can't write (public.medication_roles).
+  const unauthorised = new Set<string>();
+  const asParent = [...new Set(rows.filter((r) => accessOf.get(r.child_id) === "parent").map((r) => r.child_id))];
+  if (asParent.length > 0) {
+    const { data, error } = await supabase.rpc("medication_roles", { p_children: asParent });
+    if (!error) {
+      const allowed = new Set(((data ?? []) as { child_id: string; role: string }[]).filter((x) => x.role === "parent" || x.role === "carer").map((x) => x.child_id));
+      for (const id of asParent) if (!allowed.has(id)) unauthorised.add(id);
+    }
+  }
+
   // A draft the parent returned with a comment: the last thing written in its history says so (care_plan_parent_return).
   const returned = new Map<string, string>();
   const draftIds = rows.filter((r) => r.status === "draft").map((r) => r.id);
@@ -220,6 +241,20 @@ export async function readPlans(me: CurrentUser, kind: PlanKind, only: { childId
       if (seen.has(e.plan_id)) continue;
       seen.add(e.plan_id);
       if (e.text.startsWith(PARENT_RETURN)) returned.set(e.plan_id, e.text.slice(PARENT_RETURN.length).trim());
+    }
+  }
+
+  // What the parent changed before signing, in the version that is being signed (care_plan_parent_edit).
+  const changed = new Map<string, Set<string>>();
+  const waiting = rows.filter((r) => r.status === "waiting");
+  if (waiting.length > 0) {
+    const { data } = await supabase.from("care_plan_events").select("plan_id, revision, text").in("plan_id", waiting.map((r) => r.id)).like("text", `${PARENT_CHANGE}%`);
+    const revisionOf = new Map(waiting.map((r) => [r.id, r.revision]));
+    for (const e of (data ?? []) as { plan_id: string; revision: number; text: string }[]) {
+      if (revisionOf.get(e.plan_id) !== e.revision) continue;
+      const list = changed.get(e.plan_id) ?? new Set<string>();
+      for (const label of e.text.slice(PARENT_CHANGE.length).replace(/\.$/, "").split(",")) if (label.trim()) list.add(label.trim());
+      changed.set(e.plan_id, list);
     }
   }
 
@@ -242,9 +277,12 @@ export async function readPlans(me: CurrentUser, kind: PlanKind, only: { childId
       }),
   );
 
-  return rows.map((r) => {
-    const frame = kindForm ? readContent(kindForm, r.frame) : (r.frame as FormContent);
+  // A plan the family never gets (Court Order) is not theirs to read, whatever the database still allows.
+  return rows.filter((r) => !(kind.noParent && accessOf.get(r.child_id) === "parent")).map((r) => {
+    const frame = withoutParent(kind, withDates(withComment(r.kind, kindForm ? readContent(kindForm, r.frame) : (r.frame as FormContent))));
     const answers = storedAnswers(r.answers);
+    // A plan written before the renewal date was asked: the one it already has.
+    if (!answers[RENEWAL_FIELD] && r.review_on) answers[RENEWAL_FIELD] = r.review_on;
     const planParts = parts(r.parts);
     const educators = [
       ...new Set(
@@ -258,7 +296,7 @@ export async function readPlans(me: CurrentUser, kind: PlanKind, only: { childId
           .filter((c) => !c.endsOn || c.endsOn >= today)
           .sort((a, b) => a.startsOn.localeCompare(b.startsOn) || a.educatorId.localeCompare(b.educatorId))[0]
       : undefined;
-    const parentName = r.parent_name;
+    const parentName = kind.noParent ? null : r.parent_name;
     const steps = lifeSteps({
       status: r.status,
       revision: r.revision,
@@ -272,7 +310,7 @@ export async function readPlans(me: CurrentUser, kind: PlanKind, only: { childId
       names: { parent: parentName ?? "The parent", educator: r.educator_name ?? signer?.educatorName ?? educators[0] ?? "The educator", service: "The coordinator", creator: r.created_by_name },
       day,
     });
-    const who = whoHasIt(steps, r.status);
+    const who = whoHasIt(steps, r.status, me.profile?.fullName ?? "");
     return {
       id: r.id,
       kind: r.kind,
@@ -290,9 +328,11 @@ export async function readPlans(me: CurrentUser, kind: PlanKind, only: { childId
       answers,
       parts: planParts,
       parentReturn: returned.get(r.id) ?? null,
-      parentContactId: r.parent_contact_id,
+      parentChanged: changed.has(r.id) ? [...changed.get(r.id)!].join(", ") : null,
+      parentContactId: kind.noParent ? null : r.parent_contact_id,
       parentName,
-      isParent: mine.get(r.id) ?? false,
+      isParent: !kind.noParent && (mine.get(r.id) ?? false),
+      mayCreateMedication: unauthorised.has(r.child_id) ? false : undefined,
       reviewOn: r.review_on,
       archivedReason: r.archived_reason,
       createdByName: r.created_by_name,
@@ -300,6 +340,7 @@ export async function readPlans(me: CurrentUser, kind: PlanKind, only: { childId
       updatedAt: r.updated_at,
       startedOn: r.started_on,
       educators,
+      educatorIds: [...new Set(careOf_(care, r.child_id).filter((c) => !c.endsOn || c.endsOn >= today).map((c) => c.educatorId))],
       hereToday: careOf_(care, r.child_id).some((c) => c.startsOn <= today && (!c.endsOn || c.endsOn >= today) && c.days.includes(weekday)),
       pendingSuggestions: suggestions.get(r.id) ?? 0,
       level: planLevel(frame, answers),
@@ -317,6 +358,7 @@ export async function readPlans(me: CurrentUser, kind: PlanKind, only: { childId
       approval: r.approval ?? null,
       with: who.with,
       missing: who.missing,
+      missingLine: who.line,
     };
   });
 }
@@ -327,7 +369,7 @@ function careOf_(care: Map<string, CareRow[]>, childId: string): CareRow[] {
 
 /** The frame a new plan starts with: the service's published copy, else Irene's, else the one of the code. */
 export async function frameFor(kind: PlanKind, serviceId: string): Promise<FormContent> {
-  return (await effectiveForm(kind.frameKind, serviceId)).content;
+  return withoutParent(kind, withDates(withComment(kind.key, (await effectiveForm(kind.frameKind, serviceId)).content)));
 }
 
 /** The children this person can start a plan for: their own (an educator) or those of their educators (a coordinator). */
@@ -398,6 +440,25 @@ export async function childrenNeedingPlan(kind: PlanKind, children: ChildListRow
 export type PlanEvent = { id: string; revision: number; text: string; byName: string; at: string };
 
 /** The history of a plan (care_plan_events), newest first. */
+/**
+ * The history of a plan for the parent it goes to (the caller checked that): read with the key of the server, and only the
+ * lines a parent may see (parentHistory).
+ */
+export async function readParentEvents(planId: string): Promise<PlanEvent[]> {
+  const { data, error } = await createAdminClient()
+    .from("care_plan_events")
+    .select("id, revision, text, by_name, at")
+    .eq("plan_id", planId)
+    .order("at", { ascending: false });
+  // Without the permission of the server on the table (SQL of 22/12/2026) the plan opens all the same, with no history.
+  if (error) {
+    console.error(`Could not read the history for the parent: ${error.message}`);
+    return [];
+  }
+  const rows = data as { id: string; revision: number; text: string; by_name: string; at: string }[];
+  return parentHistory(rows.map((r) => ({ id: r.id, revision: r.revision, text: r.text, byName: r.by_name, at: r.at })));
+}
+
 export async function readEvents(planId: string): Promise<PlanEvent[]> {
   const supabase = await createClient();
   const { data, error } = await supabase

@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formularios: dónde se escribe</title>
+<style>
+  :root { --ink:#1f1f1d; --ink2:#5f5e5a; --ink3:#8a897f; --line:#e6e4dc; --page:#f6f6f3; --acc:#185fa5; --accbg:#e6f1fb;
+          --boxline:#e5e5e5; --boxfill:#fff; }
+  body[data-box="2"] { --boxline:#bdbbb0; }
+  body[data-box="3"] { --boxline:#e0ded5; --boxfill:#f3f3ef; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.45 Inter, "Segoe UI", system-ui, sans-serif; color:var(--ink); background:var(--page); }
+  .bar { position:sticky; top:0; z-index:2; background:#fff; border-bottom:1px solid var(--line); padding:10px 20px; display:flex; flex-wrap:wrap; gap:8px 22px; align-items:center; }
+  .bar b { font-weight:600; }
+  .seg { display:inline-flex; gap:4px; flex-wrap:wrap; }
+  .seg button { border:1px solid var(--line); background:#fff; border-radius:99px; padding:4px 12px; font:inherit; font-size:13px; color:var(--ink2); cursor:pointer; }
+  .seg button.on { background:var(--ink); border-color:var(--ink); color:#fff; }
+  .why { padding:12px 20px 0; color:var(--ink2); font-size:13px; }
+  .sheet { margin:12px 20px 40px; background:#fff; border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .band { background:var(--page); border-bottom:1px solid var(--line); border-top:1px solid var(--line); padding:8px 24px; font-size:13px; font-weight:500; color:var(--ink2); }
+  .band:first-child { border-top:0; }
+  .body { padding:18px 24px; display:grid; gap:22px; }
+  .lbl { display:block; font-size:13px; color:var(--ink2); margin-bottom:5px; }
+  .req { color:#c0392b; }
+  .help { font-size:12px; color:var(--ink3); margin:5px 0 0; }
+  .box { display:block; width:100%; height:36px; padding:0 12px; font:inherit; color:var(--ink); background:var(--boxfill); border:1px solid var(--boxline); border-radius:6px; box-shadow:0 1px 2px rgba(0,0,0,.05); }
+  textarea.box { height:auto; min-height:72px; padding:8px 12px; resize:vertical; }
+  .box:focus { outline:2px solid var(--acc); outline-offset:-1px; background:#fff; }
+  .half { max-width:50%; }
+  .pills { display:flex; gap:6px; flex-wrap:wrap; }
+  .pill { border:1px solid var(--line); border-radius:99px; padding:4px 12px; font-size:13px; color:var(--ink2); background:#fff; }
+  .pill.on { border-color:var(--acc); background:var(--accbg); color:var(--acc); }
+  .add { justify-self:start; margin-top:8px; border:1px dashed #bdbbb0; background:#fff; border-radius:6px; padding:6px 12px; font:inherit; font-size:13px; color:var(--ink2); cursor:pointer; }
+  .add:hover { background:var(--page); }
+  .del { border:0; background:none; color:var(--ink3); cursor:pointer; font-size:16px; padding:6px; border-radius:6px; }
+  .del:hover { color:#c0392b; background:var(--page); }
+  h4 { margin:0 0 6px; font-size:14px; font-weight:600; }
+  input[type=radio] { width:17px; height:17px; accent-color:var(--acc); cursor:pointer; }
+
+  /* A: cajas dentro de la tabla */
+  .rowg { display:grid; gap:8px; align-items:start; margin-bottom:8px; }
+  .rowg.head { font-size:13px; color:var(--ink2); margin-bottom:4px; }
+  .center { display:flex; justify-content:center; align-items:center; height:36px; }
+  .mlbl { display:none; }
+
+  /* B: una tarjeta por fila */
+  .card { border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-bottom:10px; }
+  .card .top { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; font-size:13px; font-weight:600; color:var(--ink2); }
+  .fields { display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); }
+  .check { display:flex; gap:8px; align-items:center; margin-top:12px; font-size:13px; }
+
+  /* C: lista limpia y ventana */
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-weight:400; font-size:13px; color:var(--ink3); padding:6px 8px; border-bottom:1px solid var(--line); }
+  td { padding:9px 8px; border-bottom:1px solid var(--line); }
+  tr.click { cursor:pointer; } tr.click:hover td { background:var(--page); }
+  .empty { padding:10px 8px; color:var(--ink3); font-size:13px; }
+  .veil { position:fixed; inset:0; background:rgba(0,0,0,.35); display:none; align-items:center; justify-content:center; padding:16px; z-index:5; }
+  .veil.on { display:flex; }
+  .win { background:#fff; border-radius:14px; padding:20px; width:min(440px, 100%); display:grid; gap:12px; }
+  .win .acts { display:flex; justify-content:flex-end; gap:8px; }
+  .btn { border:1px solid var(--line); border-radius:6px; background:#fff; padding:7px 14px; font:inherit; cursor:pointer; }
+  .btn.main { background:#0f2f4f; border-color:#0f2f4f; color:#fff; }
+
+  @media (max-width:700px) {
+    .half { max-width:none; }
+    .rowg.head { display:none; }
+    .rowg { grid-template-columns:1fr !important; border:1px solid var(--line); border-radius:10px; padding:12px; }
+    .mlbl { display:block; }
+    .center { justify-content:flex-start; height:auto; }
+  }
+
+  /* Estilos con color y jerarquía. Color del área Care; rojo, naranja y verde quedan para avisos y estados. */
+  :root { --area:#137a72; --areabg:#e3f4f2; }
+  body { --boxline:#a9a79c; }
+  .lbl, .rowg.head { color:var(--ink); font-weight:600; }
+  .box { height:40px; border-width:1.5px; }
+  .box:focus { outline:3px solid var(--area); border-color:var(--area); }
+  .sheet { background:none; border:0; border-radius:0; overflow:visible; display:grid; gap:20px; }
+  .sec { background:#fff; border:1px solid #cfccc0; border-radius:14px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,.07); }
+  .band { display:flex; align-items:center; gap:12px; margin:0; border:0; font-size:17px; font-weight:700; }
+  .band small { display:block; font-size:13px; font-weight:400; opacity:.85; }
+  .num { flex:none; width:30px; height:30px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:15px; }
+  h4 { font-size:15px; }
+  .add { border:1.5px solid var(--area); color:var(--area); font-weight:600; }
+  .pill { border:1.5px solid var(--boxline); color:var(--ink); }
+  .pill.on { background:var(--area); border-color:var(--area); color:#fff; }
+
+  /* Variantes de la banda de color (A1) */
+  .band { padding:14px 24px; }
+  body:is([data-style="1"],[data-style="4"],[data-style="6"]) .band { background:var(--area); color:#fff; }
+  body:is([data-style="1"],[data-style="4"],[data-style="6"]) .num { background:#fff; color:var(--area); }
+  body:is([data-style="1"],[data-style="2"],[data-style="3"],[data-style="5"]) h4 { border-left:4px solid var(--area); padding-left:10px; margin-bottom:10px; }
+  .num { background:var(--area); color:#fff; }
+
+  /* 2: banda suave */
+  body[data-style="2"] .band { background:var(--areabg); color:var(--area); border-left:8px solid var(--area); border-bottom:1px solid #b9dbd7; }
+
+  /* 3: banda fina */
+  body[data-style="3"] .band { background:var(--area); color:#fff; padding:8px 24px; font-size:15px; }
+  body[data-style="3"] .band small { display:none; }
+  body[data-style="3"] .num { background:#fff; color:var(--area); width:24px; height:24px; font-size:13px; }
+
+  /* 4: banda y cada grupo en su recuadro */
+  body[data-style="4"] #tables > div, body[data-style="4"] .body > div:not(#tables) { border:1.5px solid #9cc9c4; border-radius:10px; padding:0 16px 16px; overflow:hidden; }
+  body[data-style="4"] h4, body[data-style="4"] .body > div:not(#tables) > .lbl { background:var(--areabg); color:var(--area); margin:0 -16px 12px; padding:9px 16px; font-size:15px; }
+  body[data-style="4"] .half { max-width:none; }
+  body[data-style="4"] .half .box { max-width:420px; }
+
+  /* 5: el título como pestaña */
+  body[data-style="5"] .sec { border-top:4px solid var(--area); }
+  body[data-style="5"] .band { display:inline-flex; margin:0 0 0 24px; background:var(--area); color:#fff; border-radius:0 0 12px 12px; padding:8px 20px 12px 14px; }
+  body[data-style="5"] .num { background:#fff; color:var(--area); }
+
+  /* 6: banda, fondo gris y grupos en blanco */
+  body[data-style="6"] .body { background:#eceae2; gap:14px; }
+  body[data-style="6"] #tables { gap:14px !important; }
+  body[data-style="6"] #tables > div, body[data-style="6"] .body > div:not(#tables) { background:#fff; border-radius:10px; padding:16px; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+  body[data-style="6"] h4 { color:var(--area); margin-bottom:10px; }
+  body[data-style="6"] .half { max-width:none; }
+  body[data-style="6"] .half .box { max-width:420px; }
+</style>
+</head>
+<body data-style="1">
+<div class="bar">
+  <span hidden><span class="seg" id="opt"></span></span>
+  <span><b>Variantes de A1:</b> <span class="seg" id="box"></span></span>
+</div>
+<p class="why" id="why"></p>
+<div class="sheet">
+  <section class="sec">
+  <h3 class="band"><span class="num">1</span><span>General information<small>Who to call and when to renew</small></span></h3>
+  <div class="body">
+    <div id="tables" style="display:grid;gap:22px"></div>
+    <div class="half">
+      <label class="lbl">Renew this plan on</label>
+      <input class="box" type="date" value="2027-12-22">
+      <p class="help">The plan is checked again on this date</p>
+    </div>
+  </div>
+  </section>
+  <section class="sec">
+  <h3 class="band"><span class="num">2</span><span>Parent requirement<small>What the family asks for</small></span></h3>
+  <div class="body">
+    <div class="half">
+      <label class="lbl">Requirement <span class="req">*</span></label>
+      <input class="box" value="Special sunscreen">
+      <p class="help">For example: No screen time</p>
+    </div>
+    <div>
+      <span class="lbl">Type</span>
+      <div class="pills"><span class="pill">Food</span><span class="pill">Sleep</span><span class="pill">Toileting</span><span class="pill on">Other</span></div>
+    </div>
+    <div>
+      <label class="lbl">Additional information</label>
+      <textarea class="box"></textarea>
+    </div>
+  </div>
+  </section>
+</div>
+<div class="veil" id="veil"></div>
+<script>
+const TABLES = [
+  { title:"Parents and guardians", add:"Add a parent or guardian", one:"Parent or guardian",
+    cols:["Name","Relationship","Phone"], radio:"Gets the plan", rows:[["Maria Martinez","Mother",""]] },
+  { title:"Emergency contacts", add:"Add an emergency contact", one:"Emergency contact",
+    cols:["Name","Relationship","Phone"], rows:[["Maria Martinez","Mother",""]] },
+  { title:"Professionals who support the child", add:"Add a professional", one:"Professional",
+    cols:["Name","Role","Phone"], rows:[] },
+];
+const OPTIONS = {
+  A:["A · Cajas en la tabla (recomendada)", "Cada hueco es la misma caja que en Parent Requirements. Sin líneas entre filas. Para añadir se pulsa el botón. En el móvil cada fila se convierte en una tarjeta."],
+  B:["B · Una tarjeta por persona", "Igual que un formulario: título encima de cada caja. Muy claro, pero ocupa mucho más alto con varias filas."],
+  C:["C · Lista + ventana", "La hoja queda limpia; para añadir o cambiar se abre una ventana. Un clic más por persona y se rellena peor de corrido."],
+};
+const STYLES = { "1":"1 · A1 tal cual", "2":"2 · Banda suave", "3":"3 · Banda fina", "4":"4 · Grupos en recuadro", "5":"5 · Pestaña", "6":"6 · Fondo gris, grupos en blanco" };
+const WHY = { "1":"La que has elegido como base.", "2":"El mismo orden con mucho menos color: descansa más en hojas largas.", "3":"Banda de color más baja y sin frase debajo: cabe más en pantalla.", "4":"Además de la sección, se ve dónde empieza y acaba cada grupo.", "5":"El color marca la sección sin ocupar todo el ancho.", "6":"El contraste lo pone el fondo: cada grupo es una tarjeta blanca." };
+let opt = "A", style = "1";
+
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+const input = (t,r,c) => `<input class="box" aria-label="${t.cols[c]}" value="${esc(t.rows[r][c])}" data-t="${TABLES.indexOf(t)}" data-r="${r}" data-c="${c}">`;
+const radio = (t,r) => `<input type="radio" name="gets" aria-label="${t.radio}" ${t.gets===r?"checked":""} data-gets="${r}">`;
+const bin = (ti,r) => `<button class="del" title="Remove" data-del="${ti}-${r}">🗑</button>`;
+
+function draw(t, ti) {
+  if (opt === "A") {
+    const grid = `grid-template-columns:${t.radio ? "2fr 1.4fr 1.4fr 110px 36px" : "2fr 1.4fr 1.4fr 36px"}`;
+    const head = t.rows.length ? `<div class="rowg head" style="${grid}">${t.cols.map(c=>`<span>${c}</span>`).join("")}${t.radio?`<span style="text-align:center">${t.radio}</span>`:""}<span></span></div>` : "";
+    const rows = t.rows.map((_,r)=>`<div class="rowg" style="${grid}">${t.cols.map((c,i)=>`<div><span class="lbl mlbl">${c}</span>${input(t,r,i)}</div>`).join("")}${t.radio?`<label class="center">${radio(t,r)}<span class="mlbl">&nbsp;${t.radio}</span></label>`:""}<div class="center">${bin(ti,r)}</div></div>`).join("");
+    return `<div><h4>${t.title}</h4>${head}${rows}<button class="add" data-add="${ti}">+ ${t.add}</button></div>`;
+  }
+  if (opt === "B") {
+    const cards = t.rows.map((_,r)=>`<div class="card"><div class="top"><span>${t.one} ${r+1}</span>${bin(ti,r)}</div><div class="fields">${t.cols.map((c,i)=>`<div><label class="lbl">${c}</label>${input(t,r,i)}</div>`).join("")}</div>${t.radio?`<label class="check">${radio(t,r)} ${t.radio}</label>`:""}</div>`).join("");
+    return `<div><h4>${t.title}</h4>${cards}<button class="add" data-add="${ti}">+ ${t.add}</button></div>`;
+  }
+  const cols = t.radio ? [...t.cols, t.radio] : t.cols;
+  const body = t.rows.map((row,r)=>`<tr class="click" data-edit="${ti}-${r}">${row.map(v=>`<td>${esc(v)||"—"}</td>`).join("")}${t.radio?`<td>${t.gets===r?"✓":""}</td>`:""}</tr>`).join("");
+  return `<div><h4>${t.title}</h4>${t.rows.length?`<table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table>`:`<p class="empty">Nobody yet.</p>`}<button class="add" data-add="${ti}">+ ${t.add}</button></div>`;
+}
+
+function render() {
+  document.body.dataset.style = style;
+  document.getElementById("opt").innerHTML = Object.entries(OPTIONS).map(([k,v])=>`<button data-opt="${k}" class="${k===opt?"on":""}">${v[0]}</button>`).join("");
+  document.getElementById("box").innerHTML = Object.entries(STYLES).map(([k,v])=>`<button data-box-set="${k}" class="${k===style?"on":""}">${v}</button>`).join("");
+  document.getElementById("why").textContent = WHY[style];
+  document.getElementById("tables").innerHTML = TABLES.map(draw).join("");
+}
+
+function openWindow(ti, r) {
+  const t = TABLES[ti], row = r === null ? t.cols.map(()=>"") : t.rows[r], veil = document.getElementById("veil");
+  veil.innerHTML = `<div class="win"><h4>${t.one}</h4>${t.cols.map((c,i)=>`<div><label class="lbl">${c}</label><input class="box" id="w${i}" value="${esc(row[i])}"></div>`).join("")}<div class="acts">${r===null?"":`<button class="btn" id="wdel">Remove</button>`}<button class="btn" id="wx">Cancel</button><button class="btn main" id="wok">Save</button></div></div>`;
+  veil.classList.add("on");
+  const close = () => { veil.classList.remove("on"); render(); };
+  document.getElementById("wx").onclick = close;
+  document.getElementById("wok").onclick = () => { const v = t.cols.map((_,i)=>document.getElementById("w"+i).value); if (r===null) t.rows.push(v); else t.rows[r] = v; close(); };
+  if (r !== null) document.getElementById("wdel").onclick = () => { t.rows.splice(r,1); close(); };
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-opt],[data-box-set],[data-add],[data-del],[data-edit]");
+  if (!b) return;
+  if (b.dataset.opt) opt = b.dataset.opt;
+  else if (b.dataset.boxSet) style = b.dataset.boxSet;
+  else if (b.dataset.edit) return openWindow(...b.dataset.edit.split("-").map(Number));
+  else if (b.dataset.add !== undefined) {
+    const t = TABLES[+b.dataset.add];
+    if (opt === "C") return openWindow(+b.dataset.add, null);
+    t.rows.push(t.cols.map(()=>""));
+    render();
+    return document.querySelector(`input[data-t="${b.dataset.add}"][data-r="${t.rows.length-1}"]`).focus();
+  } else {
+    const [ti,r] = b.dataset.del.split("-").map(Number);
+    TABLES[ti].rows.splice(r,1);
+  }
+  render();
+});
+document.addEventListener("input", e => { const d = e.target.dataset; if (d.t !== undefined) TABLES[d.t].rows[d.r][d.c] = e.target.value; });
+document.addEventListener("change", e => { if (e.target.dataset.gets !== undefined) TABLES[0].gets = +e.target.dataset.gets; });
+const h = location.hash.slice(1); if (STYLES[h]) style = h;
+render();
+</script>
+</body>
+</html>

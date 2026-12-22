@@ -152,6 +152,11 @@ function remember() {
   }
 }
 
+/** A screen that keeps something of its own in the address (the area tab of Procedures) asks to remember it too. */
+export function rememberAddress() {
+  remember();
+}
+
 function writeAddress(state: State, id: string) {
   const params = new URLSearchParams(window.location.search);
   for (const name of [...params.keys()]) if (name.startsWith(`${id}.`)) params.delete(name);
@@ -340,7 +345,7 @@ export function DataList({
       count: `${shown.length} ${shown.length === 1 ? noun[0] : noun[1]}`,
     };
   };
-  const outputButton = "inline-flex items-center gap-1.5 rounded-lg border border-nq-line2 bg-white px-3 py-[7px] text-[13px] hover:bg-nq-hover disabled:opacity-50";
+  const outputButton = "inline-flex items-center gap-1.5 rounded-lg border border-nq-line2 bg-white px-3 h-9 text-[13px] hover:bg-nq-hover disabled:opacity-50";
 
   return (
     <div>
@@ -359,7 +364,7 @@ export function DataList({
             </div>
           )}
           {(actions || output) && (
-            <div className="ml-auto flex flex-wrap items-center gap-2">
+            <div className="ml-auto flex flex-wrap items-center gap-2 [&>a]:h-9 [&>button]:h-9">
               {output && (
                 <>
                   <button

@@ -237,6 +237,13 @@ Decisiones tomadas al programar (**Opción**, dime si alguna no):
 12. El procedimiento está escrito (Governance > Procedures), con su porqué y su diagrama.
 13. (19/12/2026) Lo que un padre no puede leer (quién cuida a su hijo, sus propios datos de contacto) se lee con dos funciones SQL (`care_requirement_educators`, `care_requirement_own_contact`), no con la clave de servicio: `service_role` no tiene permiso sobre `child_care` (error "permission denied for table child_care" al crear uno).
 
+### Columna With (Decidido, Irene, 22/12/2026)
+Si alguien tiene que firmar: su nombre y "Pending signature" (también lo ve el padre cuando falta la educadora). Si está todo firmado: sin raya, solo "Signed on ...".
+
 ### Qué se probó y qué no (16/12/2026)
 - Probado: `npm run typecheck` y `npm run lint` limpios. En el navegador, con datos inventados y una página de prueba ya borrada: hoja nueva, leer y firmar con lo cambiado en amarillo, turno del padre, esperando al padre, renovación, "Change it" y las ventanas History y Archive. El diseñador del formulario se dibuja bien (la vista previa no la pude abrir).
 - **No probado**: nada contra Supabase (el SQL no se ha ejecutado), así que ni guardar, firmar, renovar, archivar, emails, To do ni Calendar; tampoco la lista, el recuadro de la ficha, el procedimiento, móvil ni impresión.
+
+## Fecha de renovación editable (22/12/2026)
+
+**Decidido** (Irene, 22/12/2026, con la caja "Dates" de los planes; ver `base-medical-condition.md`): la renovación se sigue proponiendo a 12 meses, pero la educadora y la coordinadora pueden cambiarla. El padre no. Sustituye a "renovación automática" sin cambios.

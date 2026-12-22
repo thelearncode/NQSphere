@@ -951,7 +951,7 @@ function IconButton({
 function Row({ label, htmlFor, children }: { label: string; htmlFor: string; children: React.ReactNode }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-[13px] text-nq-ink2">
+      <label htmlFor={htmlFor} className="nq-label">
         {label}
       </label>
       {children}

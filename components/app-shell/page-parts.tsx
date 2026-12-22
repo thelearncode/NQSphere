@@ -28,9 +28,18 @@ export function PageTitle({
   );
 }
 
-/** A white card. */
+/** A white card, with a hint of shadow. */
 export function Panel({ className, children }: { className?: string; children: React.ReactNode }) {
-  return <div className={cn("rounded-[14px] border border-nq-line bg-white px-5 py-[18px]", className)}>{children}</div>;
+  return (
+    <div
+      className={cn(
+        "rounded-[14px] border border-nq-line bg-white px-5 py-[18px] shadow-[0_1px_2px_rgba(16,24,40,0.05),0_2px_6px_rgba(16,24,40,0.04)]",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
 }
 
 /** The small grey label above a card, with an optional note on the right. */
@@ -63,7 +72,7 @@ export function Pill({ tone = "neutral", children }: { tone?: keyof typeof PILL_
 /** The page of a menu entry whose screen is not built yet. */
 export function NotBuilt({ description }: { description?: string }) {
   return (
-    <Panel className="flex max-w-xl items-start gap-3">
+    <Panel className="flex items-start gap-3">
       <Construction className="mt-0.5 size-5 shrink-0 text-nq-ink3" strokeWidth={1.75} />
       <div>
         <p className="font-medium">This screen is not built yet.</p>

@@ -25,7 +25,7 @@ export function Field({
 }) {
   return (
     <div className={cn("space-y-1.5", className)}>
-      <label htmlFor={htmlFor} className="block text-[13px] text-nq-ink2">
+      <label htmlFor={htmlFor} className="nq-label">
         {label}
       </label>
       {children}

@@ -29,7 +29,7 @@ export function NewMedicationForm({
   childId: string;
   initial: Answers;
   sheet: SheetBasics;
-  /** The medical condition plans of those children. */
+  /** The medical condition and support plans of those children. */
   plans: { id: string; childId: string; title: string }[];
   /** Asked by a Medical Conditions plan: the form is saved as part of it. */
   planId?: string | null;
@@ -44,7 +44,7 @@ export function NewMedicationForm({
   const child = childOptions.find((c) => c.id === childId);
   const signer = child?.signer ?? null;
   return (
-    <div className="max-w-4xl">
+    <div>
       <FormSheet
         kindKey="medication"
         title="Medication Authority Form"
@@ -67,7 +67,10 @@ export function NewMedicationForm({
           if (result.error !== undefined || !result.id) return result;
           // Saved. If the signature fails, the form is there and can be signed from its page.
           const signed = signer ? await signMedication(result.id, signer.contactId, image) : null;
-          router.push(`/care/medication/${result.id}${signed && signed.error !== undefined ? "?do=sign" : ""}`);
+          // Asked by a plan: back to the plan (Irene, 22/12/2026: "que le vuelva"), unless the signature still has to be tried.
+          const failed = signed && signed.error !== undefined;
+          if (askedBy && !failed) router.push(backHref);
+          else router.push(`/care/medication/${result.id}${failed ? `?do=sign${askedBy ? "&from=plan" : ""}` : ""}`);
           return result;
         }}
         onCancel={() => router.push(backHref)}
@@ -91,7 +94,7 @@ export function NewMedicationForm({
               </select>
             </Field>
             {childPlans.length > 0 && (
-              <Field label="Medical condition plan (optional)" htmlFor="m-plan">
+              <Field label="Plan it belongs to (optional)" htmlFor="m-plan">
                 <select
                   id="m-plan"
                   className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"

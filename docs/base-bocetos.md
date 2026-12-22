@@ -71,12 +71,17 @@ Todos están en **Opción** (propuestas de Claude) mientras Irene no diga otra c
 | **Forms: motor de campos por servicio** (nuevo, 04/12/2026) | http://localhost:4317/nqsphere-forms-engine.html | `#list`, `#design`, `#preview` | `base-formularios.md` |
 | **Listas: ordenar y filtrar desde la cabecera** (nuevo, 05/12/2026; vale para todas las listas) | http://localhost:4317/nqsphere-lists.html | `#list`, `#filter`, `#active`, `#dates` (versión 2: todas las columnas igual) | `base-listas.md` |
 | **Reports: lista de informes por autorización** (nuevo, 05/12/2026; Opción) | http://localhost:4317/nqsphere-reports.html | `#list` (FDC admin), `#coordinator`, `#report` (Digital devices), `#report-coordinator` | `base-reports.md` |
+| **Readiness: cuadro de cumplimiento dentro de Analytics** (nuevo, 21/12/2026; Opción, sin programar) | http://localhost:4317/nqsphere-readiness.html | `#admin`, `#coordinator`, `#drill` (Medical Conditions), `#people` (por persona), `#settings` (qué cuenta) | `base-readiness.md` |
+| **Aspecto: antes y después de tres retoques comunes** (nuevo, 21/12/2026; aprobado por Irene y programado el mismo día, sin probar en pantalla) | http://localhost:4317/nqsphere-look.html | `#side` (uno al lado del otro), `#admin` (modo Admin en violeta); cada retoque se activa o desactiva con su casilla | `base-diseno.md` |
+| **Color por área: cabecera, menú y tablas con grupos** (nuevo, 21/12/2026; cabecera B y menú A aprobados y programados el mismo día, sin probar en la app real; tablas con grupos, Opción) | http://localhost:4317/nqsphere-colour.html | `#care`, `#safety`, `#governance`, `#people`, `#learning`, `#master`, `#knowledge` (el área elegida cambia todo el boceto) | `base-diseno.md` |
+| **Color por área, segunda parte: nombres de bloque del menú, tablas con grupos, Reports/Analytics y Admin** (nuevo, 21/12/2026; Opción, sin programar) | http://localhost:4317/nqsphere-colour-2.html | `#blocks`, `#tables`, `#reports`, `#admin` | `base-diseno.md` |
 | **AI credit: en My profile y en la ficha de la persona** (nuevo, 09/12/2026) | http://localhost:4317/nqsphere-ai-credit.html | | `base-ai-credit.md` |
 
 ## Master Data
 
 | Pantalla | Enlace | Partes (#) | Documento |
 |---|---|---|---|
+| **Padre: lo que tiene que hacer en los planes de cuidado** (nuevo, 22/12/2026; Opción) | http://localhost:4317/nqsphere-parent-plans.html | — | `base-medical-condition.md` |
 | **Children and Parents, diseño desde cero** (nuevo, 05/12/2026; Opción) | http://localhost:4317/nqsphere-children.html | `#list`, `#child`, `#child-today`, `#add`, `#person`, `#sheet`, `#educator`, `#educator-child`, `#assistant`, `#assistant-child`, `#parents`, `#parent`, `#todo` | `base-ninos-padres.md` |
 | Children (riskcare, 03/12/2026; sustituido por el de arriba) | http://localhost:4317/koolanga-educator-children.html | `#child`, `#edit` | `base-ninos.md` |
 | Parents (riskcare, 03/12/2026; sustituido por "Children and Parents") | http://localhost:4317/koolanga-educator-parents.html | `#list`, `#edit` | `base-padres.md` |

@@ -243,7 +243,7 @@ function DecidePanel({ planId, blocked }: { planId: string; blocked: boolean }) 
         <span>{STATEMENT}</span>
       </label>
       <SignatureBox label="Draw your signature to accept" onChange={setSignature} disabled={pending} />
-      <label className="block text-[13px] text-nq-ink2">
+      <label className="nq-label">
         Comment (to request changes or reject)
         <textarea
           value={comment}

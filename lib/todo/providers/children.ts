@@ -17,6 +17,39 @@ type Link = { child_id: string; contact_id: string; parent_guardian: boolean; em
 export const childrenTodo: TodoProvider = {
   key: "children",
   entryKey: "children",
+  // For her coordinator (Follow-up): the children she cares for who are leaving. What a coordinator completes in the file
+  // of a child (emergency contact, parents) is not hers.
+  forPerson: {
+    how: "own",
+    async load({ supabase, user, today, timeZone }, person) {
+      const { data: children, error } = await supabase.from("children").select("id, first_name, last_name").order("first_name");
+      if (error) throw new Error(error.message);
+      const ids = (children ?? []).map((c) => c.id as string);
+      if (ids.length === 0) return [];
+      const care = await supabase.rpc("children_care", { p_children: ids });
+      if (care.error) throw new Error(care.error.message);
+      const rows = ((care.data ?? []) as (Care & { educator_id: string })[]).filter((r) => r.educator_id === person.id);
+      const f = (d: string) => formatDate(d, user.profile.dateFormat, timeZone);
+      const items: TodoItem[] = [];
+      for (const c of children ?? []) {
+        const id = c.id as string;
+        const mine = rows.filter((r) => r.child_id === id);
+        if (mine.length === 0) continue;
+        const { status, day } = childStatus(mine.map((r) => ({ startsOn: r.starts_on, endsOn: r.ends_on })), today);
+        if (status !== "leaving" || !day) continue;
+        items.push({
+          id: `children-person:leaving:${id}`,
+          urgency: "orange",
+          title: `${c.first_name} is leaving`,
+          detail: `Last day ${f(day)}`,
+          action: "Open",
+          href: `/master-data/children/${id}`,
+          due: day,
+        });
+      }
+      return items;
+    },
+  },
   async load({ supabase, user, today, timeZone }) {
     const { data: children, error } = await supabase.from("children").select("id, first_name, last_name").order("first_name");
     if (error) throw new Error(error.message);

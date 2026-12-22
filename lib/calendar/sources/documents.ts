@@ -19,7 +19,7 @@ export const myDocumentsDates: CalendarSource = {
     ]);
     const self = people[0];
     if (!self) return [];
-    return personItems(types, docs, self.roles, exceptions, today).flatMap((item): CalendarItem[] => {
+    return personItems(types, docs, self.roles, exceptions, today, [], self.flags).flatMap((item): CalendarItem[] => {
       const s = item.standing;
       const date = s.current?.expiresOn;
       if (!date) return [];

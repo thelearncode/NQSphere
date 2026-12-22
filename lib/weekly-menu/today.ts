@@ -14,11 +14,19 @@ export type MenuDue = {
 };
 
 /** null = the person is not an educator. A relief educator has no home of her own: nothing is ever due (Opción). */
-export async function readMenuDue(supabase: SupabaseClient, userId: string, today: string): Promise<MenuDue | null> {
+export async function readMenuDue(
+  supabase: SupabaseClient,
+  userId: string,
+  today: string,
+  // Her coordinator looking at her file (Follow-up): she is an educator, and the roles of another person may not be readable.
+  options: { knownEducator?: boolean } = {},
+): Promise<MenuDue | null> {
   const week = mondayOf(today);
   const next = addDays(week, 7);
   const [roles, profile, menus] = await Promise.all([
-    supabase.from("user_roles").select("role_code").eq("user_id", userId).eq("role_code", "EDUCATOR").limit(1),
+    options.knownEducator
+      ? Promise.resolve({ data: [{ role_code: "EDUCATOR" }], error: null })
+      : supabase.from("user_roles").select("role_code").eq("user_id", userId).eq("role_code", "EDUCATOR").limit(1),
     supabase.from("team_profiles").select("answers").eq("user_id", userId).maybeSingle(),
     supabase.from("weekly_menus").select("week_start, draft, published").eq("educator_id", userId).in("week_start", [week, next]),
   ]);

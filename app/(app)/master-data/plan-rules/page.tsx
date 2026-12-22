@@ -18,11 +18,13 @@ async function PlanRulesPage() {
     builtPlanKinds().map(async (kind) => {
       const frame = await frameFor(kind, serviceId);
       const standard = defaultRules(kind, frame);
+      const saved = stored.get(kind.key) ?? standard;
       return {
         key: kind.key,
         label: kind.label,
         standard,
-        current: stored.get(kind.key) ?? standard,
+        current: kind.noParent ? { ...saved, sign: { ...saved.sign, parent: false } } : saved,
+        noParent: Boolean(kind.noParent),
         fixed: signaturesFixed(kind),
         acknowledgement: Boolean(kind.acknowledgement),
         design: frame.plan?.signers ?? ["parent", "educator", "service"],

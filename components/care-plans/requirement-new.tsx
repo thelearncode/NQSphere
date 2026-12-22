@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { saveRequirement } from "@/lib/care-plans/requirement-actions";
 import type { RequirementChild } from "@/lib/care-plans/requirement-people";
-import type { DateFormat } from "@/lib/date-format";
+import { formatDate, type DateFormat } from "@/lib/date-format";
+import { RENEWAL_FIELD, reviewDayAfter } from "@/lib/care-plans/model";
 import type { Answers, FormContent } from "@/lib/forms/types";
 import { BackLink, PageTitle, Panel } from "@/components/app-shell/page-parts";
 import { selectClass } from "@/components/app-shell/form-parts";
@@ -94,7 +95,7 @@ export function RequirementNewForm({
           <p className="text-[13px] text-nq-ink2">There is no child to write it for.</p>
         </Panel>
       ) : (
-        <div className="max-w-4xl">
+        <div>
           <Panel className="mb-4 text-[13px]">
             <div className={row}>
               <label htmlFor="req-child" className="text-nq-ink2">
@@ -169,7 +170,10 @@ export function RequirementNewForm({
               title="Parent Requirement Acknowledgement"
               subtitle={`${sheet.serviceName} · ${child.name}${child.born ? ` · born ${child.born}` : ""}`}
               content={frame}
-              answers={renewing?.answers ?? {}}
+              // The renewal date comes proposed and can be changed (Irene, 22/12/2026).
+              answers={{ ...renewing?.answers, [RENEWAL_FIELD]: reviewDayAfter(sheet.today, frame.plan?.reviewMonths ?? 12) }}
+              created={formatDate(sheet.today, sheet.dateFormat, sheet.timeZone)}
+              lockedFields={parentWrites ? [RENEWAL_FIELD] : undefined}
               links={{}}
               ctx={{ today: sheet.today }}
               serviceId={sheet.serviceId}

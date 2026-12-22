@@ -174,3 +174,9 @@ Irene, 16/12/2026: "en cuanto puedas codifica". Se usa la pieza común de los pl
 3. **Informe o motivo**: se exige al mandar a firmar, no al guardar el borrador.
 4. **Quick guide azul** y la palabra **"Strategies"** en lugar de "Risk minimisation plan" (la columna sigue llamándose "Risk", la de la tabla común).
 5. **Texto de la firma**: las cuatro frases y la casilla.
+
+- **Niveles de riesgo (Decidido, Irene, 22/12/2026)**: todas las filas de las plantillas salen ya con nivel y se puede cambiar. Los valores son Opción de Claude (ver `plantillas-support-plans.md`). Solo afecta a los planes nuevos.
+- **Borrar o archivar (Decidido, Irene, 22/12/2026: "se debe comportar como medical condition plan")**: sin ninguna firma se puede borrar (botón Delete); si se firmó, solo se archiva. Ya lo hacía la pieza común desde el 20/12/2026.
+- **22/12/2026 (Opción)**: primera pregunta de "About the support need": "What support does the child need?" (obligatoria y en la Quick guide; lo pidió Irene). "Renew this plan on" pasa al final de "Strategies". En los planes, cada respuesta escrita va en su cuadro, como las tablas. En "Communication plan" ya no sale la cabecera "Will" suelta.
+- **Fechas (Irene, 22/12/2026: "deben aparecer las dos fechas")**: creación y renovación en la lista (columnas "Created" y "Renewal"), arriba del plan y en las tarjetas de padre y educadora. Lista y plan los hizo el hilo Medical Conditions en la pieza común; las tarjetas, este hilo.
+- **Impresión (Irene, 22/12/2026: "con el mismo diseño")**: la hoja impresa de los formularios (`lib/forms/print-html.ts`) usa el diseño de la pantalla: secciones en tarjeta con el color del área, preguntas encima de la respuesta, tablas en su cuadro y, en los planes, cada respuesta escrita en el suyo.

@@ -80,3 +80,19 @@ Irene: "me parece bien la excepción de las cuadrículas, pero todo lo que parez
 - **Documents**: la lista de tipos ("What we ask for" y Platform → Documents) y "To check" ya usan la lista común (hilo "Master Data – Documents", 05/12/2026). También los documentos de una persona (My Documents y la ficha de The Team). By person es una cuadrícula y se queda fuera.
 - **"Service admin"** en la ficha de un servicio se queda como tarjeta: suele ser una persona con el botón de invitar.
 - No probado: añadir o parar un módulo con la lista nueva (todos los módulos ya están contratados, así que no sale el selector), y el botón Remove de una excepción (no había ninguna).
+
+## Mismo diseño en el mismo sitio, para todos los roles (Decidido, 22/12/2026)
+
+Irene, 22/12/2026, sobre Care > Support Plans: "el listado de la coordinadora es limpio, el de la educadora es un lío… siempre tiene que permitir archivar y siempre tiene que usar el mismo diseño en el mismo lugar".
+
+- El personal (coordinadora, educadora, assistant, relief) ve **la misma lista común**, no tarjetas propias por rol.
+- **Buscador** arriba a la izquierda; **Active / Archived** (y otros selectores) a su derecha, junto al botón de crear.
+- Toda lista de cosas que se archivan tiene **Active / Archived**.
+- Lo que la persona tiene que hacer sale encima de la lista, igual para todos.
+- El padre sigue con tarjetas (decisión anterior del 22/12/2026).
+
+Hecho en los planes del niño (`components/care-plans/plans-page.tsx`): Medical Conditions, Support Plans y Court Order. Parent Requirements ya lo tenía.
+
+**Pendiente:** si la educadora puede archivar un plan (hoy solo coordinación y admin; en Parent Requirements también ella).
+
+- **Tarjetas (Decidido, Irene, 22/12/2026)**: en todas, se entra pulsando en cualquier parte de la tarjeta; no llevan enlace "Open the plan" ni botón en lo ya hecho. Hecho en las tarjetas de planes.

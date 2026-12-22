@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { AUTH } from "@/lib/auth/codes";
 import { requireAuth, timeZoneOf } from "@/lib/auth/current-user";
 import { todayIn } from "@/lib/time-zones";
-import { medicationDesign, readConditionPlans, readWritableChildren } from "@/lib/medication/read";
+import { medicationDesign, planLink, readConditionPlans, readWritableChildren } from "@/lib/medication/read";
 import { BackLink, PageLoading, PageTitle, Panel } from "@/components/app-shell/page-parts";
 import { NewMedicationForm } from "@/components/medication/new-form";
 
@@ -19,19 +19,21 @@ async function NewPage({ searchParams }: { searchParams: Promise<Query> }) {
   const serviceId = me.service?.id ?? "";
   const [children, design] = await Promise.all([readWritableChildren(me), medicationDesign(serviceId)]);
   const plans = await readConditionPlans(children.map((c) => c.id));
+  const from = planId ? planLink(planId, plans.find((p) => p.id === planId)?.kind) : null;
   const timeZone = timeZoneOf(me);
   const today = todayIn(timeZone);
   return (
     <>
       <BackLink
-        href={planId ? `/care/medical-conditions/${planId}` : "/care/medication"}
-        label={planId ? "Medical condition plan" : "Medication"}
+        href={from?.href ?? "/care/medication"}
+        label={from?.label ?? "Medication"}
       />
       <PageTitle title="New medication form" subtitle="Fill it in and save it. A parent who can authorise it signs here; if not, the parent signs after." />
       {children.length === 0 ? (
         <Panel>
           <p className="text-[13px] text-nq-ink3">
-            You can write medication forms for the children you look after, or for your own children. There are none yet.
+            You can write medication forms for the children you look after, or for your own children if you are set as able to authorise medication
+            (ask the service). There are none yet.
           </p>
         </Panel>
       ) : (
@@ -51,7 +53,7 @@ async function NewPage({ searchParams }: { searchParams: Promise<Query> }) {
           }}
           plans={plans}
           planId={planId}
-          backHref={planId ? `/care/medical-conditions/${planId}` : "/care/medication"}
+          backHref={from?.href ?? "/care/medication"}
           sheet={{ serviceId, dateFormat: me.profile?.dateFormat ?? "dd/mm/yyyy", timeZone, today }}
         />
       )}

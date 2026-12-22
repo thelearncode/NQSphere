@@ -5,6 +5,7 @@ import { AUTH } from "@/lib/auth/codes";
 import { getCurrentUser, hasAuth } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
+import { DUTY_KEYS } from "@/lib/team/duty-types";
 import { reliefIdsOf } from "@/lib/team/links";
 import { coveredRoles, LINK_KINDS, ROLE_OF_KIND, UUID, type LinkKind } from "@/lib/team/types";
 
@@ -138,4 +139,31 @@ export async function removeLink(id: string): Promise<ActionResult> {
   if (!data?.length) return fail("Link not found.");
   refresh();
   return ok("Removed.");
+}
+
+/**
+ * Says whether a coordinator is responsible for a kind of work (Irene, 21/12/2026: "se dirá si esa coordinadora es
+ * responsable de los medical condition plan o no"). Only who manages the team. It only decides whose To do gets the
+ * notices of that kind: she can still open, approve and edit (the database does not change).
+ */
+export async function setDuty(personId: string, duty: string, responsible: boolean): Promise<ActionResult> {
+  const m = await manager();
+  if (!m) return fail("You can't do this.");
+  if (!UUID.test(personId)) return fail("Person not found.");
+  if (!DUTY_KEYS.includes(duty)) return fail("Unknown kind of work.");
+  const supabase = await createClient();
+  const role = await supabase
+    .from("user_roles")
+    .select("user_id, app_users!inner(service_id)")
+    .eq("user_id", personId)
+    .eq("role_code", "COORDINATOR")
+    .eq("app_users.service_id", m.serviceId);
+  if (role.error) return fail(`Could not read the roles: ${role.error.message}`);
+  if (!role.data?.length) return fail("Only a coordinator of this service can be responsible for this.");
+  const saved = await supabase.from("team_duties").upsert({ user_id: personId, duty, responsible }, { onConflict: "user_id,duty" });
+  if (saved.error) {
+    return fail(saved.error.code === "42501" ? "You can't do this." : `Could not save: ${saved.error.message}`);
+  }
+  refresh();
+  return ok(responsible ? "Saved: she receives these notices." : "Saved: she does not receive these notices.");
 }

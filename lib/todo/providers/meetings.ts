@@ -15,6 +15,7 @@ import type { TodoItem } from "@/lib/todo/types";
 export const myActionsTodo: TodoProvider = {
   key: "my-actions",
   entryKey: "calendar",
+  forPerson: { how: "as-her", href: (_item, p) => `/master-data/the-team/${p.id}` },
   async load({ user, today, timeZone }) {
     if (!user.service) return [];
     const soon = addDays(today, 30);

@@ -170,7 +170,7 @@ export function ApprovalStrip({
             </div>
           )}
           {texts.conditions && (
-          <label className="block text-[13px] text-nq-ink2">
+          <label className="nq-label">
             Conditions of use (if you approve)
             <textarea
               value={conditions}
@@ -182,7 +182,7 @@ export function ApprovalStrip({
             />
           </label>
           )}
-          <label className="block text-[13px] text-nq-ink2">
+          <label className="nq-label">
             Comment (to request changes or reject)
             <textarea
               value={comment}

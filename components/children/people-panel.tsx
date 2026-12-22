@@ -16,6 +16,15 @@ import { addPerson, findPeople, removePersonLink, updatePersonLink, type FoundPe
 import type { PersonOfChild, Sibling } from "@/lib/children/read";
 import { RELATIONSHIPS, relationshipLabel, TICKS, type ChildLink, type Relationship } from "@/lib/children/types";
 
+/**
+ * A mother or a father starts with everything ticked, so the coordinator only unticks the exceptions (Irene, 22/12/2026:
+ * "no demos más trabajo a las coordinadoras"). Anybody else starts with nothing ticked.
+ */
+const ticksFor = (relationship: Relationship) => {
+  const on = relationship === "mother" || relationship === "father";
+  return { parent_guardian: on, emergency_contact: on, can_collect: on, medical_treatment: on, medication: on, outings: on };
+};
+
 const EMPTY_LINK: ChildLink = {
   relationship: "mother",
   relationshipOther: null,
@@ -23,12 +32,7 @@ const EMPTY_LINK: ChildLink = {
   mustNotCollect: false,
   mustNotCollectNote: null,
   seesChild: true,
-  parent_guardian: false,
-  emergency_contact: false,
-  can_collect: false,
-  medical_treatment: false,
-  medication: false,
-  outings: false,
+  ...ticksFor("mother"),
 };
 
 /**
@@ -399,7 +403,14 @@ function AddPersonForm({
         </div>
       )}
 
-      {who && <LinkFields childName={childName} link={link} onChange={setLink} />}
+      {who && (
+        <LinkFields
+          childName={childName}
+          link={link}
+          // Choosing another relationship in a new person sets its usual ticks again.
+          onChange={(next) => setLink(next.relationship === link.relationship ? next : { ...next, ...ticksFor(next.relationship) })}
+        />
+      )}
 
       {who && editable.length > 0 && (
         <div className="rounded-lg bg-nq-page px-3 py-2.5 text-sm">

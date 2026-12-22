@@ -166,17 +166,17 @@ export function PrintProcedureButton({ paper }: { paper: ProcedurePaper }) {
 }
 
 /** Every procedure the person can read, together (Irene, 10/12/2026), like the manual of Policies. */
-export function PrintAllProceduresButton({ serviceId }: { serviceId?: string }) {
+export function PrintAllProceduresButton({ serviceId, area }: { serviceId?: string; area?: string }) {
   const [pending, start] = useTransition();
   const [error, setError] = useState<string | null>(null);
   const run = () =>
     start(async () => {
       setError(null);
-      const all = await proceduresToPrint(serviceId);
+      const all = await proceduresToPrint(serviceId, area);
       if ("error" in all) setError(all.error);
       else
         print(
-          `${all.serviceName} procedures`,
+          `${all.serviceName} procedures${area ? ` · ${area}` : ""}`,
           <>
             <Cover serviceName={all.serviceName} asAt={all.asAt} papers={all.papers} />
             {all.papers.map((p, i) => (
@@ -190,7 +190,7 @@ export function PrintAllProceduresButton({ serviceId }: { serviceId?: string }) 
       <FormError message={error} />
       <Button size="sm" variant="outline" disabled={pending} onClick={run}>
         <Printer />
-        {pending ? "Preparing…" : "Print / Download all"}
+        {pending ? "Preparing…" : area ? "Print / Download this area" : "Print / Download all"}
       </Button>
     </>
   );

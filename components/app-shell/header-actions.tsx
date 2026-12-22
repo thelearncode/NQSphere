@@ -1,10 +1,11 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import { Bell, Settings2 } from "lucide-react";
+import { Settings2 } from "lucide-react";
 import { canUseEducatorLog } from "@/lib/educator-log/access";
 import { getCurrentUser, initialsOf, timeZoneOf } from "@/lib/auth/current-user";
 import { getMyTodos } from "@/lib/todo/engine";
 import { totalOf } from "@/lib/todo/types";
+import { BellPanel } from "@/components/app-shell/bell-panel";
+import { TodoFailed, TodoRows } from "@/components/todo/todo-rows";
 import { AvatarMenu } from "@/components/app-shell/avatar-menu";
 import { LogButton } from "@/components/educator-log/log-button";
 import { todayIn } from "@/lib/time-zones";
@@ -22,8 +23,23 @@ async function BellCount() {
   );
 }
 
+/** The first rows of To do (the most urgent come first), for the panel of the bell; the rest is on /todo. */
+const IN_PANEL = 8;
+
+async function BellList() {
+  const { rows, failed } = await getMyTodos();
+  const total = totalOf(rows);
+  return (
+    <>
+      {total > 0 && <p className="mb-2 text-[13px] text-nq-ink3">{total === 1 ? "1 pending" : `${total} pending`}</p>}
+      <TodoRows rows={rows.slice(0, IN_PANEL)} />
+      <TodoFailed failed={failed} />
+    </>
+  );
+}
+
 /**
- * Top right of every page: the bell (the total of To do; it opens the /todo page) and the photo with the account menu.
+ * Top right of every page: the bell (the total of To do; it opens them in a panel on the right) and the photo with the account menu.
  * There is no messages icon: Chats is in the communication bar (docs/base-menu-basico.md).
  */
 export async function HeaderActions() {
@@ -47,12 +63,17 @@ export async function HeaderActions() {
           Admin mode
         </a>
       )}
-      <Link href="/todo" className="relative rounded-md p-0.5 hover:text-nq-ink" aria-label="To do" title="To do">
-        <Bell className="size-[22px]" strokeWidth={1.75} />
-        <Suspense fallback={null}>
-          <BellCount />
+      <BellPanel
+        badge={
+          <Suspense fallback={null}>
+            <BellCount />
+          </Suspense>
+        }
+      >
+        <Suspense fallback={<p className="text-[13px] text-nq-ink3">Loading...</p>}>
+          <BellList />
         </Suspense>
-      </Link>
+      </BellPanel>
       <AvatarMenu initials={initialsOf(name)} name={name} email={user.email} roles={user.roles} adminMode={admin} />
     </div>
   );

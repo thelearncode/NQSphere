@@ -1,6 +1,6 @@
 # base-daily-routine — formulario Daily Routine (el día a día de los niños)
 
-Creado: 09/11/2026. Última actualización: 16/12/2026 (sección "Completado (16/12/2026)")
+Creado: 09/11/2026. Última actualización: 22/12/2026 (sección "Sin Day details (22/12/2026)")
 
 ## Decidido (Irene, 09/11/2026, en el chat)
 - Daily Routine **no usa el motor de formularios** (`lib/record-forms`): es más completo que un formulario simple, tiene pantalla propia.
@@ -256,3 +256,6 @@ Irene (16/12/2026, hilo principal): «dejame todo programado y luego probare. qu
 **Probado (16/12/2026)**: `npm run typecheck` y lint de los ficheros tocados, sin errores. En el navegador, con una cuenta que ve a todo el equipo y sin guardar nada: el listado, el tablero de un día pasado (Meals, Sleep, «Their day», calendario y cambio de mes), la lista de días de un niño, la vista previa del diseño y el móvil.
 **No probado**: nada que escriba datos (guardar filas, comprobaciones, Change menu, comentario por niño, Day details), la pantalla de la educadora en el día de hoy, la del padre, las etiquetas de alergia (el niño de prueba no se ha visto con plan), el selector de educadora (solo hay una con días) y el diseñador de una copia propia.
 
+
+### Sin «Day details» (22/12/2026)
+**Estado: Decidido** (Irene, 22/12/2026, con una captura del tablero: «quita la opcion de day details de aqui»). Se quita la sección «Day details» (Dropped off by, Collected by) del diseño estándar: desaparece del tablero, de «Their day», de los padres, de la vista previa y de la guía. Lo ya guardado en ella no se borra, pero deja de verse. La forma «Once a day per child» sigue disponible para una sección propia de un servicio. Una base o copia guardada en Platform > Forms que tenga la sección la conserva hasta quitarla allí.

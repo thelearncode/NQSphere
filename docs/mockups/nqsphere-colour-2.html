@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NQSphere – Colour: tables, Reports and Analytics, Admin mode (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F6F6F3;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ink:#12263F;--hl:#FFF6D6;
+--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;
+--a:#185FA5;--abg:#E6F1FB}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px;padding:24px 32px 64px}
+.wrap{max-width:1240px}
+.note{background:var(--hl);border:1px solid #F0DC9A;border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--t2);margin:0 0 14px;line-height:1.5}
+.note b{color:var(--t1);font-weight:500}
+.parts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.parts a{font-size:12px;color:var(--t2);border:1px dashed var(--line2);border-radius:7px;padding:3px 9px;text-decoration:none}
+h2{font-size:17px;font-weight:600;margin:40px 0 4px;color:var(--ink)}
+.why{color:var(--t2);margin:0 0 12px;max-width:920px;line-height:1.5}
+.tag{display:inline-block;font-size:12px;font-weight:500;border-radius:7px;padding:3px 10px;margin:16px 0 8px;background:#ECEBE6;color:var(--t2)}
+.tag.rec{background:var(--okbg);color:var(--ok)}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 10px 10px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 2px 6px rgba(16,24,40,.04);overflow:auto}
+.bar{display:flex;gap:8px;align-items:center;padding:6px 4px 10px}
+.search{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:6px 10px 6px 30px;width:230px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A8984' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 9px center no-repeat;color:var(--t3)}
+.btn{border:1px solid var(--line2);border-radius:8px;padding:6px 11px;font-size:13px;background:#fff;display:inline-flex;gap:6px;align-items:center;color:var(--t1)}
+.count{margin-left:auto;font-size:12.5px;color:var(--t3)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+th{font-weight:500;font-size:12px;color:var(--t2);padding:9px 8px;text-align:center;border-bottom:1px solid var(--line);white-space:nowrap}
+th i{font-size:12px;color:var(--t3);margin-left:3px}
+th:first-child,td:first-child,th.l,td.l{text-align:left}
+td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:center}
+tr:last-child td{border-bottom:0}
+td.n{font-weight:500;text-align:left}
+td.r{color:var(--t2);text-align:left}
+.gh th{padding:6px 8px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;border-bottom:0}
+.g1{background:#E8ECFA;color:#3D55B5}
+.g2{background:#E3F4F2;color:#137A72}
+.g3{background:#F8E8F3;color:#96407F}
+.gh th.g1:first-of-type{border-top-left-radius:8px}
+.ok{color:#4E8F2B;font-size:19px}.no{color:#CD4B4B;font-size:19px}.soon{color:#C68A1A;font-size:19px}.na{color:#B9B8B2;font-size:19px}
+/* variant A: faint tint down the columns */
+.vA .c1{background:#FAFBFE}.vA .c2{background:#F8FCFB}.vA .c3{background:#FEFAFD}
+.vA th.c1{background:#F3F5FC}.vA th.c2{background:#F1F9F8}.vA th.c3{background:#FCF4F9}
+/* variant C: a thin line between groups */
+.vC .s{border-left:1px solid var(--line2)}
+.chip{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:500;white-space:nowrap}
+.chip.care{background:#E3F4F2;color:#137A72}.chip.gov{background:#F8E8F3;color:#96407F}.chip.md{background:#EAEFF3;color:#4F6377}
+.chip.ppl{background:#E6F1FB;color:#185FA5}.chip.saf{background:#E8ECFA;color:#3D55B5}.chip.cl{background:#F0ECFA;color:#6B4FBB}
+
+/* header cards (B: bar + tinted tile) */
+.hd{border:1px solid var(--line);border-radius:16px;padding:18px 24px;display:flex;align-items:center;gap:16px;min-height:88px;background:#fff;box-shadow:inset 4px 0 0 var(--a)}
+.hd .ico{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none;background:var(--abg);color:var(--a)}
+.hd .eb{font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--a)}
+.hd h1{font-size:22px;font-weight:600;color:var(--ink);margin:1px 0 0;letter-spacing:-.01em}
+.hd p{margin:3px 0 0;color:var(--t2)}
+
+/* mini sidebars */
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.opt{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px}
+.opt h3{font-size:13.5px;font-weight:600;margin:0 0 2px;color:var(--ink)}
+.opt p{margin:0 0 12px;color:var(--t2);font-size:12.5px;line-height:1.45}
+.sb{border:1px solid var(--line);border-radius:12px;padding:10px;background:#fff;margin-bottom:12px}
+.nv{display:flex;align-items:center;gap:10px;padding:6px 9px;border-radius:8px;color:var(--t2);font-size:13.5px}
+.nv i{font-size:18px}
+.nv.on{background:var(--abg);color:var(--a);font-weight:500}
+.hr{border-top:1px solid var(--line);margin:7px 8px}
+.ar{display:flex;align-items:center;gap:10px;padding:5px 9px;border-radius:8px;color:var(--t2);font-size:13.5px}
+.ar .t{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;background:var(--tb);color:var(--tc)}
+.ar.open{background:var(--tb);color:var(--tc);font-weight:500}
+.sub{margin:2px 0 4px 12px;display:flex;flex-direction:column;gap:2px}
+.sub span{padding:5px 9px 5px 24px;border-radius:7px;font-size:13px;color:var(--t2)}
+.sub span.on{background:var(--tb);color:var(--tc);font-weight:500}
+/* admin mode */
+.band{background:#EFEAFA;border:1px solid #D9CFF2;border-radius:9px;padding:6px 10px;font-size:12px;color:#5B3FA8;display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.pillA{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(91,63,168,.3);background:#EFEAFA;color:#5B3FA8;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:500}
+.fr{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:start}
+/* block names */
+.bm{border:1px solid var(--line);border-radius:12px;padding:10px 8px;background:#fff;margin-bottom:12px}
+.bm .top{display:flex;align-items:center;gap:10px;padding:6px 9px;color:var(--t2);font-size:13.5px}
+.bm .top i{font-size:18px}
+.bm .top.on{background:#E6F1FB;color:#185FA5;font-weight:500;border-radius:8px}
+.bm .hr{border-top:1px solid var(--line);margin:7px 8px}
+.bk{margin-top:6px}
+.bh{display:flex;align-items:center;gap:10px;padding:6px 9px;border-radius:8px;font-size:13.5px;color:var(--t2)}
+.bh .t{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;background:var(--tb);color:var(--tc);flex:none}
+.bh .n{font-size:11px;background:var(--warnbg);color:var(--warn);border-radius:9px;padding:1px 7px}
+.bh .ch{margin-left:auto;color:var(--t3);font-size:15px}
+.be{display:flex;align-items:center;gap:10px;padding:6px 9px;border-radius:8px;font-size:13.5px;color:var(--t2);margin-left:13px}
+.be i{font-size:18px;color:var(--t3)}
+.be.on{background:var(--tb);color:var(--tc);font-weight:500}
+.be.on i{color:var(--tc)}
+/* A: as built, but the name is bold and coloured */
+.bA .bh.nm{color:var(--tc);font-weight:600}
+/* B: coloured bold name + a thin line down the entries */
+.bB .bh{color:var(--tc);font-weight:600}
+.bB .ents{margin-left:21px;border-left:2px solid var(--tc);padding-left:0;margin-top:2px;margin-bottom:4px;border-radius:0}
+.bB .ents .be{margin-left:8px}
+/* C: tinted band for the name, line down the entries */
+.bC .bh{background:var(--tb);color:var(--tc);font-weight:600}
+.bC .ents{margin-left:21px;border-left:2px solid var(--tc);margin-top:3px;margin-bottom:4px}
+.bC .ents .be{margin-left:8px}
+.bC .bh .n{background:#fff}
+/* today (as built) */
+.b0 .ents{margin-top:0}
+.av{width:30px;height:30px;border-radius:50%;background:#ECEBE6;display:flex;align-items:center;justify-content:center;font-size:12px;outline:2px solid #5B3FA8;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<p class="note"><b>Mockup (Option).</b> Follows <b>nqsphere-colour.html</b> (header B and menu A are decided). It answers the three points still open: <b>1.</b> tables with tinted groups of columns, <b>2.</b> the colour of Reports and Analytics, <b>3.</b> Child Learning's violet next to Admin mode's violet. All names and numbers are made up.</p>
+<div class="parts"><a href="#blocks">#blocks (new)</a><a href="#tables">#tables</a><a href="#reports">#reports</a><a href="#admin">#admin</a></div>
+
+<!-- ================= 0. THE BLOCK NAMES ================= -->
+<h2 id="blocks">0. The names of the blocks (from your screenshot of the menu)</h2>
+<p class="why">You are right, and it is a real problem, not a matter of taste. In the menu as built, a block (Care, Master Data, Governance) and its entries (The Team, Children…) have the <b>same size, the same weight and the same grey</b>, and the only difference is a small tile. So it reads as one long list of the same kind of thing. A block name must look like a <b>heading</b> and its entries like <b>its children</b>. Three ways to do it, with the same content as your screenshot:</p>
+<div class="cols" id="blk"></div>
+<p class="why" style="margin-top:14px"><b>My view:</b> B. The name in the area colour and in bold, plus a thin line of that colour down the left of its entries, makes each block a visible group without painting the whole menu. A is the lightest; C is the most colourful but a heavy menu when all blocks are closed (nine tinted bars).</p>
+
+<!-- ================= 1. TABLES ================= -->
+<h2 id="tables">1. Tables with tinted groups of columns</h2>
+<p class="why">For lists that are wide because they have many columns of the same kind (staff compliance, plans of a child). The group bar says which family a column belongs to, so 8 columns are read as 3 groups. Sorting and filtering from each header work as today (<b>data-list</b>); the groups only add the bar above. A list with no groups looks exactly as it does now. Three ways:</p>
+
+<span class="tag">A. Group bar + a faint tint down the columns</span>
+<div class="card vA">
+  <div class="bar"><span class="search">Search…</span><span class="btn"><i class="ti ti-filter"></i>Filter</span><span class="count">4 of 12 people</span></div>
+  <table id="t-a"></table>
+</div>
+
+<span class="tag rec">B. Group bar only (my recommendation: calmest, and the cells stay the colour)</span>
+<div class="card vB">
+  <div class="bar"><span class="search">Search…</span><span class="btn"><i class="ti ti-filter"></i>Filter</span><span class="count">4 of 12 people</span></div>
+  <table id="t-b"></table>
+</div>
+
+<span class="tag">C. Group bar + a thin line between groups</span>
+<div class="card vC">
+  <div class="bar"><span class="search">Search…</span><span class="btn"><i class="ti ti-filter"></i>Filter</span><span class="count">4 of 12 people</span></div>
+  <table id="t-c"></table>
+</div>
+<p class="why" style="margin-top:10px"><b>How the lists would use it:</b> a list says which columns belong to which group (and the colour of each group is chosen from the same soft colours). The group colours here are not area colours: they only tell groups apart inside one table. On a narrow screen the table scrolls sideways and the first column (the name) stays in place.</p>
+
+<!-- ================= 2. REPORTS AND ANALYTICS ================= -->
+<h2 id="reports">2. Reports and Analytics</h2>
+<p class="why">They are not an area of the menu: they look <b>across</b> all of them. So they need an answer of their own. Three options, shown with the bottom of the menu and the title of Analytics:</p>
+<div class="cols">
+
+  <div class="opt" style="--a:#185FA5;--abg:#E6F1FB">
+    <h3>A. Blue accent, as today <span class="chip care" style="background:#EAF3DE;color:#3B6D11">recommended</span></h3>
+    <p>No colour of their own, like Home and Calendar. The colour then comes from the <b>data</b>: each report or tile carries the coloured tag of its area (see below).</p>
+    <div class="sb"><div class="nv"><i class="ti ti-home"></i>Home</div><div class="hr"></div><div class="nv"><i class="ti ti-file-chart"></i>Reports</div><div class="nv on"><i class="ti ti-chart-bar"></i>Analytics</div></div>
+    <div class="hd"><span class="ico"><i class="ti ti-chart-bar"></i></span><div><div class="eb" style="display:none">Analytics</div><h1>Readiness</h1><p>Is everything in order for a visit today?</p></div></div>
+  </div>
+
+  <div class="opt" style="--a:#34495E;--abg:#E9EDF1">
+    <h3>B. One graphite colour for both</h3>
+    <p>A neutral, serious tone that says "overview, not an area". It does not collide with any area, but it looks like Master Data's grey-blue.</p>
+    <div class="sb"><div class="nv"><i class="ti ti-home"></i>Home</div><div class="hr"></div><div class="nv"><i class="ti ti-file-chart"></i>Reports</div><div class="nv on"><i class="ti ti-chart-bar"></i>Analytics</div></div>
+    <div class="hd"><span class="ico"><i class="ti ti-chart-bar"></i></span><div><div class="eb">Analytics</div><h1>Readiness</h1><p>Is everything in order for a visit today?</p></div></div>
+  </div>
+
+  <div class="opt" style="--a:#8C5A3C;--abg:#F4ECE6">
+    <h3>C. Their own colour: clay</h3>
+    <p>An earthy brown, the only free hue. It gives Reports and Analytics an identity, but it is near the amber of "expiring" warnings, which is the risk.</p>
+    <div class="sb"><div class="nv"><i class="ti ti-home"></i>Home</div><div class="hr"></div><div class="nv"><i class="ti ti-file-chart"></i>Reports</div><div class="nv on"><i class="ti ti-chart-bar"></i>Analytics</div></div>
+    <div class="hd"><span class="ico"><i class="ti ti-chart-bar"></i></span><div><div class="eb">Analytics</div><h1>Readiness</h1><p>Is everything in order for a visit today?</p></div></div>
+  </div>
+</div>
+
+<span class="tag">What option A looks like: the colour comes from the data (Reports)</span>
+<div class="card">
+  <div class="bar"><span class="search">Search reports…</span><span class="btn"><i class="ti ti-filter"></i>Area</span><span class="count">5 reports</span></div>
+  <table>
+    <tr><th class="l">Report</th><th class="l">Area</th><th class="l">What it lists</th><th>Last opened</th></tr>
+    <tr><td class="n">Medical conditions</td><td class="l"><span class="chip care">Care</span></td><td class="r">Every child with a condition, and when its plan expires</td><td>Today</td></tr>
+    <tr><td class="n">Medication log</td><td class="l"><span class="chip care">Care</span></td><td class="r">Doses given and received, by child</td><td>Mon</td></tr>
+    <tr><td class="n">Digital devices</td><td class="l"><span class="chip md">Master Data</span></td><td class="r">Devices authorised, by educator</td><td>Fri</td></tr>
+    <tr><td class="n">Policies read</td><td class="l"><span class="chip gov">Governance</span></td><td class="r">Who has read each published policy</td><td>Last week</td></tr>
+    <tr><td class="n">Staff compliance</td><td class="l"><span class="chip ppl">People</span></td><td class="r">Checks and certificates, by person</td><td>Today</td></tr>
+  </table>
+</div>
+<p class="why" style="margin-top:10px">The same tags then work as a filter ("Area") and in the Readiness tiles of Analytics, so one colour means one area everywhere, even on the screens that cross them.</p>
+
+<!-- ================= 3. ADMIN MODE ================= -->
+<h2 id="admin">3. Child Learning's violet and Admin mode's violet</h2>
+<p class="why">Admin mode (a person who is Coordinator and Service Admin) turns the accent violet: a band at the top, the "Admin mode" tag, a ring on the photo. Child Learning is violet too. Here is the worst case: an Admin with Child Learning open. The frame is the same in the three options; only Child Learning's colour changes.</p>
+
+<div class="cols" id="adm"></div>
+<p class="why" style="margin-top:14px"><b>My view:</b> keep A. The two violets are never next to each other in the same place (the band, the tag and the ring are at the top and the photo; Child Learning is in the menu and the title), the Admin cues are also words and shapes, not only colour (as already decided), and the hues available for a replacement are worse: olive is close to the green of "OK" and rose is close to the red of alerts. If you prefer to be safe, B (olive, darker) is the least bad.</p>
+
+</div>
+
+<script>
+var CK = '<i class="ti ti-circle-check ok"></i>', NO = '<i class="ti ti-circle-x no"></i>', SN = '<i class="ti ti-clock-exclamation soon"></i>', NA = '<i class="ti ti-minus na"></i>';
+var DATA = [
+  ['Sarah Jones','Educator',[CK,CK,NO,CK,CK,SN,CK,CK]],
+  ['Priya Nair','Assistant',[CK,NO,NO,CK,SN,NO,CK,NA]],
+  ['Alex Moore','Relief educator',[CK,CK,CK,CK,CK,CK,SN,CK]],
+  ['Jamie Lee','Educator',[NO,NO,NO,CK,NO,NO,CK,CK]]
+];
+var COLS = ['WWCC','Mandatory reporting','Code of conduct','First aid','CPR','Safe sleep','Police check','Education'];
+var CLS = ['c1','c1','c1','c2','c2','c2','c3','c3'];
+var START = [0,3,6]; // first column of each group (for variant C)
+function table(v) {
+  var h = '<tr class="gh"><th></th><th></th><th class="g1' + (v==='C'?' s':'') + '" colspan="3">Child safe standards</th><th class="g2' + (v==='C'?' s':'') + '" colspan="3">Health &amp; safety</th><th class="g3' + (v==='C'?' s':'') + '" colspan="2">Governance</th></tr>';
+  h += '<tr><th class="l">Name<i class="ti ti-arrows-sort"></i></th><th class="l">Role<i class="ti ti-arrows-sort"></i></th>' + COLS.map(function (c, i) { return '<th class="' + CLS[i] + (v==='C'&&START.indexOf(i)>-1?' s':'') + '">' + c + '<i class="ti ti-arrows-sort"></i></th>'; }).join('') + '</tr>';
+  DATA.forEach(function (r) {
+    h += '<tr><td class="n">' + r[0] + '</td><td class="r">' + r[1] + '</td>' + r[2].map(function (c, i) { return '<td class="' + CLS[i] + (v==='C'&&START.indexOf(i)>-1?' s':'') + '">' + c + '</td>'; }).join('') + '</tr>';
+  });
+  return h;
+}
+document.getElementById('t-a').innerHTML = table('A');
+document.getElementById('t-b').innerHTML = table('B');
+document.getElementById('t-c').innerHTML = table('C');
+
+// ---- 0. block names, with the content of the screenshot ----
+var BLOCKS = [
+  {n:'Care', ic:'heart-handshake', tc:'#137A72', tb:'#E3F4F2', cnt:2, open:false},
+  {n:'Master Data', ic:'database', tc:'#4F6377', tb:'#EAEFF3', open:true, ents:[['users','The Team'],['mood-kid','Children'],['user','Parents'],['file-certificate','Documents'],['file-text','My Documents']], on:-1},
+  {n:'hr'},
+  {n:'Governance', ic:'scale', tc:'#96407F', tb:'#F8E8F3', open:true, ents:[['file-text','Policies'],['list-numbers','Procedures'],['users','Meetings and Decisions']], on:0},
+  {n:'People', ic:'users', tc:'#185FA5', tb:'#E6F1FB', open:false}
+];
+var VARS = [
+  {h:'A. Only the name changes', t:'The name is bold and in the area colour. Nothing else moves.', c:'bA'},
+  {h:'B. Name + a line down its entries', t:'Bold coloured name, and a thin line of the same colour on the left of its entries, so they hang from it.', c:'bB'},
+  {h:'C. Tinted band + a line', t:'The name sits on a tinted band, always, open or closed, with the line down its entries. The most colourful.', c:'bC'}
+];
+document.getElementById('blk').innerHTML = VARS.map(function (v) {
+  var h = '<div class="opt"><h3>' + v.h + '</h3><p>' + v.t + '</p><div class="bm ' + v.c + '">' +
+    '<div class="top"><i class="ti ti-calendar"></i>Calendar</div><div class="top"><i class="ti ti-inbox"></i>Approvals</div>';
+  BLOCKS.forEach(function (b) {
+    if (b.n === 'hr') { h += '<div class="hr"></div>'; return; }
+    h += '<div class="bk" style="--tc:' + b.tc + ';--tb:' + b.tb + '"><div class="bh nm"><span class="t"><i class="ti ti-' + b.ic + '"></i></span>' + b.n + (b.cnt ? '<span class="n">' + b.cnt + '</span>' : '') + '<i class="ti ti-chevron-' + (b.open ? 'down' : 'right') + ' ch"></i></div>';
+    if (b.open) {
+      h += '<div class="ents">' + b.ents.map(function (e, i) { return '<div class="be' + (i === b.on ? ' on' : '') + '"><i class="ti ti-' + e[0] + '"></i>' + e[1] + '</div>'; }).join('') + '</div>';
+    }
+    h += '</div>';
+  });
+  return h + '</div></div>';
+}).join('');
+
+var OPT = [
+  {h:'A. Keep violet (as decided)', t:'Child Learning stays violet. Admin mode stays violet.', a:'#6B4FBB', bg:'#F0ECFA'},
+  {h:'B. Child Learning in olive', t:'A muted olive green-gold, darker than the green of "OK".', a:'#6B7A1E', bg:'#F1F3DF'},
+  {h:'C. Child Learning in rose', t:'A dusty rose, away from the alert red but near Governance\'s plum.', a:'#B2457A', bg:'#FAE8F0'}
+];
+document.getElementById('adm').innerHTML = OPT.map(function (o) {
+  return '<div class="opt" style="--a:' + o.a + ';--abg:' + o.bg + ';--tc:' + o.a + ';--tb:' + o.bg + '">' +
+    '<h3>' + o.h + '</h3><p>' + o.t + '</p>' +
+    '<div class="band"><i class="ti ti-settings-2"></i>Admin mode · the whole service</div>' +
+    '<div class="fr"><div class="sb" style="margin:0"><div style="display:flex;align-items:center;gap:8px;padding:2px 6px 8px"><span class="pillA"><i class="ti ti-settings-2"></i>Admin mode</span><span class="av" style="margin-left:auto">L</span></div>' +
+    '<div class="ar open"><span class="t"><i class="ti ti-school"></i></span>Child Learning</div><div class="sub"><span>Planning Cycle</span><span class="on">The Voice of the Child</span><span>Reporting</span></div>' +
+    '<div class="ar"><span class="t" style="--tb:#E3F4F2;--tc:#137A72"><i class="ti ti-heart-handshake"></i></span>Care</div></div>' +
+    '<div class="hd" style="min-height:0;padding:14px 16px;gap:12px"><span class="ico" style="width:38px;height:38px;font-size:19px"><i class="ti ti-school"></i></span><div><div class="eb">Child Learning</div><h1 style="font-size:17px">Voice of the Child</h1></div></div></div>' +
+    '</div>';
+}).join('');
+</script>
+</body>
+</html>

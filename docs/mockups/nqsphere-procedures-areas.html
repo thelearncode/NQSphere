@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NQSphere – Procedures by area (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--sage:#EEF3EA}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:20px 14px;overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;font-size:16px;font-weight:500}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:15px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);white-space:nowrap}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.sec{font-size:12px;color:var(--t3);margin:18px 10px 5px}
+.main{padding:28px 32px 90px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:18px;gap:20px;flex-wrap:wrap}
+h1{font-size:24px;font-weight:500;margin:0}
+h2{font-size:17px;font-weight:500;margin:0}
+h3{font-size:14px;font-weight:500;margin:0 0 10px}
+.sub{color:var(--t2);margin:6px 0 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px}
+.muted{color:var(--t3);font-size:13px}
+.back{color:var(--acc);font-size:13px;text-decoration:none;display:inline-block;margin-bottom:10px}
+.btn{font:inherit;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.btn.sm{padding:4px 10px;font-size:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.pl{font-size:12px;padding:3px 10px;border-radius:8px;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.p-ok{background:var(--okbg);color:var(--ok)}.p-warn{background:var(--warnbg);color:var(--warn)}.p-bad{background:var(--badbg);color:var(--bad)}.p-mute{background:#F1F0EC;color:var(--t2)}.p-acc{background:var(--accbg);color:var(--acc)}
+/* area tabs: one accent, no colour per area */
+.areas{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.areas a{padding:8px 14px;border-radius:10px;border:1px solid var(--line2);background:#fff;color:var(--t2);text-decoration:none;display:inline-flex;gap:8px;align-items:center;cursor:pointer}
+.areas a.on{background:var(--t1);border-color:var(--t1);color:#fff;font-weight:500}
+.areas .n{font-size:11px;border-radius:9px;padding:1px 7px;background:#F1F0EC;color:var(--t2)}
+.areas a.on .n{background:rgba(255,255,255,.2);color:#fff}
+.areas .n.w{background:var(--warnbg);color:var(--warn)}
+.band{background:var(--sage);border:1px solid var(--line);border-radius:14px 14px 0 0;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:0}
+.band .ic{width:38px;height:38px;border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--ok);flex:none}
+.band .l{display:flex;gap:14px;align-items:center}
+.search{font:inherit;font-size:14px;border:1px solid var(--line2);border-radius:10px;padding:10px 14px;width:420px;max-width:100%;background:#fff;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-weight:500;color:var(--t2);padding:9px 14px;border-bottom:1px solid var(--line2);background:#FAFAF8;white-space:nowrap}
+th i{font-size:13px;color:var(--t3);margin-left:5px}
+td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tr.cl{cursor:pointer}tr.cl:hover td{background:#FAFAF8}
+.tablecard{padding:0;overflow:auto;border-radius:0 0 14px 14px;margin-bottom:14px}
+.pn{font-weight:500}
+.pi{color:var(--t3);font-size:12.5px;margin-top:3px;max-width:520px}
+.who{display:flex;gap:4px;flex-wrap:wrap}
+.who span{font-size:11.5px;background:#F1F0EC;color:var(--t2);border-radius:7px;padding:2px 8px}
+.note{font-size:12.5px;color:var(--t2);background:#FFF;border:1px dashed var(--line2);border-radius:10px;padding:10px 14px;margin:0 0 14px}
+/* view */
+.view{display:grid;grid-template-columns:210px minmax(0,1fr) 290px;gap:22px;align-items:start}
+.toc{position:sticky;top:20px}
+.toc .t{font-size:12px;color:var(--t3);margin:0 0 8px 10px}
+.toc a{display:flex;gap:9px;align-items:baseline;padding:6px 10px;border-radius:8px;color:var(--t2);text-decoration:none;font-size:13px;line-height:1.35}
+.toc a.on{background:var(--okbg);color:var(--ok);font-weight:500}
+.toc a b{font-weight:500;color:var(--t3);min-width:14px}
+.sect{display:flex;gap:11px;align-items:center;margin-bottom:12px;padding-bottom:9px;border-bottom:2px solid #7DA862}
+.sect .ic{width:30px;height:30px;border-radius:9px;background:var(--okbg);color:var(--ok);display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.step{padding:16px 20px}
+.why{background:#FAFAF8;border-left:3px solid var(--line2);border-radius:0 8px 8px 0;padding:9px 13px;font-size:13px;color:var(--t2);line-height:1.55;margin:10px 0}
+.why b{color:var(--t1);font-weight:500}
+.step ul{margin:6px 0 8px;padding-left:20px;line-height:1.6}
+.meta{font-size:12.5px;color:var(--t2);display:grid;grid-template-columns:70px 1fr;gap:3px 10px}
+.meta span:nth-child(odd){color:var(--t3)}
+.fact{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+.fact:last-child{border-bottom:0}.fact>span:first-child{color:var(--t2);white-space:nowrap}.fact>span:last-child{text-align:right}
+.qa{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:8px;justify-content:flex-start}
+.hide{display:none}
+@media (max-width:1180px){.view{grid-template-columns:minmax(0,1fr)}.toc{position:static}}
+.parts{position:fixed;bottom:0;left:0;right:0;background:#1F1F1D;color:#fff;padding:9px 20px;font-size:12.5px;display:flex;gap:16px;flex-wrap:wrap;z-index:9}
+.parts a{color:#CFE3F7;text-decoration:none}.parts a.on{color:#fff;font-weight:500;text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="brand"><span class="logo"><i class="ti ti-sphere"></i></span>NQSphere</div>
+  <div class="nv"><i class="ti ti-home"></i>Home</div>
+  <div class="nv"><i class="ti ti-heart-handshake"></i>Care</div>
+  <div class="sec">Governance</div>
+  <div class="nv"><i class="ti ti-file-text"></i>Policies</div>
+  <div class="nv"><i class="ti ti-messages"></i>Meetings and Decisions</div>
+  <div class="nv on"><i class="ti ti-list-details"></i>Procedures</div>
+</aside>
+<main class="main">
+
+<!-- ============ LIST: Service Admin / Coordinator ============ -->
+<section id="list">
+  <div class="top">
+    <div><h1>Procedures</h1><p class="sub">How Koolanga works, step by step. NQSphere publishes the ones of the app; you change them and write your own.</p></div>
+    <div class="acts"><a class="btn" href="#list"><i class="ti ti-printer"></i>Print / Download this area</a><a class="btn" href="#list"><i class="ti ti-printer"></i>Print / Download all</a><a class="btn pri" href="#list"><i class="ti ti-plus"></i>New procedure</a></div>
+  </div>
+
+  <div class="areas">
+    <a><i class="ti ti-layout-grid"></i>All <span class="n">10</span></a>
+    <a><i class="ti ti-users"></i>People <span class="n">1</span></a>
+    <a><i class="ti ti-building-bank"></i>Governance <span class="n">2</span></a>
+    <a class="on"><i class="ti ti-heart-handshake"></i>Care <span class="n">7</span> <span class="n w" style="background:var(--warnbg);color:var(--warn)">1 change waiting</span></a>
+  </div>
+
+  <div class="band">
+    <div class="l"><span class="ic"><i class="ti ti-heart-handshake"></i></span><div><h2>Care</h2><div class="muted" style="margin-top:2px">What happens with the children every day: plans, medicine, routine and menus.</div></div></div>
+    <div class="muted">7 procedures · 6 published · last published 18/12/2026</div>
+  </div>
+  <input class="search" placeholder="Search in every column" style="border-radius:0;margin:0;width:100%;border-left:1px solid var(--line);border-right:1px solid var(--line);border-top:0;border-bottom:0;padding:11px 18px">
+  <div class="card tablecard">
+    <table>
+      <thead><tr>
+        <th>Procedure<i class="ti ti-filter"></i></th><th>Who can see it<i class="ti ti-filter"></i></th><th>Version<i class="ti ti-filter"></i></th><th>Updated<i class="ti ti-arrows-sort"></i></th><th>Next review<i class="ti ti-filter"></i></th><th>State<i class="ti ti-filter"></i></th>
+      </tr></thead>
+      <tbody>
+      <tr class="cl"><td><div class="pn">Medication</div><div class="pi">How medicine is given to a child: the form, the signature, receiving the medicine and recording each dose.</div></td><td><div class="who"><span>Service Admin</span><span>Coordinator</span><span>Educator</span><span>Assistant</span></div></td><td>2</td><td>18/12/2026</td><td>18/06/2027</td><td><span class="pl p-warn">Change waiting</span></td></tr>
+      <tr class="cl"><td><div class="pn">Medical Condition Plan</div><div class="pi">How the plan of a child with a medical condition is written, signed and kept up to date.</div></td><td><div class="who"><span>Service Admin</span><span>Coordinator</span><span>Educator</span><span>Assistant</span></div></td><td>1</td><td>17/12/2026</td><td>17/06/2027</td><td><span class="pl p-ok">Published</span></td></tr>
+      <tr class="cl"><td><div class="pn">Support Plan</div><div class="pi">How the plan of a child who needs individual support is written, signed and kept up to date.</div></td><td><div class="who"><span>Service Admin</span><span>Coordinator</span><span>Educator</span><span>Assistant</span></div></td><td>1</td><td>18/12/2026</td><td>18/06/2027</td><td><span class="pl p-ok">Published</span></td></tr>
+      <tr class="cl"><td><div class="pn">Court Order Plan</div><div class="pi">Who can collect a child and who must not, and what the educator does at the door.</div></td><td><div class="who"><span>Service Admin</span><span>Coordinator</span><span>Educator</span><span>Assistant</span></div></td><td>1</td><td>17/12/2026</td><td>17/06/2027</td><td><span class="pl p-ok">Published</span></td></tr>
+      <tr class="cl"><td><div class="pn">Parent Requirements</div><div class="pi">What a family asks for in the care of their child, and the acknowledgement both sign.</div></td><td><div class="who"><span>Service Admin</span><span>Coordinator</span><span>Educator</span></div></td><td>1</td><td>17/12/2026</td><td>17/06/2027</td><td><span class="pl p-ok">Published</span></td></tr>
+      <tr class="cl"><td><div class="pn">Daily Routine</div><div class="pi">How the day of each child is written down while it happens.</div></td><td><div class="who"><span>Service Admin</span><span>Coordinator</span><span>Educator</span></div></td><td>1</td><td>18/12/2026</td><td>18/06/2027</td><td><span class="pl p-ok">Published</span></td></tr>
+      <tr class="cl"><td><div class="pn">Weekly Menu</div><div class="pi">How the menu of each educator is planned, published and changed during the week.</div></td><td><div class="who"><span>Service Admin</span><span>Coordinator</span><span>Educator</span></div></td><td>—</td><td>—</td><td>—</td><td><span class="pl p-acc">To publish</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note"><b>What changes:</b> the same list as today (sort and filter in every column, search in every column), with the areas on top. The tab is the filter of the "Area" column, so the address keeps it. Each procedure shows its one-line purpose under its name. <b>Platform</b> (NQSphere, from Services &gt; the service) sees exactly this screen, with the extra "To publish" and "Comes from" columns.</p>
+</section>
+
+<!-- ============ LIST: Educator (reads) ============ -->
+<section id="educator" class="hide">
+  <div class="top"><div><h1>Procedures</h1><p class="sub">How Koolanga works, step by step.</p></div><div class="acts"><a class="btn" href="#educator"><i class="ti ti-printer"></i>Print / Download all</a></div></div>
+  <div class="areas">
+    <a><i class="ti ti-layout-grid"></i>All <span class="n">9</span></a>
+    <a><i class="ti ti-users"></i>People <span class="n">1</span></a>
+    <a><i class="ti ti-building-bank"></i>Governance <span class="n">1</span></a>
+    <a class="on"><i class="ti ti-heart-handshake"></i>Care <span class="n">7</span></a>
+  </div>
+  <div class="band"><div class="l"><span class="ic"><i class="ti ti-heart-handshake"></i></span><div><h2>Care</h2><div class="muted" style="margin-top:2px">What happens with the children every day: plans, medicine, routine and menus.</div></div></div></div>
+  <div class="card tablecard">
+    <table>
+      <thead><tr><th>Procedure<i class="ti ti-filter"></i></th><th>Updated<i class="ti ti-arrows-sort"></i></th><th>Next review<i class="ti ti-filter"></i></th></tr></thead>
+      <tbody>
+      <tr class="cl"><td><div class="pn">Medication</div><div class="pi">How medicine is given to a child: the form, the signature, receiving the medicine and recording each dose.</div></td><td>18/12/2026</td><td>18/06/2027</td></tr>
+      <tr class="cl"><td><div class="pn">Medical Condition Plan</div><div class="pi">How the plan of a child with a medical condition is written, signed and kept up to date.</div></td><td>17/12/2026</td><td>17/06/2027</td></tr>
+      <tr class="cl"><td><div class="pn">Daily Routine</div><div class="pi">How the day of each child is written down while it happens.</div></td><td>18/12/2026</td><td>18/06/2027</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">The educator reads the same screen. Only the columns change: state, version and "Who can see it" are for who manages the procedures. She sees the ones her role can read.</p>
+</section>
+
+<!-- ============ A PROCEDURE ============ -->
+<section id="view" class="hide">
+  <a class="back" href="#list">‹ Procedures</a>
+  <div class="top">
+    <div>
+      <h1>Medication</h1>
+      <p class="sub"><span class="pl p-mute"><i class="ti ti-heart-handshake"></i>Care</span> &nbsp;<span class="pl p-ok">Published</span> &nbsp;<span class="pl p-warn">A change is waiting</span></p>
+    </div>
+    <div class="acts"><a class="btn" href="#view"><i class="ti ti-printer"></i>Print / Download</a><a class="btn pri" href="#view"><i class="ti ti-pencil"></i>Edit</a></div>
+  </div>
+  <div class="view">
+    <nav class="toc">
+      <p class="t">On this page</p>
+      <a class="on"><b></b>Purpose</a>
+      <a><b></b>Diagram</a>
+      <a><b>1</b>Write the medication form</a>
+      <a><b>2</b>Get the parent's signature</a>
+      <a><b>3</b>Receive the medicine</a>
+      <a><b>4</b>Give the dose and record it</a>
+      <a><b>5</b>Change it or finish it</a>
+    </nav>
+
+    <div>
+      <div class="card">
+        <div class="sect"><span class="ic"><i class="ti ti-file-text"></i></span><h2>Purpose</h2></div>
+        <p style="line-height:1.65;margin:0">How medicine is given to a child: the form, the parent's signature, receiving the medicine and recording each dose. A dose is never given without a signature and without the medicine received.</p>
+      </div>
+
+      <div class="card">
+        <div class="sect"><span class="ic"><i class="ti ti-route"></i></span><h2>Diagram</h2></div>
+        <svg viewBox="0 0 640 250" width="100%" role="img" aria-label="Diagram of the steps, shortened for the mockup">
+          <defs><marker id="a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#5F5E5A"/></marker></defs>
+          <rect x="150" y="6" width="340" height="26" rx="13" fill="#EAF3DE" stroke="#7DA862"/><text x="320" y="23" text-anchor="middle" font-size="12" fill="#3B6D11">A dose has to be given, planned or in an emergency</text>
+          <path d="M320 32V50" stroke="#5F5E5A" marker-end="url(#a)"/>
+          <polygon points="320,52 430,84 320,116 210,84" fill="#FAEEDA" stroke="#C99A4B"/><text x="320" y="88" text-anchor="middle" font-size="12" font-weight="500">Is the form signed?</text>
+          <path d="M430 84H470" stroke="#C99A4B" marker-end="url(#a)"/><text x="440" y="78" font-size="10.5" fill="#C99A4B">No</text>
+          <rect x="462" y="62" width="176" height="44" rx="6" fill="#fff" stroke="#9C9A92"/><text x="470" y="80" font-size="10.5">No dose. Ask the parent to sign.</text><text x="470" y="95" font-size="10.5">Emergency: verbal authorisation</text>
+          <path d="M320 116V140" stroke="#5F5E5A" marker-end="url(#a)"/><text x="328" y="132" font-size="10.5" fill="#C99A4B">Yes</text>
+          <polygon points="320,142 430,172 320,202 210,172" fill="#FAEEDA" stroke="#C99A4B"/><text x="320" y="170" text-anchor="middle" font-size="12" font-weight="500">Is the medicine received</text><text x="320" y="184" text-anchor="middle" font-size="12" font-weight="500">and in date?</text>
+          <path d="M320 202V222" stroke="#5F5E5A" marker-end="url(#a)"/>
+          <rect x="190" y="224" width="260" height="22" rx="6" fill="#F4F3EF" stroke="#9C9A92"/><text x="320" y="239" text-anchor="middle" font-size="12" font-weight="500">4. Give the dose and record it</text>
+        </svg>
+        <p class="muted" style="margin:8px 0 0">Shortened here. In the app it is the full diagram, as today, in the width of the text.</p>
+      </div>
+
+      <div class="card step">
+        <div class="sect"><span class="ic"><b>1</b></span><h2>Write the medication form</h2></div>
+        <div class="why"><b>Why.</b> One form for each child, medicine and period says exactly what may be given, when and how. It is what the parent authorises and what the educator follows.</div>
+        <div class="meta"><span>Who</span><span>The educator of the child, or a parent who can authorise medication</span><span>Where</span><span>Care &gt; Medication, "New medication form"</span></div>
+        <ul><li>Choose the child. Write the medicine, its expiry date, the dosage and the times.</li><li>If it is only if needed (an EpiPen, a puffer): there is no last day and no daily maximum.</li><li>If a parent who can authorise medication writes it: they sign under the form and press "Save and sign".</li></ul>
+        <div class="muted"><b style="font-weight:500">Then:</b> the form is saved. Until the parent signs it, no dose can be given.</div>
+      </div>
+      <div class="card step"><div class="sect"><span class="ic"><b>2</b></span><h2>Get the parent's signature</h2></div><p class="muted" style="margin:0">…the other steps, with the same layout.</p></div>
+    </div>
+
+    <aside>
+      <div class="card">
+        <h3>About this procedure</h3>
+        <div class="fact"><span>Version</span><span>2</span></div>
+        <div class="fact"><span>Published</span><span>18/12/2026</span></div>
+        <div class="fact"><span>Next review</span><span>18/06/2027</span></div>
+        <div class="fact"><span>Comes from</span><span>NQSphere, changed by the service</span></div>
+        <div class="fact"><span>Who can see it</span><span>Service Admin, Coordinator, Educator, Assistant</span></div>
+      </div>
+      <div class="card">
+        <h3>Waiting for you</h3>
+        <p class="muted" style="margin:0 0 10px">The app now says something different in 2 steps. Read what changed and decide.</p>
+        <a class="btn sm" href="#view">See the changes</a>
+      </div>
+      <div class="card">
+        <h3>Actions</h3>
+        <a class="btn qa" href="#view"><i class="ti ti-printer"></i>Print / Download</a>
+        <a class="btn qa" href="#view"><i class="ti ti-history"></i>Versions</a>
+      </div>
+    </aside>
+  </div>
+  <p class="note" style="margin-top:6px">Contents on the left (the steps, as links), the text in the middle with the diagram in the same width, and on the right who and when. On a narrow screen the contents go on top and the right column goes under the text. The educator sees the same page without "Edit", "Waiting for you" or the states.</p>
+</section>
+
+</main>
+</div>
+<div class="parts"><span>Parts:</span><a href="#list" data-p="list">#list (who manages)</a><a href="#educator" data-p="educator">#educator (reads)</a><a href="#view" data-p="view">#view (a procedure)</a></div>
+<script>
+function show(){var h=(location.hash||"#list").slice(1);if(!document.getElementById(h))h="list";
+["list","educator","view"].forEach(function(id){document.getElementById(id).classList.toggle("hide",id!==h)});
+document.querySelectorAll(".parts a").forEach(function(a){a.classList.toggle("on",a.dataset.p===h)});window.scrollTo(0,0)}
+window.addEventListener("hashchange",show);show();
+document.querySelectorAll("#list tr.cl, #educator tr.cl").forEach(function(r){r.addEventListener("click",function(){location.hash="#view"})});
+</script>
+</body>
+</html>

@@ -9,6 +9,7 @@ import { FoldBody, FoldToggle, useFold } from "@/components/app-shell/fold";
 
 export function PlanSection({
   id,
+  number,
   title,
   summary,
   defaultOpen,
@@ -16,6 +17,7 @@ export function PlanSection({
   children,
 }: {
   id: string;
+  number: number;
   title: string;
   /** What shows next to the title while it is folded. */
   summary?: string;
@@ -46,10 +48,11 @@ export function PlanSection({
 
   return (
     <section id={id} className="scroll-mt-28 space-y-3">
-      <h2 className="text-base font-medium">
-        <FoldToggle open={open} onToggle={() => setOpen(!open)} className="w-full hover:text-nq-ink2">
+      <h2 className="overflow-hidden rounded-xl bg-nq-area text-base font-semibold text-white">
+        <FoldToggle open={open} onToggle={() => setOpen(!open)} className="w-full gap-2.5 px-4 py-3">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-sm text-nq-area">{number}</span>
           {title}
-          {!open && summary && <span className="text-[13px] font-normal text-nq-ink3">· {summary}</span>}
+          {!open && summary && <span className="text-[13px] font-normal text-white/80">· {summary}</span>}
         </FoldToggle>
       </h2>
       <FoldBody open={open}>{children}</FoldBody>

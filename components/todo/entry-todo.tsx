@@ -22,7 +22,7 @@ export async function EntryTodo({
   const mine = rows.filter((r) => r.entryKey === entryKey && (!only || only(r)));
   if (mine.length === 0) return null;
   return (
-    <Panel className="mb-5 max-w-3xl">
+    <Panel className="mb-5">
       <p className="mb-1 text-sm font-medium">{title}</p>
       <TodoRows rows={mine} />
     </Panel>

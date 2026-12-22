@@ -85,7 +85,7 @@ export function ApprovalsScreen({
     );
 
   return (
-    <div className="max-w-5xl">
+    <div>
       <div className="mb-3 flex gap-1">
         <button type="button" className={tabClass(tab === "waiting")} onClick={() => setTab("waiting")}>
           Waiting for you ({waiting.length})

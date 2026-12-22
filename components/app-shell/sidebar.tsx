@@ -19,7 +19,7 @@ export async function Sidebar() {
   const openBlocks = parseOpenBlocks(cookieStore.get(OPEN_BLOCKS_COOKIE)?.value);
   // The numbers of To do next to each entry: not awaited here, so the menu shows at once and the numbers arrive after.
   const todoCounts: Promise<TodoCounts> = getMyTodos()
-    .then((list) => countByEntry(list.rows))
+    .then((list) => countByEntry([...list.rows, ...(list.doubles ?? [])]))
     .catch(() => ({}));
   // The numbers of the communication bar (what is new: unread updates...), also not awaited.
   const commCounts: Promise<CommCounts> = getCommCounts().catch(() => ({}));

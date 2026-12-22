@@ -1,14 +1,16 @@
 import { formatDate, type DateFormat } from "@/lib/date-format";
 import { answerText, isEmpty, sectionShows, visibleKeys } from "@/lib/forms/answers";
 import { expiryOf, expiryState, localToday } from "@/lib/forms/dates";
-import { cellText, rowIsEmpty, rowsOf } from "@/lib/forms/table";
-import { RATING_OPTIONS, type AddressAnswer, type AnswerValue, type Answers, type FieldDef, type FileAnswer, type FormContent, type FormContext } from "@/lib/forms/types";
+import { byWho, cellText, isByWho, rowIsEmpty, rowsOf } from "@/lib/forms/table";
+import { RATING_OPTIONS, type AddressAnswer, type AnswerValue, type Answers, type FieldDef, type FileAnswer, type FormContent, type FormContext, type TableColumn, type TableRow } from "@/lib/forms/types";
 
 // The printed sheet of a form (Print / Download PDF): a document of its own, made for paper, not a copy of the screen
 // (Irene, 04/12/2026: "la impresión es horrible, tiene que formatearse para un usuario"). Pure: builds the HTML; the
 // sheet prints it from a hidden frame (components/forms/form-sheet.tsx).
 //   - A header like a paper form: service, title, who it is about, when it was printed.
-//   - Numbered sections, each question on its line: label on the left, answer on the right.
+//   - The same design as the screen (Irene, 22/12/2026): numbered sections as cards with the colour of the menu area,
+//     the question in bold above its answer (two by row when short), tables in their box and, in the plans, every
+//     written answer in its box.
 //   - Choices show every option with a box, ticked or not, as on paper. An empty answer leaves a line to write on.
 //   - No header or footer of the browser (Irene, 23/11/2026, base-hojas-pdf.md): the page has no margin and an empty
 //     row repeats at the top and the bottom of every page to make it.
@@ -102,14 +104,22 @@ function answerHtml(
       const t = field.table;
       const rows = rowsOf(value).filter((r) => t && !rowIsEmpty(t, r));
       if (!t || rows.length === 0) return `<span class="nqp-none">Nothing here</span>`;
-      return `<table class="nqp-table"><thead><tr>${t.columns.map((c) => `<th>${esc(c.label)}</th>`).join("")}</tr></thead><tbody>${rows
-        .map(
-          (r) =>
-            `<tr>${t.columns
-              .map((c) => `<td>${esc(c.type === "date" && r[c.key] ? formatDate(r[c.key], dateFormat, timeZone) : cellText(c, r)).replace(/\n/g, "<br>")}</td>`)
-              .join("")}</tr>`,
-        )
-        .join("")}</tbody></table>`;
+      const line = (r: TableRow, columns: TableColumn[]) =>
+        `<tr>${columns
+          .map((c) => `<td>${esc(c.type === "date" && r[c.key] ? formatDate(r[c.key], dateFormat, timeZone) : cellText(c, r)).replace(/\n/g, "<br>")}</td>`)
+          .join("")}</tr>`;
+      // "Who | Will": by person, as on the screen.
+      const grouped = isByWho(t);
+      const columns = grouped ? t.columns.filter((c) => c.key !== "who") : t.columns;
+      const body = grouped
+        ? byWho(rows)
+            .map((g) => `<tr><th colspan="${columns.length}" class="nqp-who ${["Educator", "Supervisor", "Parents"].includes(g.who) ? g.who : ""}">${esc(g.who || "Nobody yet")}</th></tr>${g.rows.map((r) => line(r, columns)).join("")}`)
+            .join("")
+        : rows.map((r) => line(r, columns)).join("");
+      // As on the screen: a column does not repeat the name of its box, and no heading over a lone "Will".
+      const headOf = (c: TableColumn) => (c.label !== field.label ? c.label : c.key === "name" ? "Name" : "");
+      const head = grouped && columns.length === 1 ? "" : `<thead><tr>${columns.map((c) => `<th>${esc(headOf(c))}</th>`).join("")}</tr></thead>`;
+      return `<table class="nqp-table">${head}<tbody>${body}</tbody></table>`;
     }
     case "photos":
       if (Array.isArray(value) && value.length) {
@@ -136,7 +146,7 @@ export function printHtml(input: PrintInput | PrintInput[], documentTitle?: stri
   const sheets = Array.isArray(input) ? input : [input];
   const title = documentTitle ?? sheets[0]?.title ?? "Print";
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title>
-<style>${PRINT_CSS}</style></head><body>
+<style>${PRINT_CSS}${areaStyle()}</style></head><body>
 ${sheets
   .map(
     (p) => `<table class="nqp-page"><thead><tr><td><div class="nqp-margin"></div></td></tr></thead><tbody><tr><td class="nqp-content">
@@ -171,6 +181,20 @@ function signaturesHtml(p: PrintInput): string {
     .join("")}</section>`;
 }
 
+/** The questions that take the whole width (the same as the screen, components/forms/form-sheet.tsx). */
+const isWide = (f: FieldDef) =>
+  ["long_text", "address", "files", "photos", "choices", "agree", "rating"].includes(f.type) || (f.type === "choice" && (f.options?.length ?? 0) > 3);
+
+/** The colour of the menu area of the page that prints (app/globals.css); blue where there is none. */
+function areaStyle(): string {
+  if (typeof window === "undefined") return "";
+  const css = getComputedStyle(document.documentElement);
+  const area = css.getPropertyValue("--nq-area-rgb").trim();
+  const soft = css.getPropertyValue("--nq-areabg-rgb").trim();
+  const rgb = /^\d+ \d+ \d+$/;
+  return rgb.test(area) && rgb.test(soft) ? `:root{--area:rgb(${area});--areabg:rgb(${soft})}` : "";
+}
+
 function sheetHtml(p: PrintInput): string {
   if (p.table) return headHtml(p) + tableHtml(p.table) + signaturesHtml(p);
   const shown = visibleKeys(p.content, p.answers, p.ctx);
@@ -181,14 +205,19 @@ function sheetHtml(p: PrintInput): string {
 
   const body = sections
     .map((s, i) => {
-      const rows = s.fields
-        .map((f) =>
-          f.type === "info"
-            ? `<tr class="nqp-row"><td colspan="2" class="nqp-info">${esc(f.label).replace(/\n/g, "<br>")}</td></tr>`
-            : `<tr class="nqp-row"><th>${esc(f.label)}</th><td>${beforeHtml(f, p.compare)}${answerHtml(f, p.answers[f.key], p.dateFormat, p.timeZone, p.links ?? {})}</td></tr>`,
-        )
+      // A lone short text among tables has its own box, headed by its name (as on the screen).
+      const loose = s.fields.filter((f) => f.type !== "table");
+      const lone = loose.length === 1 && loose.length < s.fields.length && loose[0].type === "short_text" ? loose[0] : null;
+      const cells = s.fields
+        .map((f) => {
+          if (f.type === "info") return `<div class="nqp-field wide nqp-info">${esc(f.label).replace(/\n/g, "<br>")}</div>`;
+          const answer = beforeHtml(f, p.compare) + answerHtml(f, p.answers[f.key], p.dateFormat, p.timeZone, p.links ?? {});
+          const boxed = f === lone || f.type === "table" || (Boolean(p.content.plan) && (f.type === "long_text" || f.type === "files" || f.type === "photos"));
+          if (boxed) return `<div class="nqp-field wide nqp-group${f.type === "table" ? "" : " keep"}"><p class="nqp-title">${esc(f.label)}</p><div class="nqp-value">${answer}</div></div>`;
+          return `<div class="nqp-field${isWide(f) ? " wide" : ""}"><p class="nqp-label">${esc(f.label)}</p><div>${answer}</div></div>`;
+        })
         .join("");
-      return `<section class="nqp-section"><h2 class="nqp-band"><span class="nqp-no">${i + 1}</span>${esc(s.title)}</h2><table class="nqp-rows">${rows}</table></section>`;
+      return `<section class="nqp-section"><h2 class="nqp-band"><span class="nqp-no">${i + 1}</span>${esc(s.title)}</h2><div class="nqp-fields">${cells}</div></section>`;
     })
     .join("");
 
@@ -225,16 +254,22 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 9.5pt; line
 .nqp-lines div { display: flex; gap: 5px; }
 .nqp-lines dt { color: #8A8984; }
 .nqp-lines dd { margin: 0; }
-.nqp-section { margin-top: 14px; }
-.nqp-band { display: flex; align-items: center; gap: 8px; margin: 0 0 2px; padding: 5px 8px; background: #E6F1FB;
-  color: #0F3D6B; font-size: 10pt; font-weight: 500; border-radius: 3px; break-after: avoid; page-break-after: avoid; }
-.nqp-no { display: inline-flex; align-items: center; justify-content: center; width: 17px; height: 17px; border-radius: 50%;
-  background: #185FA5; color: #fff; font-size: 8pt; }
-.nqp-rows { width: 100%; border-collapse: collapse; }
-.nqp-row { break-inside: avoid; page-break-inside: avoid; }
-.nqp-row th, .nqp-row td { padding: 6px 4px; border-bottom: 0.75px solid #D6D4CC; vertical-align: top; text-align: left; }
-.nqp-row th { width: 36%; padding-right: 14px; font-weight: 400; color: #5F5E5A; }
-.nqp-row td { min-height: 18px; }
+:root { --area: #185FA5; --areabg: #E6F1FB; }
+.nqp-section { margin-top: 12px; border: 0.75px solid #D6D4CC; border-radius: 9px; }
+.nqp-band { display: flex; align-items: center; gap: 8px; margin: 0; padding: 7px 10px; background: var(--area);
+  color: #fff; font-size: 11pt; font-weight: 600; border-radius: 8px 8px 0 0; break-after: avoid; page-break-after: avoid; }
+.nqp-no { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; color: var(--area); font-size: 8.5pt; }
+.nqp-fields { display: flex; flex-wrap: wrap; gap: 10px 4%; padding: 10px 12px 12px; }
+.nqp-field { width: 48%; break-inside: avoid; page-break-inside: avoid; }
+.nqp-field.wide { width: 100%; }
+.nqp-label { margin: 0 0 2px; font-weight: 600; }
+.nqp-group { border: 1.2px solid color-mix(in srgb, var(--area) 35%, #fff); border-radius: 7px; break-inside: auto; page-break-inside: auto; }
+.nqp-group.keep { break-inside: avoid; page-break-inside: avoid; }
+.nqp-title { margin: 0; padding: 5px 9px; background: var(--areabg); color: var(--area); font-size: 10pt; font-weight: 600;
+  border-radius: 6px 6px 0 0; break-after: avoid; page-break-after: avoid; }
+.nqp-value { padding: 6px 9px; }
+.nqp-value > .nqp-table { margin-top: 0; }
 .nqp-before { display: block; margin-bottom: 2px; color: #5F5E5A; }
 .nqp-info { color: #5F5E5A; font-style: italic; }
 .nqp-blank { display: block; height: 13px; }
@@ -250,6 +285,10 @@ body { font-family: Inter, "Segoe UI", Arial, sans-serif; font-size: 9.5pt; line
 .nqp-table th { text-align: left; font-weight: 500; color: #5F5E5A; border-bottom: 1.2px solid #1F1F1D; padding: 5px 4px; }
 .nqp-table td { border-bottom: 0.75px solid #D6D4CC; padding: 5px 4px; vertical-align: top; }
 .nqp-table tr { break-inside: avoid; page-break-inside: avoid; }
+.nqp-table th.nqp-who { background: #F2F1ED; border-bottom: 0; font-weight: 600; }
+.nqp-table th.nqp-who.Educator { background: #E6F1FB; color: #185FA5; }
+.nqp-table th.nqp-who.Supervisor { background: #F5F3FF; color: #5B21B6; }
+.nqp-table th.nqp-who.Parents { background: #ECFDF5; color: #065F46; }
 .nqp-note { margin-top: 10px; color: #5F5E5A; font-size: 8pt; }
 .nqp-signs { display: flex; flex-wrap: wrap; gap: 8mm; margin-top: 16px; break-inside: avoid; page-break-inside: avoid; }
 .nqp-signbox { min-width: 60mm; font-size: 8.5pt; }

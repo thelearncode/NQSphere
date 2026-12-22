@@ -196,6 +196,18 @@ SQL dado en el chat. Typecheck y lint limpios. Sin probar en pantalla (Claude no
 - **Pendiente**: aplicarlo al resto del sistema (The Team, informes, fichas de personas), que son de otros hilos. Una función común `seesLevelOf` está lista para usarla.
 - **Probado**: typecheck y lint. Sin probar en pantalla: el navegador de Claude estaba sin sesión.
 
+### Documentos que solo se piden si… (21/12/2026)
+**Estado: Decidido** (Irene, 21/12/2026): "el documento de bushfire debe ser obligatorio si la educadora vive en determinada zona. Vamos a tener que incluir ese check en el maestro de la educadora y, si está marcado, ese documento es obligatorio y se tienen que mandar los recordatorios como cualquier otro. Añádelo también a Analytics".
+- **En el maestro de la educadora** (The Team, detalles profesionales): una pregunta Sí/No nueva, **"Lives in a bushfire zone"**. Es una pregunta del sistema (`bushfire_zone`, como `relief_only`), así que no se puede borrar del diseño. En los diseños que ya existen aparece sola en la primera sección; Platform → Forms permite moverla (por ejemplo a "Care"). En el diseño base nuevo ya está en "Care".
+- **En el documento** (What we ask for, y Platform → Documents): bajo "Who gives it" sale **"Asked of: Everyone with these roles / Only those whose details say: Lives in a bushfire zone"**. En la lista, el nombre lleva debajo "Only if: Lives in a bushfire zone". Es un mecanismo general (`lib/documents/conditions.ts`): otra condición es una línea más en ese fichero y la misma pregunta en el formulario.
+- **Cómo se aplica**: el Emergency Bushfire Plan se pide por rol, como los demás (por ejemplo, Educator, Required), **pero solo a quien tiene la pregunta en Sí**. Para el resto es "Not asked" (un punto en By person). Una excepción por persona ("Ask her for another document") manda sobre la condición, para pedírselo a alguien que no está marcada.
+- **Recordatorios**: son los de siempre, porque lo calcula el mismo motor: To do de la educadora (falta, caduca, devuelto), To do de la coordinadora y del Service Admin, Calendar y Reports.
+- **Analytics (Readiness)**: no hace falta tocar nada más. Lee de What we ask for, así que sale **una tarjeta "Emergency Bushfire Plan"** que cuenta solo a las educadoras marcadas ("3 of 4"). Si se desmarca a una, deja de contar.
+- **Quién ve la pregunta**: la marca se lee de los detalles profesionales con las reglas de siempre (RLS). Si quien calcula (por ejemplo, una coordinadora) no puede leer los detalles de una educadora, para ella la educadora no está marcada y no le salen avisos. Es lo mismo que ya pasa con "Relief".
+- **Construido**: `document_types.only_if` (texto; hoy solo `bushfire_zone`). El SQL va en el chat. Hasta ejecutarlo, **guardar un documento o un training da error** (la app escribe la columna); la lista se lee bien.
+- **Probado**: typecheck y lint. Sin probar en pantalla (el navegador de Claude estaba sin sesión).
+- **Pendiente**: la importación masiva del equipo (Excel) no lee esta columna; si hace falta, se añade.
+
 ### Probado por Irene (05/12/2026)
 - Pedir un documento a una persona concreta (crear el documento con todos los roles en "Not asked" y "Ask her for another document" en su ficha): "probado, está ok".
 

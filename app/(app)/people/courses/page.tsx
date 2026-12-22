@@ -56,12 +56,12 @@ async function MyCourses() {
             }))}
         />
       ) : (
-        <Panel className="max-w-xl">
+        <Panel>
           <p className="text-sm text-nq-ink2">There are no courses yet.</p>
         </Panel>
       )}
       {certificates.length > 0 && (
-        <section className="mt-8 max-w-[1088px]">
+        <section className="mt-8">
           <h2 className="mb-2 text-base font-medium">My certificates</h2>
           <CertificateList
             certificates={certificates.map((c) => ({ ...c, completed: write(c.completedOn)!, until: write(c.validUntil) }))}

@@ -4,7 +4,7 @@ import { AUTH } from "@/lib/auth/codes";
 import { getCurrentUser, hasAuth, timeZoneOf } from "@/lib/auth/current-user";
 import { formatDate } from "@/lib/date-format";
 import { readParts, readPolicy } from "@/lib/policies/read";
-import { standingOf, type Part } from "@/lib/policies/types";
+import { amendmentsOf, standingOf, type Part } from "@/lib/policies/types";
 import { todayIn } from "@/lib/time-zones";
 
 // The text of a policy for the window of a course (Irene, 08/12/2026: only the policy, without the menus). Always the
@@ -36,7 +36,7 @@ export async function readCoursePolicy(policyId: string): Promise<CoursePolicy> 
             effective: since,
             // The review date is the one of the policy today: a version already replaced by a coming one has none.
             review: inForce.id === latest?.id && policy.nextReview ? write(policy.nextReview) : null,
-            amendments: inForce.changeNote,
+            amendments: amendmentsOf(inForce, write),
           }
         : null,
   };

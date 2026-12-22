@@ -23,7 +23,7 @@ async function Invoices() {
         beside={settings && <InvoiceDetails settings={settings} />}
       />
       {!settings ? (
-        <Panel className="max-w-xl">
+        <Panel>
           <p className="text-sm text-nq-ink2">Invoices are not ready yet: run their SQL in Supabase.</p>
         </Panel>
       ) : (

@@ -629,7 +629,7 @@ function CopyWeekWindow({
     <Modal open={open} onClose={onClose} title="Copy another week">
       <div className="space-y-3">
         <p className="text-sm text-nq-ink2">Nothing is saved until you press Save draft or Publish.</p>
-        <label className="block space-y-1.5 text-[13px] text-nq-ink2">
+        <label className="nq-label space-y-1.5">
           Copy from
           <select value={week} onChange={(e) => setWeek(e.target.value)} className={selectClass}>
             {others.map((o) => (

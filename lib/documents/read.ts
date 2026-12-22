@@ -1,5 +1,6 @@
 import "server-only";
 import { seesLevelOf } from "@/lib/team/levels";
+import { flagsOf } from "@/lib/documents/conditions";
 import { AUTH } from "@/lib/auth/codes";
 import { hasAuth, type CurrentUser } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
@@ -14,6 +15,8 @@ import type { Area, DocException, DocumentStatus, DocumentType, ExpiryMode, Pend
 const TYPE_COLUMNS =
   "id, service_id, base_id, name, help, roles, optional_roles, expiry, period_value, period_unit, ask_number, sort_order, archived_at";
 const TRAINING_TYPE_COLUMNS = "area, course_id, accepts_certificate, ask_days_before";
+// "Only asked if" (docs/base-documentos.md, 21/12/2026). Until its SQL is run there is no column: nothing is conditional.
+const ONLY_IF_COLUMN = "only_if";
 
 // Until the SQL of Training is run there is no "area" column: Documents keeps working without it, and Training is empty.
 const NO_COLUMN = "42703";
@@ -43,6 +46,7 @@ type TypeRow = {
   course_id?: string | null;
   accepts_certificate?: boolean;
   ask_days_before?: number;
+  only_if?: string | null;
 };
 
 const toType = (r: TypeRow): DocumentType => ({
@@ -57,6 +61,7 @@ const toType = (r: TypeRow): DocumentType => ({
   help: r.help,
   roles: r.roles,
   optionalRoles: r.optional_roles ?? [],
+  onlyIf: r.only_if ?? null,
   expiry: r.expiry,
   periodValue: r.period_value,
   periodUnit: r.period_unit,
@@ -68,17 +73,20 @@ const toType = (r: TypeRow): DocumentType => ({
 /** The list of a service (serviceId) or the NQSphere list (null), in its order. Archived ones only when asked. */
 export async function readTypes(serviceId: string | null, withArchived = false, area: Area = "document"): Promise<DocumentType[]> {
   const supabase = await createClient();
-  const read = (withArea: boolean) => {
-    let query = supabase.from("document_types").select(withArea ? `${TYPE_COLUMNS}, ${TRAINING_TYPE_COLUMNS}` : TYPE_COLUMNS);
+  const read = (withArea: boolean, withOnlyIf = true) => {
+    const columns = [TYPE_COLUMNS, withArea ? TRAINING_TYPE_COLUMNS : "", withOnlyIf ? ONLY_IF_COLUMN : ""].filter(Boolean).join(", ");
+    let query = supabase.from("document_types").select(columns);
     query = serviceId ? query.eq("service_id", serviceId) : query.is("service_id", null);
     if (withArea) query = query.eq("area", area);
     if (!withArchived) query = query.is("archived_at", null);
     return query.order("sort_order").order("name");
   };
   let { data, error } = await read(true);
+  // A column is missing: try without the newest one, then without Training's.
+  if (error?.code === NO_COLUMN) ({ data, error } = await read(true, false));
   if (error?.code === NO_COLUMN) {
     if (area === "training") return [];
-    ({ data, error } = await read(false));
+    ({ data, error } = await read(false, false));
   }
   if (error) throw new Error(`Could not read the list asked for: ${error.message}`);
   const types = (data as unknown as TypeRow[]).map(toType);
@@ -240,7 +248,15 @@ export async function documentLinks(docs: TeamDocument[]): Promise<Record<string
   return links;
 }
 
-export type TeamPerson = { id: string; name: string; roles: string[]; roleNames: string[]; relief: boolean };
+export type TeamPerson = {
+  id: string;
+  name: string;
+  roles: string[];
+  roleNames: string[];
+  relief: boolean;
+  /** The conditions she meets (lib/documents/conditions.ts): her professional details answered Yes. */
+  flags: string[];
+};
 
 type PersonRow = {
   id: string;
@@ -287,6 +303,7 @@ export async function readPeople(serviceId: string, ids: string[] | null): Promi
       .filter((p) => (p.answers as Record<string, unknown> | null)?.relief_only === "yes")
       .map((p) => p.user_id as string),
   );
+  const flags = new Map((profiles.data ?? []).map((p) => [p.user_id as string, flagsOf(p.answers as Record<string, unknown> | null)]));
   return (people.data as unknown as PersonRow[])
     .map((p) => {
       const team = p.user_roles.filter((r) => !NOT_IN_TEAM_ROLES.includes(r.role_code));
@@ -297,6 +314,7 @@ export async function readPeople(serviceId: string, ids: string[] | null): Promi
         roles: team.map((r) => r.role_code),
         roleNames: team.map((r) => r.roles?.name ?? r.role_code),
         relief: relief.has(p.id),
+        flags: flags.get(p.id) ?? [],
       };
     })
     .filter((p) => p.roles.length > 0);

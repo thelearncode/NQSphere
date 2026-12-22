@@ -55,7 +55,7 @@ export function medicalConditionsGuide(): Guide {
         where: `${WHERE}, the plan`,
         does: [
           '"Send to the parent": they get an email. The parent reads the plan and signs it, or returns it with a comment: then it comes back to you as a draft, you change it and send it again.',
-          'Each one reads the whole plan and presses "Read and sign", in order.',
+          'Each one, in order, reads the whole plan and signs at the end of it: "Sign and save".',
           "If something is wrong before everybody signed, take it back to draft and write why.",
         ],
         then: "The plan is Signed and that version is kept as it was signed.",
@@ -65,10 +65,10 @@ export function medicalConditionsGuide(): Guide {
         title: "Add the medicine",
         why:
           "A medicine for the condition (an EpiPen, a puffer) can only be given with a signed Medication form and with the medicine in the service.",
-        who: `${STAFF} asks; the parent signs; the educator receives the medicine`,
-        where: `${WHERE}, the plan, "Request a Medication form"`,
+        who: "The educator or the parent creates the form; the parent signs; the educator receives the medicine",
+        where: `${WHERE}, the plan, "Create Medication form"`,
         does: [
-          'Answer "Yes" to "Takes medication for this condition?" and request the Medication form.',
+          'Answer "Yes" to "Takes medication for this condition?". Once the plan is sent to the parent, the educator (or the parent) creates the Medication form.',
           "The parent signs the form in Medication, before or after signing the plan.",
           "When the medicine arrives, record it in Medication.",
         ],

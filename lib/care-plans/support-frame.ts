@@ -57,9 +57,6 @@ export const SUPPORT_FRAME: FormKind = {
           field({ key: "parents", label: "Parents and guardians", type: "table", table: PARENTS_TABLE }),
           field({ key: "emergency_contacts", label: "Emergency contacts", type: "table", table: EMERGENCY_TABLE }),
           field({ key: "professionals", label: "Professionals who support the child", type: "table", table: PROFESSIONALS_TABLE }),
-          // Irene, 16/12/2026: the renewal date is in the document itself and goes to the Calendar. The key "renew_on" is the
-          // day the plan is checked again (lib/care-plans/actions.ts): it starts 12 months ahead and can be changed.
-          field({ key: "renew_on", label: "Renew this plan on", type: "date", help: "The plan is checked again on this date" }),
         ],
       },
       {
@@ -67,6 +64,8 @@ export const SUPPORT_FRAME: FormKind = {
         title: "About the support need",
         who: "parent",
         fields: [
+          // Irene, 22/12/2026: first, say clearly which support is needed; the rest comes after.
+          field({ key: "need", label: "What support does the child need?", type: "long_text", quick: true, required: true, help: "Say clearly what the child needs help with" }),
           field({ key: "strengths", label: "Strengths and interests", type: "long_text", help: "What the child loves and is good at" }),
           field({ key: "hard", label: "Hard situations and how the child reacts", type: "table", table: HARD_TABLE, quick: true, required: true }),
           field({ key: "signs", label: "How do you know the child needs support?", type: "long_text", quick: true, required: true }),
@@ -97,7 +96,12 @@ export const SUPPORT_FRAME: FormKind = {
       {
         key: "risk",
         title: "Strategies",
-        fields: [field({ key: "risks", label: "Strategies", type: "table", table: RISKS_TABLE })],
+        fields: [
+          field({ key: "risks", label: "Strategies", type: "table", table: RISKS_TABLE }),
+          // Irene, 16/12/2026: the renewal date is in the document itself (at the end, not in General information: 22/12/2026) and goes to the Calendar. The key "renew_on" is the
+          // day the plan is checked again (lib/care-plans/actions.ts): it starts 12 months ahead and can be changed.
+          field({ key: "renew_on", label: "Renew this plan on", type: "date", help: "The plan is checked again on this date" }),
+        ],
       },
       {
         key: "signatures",

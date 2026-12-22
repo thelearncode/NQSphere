@@ -111,6 +111,8 @@ async function teamDocuments(ctx: ReportContext, people: TeamPerson[]): Promise<
       p.roles,
       exceptions.filter((e) => e.personId === p.id),
       ctx.today,
+      [],
+      p.flags,
     );
     const roles = p.roleNames.join(", ") + (p.relief ? " · relief" : "");
     for (const item of items) {

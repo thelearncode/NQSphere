@@ -204,3 +204,30 @@ Irene (16/12/2026, hilo principal): "dejame todo programado y luego probare". Lo
 - Al desmarcar la casilla del niño se archivan sus planes de Court Order.
 - Procedimiento "Court Order Plan" en Governance > Procedures. La plantilla de Court Order no tiene Communication plan.
 - **No hecho**: la cuadrícula "Pick-up days" con "Today: Tom collects" (queda como texto, pregunta 4); la firma del servicio en varios niveles (un nivel, como los demás planes, pregunta 7); Safe Control (no existe todavía).
+
+## Nivel de riesgo de las dos plantillas (22/12/2026)
+**Decidido** (Irene, 22/12/2026): todas las filas de todas las plantillas salen ya con nivel; se puede cambiar. Los valores son **Opción** de Claude.
+
+| Plantilla | Riesgo | Nivel |
+|---|---|---|
+| Court order | Restricted person arrives at pick-up | Critical |
+| Court order | Contact on an outing | High |
+| Court order | Relief does not know the order | Critical |
+| Court order | Phone call asking about the child | High |
+| Court order | Photo or location shared | High |
+| Parenting | Parent arrives on the wrong day | High |
+| Parenting | Parents disagree at pick-up | Moderate |
+| Parenting | One parent asks to change a day | Moderate |
+| Parenting | Child upset at handover | Low |
+
+### Borrar o archivar (22/12/2026)
+**Decidido** (Irene, 22/12/2026): como Medical Condition Plan. Si no se ha firmado, se puede borrar; si se firmó, se archiva. Ya lo hace la pieza común (`care_plan_delete`).
+
+## El padre no recibe ni lee nada (22/12/2026)
+**Decidido** (Irene, 22/12/2026): "el padre no tiene que recibir ni leer nada. Solo lo firman la educadora y la coordinadora". Sustituye a lo del 30/11 (el padre responsable firma y ve el plan) y a todo lo de arriba sobre el padre que firma.
+- Firman la educadora y después la coordinadora. Solo en Court Order; los demás planes no cambian.
+- El padre no tiene correo, To do, Calendar, chat desde el plan, ni ve el plan en su app. No se elige "padre que firma" en "New plan".
+- Se quitan la columna "Signs for the family", la frase "The parent tells the service at once if the order changes..." y la columna "Gets the plan".
+- En Plan rules, "Parent signs" sale sin marcar y bloqueado para Court Order.
+- Consecuencia: la familia ya no confirma por escrito que está de acuerdo ni que avisará si la orden cambia.
+- En el código: `noParent` en `lib/care-plans/kinds.ts`. SQL dado en el chat, sin ejecutar. Solo `tsc` y eslint; sin probar en pantalla ni contra Supabase.

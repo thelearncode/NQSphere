@@ -47,6 +47,11 @@ export type DocumentType = {
    * obligatorio pero para otro rol es opcional"). Required or optional goes per role, as in riskcare.
    */
   optionalRoles: string[];
+  /**
+   * Asked (by role) only of the people who meet this condition of her professional details, e.g. "bushfire_zone" (Irene,
+   * 21/12/2026). null = of everybody the roles ask it of. One asked of her one by one ignores it.
+   */
+  onlyIf: string | null;
   expiry: ExpiryMode;
   periodValue: number | null;
   periodUnit: PeriodUnit | null;
@@ -155,10 +160,16 @@ export type DocException = {
 };
 
 /** Is this type asked of a person: by her roles, unless an exception says otherwise. */
-export function isAskedOf(t: Pick<DocumentType, "roles" | "archived">, roles: string[], exception?: ExceptionKind) {
+export function isAskedOf(
+  t: Pick<DocumentType, "roles" | "archived"> & { onlyIf?: string | null },
+  roles: string[],
+  exception?: ExceptionKind,
+  /** The conditions she meets (lib/documents/conditions.ts, flagsOf). */
+  flags: string[] = [],
+) {
   if (t.archived) return false;
   if (exception) return exception === "add";
-  return t.roles.some((r) => roles.includes(r));
+  return t.roles.some((r) => roles.includes(r)) && (!t.onlyIf || flags.includes(t.onlyIf));
 }
 
 /**

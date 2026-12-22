@@ -1,21 +1,71 @@
 "use client";
 
-import { useLayoutEffect, useRef, useState } from "react";
-import { Trash2 } from "lucide-react";
+import { Fragment, useLayoutEffect, useRef, useState } from "react";
+import { Plus, Trash2 } from "lucide-react";
 import { Modal } from "@/components/app-shell/modal";
 import { selectClass } from "@/components/app-shell/form-parts";
 import { cn } from "@/lib/utils";
 import { CONSEQUENCES, LIKELIHOODS, RISK_COLOURS, levelAt, riskKey, riskLevelOf, splitRisk } from "@/lib/forms/risk-matrix";
-import { newRowId, rowIsEmpty, rowsOf } from "@/lib/forms/table";
+import { byWho, isByWho, newRowId, rowIsEmpty, rowsOf } from "@/lib/forms/table";
 import type { DateFormat } from "@/lib/date-format";
 import { formatDate } from "@/lib/date-format";
 import type { TableColumn, TableDef, TableRow } from "@/lib/forms/types";
 
 // The "table" question on the sheet (docs/base-medical-condition.md; Irene, 22/11/2026: tables with a header, a bin on
-// the right, always an empty line at the end, cells that grow with their text). Written (TableInput) or read (TableView).
+// the right, cells that grow with their text). Written (TableInput) or read (TableView). Every cell is a box like any
+// other field and a line is added with a button; on a phone each line is a card (Irene, 22/12/2026, instead of the
+// empty line at the end; docs/base-diseno.md "Formularios").
 
-const cellInput =
-  "block w-full rounded-md border border-transparent bg-transparent px-2 py-1.5 text-sm hover:border-nq-line focus:border-input focus:bg-white focus:outline-none focus-visible:ring-1 focus-visible:ring-ring";
+const cellInput = "block w-full rounded-md border border-input bg-white px-2.5 py-1.5 text-sm shadow-sm";
+
+/** The box of a table inside a section, headed by its name. */
+export function TableGroup({
+  title,
+  required,
+  half,
+  children,
+}: {
+  title: string;
+  required?: boolean;
+  /** A short answer: two boxes side by side instead of the whole width. */
+  half?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className={`min-w-0 overflow-hidden rounded-[10px] border-[1.5px] border-nq-area/35 ${half ? "" : "sm:col-span-2"}`}>
+      {title && (
+        <p className="bg-nq-areabg px-4 py-2 text-[15px] font-semibold text-nq-area">
+          {title}
+          {required && <span className="text-nq-bad"> *</span>}
+        </p>
+      )}
+      <div className="p-3">{children}</div>
+    </div>
+  );
+}
+
+/** The name of a column; not the name of the table again, which already heads its box. */
+const headOf = (c: TableColumn, label: string | undefined) => (c.label !== label ? c.label : c.key === "name" ? "Name" : "");
+
+function AddLine({ who, onClick }: { who?: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="mt-1 inline-flex items-center gap-1 rounded-md border-[1.5px] border-nq-area px-3 py-1.5 text-[13px] font-semibold text-nq-area hover:bg-nq-areabg"
+    >
+      <Plus className="size-3.5" strokeWidth={2} /> {who ? `Add a line for ${who}` : "Add a line"}
+    </button>
+  );
+}
+
+/** One tone for each person of a "Who | Will" table (not red or orange: those are for warnings). */
+const WHO_TONES: Record<string, { head: string; rows: string }> = {
+  Educator: { head: "bg-nq-accbg text-nq-acc", rows: "border-l-4 border-nq-acc/50" },
+  Supervisor: { head: "bg-violet-50 text-violet-800", rows: "border-l-4 border-violet-300" },
+  Parents: { head: "bg-emerald-50 text-emerald-800", rows: "border-l-4 border-emerald-300" },
+};
+const toneOf = (who: string) => WHO_TONES[who] ?? { head: "bg-nq-page text-nq-ink2", rows: "border-l-4 border-nq-line2" };
 
 /** A text box that grows with its text (no scroll). */
 function AutoText({ value, onChange, label }: { value: string; onChange: (v: string) => void; label: string }) {
@@ -125,7 +175,7 @@ function Matrix({ open, value, onPick, onClose }: { open: boolean; value: string
 
 const widthStyle = (c: TableColumn, total: number) => ({ width: `${((c.width ?? 3) / total) * 100}%` });
 
-/** A table to fill in: the rows, a trash on each, and an empty line at the end that becomes a row when written in. */
+/** A table to fill in: the rows, each cell in its box, a trash on each row and a button to add one. */
 export function TableInput({
   table,
   label,
@@ -138,127 +188,141 @@ export function TableInput({
   onChange: (rows: TableRow[]) => void;
 }) {
   const rows = rowsOf(value);
-  const [blankId, setBlankId] = useState(() => newRowId());
   const [picking, setPicking] = useState<{ id: string; col: string } | null>(null);
   const edit = table.edit !== false;
   const total = table.columns.reduce((n, c) => n + (c.width ?? 3), 0);
-  const last = rows[rows.length - 1];
-  const shown: TableRow[] = edit && !(last && rowIsEmpty(table, last)) ? [...rows, { _id: blankId } as TableRow] : rows;
-  const isBlank = (id: string) => !rows.some((r) => r._id === id);
+  // "Who | Will": a block for each person, each with its own button (Who comes written).
+  const grouped = isByWho(table);
+  const groups = grouped ? byWho(rows, edit) : [{ who: "", rows }];
+  const columns = grouped ? table.columns.filter((c) => c.key !== "who") : table.columns;
 
   function setCell(id: string, col: TableColumn, v: string) {
-    const exists = rows.some((r) => r._id === id);
-    let next: TableRow[];
-    if (!exists) {
-      next = [...rows, { _id: id, [col.key]: v } as TableRow];
-      setBlankId(newRowId());
-    } else {
-      next = rows.map((r) => {
+    onChange(
+      rows.map((r) => {
         if (r._id === id) return { ...r, [col.key]: v } as TableRow;
         // The parent who gets the plan: only one row.
         if (col.type === "radio" && v === "yes") return { ...r, [col.key]: "" } as TableRow;
         return r;
-      });
-    }
-    if (!exists && col.type === "radio" && v === "yes") {
-      next = next.map((r) => (r._id === id ? r : ({ ...r, [col.key]: "" } as TableRow)));
-    }
-    onChange(next);
+      }),
+    );
   }
 
-  const pickedRow = picking ? shown.find((r) => r._id === picking.id) : undefined;
+  const add = (who: string) => onChange([...rows, { _id: newRowId(), ...(who ? { who } : {}) } as TableRow]);
+
+  const pickedRow = picking ? rows.find((r) => r._id === picking.id) : undefined;
+  // A line with nobody written keeps the "Who" box, so it can be given to somebody.
+  const columnsFor = (who: string) => (grouped && !who ? table.columns : columns);
 
   return (
     <div className="overflow-x-auto sm:col-span-2">
-      <table className="w-full table-fixed text-sm">
-        <thead>
-          <tr className="border-b border-nq-line text-left text-[13px] text-nq-ink3">
-            {table.columns.map((c) => (
-              <th key={c.key} style={widthStyle(c, total)} className="px-2 py-1.5 font-normal">
-                {c.label}
-              </th>
-            ))}
-            {edit && <th className="w-9" aria-label="Remove" />}
-          </tr>
-        </thead>
-        <tbody>
-          {shown.map((row) => {
-            const blank = isBlank(row._id);
-            return (
-              <tr key={row._id} className="border-b border-nq-line align-top last:border-0">
-                {table.columns.map((c, ci) => (
-                  <td key={c.key} className="p-0.5">
-                    {c.type === "long_text" ? (
-                      <AutoText
-                        label={`${label}: ${c.label}`}
-                        value={row[c.key] ?? ""}
-                        onChange={(v) => setCell(row._id, c, v)}
-                      />
-                    ) : c.type === "choice" ? (
-                      <select
-                        aria-label={`${label}: ${c.label}`}
-                        value={row[c.key] ?? ""}
-                        onChange={(e) => setCell(row._id, c, e.target.value)}
-                        className={cn(selectClass, "h-8 border-transparent bg-transparent shadow-none hover:border-input")}
-                      >
-                        <option value="" />
-                        {(c.options ?? []).map((o) => (
-                          <option key={o.key} value={o.key}>
-                            {o.label}
-                          </option>
-                        ))}
-                      </select>
-                    ) : c.type === "risk" ? (
-                      <button
-                        type="button"
-                        onClick={() => setPicking({ id: row._id, col: c.key })}
-                        className="w-full rounded-md px-2 py-1.5 text-left text-sm hover:bg-nq-hover"
-                      >
-                        <RiskBall value={row[c.key]} />
-                      </button>
-                    ) : c.type === "radio" ? (
-                      <label className="flex justify-center py-1.5">
-                        <input
-                          type="radio"
-                          name={`${label}-${c.key}`}
-                          aria-label={`${c.label}: ${row.name ?? ""}`}
-                          checked={row[c.key] === "yes"}
-                          onChange={() => setCell(row._id, c, "yes")}
-                          onClick={() => row[c.key] === "yes" && setCell(row._id, c, "")}
-                          className="size-4 cursor-pointer accent-nq-acc"
-                        />
-                      </label>
-                    ) : (
-                      <input
-                        type={c.type === "date" ? "date" : c.type === "phone" ? "tel" : c.type === "email" ? "email" : "text"}
-                        aria-label={`${label}: ${c.label}`}
-                        value={row[c.key] ?? ""}
-                        placeholder={blank && ci === 0 ? "Write here to add a line" : undefined}
-                        onChange={(e) => setCell(row._id, c, e.target.value)}
-                        className={cellInput}
-                      />
-                    )}
-                  </td>
-                ))}
-                {edit && (
-                  <td className="p-0.5 text-center">
-                    {!blank && (
-                      <button
-                        type="button"
-                        aria-label="Remove this row"
-                        onClick={() => onChange(rows.filter((r) => r._id !== row._id))}
-                        className="rounded p-1.5 text-nq-ink3 hover:bg-nq-hover hover:text-nq-bad"
-                      >
-                        <Trash2 className="size-4" strokeWidth={1.75} />
-                      </button>
-                    )}
-                  </td>
+      {(rows.length > 0 || grouped) && (
+        <table className="w-full table-fixed text-sm max-sm:block">
+          {/* "Who | Will": the name of each block is the heading; a lone "Will" over them says nothing (Irene, 22/12/2026). */}
+          <thead className={cn("max-sm:hidden", grouped && columns.length === 1 && groups.every((g) => g.who) && "sr-only")}>
+            <tr className="text-left text-[13px] text-nq-ink">
+              {columns.map((c) => (
+                <th key={c.key} style={widthStyle(c, total)} className="px-1 pb-1 font-semibold">
+                  {headOf(c, label)}
+                </th>
+              ))}
+              {edit && <th className="w-9" aria-label="Remove" />}
+            </tr>
+          </thead>
+          <tbody className="max-sm:block">
+            {groups.map((g) => (
+              <Fragment key={g.who}>
+                {grouped && (
+                  <tr className="max-sm:block">
+                    <th colSpan={columnsFor(g.who).length + (edit ? 1 : 0)} scope="rowgroup" className={cn("px-3 py-1.5 text-left text-[13px] font-semibold max-sm:block", toneOf(g.who).head)}>
+                      {g.who || "Nobody yet"}
+                    </th>
+                  </tr>
                 )}
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
+                {g.rows.map((row) => (
+                  <tr key={row._id} className="align-top max-sm:my-2 max-sm:block max-sm:rounded-[10px] max-sm:border max-sm:border-nq-line2 max-sm:p-2">
+                    {columnsFor(g.who).map((c, ci) => (
+                      <td key={c.key} className={cn("p-1 max-sm:block", grouped && ci === 0 && toneOf(g.who).rows)}>
+                        <span aria-hidden className="nq-label mb-1 sm:hidden">
+                          {headOf(c, label) || label}
+                        </span>
+                        {c.type === "long_text" ? (
+                          <AutoText
+                            label={`${label}: ${c.label}`}
+                            value={row[c.key] ?? ""}
+                            onChange={(v) => setCell(row._id, c, v)}
+                          />
+                        ) : c.type === "choice" ? (
+                          <select
+                            aria-label={`${label}: ${c.label}`}
+                            value={row[c.key] ?? ""}
+                            onChange={(e) => setCell(row._id, c, e.target.value)}
+                            className={selectClass}
+                          >
+                            <option value="" />
+                            {(c.options ?? []).map((o) => (
+                              <option key={o.key} value={o.key}>
+                                {o.label}
+                              </option>
+                            ))}
+                          </select>
+                        ) : c.type === "risk" ? (
+                          <button
+                            type="button"
+                            onClick={() => setPicking({ id: row._id, col: c.key })}
+                            className={cn(cellInput, "border-[1.5px] border-[#a9a79c] text-left hover:bg-nq-hover")}
+                          >
+                            <RiskBall value={row[c.key]} />
+                          </button>
+                        ) : c.type === "radio" ? (
+                          <label className="flex justify-center py-2 max-sm:justify-start">
+                            <input
+                              type="radio"
+                              name={`${label}-${c.key}`}
+                              aria-label={`${c.label}: ${row.name ?? ""}`}
+                              checked={row[c.key] === "yes"}
+                              onChange={() => setCell(row._id, c, "yes")}
+                              onClick={() => row[c.key] === "yes" && setCell(row._id, c, "")}
+                              className="size-4 cursor-pointer accent-nq-acc"
+                            />
+                          </label>
+                        ) : (
+                          <input
+                            type={c.type === "date" ? "date" : c.type === "phone" ? "tel" : c.type === "email" ? "email" : "text"}
+                            aria-label={`${label}: ${c.label}`}
+                            value={row[c.key] ?? ""}
+                            onChange={(e) => setCell(row._id, c, e.target.value)}
+                            className={cellInput}
+                          />
+                        )}
+                      </td>
+                    ))}
+                    {edit && (
+                      <td className="p-1 text-center max-sm:block max-sm:text-right">
+                        <button
+                          type="button"
+                          aria-label="Remove this row"
+                          onClick={() => onChange(rows.filter((r) => r._id !== row._id))}
+                          className="rounded p-2 text-nq-ink3 hover:bg-nq-hover hover:text-nq-bad"
+                        >
+                          <Trash2 className="size-4" strokeWidth={1.75} />
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                ))}
+                {grouped && edit && g.who && (
+                  <tr className="max-sm:block">
+                    <td colSpan={columns.length + 1} className="px-1 pb-3 max-sm:block">
+                      <AddLine who={g.who} onClick={() => add(g.who)} />
+                    </td>
+                  </tr>
+                )}
+              </Fragment>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {!grouped && edit && <AddLine onClick={() => add("")} />}
       {!edit && rows.length === 0 && <p className="px-2 py-2 text-[13px] text-nq-ink3">Nothing here.</p>}
       <Matrix
         open={Boolean(picking)}
@@ -282,6 +346,7 @@ export function TableInput({
  */
 export function TableView({
   table,
+  label,
   value,
   dateFormat,
   timeZone,
@@ -289,6 +354,8 @@ export function TableView({
   extraByRow,
 }: {
   table: TableDef;
+  /** The name of the box around it, so a column does not repeat it. */
+  label?: string;
   value: unknown;
   dateFormat: DateFormat;
   timeZone: string;
@@ -299,25 +366,38 @@ export function TableView({
   const rows = rowsOf(value).filter((r) => !rowIsEmpty(table, r));
   if (rows.length === 0) return <p className="px-2 py-1 text-[13px] text-nq-ink3">Nothing here.</p>;
   const total = table.columns.reduce((n, c) => n + (c.width ?? 3), 0);
+  // "Who | Will": a block for each person; the name heads it.
+  const grouped = isByWho(table);
+  const groups = grouped ? byWho(rows) : [{ who: "", rows }];
+  const columns = grouped ? table.columns.filter((c) => c.key !== "who") : table.columns;
   return (
     <div className="overflow-x-auto sm:col-span-2">
       <table className="w-full table-fixed text-sm">
-        <thead>
-          <tr className="border-b border-nq-line text-left text-[13px] text-nq-ink3">
-            {table.columns.map((c) => (
-              <th key={c.key} style={widthStyle(c, total)} className="px-2 py-1.5 font-normal">
-                {c.label}
+        <thead className={cn(grouped && columns.length === 1 && groups.every((g) => g.who) && "sr-only")}>
+          <tr className="border-b border-nq-line text-left text-[13px] text-nq-ink">
+            {columns.map((c) => (
+              <th key={c.key} style={widthStyle(c, total)} className="px-2 py-1.5 font-semibold">
+                {headOf(c, label)}
               </th>
             ))}
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
+          {groups.map((g) => (
+            <Fragment key={g.who}>
+              {grouped && g.who && (
+                <tr>
+                  <th colSpan={columns.length} scope="rowgroup" className={cn("px-3 py-1.5 text-left text-[13px] font-medium", toneOf(g.who).head)}>
+                    {g.who}
+                  </th>
+                </tr>
+              )}
+              {g.rows.map((row) => (
             <tr key={row._id} className={cn("border-b border-nq-line align-top last:border-0", fresh?.has(row._id) && "bg-yellow-50")}>
-              {table.columns.map((c) => {
+              {columns.map((c, ci) => {
                 const v = row[c.key];
                 return (
-                  <td key={c.key} className="whitespace-pre-line break-words px-2 py-1.5">
+                  <td key={c.key} className={cn("whitespace-pre-line break-words px-2 py-1.5", grouped && ci === 0 && toneOf(g.who).rows)}>
                     {c.type === "risk" ? (
                       <RiskBall value={v} empty="—" />
                     ) : c.type === "radio" ? (
@@ -334,6 +414,8 @@ export function TableView({
                 );
               })}
             </tr>
+          ))}
+            </Fragment>
           ))}
         </tbody>
       </table>

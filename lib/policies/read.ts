@@ -188,6 +188,25 @@ export async function readPendingReads(): Promise<PendingRead[]> {
   }));
 }
 
+/**
+ * What a PERSON still has to read (public.policy_pending_reads_of), for her coordinator: the To do of an educator in her
+ * file (Irene, 21/12/2026). `team`: she is asked as team (she has GOVERNANCE.POLICIES.SUGGEST), not as families.
+ */
+export async function readPendingReadsOf(personId: string, team: boolean): Promise<PendingRead[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("policy_pending_reads_of", { p_person: personId, p_team: team });
+  if (error) throw new Error(`Could not read what is waiting to be read: ${error.message}`);
+  type Row = { policy_id: string; version_id: string; number: string; title: string; effective_date: string; published_at: string };
+  return ((data ?? []) as Row[]).map((r) => ({
+    policyId: r.policy_id,
+    versionId: r.version_id,
+    number: r.number,
+    title: r.title,
+    effectiveDate: r.effective_date,
+    publishedAt: r.published_at,
+  }));
+}
+
 export type Reader = { personId: string; name: string; readAt: string | null };
 
 /** The team and who of them has confirmed the last version (only for who manages). */

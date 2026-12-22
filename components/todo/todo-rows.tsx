@@ -23,8 +23,8 @@ export function TodoRows({ rows }: { rows: TodoRow[] }) {
         return (
           <div key={r.id} className="flex gap-3 border-t border-nq-line py-3 first:border-t-0 first:pt-1">
             <span
-              className={cn("mt-[7px] size-2 shrink-0 rounded-full", r.urgency === "red" ? "bg-nq-badfill" : "bg-nq-warnfill")}
-              aria-label={r.urgency === "red" ? "Urgent" : "Soon"}
+              className={cn("mt-[7px] size-2 shrink-0 rounded-full", r.urgency === "red" ? "bg-nq-badfill" : r.urgency === "orange" ? "bg-nq-warnfill" : "bg-nq-line2")}
+              aria-label={r.urgency === "red" ? "Urgent" : r.urgency === "orange" ? "Soon" : "For your information"}
             />
             <div className="min-w-0 flex-1">
               <p className="font-medium">{r.title}</p>

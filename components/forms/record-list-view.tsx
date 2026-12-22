@@ -1,5 +1,6 @@
 "use client";
 
+import { Segmented } from "@/components/app-shell/segmented";
 import { useState } from "react";
 import {
   Archive,
@@ -349,18 +350,14 @@ export function RecordListView(props: RecordListViewProps) {
         }
         actions={
           <>
-            <span className="inline-flex overflow-hidden rounded-lg border border-nq-line2 bg-white text-[13px]">
-              {[false, true].map((a) => (
-                <button
-                  key={String(a)}
-                  type="button"
-                  onClick={() => setShowArchived(a)}
-                  className={cn("px-3 py-1.5", showArchived === a ? "bg-nq-ink text-white" : "text-nq-ink2 hover:bg-nq-hover")}
-                >
-                  {a ? `Archived (${archived.length})` : "Active"}
-                </button>
-              ))}
-            </span>
+            <Segmented
+              options={[
+                { key: "active", label: "Active" },
+                { key: "archived", label: "Archived", count: archived.length },
+              ]}
+              value={showArchived ? "archived" : "active"}
+              onChange={(v) => setShowArchived(v === "archived")}
+            />
             {props.canAdd && (
               <Button type="button" size="sm" onClick={() => setOpen({ mode: "new" })}>
                 <Plus className="size-4" strokeWidth={1.75} /> Add {noun[0]}

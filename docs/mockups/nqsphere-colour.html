@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NQSphere – Colour by area (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F6F6F3;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ink:#12263F;
+--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--hl:#FFF6D6;
+/* the area chosen (set by the chips below) */
+--a:#137A72;--abg:#E3F4F2}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px;padding:24px 32px 56px}
+.wrap{max-width:1240px}
+.note{background:var(--hl);border:1px solid #F0DC9A;border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--t2);margin:0 0 14px;line-height:1.5}
+.note b{color:var(--t1);font-weight:500}
+.parts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.parts a{font-size:12px;color:var(--t2);border:1px dashed var(--line2);border-radius:7px;padding:3px 9px;text-decoration:none}
+h2{font-size:17px;font-weight:600;margin:34px 0 4px;color:var(--ink)}
+.why{color:var(--t2);margin:0 0 14px;max-width:900px;line-height:1.5}
+.tag{display:inline-block;font-size:12px;font-weight:500;border-radius:7px;padding:3px 10px;margin:14px 0 8px}
+.tag.b{background:#ECEBE6;color:var(--t2)}
+.tag.a{background:var(--abg);color:var(--a)}
+
+/* the switcher of areas */
+.areas{display:flex;gap:6px;flex-wrap:wrap;position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line)}
+.areas button{font:inherit;font-size:12.5px;border:1px solid var(--line2);background:#fff;border-radius:99px;padding:5px 12px 5px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:7px;color:var(--t1)}
+.areas button i.d{width:10px;height:10px;border-radius:50%;display:inline-block}
+.areas button.on{border-color:var(--a);background:var(--abg);color:var(--a);font-weight:500}
+
+/* headers */
+.hd{border:1px solid var(--line);border-radius:16px;padding:20px 24px;display:flex;align-items:center;gap:16px;min-height:96px;background:#fff;position:relative}
+.hd .ico{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:23px;flex:none}
+.hd .eb{font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase}
+.hd h1{font-size:24px;font-weight:600;color:var(--ink);margin:2px 0 0;letter-spacing:-.01em}
+.hd p{margin:4px 0 0;color:var(--t2)}
+.hd .go{margin-left:auto;display:flex;gap:8px}
+.btn{border:1px solid var(--line2);border-radius:8px;padding:7px 12px;font-size:13px;background:#fff;display:inline-flex;gap:6px;align-items:center;font-family:inherit;color:var(--t1)}
+.btn.dark{background:#0F2D4D;color:#fff;border-color:#0F2D4D}
+.hd.v0{background:linear-gradient(120deg,var(--accbg) 0%,#fff 65%)}
+.hd.v0 .ico{background:#fff;color:var(--acc);border:1px solid var(--line)}
+.hd.v0 .eb{display:none}
+.hd.v1{background:linear-gradient(120deg,var(--abg) 0%,#fff 65%)}
+.hd.v1 .ico{background:#fff;color:var(--a);border:1px solid var(--line)}
+.hd.v1 .eb{color:var(--a)}
+.hd.v2{box-shadow:inset 4px 0 0 var(--a)}
+.hd.v2 .ico{background:var(--abg);color:var(--a)}
+.hd.v2 .eb{color:var(--a)}
+.hd.v3{background:linear-gradient(120deg,var(--abg) 0%,#fff 65%)}
+.hd.v3 .ico{background:var(--a);color:#fff}
+.hd.v3 .eb{color:var(--a)}
+.chip{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;background:var(--abg);color:var(--a);font-weight:500}
+
+/* sidebars */
+.sides{display:grid;grid-template-columns:repeat(3,260px);gap:20px}
+.sb{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 12px;font-size:14px}
+.sb .br{display:flex;align-items:center;gap:10px;padding:0 8px 12px;font-weight:500;font-size:15px}
+.sb .lg{width:30px;height:30px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:14px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2)}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;background:var(--badbg);color:var(--bad);border-radius:9px;padding:1px 7px}
+.nv.chev::after{content:"›";margin-left:auto;color:var(--t3);font-size:16px}
+.nv.open{background:var(--abg);color:var(--a);font-weight:500}
+.nv.open::after{content:"⌄"}
+.hr{border-top:1px solid var(--line);margin:8px 10px}
+/* area rows by variant */
+.s0 .ar{padding:7px 10px;font-size:13.5px}
+.ar{display:flex;align-items:center;gap:11px;border-radius:8px;color:var(--t2)}
+.ar::after{content:"›";margin-left:auto;color:var(--t3);font-size:16px}
+.ar.open::after{content:"⌄"}
+.s1 .ar{padding:6px 10px}
+.s1 .ar .t{width:24px;height:24px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:15px;background:var(--tb);color:var(--tc)}
+.s2 .ar{padding:7px 10px}
+.s2 .ar .dot{width:8px;height:8px;border-radius:50%;background:var(--tc);margin:0 6px 0 4px}
+.ar.open{background:var(--tb);color:var(--tc);font-weight:500}
+.s0 .ar.open{background:var(--accbg);color:var(--acc)}
+.sub{padding:2px 10px 6px 45px;display:flex;flex-direction:column;gap:2px}
+.s0 .sub{padding-left:20px}
+.sub span{padding:5px 8px;border-radius:7px;font-size:13px;color:var(--t2)}
+.sub span.on{background:var(--tb);color:var(--tc);font-weight:500}
+.s0 .sub span.on{background:var(--accbg);color:var(--acc)}
+
+/* tables */
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 8px 8px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 2px 6px rgba(16,24,40,.04);overflow:auto}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+th{font-weight:500;font-size:12px;color:var(--t2);padding:9px 8px;text-align:center;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{padding:11px 8px;border-bottom:1px solid var(--line);text-align:center}
+tr:last-child td{border-bottom:0}
+td.n{font-weight:500;text-align:left}
+td.r{color:var(--t2);text-align:left}
+.g th{padding:6px 8px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.g .g1{background:#E8ECFA;color:#3D55B5}
+.g .g2{background:#E3F4F2;color:#137A72}
+.g .g3{background:#F8E8F3;color:#96407F}
+.g .gap{background:transparent}
+.g.on tr.cols th.c1{background:#F3F5FC}
+.g.on tr.cols th.c2{background:#F1F9F8}
+.g.on tr.cols th.c3{background:#FCF4F9}
+.g.on td.c1{background:#FAFBFE}
+.g.on td.c2{background:#F8FCFB}
+.g.on td.c3{background:#FEFAFD}
+.ok{color:#4E8F2B;font-size:19px}
+.no{color:#CD4B4B;font-size:19px}
+.soon{color:#C68A1A;font-size:19px}
+.na{color:#B9B8B2;font-size:19px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<p class="note"><b>Mockup (Option).</b> The app today is grey, white and one blue accent, so every screen looks alike. This shows <b>colour that means something</b>: each menu area has its own soft colour (header, menu, tags), and wide tables get tinted column groups. Pick an area below and everything changes. Red, orange and green stay for alerts and status only, so no area uses them. All names are made up.</p>
+<div class="parts">
+  <a href="#care">#care</a><a href="#safety">#safety</a><a href="#governance">#governance</a><a href="#people">#people</a><a href="#learning">#learning</a><a href="#master">#master</a><a href="#knowledge">#knowledge</a>
+</div>
+
+<div class="areas" id="areas"></div>
+
+<h2>1. The title of the page</h2>
+<p class="why">The same card as today, with the colour of the area the page belongs to. Three ways, from the lightest to the boldest, against today's. The small coloured word above the title says where you are.</p>
+
+<span class="tag b">Today: every area blue</span>
+<div class="hd v0"><span class="ico"><i class="ti" data-icon></i></span><div><span class="eb" data-area></span><h1 data-title></h1><p>Everything about this area, in one place.</p></div><div class="go"><span class="btn">Export</span><span class="btn dark"><i class="ti ti-plus"></i>Add</span></div></div>
+
+<span class="tag a">A. Tinted card</span>
+<div class="hd v1"><span class="ico"><i class="ti" data-icon></i></span><div><span class="eb" data-area></span><h1 data-title></h1><p>Everything about this area, in one place.</p></div><div class="go"><span class="btn">Export</span><span class="btn dark"><i class="ti ti-plus"></i>Add</span></div></div>
+
+<span class="tag a">B. Light touch: white card, colour bar and icon</span>
+<div class="hd v2"><span class="ico"><i class="ti" data-icon></i></span><div><span class="eb" data-area></span><h1 data-title></h1><p>Everything about this area, in one place.</p></div><div class="go"><span class="btn">Export</span><span class="btn dark"><i class="ti ti-plus"></i>Add</span></div></div>
+
+<span class="tag a">C. Tinted card with a solid icon (the boldest)</span>
+<div class="hd v3"><span class="ico"><i class="ti" data-icon></i></span><div><span class="eb" data-area></span><h1 data-title></h1><p>Everything about this area, in one place.</p></div><div class="go"><span class="btn">Export</span><span class="btn dark"><i class="ti ti-plus"></i>Add</span></div></div>
+
+<p class="why" style="margin-top:14px">The same colour then follows the area wherever it appears: <span class="chip" data-area></span> on a list row, a tab, a to-do, a calendar entry.</p>
+
+<h2>2. The menu</h2>
+<p class="why">Today the areas are plain grey rows. Two ways to give them their colour; the open area and its page use the area colour, not blue. The blue stays for Home, Calendar and the buttons.</p>
+<div class="sides" id="sides"></div>
+
+<h2>3. Wide tables: tinted groups of columns</h2>
+<p class="why">Like the staff compliance table in the competitor's screen. The groups have their own colours (they are not areas); the cells keep the status colours. Reading 8 columns becomes reading 3 groups.</p>
+<span class="tag b">Today</span>
+<div class="card"><table class="g" id="t0"></table></div>
+<span class="tag a">With tinted groups</span>
+<div class="card"><table class="g on" id="t1"></table></div>
+
+</div>
+<script>
+// The areas of the menu and their colours (strong, tint). Quality and Reconciliation share Governance's, the second block of the menu.
+var AREAS = {
+  learning:  {name:'Child Learning', icon:'ti-school',          a:'#6B4FBB', bg:'#F0ECFA'},
+  care:      {name:'Care',           icon:'ti-heart-handshake', a:'#137A72', bg:'#E3F4F2'},
+  safety:    {name:'Safety',         icon:'ti-shield-check',    a:'#3D55B5', bg:'#E8ECFA'},
+  knowledge: {name:'Knowledge Base', icon:'ti-books',           a:'#16688F', bg:'#E3F1F8'},
+  master:    {name:'Master Data',    icon:'ti-database',        a:'#4F6377', bg:'#EAEFF3'},
+  governance:{name:'Governance',     icon:'ti-scale',           a:'#96407F', bg:'#F8E8F3'},
+  people:    {name:'People',         icon:'ti-users',           a:'#185FA5', bg:'#E6F1FB'}
+};
+var TITLES = {learning:'Planning Cycle',care:'Medication',safety:'Daily Checklist',knowledge:'Shared Files',master:'Children',governance:'Policies',people:'The Team'};
+var cur = 'care';
+
+function chips() {
+  var h = '';
+  Object.keys(AREAS).forEach(function (k) {
+    var x = AREAS[k];
+    h += '<button data-k="' + k + '" class="' + (k === cur ? 'on' : '') + '"><i class="d" style="background:' + x.a + '"></i>' + x.name + '</button>';
+  });
+  document.getElementById('areas').innerHTML = h;
+  document.querySelectorAll('#areas button').forEach(function (b) {
+    b.onclick = function () { location.hash = b.dataset.k; };
+  });
+}
+
+function sidebar(v) {
+  var rows = [['learning','Child Learning'],['care','Care'],['safety','Safety'],['knowledge','Knowledge Base'],['master','Master Data'],'hr',['governance','Governance'],['governance','Quality'],['governance','Reconciliation'],['people','People']];
+  var out = '<div class="sb s' + v + '"><div class="br"><span class="lg">K</span>Koolanga</div>' +
+    '<div class="nv"><i class="ti ti-home"></i>Home</div><div class="nv"><i class="ti ti-calendar"></i>Calendar</div><div class="nv"><i class="ti ti-inbox"></i>Approvals<span class="n">2</span></div><div class="hr"></div>';
+  rows.forEach(function (r) {
+    if (r === 'hr') { out += '<div class="hr"></div>'; return; }
+    var x = AREAS[r[0]], open = (r[0] === cur && r[1] === AREAS[cur].name) || (cur === 'governance' && r[1] === 'Governance' && r[0] === 'governance');
+    var st = '--tc:' + x.a + ';--tb:' + x.bg;
+    var lead = v === 1 ? '<span class="t"><i class="ti ' + x.icon + '"></i></span>' : v === 2 ? '<span class="dot"></span>' : '';
+    out += '<div class="ar' + (open ? ' open' : '') + '" style="' + st + '">' + lead + r[1] + '</div>';
+    if (open) {
+      var subs = ['Overview', TITLES[cur], 'Archive'];
+      out += '<div class="sub" style="' + st + '">' + subs.map(function (s, i) { return '<span' + (i === 1 ? ' class="on"' : '') + '>' + s + '</span>'; }).join('') + '</div>';
+    }
+  });
+  return out + '</div>';
+}
+
+var CK = '<i class="ti ti-circle-check ok"></i>', NO = '<i class="ti ti-circle-x no"></i>', SN = '<i class="ti ti-clock-exclamation soon"></i>', NA = '<i class="ti ti-minus na"></i>';
+var DATA = [
+  ['Sarah Jones','Educator',[CK,CK,NO,CK,CK,SN,CK,CK]],
+  ['Priya Nair','Assistant',[CK,NO,NO,CK,SN,NO,CK,NA]],
+  ['Alex Moore','Relief educator',[CK,CK,CK,CK,CK,CK,SN,CK]],
+  ['Jamie Lee','Educator',[NO,NO,NO,CK,NO,NO,CK,CK]]
+];
+function table(grouped) {
+  var cols = ['WWCC','Mandatory reporting','Code of conduct','First aid','CPR','Safe sleep','Police check','Education'];
+  var cls = ['c1','c1','c1','c2','c2','c2','c3','c3'];
+  var h = '';
+  if (grouped) h += '<tr><th></th><th></th><th class="g1" colspan="3">Child safe standards</th><th class="g2" colspan="3">Health &amp; safety</th><th class="g3" colspan="2">Governance</th></tr>';
+  h += '<tr class="cols"><th>Name</th><th style="text-align:left">Role</th>' + cols.map(function (c, i) { return '<th class="' + cls[i] + '">' + c + '</th>'; }).join('') + '</tr>';
+  DATA.forEach(function (r) {
+    h += '<tr><td class="n">' + r[0] + '</td><td class="r">' + r[1] + '</td>' + r[2].map(function (c, i) { return '<td class="' + cls[i] + '">' + c + '</td>'; }).join('') + '</tr>';
+  });
+  return h;
+}
+
+function paint() {
+  var k = AREAS[cur] ? cur : 'care', x = AREAS[k];
+  cur = k;
+  document.documentElement.style.setProperty('--a', x.a);
+  document.documentElement.style.setProperty('--abg', x.bg);
+  document.querySelectorAll('[data-area]').forEach(function (e) { e.textContent = x.name; });
+  document.querySelectorAll('[data-title]').forEach(function (e) { e.textContent = TITLES[k]; });
+  document.querySelectorAll('[data-icon]').forEach(function (e) { e.className = 'ti ' + x.icon; });
+  document.querySelectorAll('.chip').forEach(function (e) { e.textContent = x.name; });
+  chips();
+  document.getElementById('sides').innerHTML =
+    '<div><span class="tag b">Today</span>' + sidebar(0) + '</div>' +
+    '<div><span class="tag a">A. Coloured icon tile</span>' + sidebar(1) + '</div>' +
+    '<div><span class="tag a">B. Coloured dot only</span>' + sidebar(2) + '</div>';
+  document.getElementById('t0').innerHTML = table(false);
+  document.getElementById('t1').innerHTML = table(true);
+  // the today header keeps the blue: only the eyebrow is hidden there
+}
+window.addEventListener('hashchange', function () { cur = location.hash.slice(1) || 'care'; paint(); });
+cur = location.hash.slice(1) || 'care';
+paint();
+</script>
+</body>
+</html>

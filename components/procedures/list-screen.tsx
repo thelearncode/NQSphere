@@ -48,6 +48,11 @@ export async function ProcedureListScreen({ scope }: { scope: ProcedureScope }) 
       state: stateOf(p, today, platform),
       archived: Boolean(p.row?.archived),
       toEdit: writes && (!p.published || p.changes !== null),
+      intro: p.published?.content.intro || p.draft?.content.intro || p.guide?.intro || "",
+      updated: p.published?.publishedAt?.slice(0, 10) ?? null,
+      // The review date is the service's own, for the ones it wrote (as in the page of the procedure).
+      review: p.appKey ? null : (p.row?.reviewDate ?? null),
+      waiting: p.changes !== null,
     };
   });
 
@@ -63,7 +68,15 @@ export async function ProcedureListScreen({ scope }: { scope: ProcedureScope }) 
         }
       />
       {!scope.ready && <NotReady />}
-      <ProcedureList rows={rows} roleOptions={roleOptions} manages={manages} base={base} serviceId={platform ? serviceId : undefined} />
+      <ProcedureList
+        rows={rows}
+        roleOptions={roleOptions}
+        manages={manages}
+        base={base}
+        serviceId={platform ? serviceId : undefined}
+        dateFormat={scope.me.profile?.dateFormat ?? "dd/mm/yyyy"}
+        timeZone={scope.zone}
+      />
     </>
   );
 }

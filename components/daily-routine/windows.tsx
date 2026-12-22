@@ -91,7 +91,7 @@ export function MenuWindow({
     <div className="space-y-3">
       <p className="text-[13px] text-nq-ink2">Your Weekly Menu for today. Only today is published: the parents see what changed.</p>
       {meals.keys.map((k) => (
-        <label key={k} className="block text-[13px] text-nq-ink2">
+        <label key={k} className="nq-label">
           {meals.names[k]}
           <textarea
             autoFocus={k === chosen}

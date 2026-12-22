@@ -84,6 +84,8 @@ async function DocumentsPage({ searchParams }: { searchParams: Promise<{ tab?: s
       p.roles,
       exceptions.filter((e) => e.personId === p.id),
       today,
+      [],
+      p.flags,
     );
     const cells: PersonRow["cells"] = {};
     const acts: PersonRow["acts"] = {};

@@ -27,6 +27,8 @@ const empty = (raw: unknown) => Object.keys(storedAnswers(raw)).length === 0;
 export const myGrowthTodo: TodoProvider = {
   key: "growth-mine",
   entryKey: "growth-plan",
+  // Read by her id; her coordinator opens the plans of the team.
+  forPerson: { how: "as-her", href: () => "/people/growth-plans" },
   async load({ supabase, user, today }) {
     const selfOn = user.service ? stepOf(await readFlowOf(user.service.id), "self_assessment").on : true;
     const { data, error } = await supabase
@@ -150,6 +152,7 @@ type TeamPlan = {
 export const teamGrowthTodo: TodoProvider = {
   key: "growth-team",
   entryKey: "growth-plans",
+  watches: true,
   async load({ supabase, user, today }) {
     const links = await supabase
       .from("team_links")
@@ -184,6 +187,8 @@ export const teamGrowthTodo: TodoProvider = {
           action: "Open",
           href: `/people/growth-plans/${p.id}`,
           due: p.started_on,
+          // The educator has to write it; her coordinator follows it (Service overview).
+          scope: "watch",
         });
       }
       if (p.closing_started_on && p.closing_educator_signature_id && !p.closing_coordinator_signature_id) {

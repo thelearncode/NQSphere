@@ -205,7 +205,7 @@ export function LogPanel({ today, preset, onClose }: { today: string; preset: Lo
         </Field>
       )}
       {choice === "situation" && (
-        <Field label="Matters until (optional)" htmlFor="log-until" hint="After this day it stops being pinned at the top of her file.">
+        <Field label="Matters until (optional)" htmlFor="log-until" hint="After this day it stops being pinned at the top of her file, and you get a to do to confirm it is over and close it.">
           <Input id="log-until" type="date" value={until} onChange={(e) => setUntil(e.target.value)} className="w-44" disabled={pending} />
         </Field>
       )}

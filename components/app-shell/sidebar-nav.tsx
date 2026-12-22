@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import { isDivider, type Menu, type MenuEntry } from "@/lib/menu/definition";
 import { saveOpenBlocks } from "@/lib/menu/open-blocks";
 import { MENU_ICONS } from "@/components/app-shell/icons";
+import { AREA_ICONS } from "@/lib/menu/areas";
 import type { TodoCounts } from "@/lib/todo/types";
 import type { CommCounts } from "@/lib/menu/comm-counts";
 
@@ -52,14 +53,27 @@ function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-function NavLink({ entry, active, counts }: { entry: MenuEntry; active: boolean; counts: Promise<TodoCounts> }) {
+/** `inArea`: an entry of a block of the menu: its open state takes the colour of the block (docs/base-diseno.md). */
+function NavLink({
+  entry,
+  active,
+  counts,
+  inArea,
+}: {
+  entry: MenuEntry;
+  active: boolean;
+  counts: Promise<TodoCounts>;
+  inArea?: boolean;
+}) {
   const Icon = MENU_ICONS[entry.icon];
   return (
     <Link
       href={entry.href}
       className={cn(
         "flex items-center gap-[11px] whitespace-nowrap rounded-lg px-2.5 py-[7px] text-sm text-nq-ink2 hover:bg-nq-hover",
-        active && "bg-nq-accbg font-medium text-nq-acc hover:bg-nq-accbg",
+        inArea && "ml-2",
+        active && !inArea && "bg-nq-accbg font-medium text-nq-acc hover:bg-nq-accbg",
+        active && inArea && "bg-nq-areabg font-medium text-nq-area hover:bg-nq-areabg",
       )}
       aria-current={active ? "page" : undefined}
     >
@@ -117,14 +131,21 @@ export function SidebarNav({
         {menu.blocks.map((block) => {
           if (isDivider(block)) return <div key={block.key} className="mx-2.5 mb-0.5 mt-4 border-t border-nq-line" />;
           const isOpen = open.has(block.key);
+          const AreaIcon = AREA_ICONS[block.key] ? MENU_ICONS[AREA_ICONS[block.key]] : null;
           return (
-            <div key={block.key}>
+            // data-area gives the block its colour; data-current gives it to the forms of the open page (app/globals.css).
+            <div key={block.key} data-area={block.key} data-current={block.entries.some((e) => isActive(pathname, e.href))}>
               <button
                 type="button"
                 onClick={() => toggle(block.key)}
                 aria-expanded={isOpen}
-                className="mb-[3px] mt-3.5 flex w-full items-center gap-2 rounded-md px-2.5 py-1 text-left text-xs text-nq-ink3 hover:bg-nq-page hover:text-nq-ink2"
+                className="mb-[3px] mt-2.5 flex w-full items-center gap-[11px] rounded-lg px-2.5 py-1.5 text-left text-sm font-semibold text-nq-area hover:bg-nq-hover"
               >
+                {AreaIcon && (
+                  <span className="flex size-6 shrink-0 items-center justify-center rounded-[7px] bg-nq-areabg text-nq-area">
+                    <AreaIcon className="size-[15px]" strokeWidth={1.75} />
+                  </span>
+                )}
                 {block.label}
                 {!isOpen && (
                   <Suspense fallback={null}>
@@ -136,10 +157,16 @@ export function SidebarNav({
                   strokeWidth={1.75}
                 />
               </button>
-              {isOpen &&
-                block.entries.map((e) => (
-                  <NavLink key={e.key} entry={e} active={isActive(pathname, e.href)} counts={todoCounts} />
-                ))}
+              {/* Option B of the block names (Irene, 21/12/2026: "vamos a probar la b"): the name in bold and in the colour
+                  of the area, and a thin line of that colour down its entries, so they hang from the name. The line is
+                  under the centre of the tile (10px + half of 24px = 22px). */}
+              {isOpen && (
+                <div className="mb-1 ml-[21px] mt-0.5 border-l-2 border-nq-area">
+                  {block.entries.map((e) => (
+                    <NavLink key={e.key} entry={e} active={isActive(pathname, e.href)} counts={todoCounts} inArea />
+                  ))}
+                </div>
+              )}
             </div>
           );
         })}

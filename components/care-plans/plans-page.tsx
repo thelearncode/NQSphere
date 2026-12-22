@@ -1,3 +1,4 @@
+import { SegmentedLinks } from "@/components/app-shell/segmented-links";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AlertTriangle, Lightbulb } from "lucide-react";
@@ -8,9 +9,10 @@ import type { StoredFile } from "@/lib/files/upload";
 import { fileLinks } from "@/lib/forms/read";
 import { fullName } from "@/lib/children/types";
 import { planKind, type PlanKind, type PlanKindKey } from "@/lib/care-plans/kinds";
+import { newMedicationHref, PlanTasks, planTasks } from "@/components/care-plans/plan-tasks";
 import { changesBetween, pendingFor, roleOfAccess, takesMedication } from "@/lib/care-plans/model";
 import { rowsOf } from "@/lib/forms/table";
-import { childrenNeedingPlan, frameFor, NOT_SET_UP, readEvents, readPlanChildren, readPlans, readRevisions, readSignatureImages, readSuggestions, UUID } from "@/lib/care-plans/read";
+import { childrenNeedingPlan, frameFor, NOT_SET_UP, readEvents, readParentEvents, readPlanChildren, readPlans, readRevisions, readSignatureImages, readSuggestions, UUID } from "@/lib/care-plans/read";
 import { templatesFor } from "@/lib/care-plans/templates";
 import { frameWithRules } from "@/lib/care-plans/rules";
 import { rulesFor } from "@/lib/care-plans/rules-read";
@@ -18,7 +20,7 @@ import { todayIn } from "@/lib/time-zones";
 import { readContent } from "@/lib/forms/content";
 import { formKind } from "@/lib/forms/kinds";
 import type { FormContent } from "@/lib/forms/types";
-import { PageTitle, Panel, SectionLabel } from "@/components/app-shell/page-parts";
+import { PageTitle, Panel } from "@/components/app-shell/page-parts";
 import { EducatorTop } from "@/components/people/educator-top";
 import { childrenOfEducator } from "@/lib/children/of-educator";
 import { NewPlanButton, type TemplateOption } from "@/components/care-plans/new-plan-window";
@@ -71,15 +73,28 @@ export async function PlansList({ kindKey, searchParams }: { kindKey: PlanKindKe
   // The educator (only "view" of her children) sees cards; the coordinator and the admin, the list.
   // A parent has no children to start plans for: cards of their plans, with what is their turn.
   const parentOnly = children.length === 0 && all.length > 0 && all.every((p) => p.access === "parent");
-  // Assistants and relief only read: cards too.
-  const careOnly = all.length > 0 && all.every((p) => p.access === "care");
-  const cards = parentOnly || careOnly || (children.length > 0 && children.every((c) => c.access === "view"));
-  const plans = cards && here ? listed.filter((p) => p.hereToday) : listed;
-  // What is waiting for the educator, on top of her cards (the same lines as her To do).
-  const needs = cards && !parentOnly && !careOnly && !archived
-    ? listed.flatMap((p) => (p.access === "view" ? pendingFor("educator", p).map((n) => ({ plan: p, n })) : []))
+  // Staff see the same list, whatever their role: search, filters and Active / Archived at the right of the search
+  // (Irene, 22/12/2026: "siempre el mismo diseño en el mismo lugar"; docs/base-listas.md). Only a parent has cards.
+  // "Here today" is for who only looks after children (the educator, the assistant, the relief).
+  const looksAfter = !parentOnly && (all.some((p) => p.access === "care") || children.length > 0) && all.every((p) => p.access !== "edit") && children.every((c) => c.access === "view");
+  const onlyHere = looksAfter && here && !archived;
+  const plans = onlyHere ? listed.filter((p) => p.hereToday) : listed;
+  // What this person has to do, on top of the list (the same lines as To do; suggestions have their own notice). A
+  // parent's cards carry their own.
+  const needs = !parentOnly && !archived
+    ? listed.flatMap((p) => {
+        const role = roleOfAccess(p.access);
+        if (!role || role === "parent") return [];
+        const mine = p.createdByName === me.profile?.fullName;
+        const pending = pendingFor(role, p).filter((n) => n.key !== "suggestion" && (role !== "service" || mine || !["send", "returned", "waiting"].includes(n.key)));
+        return pending.length
+          ? planTasks(kind, p, role, pending)
+              .filter((t) => !t.done)
+              .map((t) => ({ ...t, why: `${p.childName} · ${p.title}` }))
+          : [];
+      })
     : [];
-  const suggested = !cards && !archived ? all.filter((p) => p.access === "edit" && p.pendingSuggestions > 0 && p.status !== "archived") : [];
+  const suggested = !parentOnly && !archived ? all.filter((p) => p.access === "edit" && p.pendingSuggestions > 0 && p.status !== "archived") : [];
   const missing = archived ? [] : await childrenNeedingPlan(kind, children, all);
   // Who can start a plan for each child: the coordinator always; the educator if the service says so (Plan rules; Court Order starts as "only the coordinator").
   const rules = await rulesFor(kind, me.service?.id ?? "");
@@ -101,21 +116,26 @@ export async function PlansList({ kindKey, searchParams }: { kindKey: PlanKindKe
       childrenList={options}
       templates={templateOptions}
       rowsTitle={kind.rowsTitle}
-      askSigner={kind.confidential}
       {...extra}
     />
   );
 
   const base = childFilter ? `?child=${childFilter}` : educator ? `?educator=${educator}` : "";
-  const toggle = (on: boolean) =>
-    on
-      ? "rounded-full bg-nq-ink px-3 py-1 text-[13px] text-white"
-      : "rounded-full border border-nq-line bg-white px-3 py-1 text-[13px] hover:bg-nq-page";
+
+  const views = (
+    <SegmentedLinks
+      options={[
+        { href: `${kind.href}${base}`, label: "Active", on: !archived && !onlyHere },
+        { href: `${kind.href}${base ? `${base}&` : "?"}view=archived`, label: "Archived", count: archivedCount, on: archived },
+        ...(looksAfter && !archived ? [{ href: `${kind.href}${base ? `${base}&` : "?"}here=today`, label: "Here today", on: here }] : []),
+      ]}
+    />
+  );
 
   return (
     <>
       {educator && <EducatorTop me={me} educatorId={educator} current={kind.entryKey} />}
-      <PageTitle title={kind.label} subtitle={kind.subtitle} />
+      <PageTitle title={kind.label} subtitle={parentOnly ? "What the service will do for your child, and what we need from you." : kind.subtitle} />
       {missing.map((c) => (
         <div key={c.id} className="mb-3 flex flex-wrap items-center gap-3 rounded-[14px] border border-nq-bad/30 bg-nq-badbg px-5 py-3 text-[13px] text-nq-bad">
           <AlertTriangle className="size-4 shrink-0" strokeWidth={1.75} />
@@ -139,37 +159,15 @@ export async function PlansList({ kindKey, searchParams }: { kindKey: PlanKindKe
       ))}
       {needs.length > 0 && (
         <div className="mb-4">
-          <SectionLabel label="Needs you" note={`${needs.length}`} />
-          <Panel className="py-1">
-            {needs.map(({ plan, n }) => (
-              <div key={`${plan.id}:${n.key}`} className="flex flex-wrap items-center gap-3 border-t border-nq-line py-2.5 text-[13px] first:border-t-0">
-                <span className="flex-1">
-                  <span className="font-medium">{plan.childName}</span> · {plan.title}
-                </span>
-                <Link href={`${kind.href}/${plan.id}`} className="font-medium text-nq-acc">
-                  {n.text}
-                </Link>
-              </div>
-            ))}
-          </Panel>
+          <PlanTasks tasks={needs} />
         </div>
       )}
-      <div className="mb-3 flex flex-wrap items-center gap-1.5">
-        <Link href={`${kind.href}${base}`} className={toggle(!archived)}>
-          Active
-        </Link>
-        <Link href={`${kind.href}${base ? `${base}&` : "?"}view=archived`} className={toggle(archived)}>
-          Archived ({archivedCount})
-        </Link>
-        {cards && !parentOnly && !archived && (
-          <Link href={here ? `${kind.href}${base}` : `${kind.href}${base ? `${base}&` : "?"}here=today`} className={toggle(here)}>
-            Here today
-          </Link>
-        )}
-        {options.length > 0 && <span className="ml-auto">{newButton({ childId: childFilter })}</span>}
-      </div>
-      {cards ? (
-        <PlanCards kind={kind} plans={plans} />
+      {parentOnly ? (
+        <>
+          {/* A parent with nothing archived has no views to choose from. */}
+          {(archived || archivedCount > 0) && <div className="mb-3">{views}</div>}
+          <PlanCards me={me} kind={kind} plans={plans} parent />
+        </>
       ) : (
         <DataList
           id={archived ? `${kind.key}-archived` : kind.key}
@@ -177,6 +175,12 @@ export async function PlansList({ kindKey, searchParams }: { kindKey: PlanKindKe
           empty={archived ? "Nothing archived." : "No plans yet."}
           columns={planColumns(kind)}
           rows={planRows(me, kind, plans)}
+          actions={
+            <>
+              {views}
+              {options.length > 0 && newButton({ childId: childFilter })}
+            </>
+          }
         />
       )}
     </>
@@ -227,7 +231,7 @@ export async function PlanDetail({
   const staff = plan.access === "edit" || plan.access === "view";
   const [revisions, events, images, suggestions] = await Promise.all([
     readRevisions(plan.id, kind),
-    staff ? readEvents(plan.id) : [],
+    staff ? readEvents(plan.id) : plan.access === "parent" && plan.isParent ? readParentEvents(plan.id) : [],
     readSignatureImages(plan.id),
     staff ? readSuggestions(plan.id) : [],
   ]);
@@ -295,6 +299,7 @@ export async function PlanDetail({
       frame={frame}
       answers={answers}
       parentReturn={plan.parentReturn}
+      parentChanged={plan.parentChanged}
       steps={plan.steps}
       links={links}
       sheet={{ serviceId: me.service?.id ?? "", dateFormat, timeZone, today: todayIn(timeZone), serviceName: me.service?.name ?? "" }}
@@ -315,12 +320,26 @@ export async function PlanDetail({
       confidential={Boolean(kind.confidential)}
       updatedAt={plan.updatedAt}
       createdByName={plan.createdByName}
+      created={formatDate(plan.startedOn, dateFormat, timeZone)}
+      dates={[
+        `Created ${formatDate(plan.startedOn, dateFormat, timeZone)}`,
+        ...(plan.reviewOn && plan.status !== "archived" && !kind.confidential ? [`Renewal ${formatDate(plan.reviewOn, dateFormat, timeZone)}`] : []),
+        // The dates of the plan that expire (the doctor's plan) are up here with the others too (Irene, 22/12/2026).
+        // "renew_on" is not repeated: it is the Renewal date itself.
+        ...(plan.status !== "archived" && !kind.confidential
+          ? frame.sections
+              .flatMap((s) => s.fields)
+              .filter((f) => f.type === "date" && f.expires && f.key !== "renew_on" && typeof answers[f.key] === "string" && answers[f.key])
+              .map((f) => `${f.label} ${formatDate(answers[f.key] as string, dateFormat, timeZone)}`)
+          : []),
+      ].join(" · ")}
       archivedReason={plan.archivedReason}
       parentName={plan.parentName}
       medication={takesMedication(answers) ? plan.medication : null}
       suggestions={suggestions}
       targets={targets}
-      medicationHref={`/care/medication/new?child=${plan.childId}&plan=${plan.id}&condition=${encodeURIComponent(plan.title)}&type=if_needed`}
+      medicationHref={newMedicationHref(plan)}
+      mayMedicate={plan.mayCreateMedication !== false}
     />
   );
 }

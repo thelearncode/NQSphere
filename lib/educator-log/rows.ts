@@ -2,14 +2,15 @@
 // (docs/base-notas-educadora.md, "Una con pestañas", Irene 20/12/2026). Pure: the server builds them, the screen shows them.
 
 import { formatDate, type DateFormat } from "@/lib/date-format";
+import { PRIORITY_LABEL, statusText, STATUS_TONE, type TicketRow } from "@/lib/helpdesk/types";
 import { CLOSABLE, EVIDENCE, KINDS, isNoteKind, type EducatorTask, type Evidence, type LogEntry } from "@/lib/educator-log/types";
 
-export type FollowTab = "notes" | "clarify" | "contacts" | "todo";
+export type FollowTab = "notes" | "clarify" | "contacts" | "todo" | "helpdesk";
 
 export type FollowItem = {
-  /** "entry:<id>", "task:<id>" or "auto:<n>". */
+  /** "entry:<id>", "task:<id>", "ticket:<id>" or "auto:<n>". */
   id: string;
-  source: "entry" | "task" | "auto";
+  source: "entry" | "task" | "auto" | "ticket";
   tab: FollowTab;
   kind: string;
   kindLabel: string;
@@ -37,15 +38,20 @@ export type FollowItem = {
   body: string;
   /** Still counts: not closed, not done. */
   open: boolean;
+  /** A situation whose date passed: the person who wrote it confirms it is over (Irene, 21/12/2026). */
+  toConfirm: boolean;
   archived: boolean;
 };
 
-export type AutoNotice = { text: string; href?: string; link?: string };
+/** An automatic to do of the educator: from her To do (every menu) or a notice of her file. */
+export type AutoNotice = { text: string; detail?: string; href?: string; link?: string; urgency?: "red" | "orange"; area?: string; due?: string };
 
 export function followItems(input: {
   entries: LogEntry[];
   tasks: EducatorTask[];
   notices: AutoNotice[];
+  /** Her open and closed Helpdesk tickets (the ones the person who looks may see). */
+  tickets: TicketRow[];
   photoUrls: Record<string, string>;
   me: { id: string; admin: boolean };
   format: DateFormat;
@@ -61,8 +67,10 @@ export function followItems(input: {
     const mine = e.createdBy === me.id;
     const archived = e.archivedAt !== null;
     const closable = CLOSABLE.includes(e.kind);
-    // A situation can also stop mattering on its own date.
-    const over = e.state === "ended" || (e.kind === "situation" && e.untilOn !== null && e.untilOn < today);
+    // Its date only stops the pinning on top of the file; it is closed when the person who wrote it confirms it
+    // (a to do for her, Irene 21/12/2026), never by itself.
+    const over = e.state === "ended";
+    const toConfirm = e.kind === "situation" && e.state === "current" && !e.archivedAt && e.untilOn !== null && e.untilOn < today;
     let status: FollowItem["status"] = null;
     let detail = e.body;
     let open = true;
@@ -74,7 +82,7 @@ export function followItems(input: {
       check = { label: "Clarified", checked: !open, kind: "clarify" };
     } else if (closable) {
       open = !over;
-      if (e.kind === "situation") status = open ? { tone: "accent", label: "Current" } : { tone: "neutral", label: "No longer applies" };
+      if (e.kind === "situation") status = !open ? { tone: "neutral", label: "No longer applies" } : toConfirm ? { tone: "warn", label: "Date passed: confirm" } : { tone: "accent", label: "Current" };
       else if (!open) status = { tone: "neutral", label: "No longer applies" };
       if (e.kind === "situation" && e.untilOn && open) detail = [e.body, `Matters until ${write(e.untilOn)}`].filter(Boolean).join("\n");
       if (e.outcome) detail = [detail, `Closed: ${e.outcome}`].filter(Boolean).join("\n");
@@ -111,6 +119,7 @@ export function followItems(input: {
       task: null,
       body: e.body,
       open: open && !archived,
+      toConfirm,
       archived,
     });
   }
@@ -143,11 +152,44 @@ export function followItems(input: {
       task: { evidence: t.evidence, setBy },
       body: "",
       open: !done,
+      toConfirm: false,
       archived: false,
     });
   }
 
-  // The notices the file already calculates (documents that expire...): the automatic to dos, with no history.
+  // Her Helpdesk tickets (Irene, 21/12/2026): what she asked NQSphere or her coordinators. The ticket opens in Helpdesk.
+  for (const t of input.tickets) {
+    const open = t.status !== "resolved" && t.status !== "closed";
+    const day = t.createdAt.slice(0, 10);
+    items.push({
+      id: `ticket:${t.id}`,
+      source: "ticket",
+      tab: "helpdesk",
+      kind: "ticket",
+      kindLabel: t.typeName,
+      date: day,
+      dateText: write(day),
+      title: t.subject,
+      detail: `${t.code} · goes to ${t.goesToLabel}${t.priority === "high" || t.priority === "critical" ? ` · ${PRIORITY_LABEL[t.priority]}` : ""}`,
+      by: t.requesterName,
+      visibleTo: "Her and who handles it",
+      status: { tone: STATUS_TONE[t.status], label: statusText(t.status, t.access, t.requesterName) },
+      confidential: false,
+      link: { label: `Open ${t.code}`, href: `/helpdesk/${t.code}` },
+      photos: [],
+      evidence: null,
+      check: null,
+      actions: { correct: false, archive: false, done: null, remove: false },
+      task: null,
+      body: "",
+      open,
+      toConfirm: false,
+      archived: false,
+    });
+  }
+
+  // The automatic to dos: what her own To do asks of her in every menu, and the notices of her file. No history: they
+  // are calculated now and disappear when what they ask is done.
   input.notices.forEach((n, i) => {
     items.push({
       id: `auto:${i}`,
@@ -155,13 +197,13 @@ export function followItems(input: {
       tab: "todo",
       kind: "auto",
       kindLabel: "To do",
-      date: today,
-      dateText: write(today),
+      date: n.due && n.due < today ? n.due : today,
+      dateText: write(n.due && n.due < today ? n.due : today),
       title: n.text,
-      detail: "",
-      by: "Automatic",
+      detail: n.detail ?? "",
+      by: n.area ? `Automatic · ${n.area}` : "Automatic",
       visibleTo: "Coordinators and her",
-      status: { tone: "warn", label: "Open" },
+      status: n.urgency === "red" ? { tone: "bad", label: "Urgent" } : { tone: "warn", label: "Open" },
       confidential: false,
       link: n.href ? { label: n.link ?? "Open", href: n.href } : null,
       photos: [],
@@ -171,6 +213,7 @@ export function followItems(input: {
       task: null,
       body: "",
       open: true,
+      toConfirm: false,
       archived: false,
     });
   });
@@ -183,11 +226,14 @@ export function followCounts(items: FollowItem[]) {
   const live = items.filter((i) => !i.archived);
   const open = (kind: string) => live.filter((i) => i.kind === kind && i.open).length;
   return {
-    situations: open("situation"),
+    // Pinned ones: the situations whose date passed wait for the confirmation ("toConfirm").
+    situations: live.filter((i) => i.kind === "situation" && i.open && !i.toConfirm).length,
+    toConfirm: live.filter((i) => i.toConfirm).length,
     notes: open("note") + open("other"),
     toClarify: open("clarify"),
     contacts: live.filter((i) => i.tab === "contacts").length,
     todoOpen: live.filter((i) => i.tab === "todo" && i.open).length,
+    helpdeskOpen: live.filter((i) => i.tab === "helpdesk" && i.open).length,
     late: live.filter((i) => i.tab === "todo" && i.status?.tone === "bad").length,
     all: live.length,
   };

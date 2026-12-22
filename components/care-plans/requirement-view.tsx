@@ -3,7 +3,8 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Archive, History, MessageCircle, Plus, Trash2 } from "lucide-react";
+import { Archive, History, Plus, Trash2 } from "lucide-react";
+import { ChatButton } from "@/components/chat/chat-panel";
 import { addNote, archivePlan, deletePlan, openPlanChat, signPlan } from "@/lib/care-plans/actions";
 import { saveRequirement } from "@/lib/care-plans/requirement-actions";
 import { changedFields, REPLACED_BY_RENEWAL, type ChangedField } from "@/lib/care-plans/requirement";
@@ -19,6 +20,7 @@ import { RemindButton } from "@/components/care-plans/requirement-buttons";
 import type { RequirementSheetBasics } from "@/components/care-plans/requirement-new";
 import { later, SignatureTable, type SignatureRow } from "@/components/care-plans/signature-table";
 import { FormSheet } from "@/components/forms/form-sheet";
+import { RENEWAL_FIELD } from "@/lib/care-plans/model";
 import { DataList } from "@/components/list/data-list";
 import { SignatureBox } from "@/components/signature/signature-box";
 import { Button } from "@/components/ui/button";
@@ -216,29 +218,10 @@ export function RequirementView({
       <p className="mb-3 text-[13px] text-nq-ink2">Started by {plan.createdByName}</p>
       <div className="mb-4 flex flex-wrap items-center gap-2">
         {staff && plan.parentName && (
-          <Button
-            type="button"
-            variant="outline"
-            disabled={pending}
-            onClick={() =>
-              run(
-                async () => {
-                  const result = await openPlanChat(kindKey, plan.id);
-                  return result.error !== undefined ? { error: result.error } : { ok: result.ok };
-                },
-                (id) => router.push(`/chats?c=${id}`),
-              )
-            }
-          >
-            <MessageCircle className="size-4" strokeWidth={1.75} /> Chat with {first(plan.parentName, "the parent")}
-          </Button>
+          <ChatButton open={() => openPlanChat(kindKey, plan.id)}>Chat with {first(plan.parentName, "the parent")}</ChatButton>
         )}
         {plan.access === "parent" && (
-          <Button type="button" variant="outline" asChild>
-            <Link href="/chats">
-              <MessageCircle className="size-4" strokeWidth={1.75} /> Chat with {first(plan.educatorName, "the educator")}
-            </Link>
-          </Button>
+          <ChatButton open={() => openPlanChat(kindKey, plan.id)}>Chat with {first(plan.educatorName, "the educator")}</ChatButton>
         )}
         {staff && (
           <Button type="button" variant="outline" onClick={() => setWin("history")}>
@@ -260,7 +243,7 @@ export function RequirementView({
       <Notice message={notice} onClose={() => setNotice(null)} />
 
       {!current && (
-        <Panel className="mb-4 flex max-w-4xl flex-wrap items-center justify-between gap-2 border-nq-warn/40 bg-nq-warnbg text-[13px]">
+        <Panel className="mb-4 flex flex-wrap items-center justify-between gap-2 border-nq-warn/40 bg-nq-warnbg text-[13px]">
           <span>You are reading version {reading}, as it was signed. It can&apos;t be changed.</span>
           <Link href={`${href}/${plan.id}`} className="font-medium text-nq-acc">
             Back to the current version
@@ -268,29 +251,29 @@ export function RequirementView({
         </Panel>
       )}
       {archived && (
-        <Panel className="mb-4 max-w-4xl text-[13px] text-nq-ink2">Archived{plan.archivedReason ? `: ${plan.archivedReason}` : ""}.</Panel>
+        <Panel className="mb-4 text-[13px] text-nq-ink2">Archived{plan.archivedReason ? `: ${plan.archivedReason}` : ""}.</Panel>
       )}
 
       {open && changes.length > 0 && (
-        <Panel className="mb-4 max-w-4xl border-nq-warn/40 bg-nq-warnbg text-[13px]">
+        <Panel className="mb-4 border-nq-warn/40 bg-nq-warnbg text-[13px]">
           <span className="font-medium">{plan.changedByName ?? "Somebody"} changed it.</span> What changed is marked in yellow.
           {plan.changeReason && ` Why: ${plan.changeReason}`}
           {myTurn && " Read the change and sign again."}
         </Panel>
       )}
       {parentTurn && changes.length === 0 && (
-        <Panel className="mb-4 max-w-4xl border-nq-acc bg-nq-accbg text-[13px]">
+        <Panel className="mb-4 border-nq-acc bg-nq-accbg text-[13px]">
           Read it. If something is not right, change it here and then sign. {first(plan.educatorName, "The educator")} will see what you changed.
         </Panel>
       )}
       {myTurn && !parentTurn && changes.length === 0 && (
-        <Panel className="mb-4 max-w-4xl border-nq-warn/40 bg-nq-warnbg text-[13px]">
+        <Panel className="mb-4 border-nq-warn/40 bg-nq-warnbg text-[13px]">
           Read it and sign in your row. If something is not clear, chat with {first(plan.parentName, "the parent")} first. If you change it,{" "}
           {first(plan.parentName, "the parent")} has to sign again.
         </Panel>
       )}
       {open && plan.next === "parent" && plan.access !== "parent" && (
-        <Panel className="mb-4 flex max-w-4xl flex-wrap items-center gap-3 border-nq-acc bg-nq-accbg text-[13px]">
+        <Panel className="mb-4 flex flex-wrap items-center gap-3 border-nq-acc bg-nq-accbg text-[13px]">
           <span className="flex-1">
             Waiting for {first(plan.parentName, "the parent")} to sign. Sent on {plan.sent}.
           </span>
@@ -298,7 +281,7 @@ export function RequirementView({
         </Panel>
       )}
       {open && plan.next === "educator" && plan.access === "edit" && (
-        <Panel className="mb-4 flex max-w-4xl flex-wrap items-center gap-3 border-nq-acc bg-nq-accbg text-[13px]">
+        <Panel className="mb-4 flex flex-wrap items-center gap-3 border-nq-acc bg-nq-accbg text-[13px]">
           <span className="flex-1">
             Waiting for {first(plan.educatorName, "the educator")} to sign. Sent on {plan.sent}.
           </span>
@@ -306,13 +289,13 @@ export function RequirementView({
         </Panel>
       )}
       {open && plan.access === "parent" && !plan.isParent && (
-        <Panel className="mb-4 max-w-4xl border-nq-acc bg-nq-accbg text-[13px]">
+        <Panel className="mb-4 border-nq-acc bg-nq-accbg text-[13px]">
           This was sent to {plan.parentName}. You can read it and chat with {first(plan.educatorName, "the educator")}; only{" "}
           {first(plan.parentName, "that parent")} can change it and sign it.
         </Panel>
       )}
       {open && plan.state === "renewal" && staff && (
-        <Panel className="mb-4 flex max-w-4xl flex-wrap items-center gap-3 border-nq-warn/40 bg-nq-warnbg text-[13px]">
+        <Panel className="mb-4 flex flex-wrap items-center gap-3 border-nq-warn/40 bg-nq-warnbg text-[13px]">
           <span className="flex-1">
             Renewal on {plan.renewal}. Check with {first(plan.parentName, "the parent")} that it is still right.
           </span>
@@ -333,7 +316,7 @@ export function RequirementView({
         </Panel>
       )}
 
-      <div className="max-w-4xl">
+      <div>
         <FormSheet
           kindKey={frameKind}
           title="Parent Requirement Acknowledgement"
@@ -346,13 +329,17 @@ export function RequirementView({
           serviceName={sheet.serviceName}
           dateFormat={sheet.dateFormat}
           timeZone={sheet.timeZone}
+          created={plan.created}
+          // The renewal date is the educator's and the coordinator's to set.
+          lockedFields={plan.access === "parent" ? [RENEWAL_FIELD] : undefined}
           canEdit={canChange}
           startEditing={parentTurn}
           editLabel={parentTurn ? "Change or sign" : "Change it"}
           extras={before(changes)}
           header={
             <dl className="grid gap-x-6 gap-y-3 border-b border-nq-line px-6 py-4 text-[13px] sm:grid-cols-3">
-              {facts.map(([name, value]) => (
+              {/* The dates are in their own box of the sheet (Irene, 22/12/2026). */}
+              {facts.filter(([name]) => name !== "Created" && name !== "Renewal").map(([name, value]) => (
                 <div key={name}>
                   <dt className="text-xs text-nq-ink3">{name}</dt>
                   <dd>{value}</dd>
@@ -368,7 +355,7 @@ export function RequirementView({
           beforeSave={
             <div className="space-y-3">
               {askReason && (
-                <label className="block text-[13px] text-nq-ink2">
+                <label className="nq-label">
                   Why do you change it? (it is written in History, and the other one reads it)
                   <textarea className={`${textareaClass} mt-1`} value={reason} maxLength={300} onChange={(e) => setReason(e.target.value)} />
                 </label>
@@ -474,15 +461,15 @@ function HistoryWindow({
       {adding ? (
         <div className="space-y-3 rounded-[12px] border border-nq-line p-3">
           <p className="text-xs text-nq-ink3">A call, a visit or an email outside NQSphere. Only the staff see it.</p>
-          <label className="block text-[13px] text-nq-ink2">
+          <label className="nq-label">
             Date
             <Input type="date" className="mt-1 max-w-[180px]" value={date} max={today} onChange={(e) => setDate(e.target.value)} />
           </label>
-          <label className="block text-[13px] text-nq-ink2">
+          <label className="nq-label">
             With (also someone who is not in the app)
             <Input className="mt-1" value={withWhom} maxLength={120} onChange={(e) => setWithWhom(e.target.value)} />
           </label>
-          <label className="block text-[13px] text-nq-ink2">
+          <label className="nq-label">
             What was said
             <textarea className={`${textareaClass} mt-1`} value={text} maxLength={350} onChange={(e) => setText(e.target.value)} />
           </label>
@@ -579,7 +566,7 @@ function ArchiveForm({
   return (
     <div className="space-y-3">
       <p className="text-[13px] text-nq-ink2">It stops counting for the child. It can still be read and printed in Archived.</p>
-      <label className="block text-[13px] text-nq-ink2">
+      <label className="nq-label">
         Why? (it is written on the document)
         <select className={`${selectClass} mt-1`} value={reason} onChange={(e) => setReason(e.target.value)}>
           {ARCHIVE_REASONS.filter((r) => r !== REPLACED_BY_RENEWAL).map((r) => (

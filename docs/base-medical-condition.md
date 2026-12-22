@@ -391,3 +391,65 @@ Irene (20/12/2026): las tarjetas de partes ("Mark as done", "Give to the parent"
 - El padre lee el plan entero (no cambia nada) y tiene dos opciones: **firmarlo**, o **"Return with a comment"**. Devolverlo retira las firmas de esa versión, el plan vuelve a borrador y el personal ve el comentario arriba ("The parent returned the plan"), en To do y en la lista ("Missing: returned by the parent"); lo cambian y lo envían otra vez: todo empieza de nuevo. Después firman la educadora y el servicio, como antes.
 - Primer paso de "Life of the plan": "Created and prepared" ya no cuenta partes: está en curso hasta que se envía ("Not sent yet" / "Returned by the parent").
 - El selector "Filled in by" de las secciones del diseñador se retira (ya no hay turno del padre por secciones). Necesita la función `care_plan_parent_return` (SQL en el chat).
+
+### La medicación en "Life of the plan" (21/12/2026; Opción hasta que Irene diga "Decidido")
+
+Irene (21/12/2026): la medicación no se trata hasta que el padre ha recibido el plan. Mientras el plan es un borrador (sin enviar o devuelto por el padre), "Medication form signed" y "Medicine received" salen en gris con "After the plan is sent to the parent" y no cuentan en los pasos que faltan, en "Missing", ni en To do; tampoco se ofrecen el aviso, la sección ni "Request a Medication form". Una vez enviado: sin formulario = **naranja**, le toca al personal dueño del plan (la educadora si lo aprueba la coordinadora; si no, la coordinadora), "Create the Medication form" con enlace para crearlo; formulario sin firmar = **azul**, le toca al padre, "Waiting for the parent to sign · medicina"; firmado = verde. "Medicine received": gris hasta que se firme, azul (educadora) "Waiting for the medicine", verde al recibirse. El naranja es un estado nuevo de paso ("todo"), usado igual en la tira, en "Missing" ("Medication form to create") y en To do.
+
+### To do: una línea gris mientras el plan no está cerrado (21/12/2026; Opción hasta que Irene diga "Decidido")
+
+Irene (21/12/2026): la educadora del niño y las coordinadoras de esa educadora ven siempre el plan en To do mientras no esté cerrado, aunque el siguiente paso sea de otra persona ("es parte de su plan"). Hecho para Medical Conditions, Support Plans y Court Order: una línea **gris** ("<niño> · <plan>: not completed · N steps left"), con el siguiente paso y de quién es ("Waiting for the parent to sign", "Waiting for Helen to sign", "Medication form to create", "Medicine to receive", "Plan not sent yet") y enlace al plan. No pide nada y va al final de la lista. Cuenta en la campana y en el número del menú para la educadora y para la coordinadora que empezó el plan (Irene, 22/12/2026: un plan sin completar tiene que salir en el menú); para las demás coordinadoras no cuenta. Si el siguiente paso es de la persona, no sale la gris: sale solo su línea con la acción. Siguen las líneas de cada pendiente propio (firmar, crear el Medication form, recibir la medicina). Con el plan cerrado desaparecen. El padre ve solo lo que le toca. La línea "The Medication form is not signed yet" de la coordinadora se retira: la cubre la gris. Parent Requirements ya tenía su propia línea de espera y no lleva la gris.
+
+### Firma al final del plan (22/12/2026; Opción hasta que Irene diga "Decidido")
+
+Irene (22/12/2026): a quien le toca firmar no se le pone un botón "Read and sign" arriba: lee el plan y al final tiene el campo de firma y "Sign and save". Hecho igual para el padre y para el personal (una sola pantalla). "Return with a comment" (solo el padre) va al lado, al final.
+
+### Medicación al firmar (22/12/2026)
+
+**Decidido** (Irene, 22/12/2026: "Ventana tras firmar", frente a no dejar firmar sin el Medication form): después de "Sign and save", si el plan dice que el niño toma medicación y el formulario falta o está sin firmar, sale la ventana "Signed. One more step" con un botón al Medication form y "Later". El aviso del plan lleva un botón, no un enlace pequeño. **Opción** de Claude: la ventana sale al padre y a la educadora, no a la coordinadora (no crea Medication forms).
+
+**Decidido** (Irene, 22/12/2026: "sirve igual para support plan"): el chat en panel lateral y todo lo de medicación (pasos, aviso, ventana tras firmar, enlace en los dos sentidos) vale también para Support Plans, con su pregunta "Does the child take medication for this?".
+
+### Tareas numeradas con botón (22/12/2026)
+
+**Decidido** (Irene, 22/12/2026: "si, hazlo", sobre el boceto `nqsphere-parent-plans.html`): en las tarjetas de planes, lo que la persona tiene que hacer sale numerado ("2 things to do"), cada tarea con su porqué y un botón grande; lo hecho queda en verde hasta que el plan se cierra. Las tarjetas del padre van a todo el ancho, sin nivel de riesgo, sin "Missing … with" y sin Active/Archived si no hay archivados. **Opción** de Claude: el mismo bloque para la educadora (en sus tarjetas, en lugar del cuadro "Needs you" de arriba) y para la coordinadora (encima de su lista); vale para los planes que usan estas tarjetas.
+
+
+**Decidido** (Irene, 22/12/2026: "no debiera el formulario ocupar la pantalla?"): el plan, sus avisos, el formulario, Parent Requirements y Medication ocupan todo el ancho, sin tope.
+
+
+**Decidido** (Irene, 22/12/2026): en el Communication plan las filas van por persona, primero Educator, luego Supervisor y luego Parents, cada bloque diferenciado; las secciones de la hoja se pueden plegar. "Create Medication form" es un botón oscuro, no un enlace. **Opción** de Claude: cada persona con su cabecera y un color (azul, morado, verde); al escribir, cada bloque tiene su línea vacía; en el papel salen igual agrupadas; las secciones empiezan abiertas y el navegador recuerda cómo se dejaron (vale para todas las hojas de formulario).
+
+
+**Decidido** (Irene, 22/12/2026): el padre, cuando le toca firmar, puede cambiar "General information" y "About the condition" (y en Support Plans las equivalentes), entra ya editando, y "About the condition" termina con un campo "Comments". Sustituye a "el padre firma o devuelve, sin tocar" (20/12). **Opción** de Claude: no cambia quién recibe el plan; lo que cambia queda en el historial y el personal ve "The parent changed: …" antes de firmar; al firmar se guarda primero lo que no había guardado; solo Medical Conditions y Support Plans.
+
+
+**Decidido** (Irene, 22/12/2026): todo lo de medicación (si toma, dónde se guarda y el registro de Medication forms) va junto, en una sección aparte "Medication", antes del Communication plan. Vale también para los planes ya empezados.
+
+**Decidido** (Irene, 22/12/2026): al padre, el Communication plan y el Risk minimisation plan le salen plegados y tiene que leerlos, con una marca; y ve el historial (cuándo se le envió, quién firmó y cuándo, versiones nuevas). **Opción** de Claude: cada parte se marca con "I have read this part" y sin las dos no se puede firmar (la marca no se guarda: sirve para ese momento); el historial del padre no incluye notas ni comentarios internos.
+
+**Decidido** (Irene, 22/12/2026): al salir de la hoja no se pierde lo escrito ("o se va grabando, o que avise"). **Opción** de Claude: en los planes, al seguir un enlace se guarda solo antes de salir; en las demás hojas de formulario se pregunta "You have changes that are not saved"; al cerrar o recargar la pestaña pregunta el navegador.
+
+**Decidido** (Irene, 22/12/2026: "es confuso que te muevan y no volver"): si se va a Medication desde un plan, al guardar o firmar se vuelve al plan.
+
+**Decidido** (Irene, 22/12/2026: "cuando ya firme, que le salga a la lista, que no se quede dentro"): al firmar el plan se vuelve a la lista. **Opción** de Claude: si queda el Medication form, primero sale la ventana "Signed. One more step"; con "Later" se va a la lista.
+
+**Decidido** (Irene, 22/12/2026): la educadora también tiene que leer el Communication plan y el Risk minimisation plan antes de firmar, igual que el padre.
+
+**Decidido** (Irene, 22/12/2026: "Sí, júntalo"): en la lista de planes, lo pendiente sale en rojo debajo del estado (un "Signed" verde solo parecía que estaba todo bien) y se quita la columna "Missing". En las tarjetas la línea "Missing" va en rojo.
+
+**Opción** de Claude (22/12/2026, Irene: "no queda claro que está pendiente y es obligatorio"): la tarea pendiente de la tarjeta va con borde y número rojos y la etiqueta "Required · to do"; la hecha, en verde. Aunque Medication ya diga en To do lo mismo, el menú Medical Conditions conserva su número.
+
+**Decidido** (Irene, 22/12/2026: "tampoco va la fecha de creación, ni dentro ni fuera. en la lista de fuera debe aparecer fecha de creación y fecha de renovación. quizás ponlo aquí"): la fecha de creación y la de renovación salen en la lista y en la cabecera del plan, no como pregunta dentro de una sección. **Opción** de Claude: columnas "Created" y "Renewal" ("Renewal" sustituye a "Next check"), también en las tarjetas; vale para Medical Conditions y Support Plans (lista común); la fecha de renovación se pone sola a 12 meses y de momento no se puede cambiar a mano. "Renew the doctor's plan on" es otra fecha (la del plan del médico) y sigue donde estaba.
+
+## Fecha del plan del médico, arriba (22/12/2026)
+
+**Decidido** (Irene, 22/12/2026: "ponlo también arriba con las otras fechas"). "Renew the doctor's plan on" se ve también en la línea de fechas bajo el título (Created · Renewal). Vale para cualquier fecha del plan que caduque.
+
+## Caja "Dates" y renovación editable (22/12/2026)
+
+**Decidido** (Irene, 22/12/2026: "debe ser un campo que el usuario rellene"; "si, haz esa caja, y en support plan también"). El **último apartado** de la hoja (numerado, como los demás; antes de las firmas) es **Dates**, con todas las fechas (Irene, 22/12/2026: "pon las fechas como último apartado"; antes se probó una caja arriba): Created (la pone la app), Renewal date (propuesta a 12 meses y editable) y las que caducan (doctor's plan, fin de la orden, informe). La edita quien escribe el plan; el padre la ve y no la toca. Vale para los cuatro tipos de plan, también Parent Requirements. Sustituye a la **Opción** "de momento no se puede cambiar a mano". Cómo: `withDates` (`lib/care-plans/model.ts`). Falta que Irene ejecute el SQL del disparador `care_plans_review_from_answers` (para que en Parent Requirements el cambio de fecha llegue a la lista, To do y Calendar).
+
+## Nombre de la fecha del médico (22/12/2026)
+
+**Decidido** (Irene, 22/12/2026) que el campo diga que toca un plan médico nuevo del profesional. **Opción** de Claude para el inglés: "New medical plan from practitioner due on" (antes "Renew the doctor's plan on").

@@ -14,16 +14,12 @@ export const PHOTO_FIELD = "person_photo";
 export const COPIES_FIELD = "order_copy";
 
 /**
- * A confidential plan goes out only if it agrees with the child's file: the parent who gets it may see it, and everybody
- * marked "Must not collect" is named in the plan. null = fine.
+ * A confidential plan goes out only if it agrees with the child's file: everybody marked "Must not collect" is named in
+ * the plan. null = fine.
  */
 export async function peopleProblem(plan: CarePlan): Promise<string | null> {
   if (!planKind(plan.kind)?.confidential) return null;
   const people = await readStartPeople(plan.childId);
-  const gets = people.find((p) => p.contactId === plan.parentContactId);
-  if (gets && (gets.mustNotCollect || !gets.seesChild)) {
-    return `${gets.name} is marked "Must not collect" and can't see this plan. ${plan.status === "draft" ? "Choose another parent in \"Gets the plan\"." : "Reopen the plan and choose another parent."}`;
-  }
   const table = plan.frame.sections.flatMap((s) => s.fields).find((f) => f.table?.startWith === "must_not_collect");
   if (!table) return null;
   const named = rowsOf(plan.answers[table.key]).map((r) => (r.name ?? "").trim().toLowerCase());
@@ -34,8 +30,11 @@ export async function peopleProblem(plan: CarePlan): Promise<string | null> {
 const pathsOf = (value: unknown): string[] =>
   Array.isArray(value) ? value.map((f) => (f as { path?: unknown }).path).filter((p): p is string => typeof p === "string") : [];
 
-/** After archiving: the photo of the restricted person is deleted from the storage (every version of the plan). */
-export async function removeOrderPhotos(planId: string, serviceId: string): Promise<void> {
+/**
+ * The photo of the restricted person (every version of the plan), read before the plan changes: it answers the function
+ * that deletes it from the storage, to call only once the plan was archived or deleted.
+ */
+export async function orderPhotos(planId: string, serviceId: string): Promise<() => Promise<void>> {
   const supabase = await createClient();
   const [plan, revisions] = await Promise.all([
     supabase.from("care_plans").select("answers").eq("id", planId).maybeSingle(),
@@ -43,7 +42,12 @@ export async function removeOrderPhotos(planId: string, serviceId: string): Prom
   ]);
   const rows = [plan.data, ...(revisions.data ?? [])] as ({ answers: Record<string, unknown> | null } | null)[];
   const paths = rows.flatMap((r) => pathsOf(r?.answers?.[PHOTO_FIELD]));
-  await removePaths(`${serviceId}/`, paths);
+  return () => removePaths(`${serviceId}/`, paths);
+}
+
+/** After archiving. */
+export async function removeOrderPhotos(planId: string, serviceId: string): Promise<void> {
+  await (await orderPhotos(planId, serviceId))();
 }
 
 export type OpenedRow = { id: string; at: string; byName: string; role: string; what: string };

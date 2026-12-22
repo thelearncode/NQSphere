@@ -1,3 +1,4 @@
+import { SegmentedLinks } from "@/components/app-shell/segmented-links";
 import { Suspense } from "react";
 import Link from "next/link";
 import { HeartPulse, Plus } from "lucide-react";
@@ -179,10 +180,6 @@ async function MedicationPage({ searchParams }: { searchParams: Promise<Search> 
     : activeRows(me, shown, today);
 
   const base = childId ? `?child=${childId}` : educator ? `?educator=${educator}` : "";
-  const toggle = (on: boolean) =>
-    on
-      ? "rounded-full bg-nq-ink px-3 py-1 text-[13px] text-white"
-      : "rounded-full border border-nq-line bg-white px-3 py-1 text-[13px] hover:bg-nq-page";
 
   return (
     <>
@@ -193,17 +190,21 @@ async function MedicationPage({ searchParams }: { searchParams: Promise<Search> 
         subtitle={parentOnly ? "The medication forms of your children." : "The medication forms: signed once, then each dose."}
       />
       {childId && <ChildTop childId={childId} forms={forms} me={me} today={today} />}
-      <div className="mb-3 flex flex-wrap items-center gap-1.5">
-        <Link href={`/care/medication${base}`} className={toggle(!archived && !emergency)}>
-          Active
-        </Link>
-        <Link href={`/care/medication${base ? `${base}&` : "?"}view=archived`} className={toggle(archived)}>
-          Archived ({archivedCount})
-        </Link>
-        <Link href={`/care/medication${base ? `${base}&` : "?"}view=emergency`} className={toggle(emergency)}>
-          Emergency doses ({emergencies.length})
-        </Link>
-        <div className="ml-auto flex flex-wrap gap-2">
+      <DataList
+        id={emergency ? "medication-emergency" : archived ? "medication-archived" : "medication"}
+        noun={emergency ? ["dose", "doses"] : ["form", "forms"]}
+        empty={emergency ? "No emergency doses." : archived ? "Nothing archived." : "No medication forms."}
+        columns={columns}
+        rows={rows}
+        actions={
+          <>
+            <SegmentedLinks
+              options={[
+                { href: `/care/medication${base}`, label: "Active", on: !archived && !emergency },
+                { href: `/care/medication${base ? `${base}&` : "?"}view=archived`, label: "Archived", count: archivedCount, on: archived },
+                { href: `/care/medication${base ? `${base}&` : "?"}view=emergency`, label: "Emergency doses", count: emergencies.length, on: emergency },
+              ]}
+            />
           {cared.length > 0 && (
             <EmergencyDoseButton
               childOptions={cared.map((c) => ({ id: c.id, name: c.name }))}
@@ -219,14 +220,8 @@ async function MedicationPage({ searchParams }: { searchParams: Promise<Search> 
               </Link>
             </Button>
           )}
-        </div>
-      </div>
-      <DataList
-        id={emergency ? "medication-emergency" : archived ? "medication-archived" : "medication"}
-        noun={emergency ? ["dose", "doses"] : ["form", "forms"]}
-        empty={emergency ? "No emergency doses." : archived ? "Nothing archived." : "No medication forms."}
-        columns={columns}
-        rows={rows}
+          </>
+        }
       />
     </>
   );

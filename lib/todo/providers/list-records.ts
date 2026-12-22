@@ -52,6 +52,7 @@ function mineTodo(spec: ListSpec): TodoProvider {
   return {
     key: `dates-${spec.kind}`,
     entryKey: spec.entryKey,
+    forPerson: { how: "as-her", href: (item, p) => item.href.replace("/master-data/", `/master-data/the-team/${p.id}/`) },
     async load(ctx) {
       const read = await readDatedRows(ctx, spec, true);
       if (!read) return [];
@@ -82,6 +83,7 @@ function mineTodo(spec: ListSpec): TodoProvider {
 export const teamDatesTodo: TodoProvider = {
   key: "team-dates",
   entryKey: "the-team",
+  watches: true,
   async load(ctx) {
     const fmt = fmtOf(ctx);
     const reads = await Promise.all(DATED_LISTS.map(async (spec) => ({ spec, read: await readDatedRows(ctx, spec, false) })));
@@ -121,6 +123,8 @@ export const teamDatesTodo: TodoProvider = {
           action: "Open",
           href: `/master-data/the-team/${v.owner}/${v.spec.path}`,
           due: v.due,
+          // The educator has to renew it; her coordinator follows it (Service overview).
+          scope: "watch",
         }),
       );
   },

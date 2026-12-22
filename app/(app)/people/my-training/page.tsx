@@ -18,7 +18,7 @@ async function MyTrainingPage() {
     return (
       <>
         {title}
-        <Panel className="max-w-xl">
+        <Panel>
           <p className="text-sm text-nq-ink2">Training is not ready yet: run its SQL in Supabase.</p>
         </Panel>
       </>

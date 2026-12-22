@@ -7,7 +7,7 @@ import { notifyPeople } from "@/lib/email/notify";
 import { checkAnswers } from "@/lib/forms/answers";
 import { checkSignatureImage } from "@/lib/signature/image";
 import { planKind, type PlanKind } from "@/lib/care-plans/kinds";
-import { reviewDayAfter, roleOfAccess } from "@/lib/care-plans/model";
+import { RENEWAL_FIELD, reviewDayAfter, roleOfAccess } from "@/lib/care-plans/model";
 import { frameFor, isMissing, NOT_SET_UP, readPlans, UUID, type CarePlan } from "@/lib/care-plans/read";
 import { rulesFor } from "@/lib/care-plans/rules-read";
 import { changedFields, changeText, nextSigner, REQUIREMENT_KIND, signersFor } from "@/lib/care-plans/requirement";
@@ -118,7 +118,11 @@ export async function saveRequirement(input: RequirementInput): Promise<ActionRe
   const rules = plan ? null : await rulesFor(kind, service.id, frame);
   // (Renewing one that exists is not starting a new one: the educator can.)
   if (rules && access === "view" && !rules.educatorStarts && !input.replacesId) return fail("The coordinator starts a parent requirement. Ask them.");
-  const checked = checkAnswers(frame, input.answers, { today }, service.id);
+  // The renewal date: proposed from today; a parent does not set it.
+  const proposed = reviewDayAfter(today, frame.plan?.reviewMonths ?? 12);
+  const kept = plan?.answers[RENEWAL_FIELD] ?? proposed;
+  const sent = role === "parent" ? kept : (input.answers[RENEWAL_FIELD] || kept);
+  const checked = checkAnswers(frame, { ...input.answers, [RENEWAL_FIELD]: sent }, { today }, service.id);
   if (!checked.ok) return fail(checked.error);
   const answers = checked.answers;
   const title = typeof answers.requirement === "string" ? answers.requirement.trim().slice(0, 120) : "";
@@ -193,7 +197,7 @@ export async function saveRequirement(input: RequirementInput): Promise<ActionRe
       image,
       name,
       today,
-      review_on: reviewDayAfter(today, frame.plan?.reviewMonths ?? 12),
+      review_on: typeof answers[RENEWAL_FIELD] === "string" ? answers[RENEWAL_FIELD] : proposed,
       reason: reason || null,
       history: history.slice(0, 2000),
     },

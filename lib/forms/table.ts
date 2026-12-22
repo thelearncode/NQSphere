@@ -94,7 +94,8 @@ export function parseTable(field: FieldDef, raw: unknown): Parsed {
       }
       row[column.key] = value;
     }
-    if (Object.keys(row).length === 0) continue;
+    // "Who | Will": "Add a line" writes the person already; with nothing else it is not a line.
+    if (Object.keys(row).every((k) => k === "who" && isByWho(table))) continue;
     let id = typeof input._id === "string" && ROW_ID.test(input._id) ? input._id : newRowId();
     if (seen.has(id)) id = newRowId();
     seen.add(id);
@@ -118,4 +119,27 @@ export function cellText(column: TableColumn, row: Record<string, string | undef
     default:
       return v;
   }
+}
+
+// The communication plan ("Who" will do what) is read by person: all the educator's lines, then the supervisor's, then the
+// parents' (Irene, 22/12/2026: "primero todos los de la educadora, luego supervisor, luego padres").
+export const WHO_ORDER = ["Educator", "Supervisor", "Parents"] as const;
+
+export const isByWho = (table: TableDef) => table.columns.some((c) => c.key === "who") && table.columns.some((c) => c.key === "will");
+
+const whoRank = (who: string) => {
+  const i = WHO_ORDER.findIndex((w) => who.toLowerCase().startsWith(w.slice(0, 6).toLowerCase()));
+  return i >= 0 ? i : who ? WHO_ORDER.length : WHO_ORDER.length + 1;
+};
+
+/** The rows of a "Who | Will" table, by person. `standard`: the three usual ones are there even without lines (to add to). */
+export function byWho(rows: TableRow[], standard = false): { who: string; rows: TableRow[] }[] {
+  const groups = new Map<string, TableRow[]>(standard ? WHO_ORDER.map((w) => [w, []]) : []);
+  for (const row of rows) {
+    const written = (row.who ?? "").trim();
+    const known = WHO_ORDER.find((w) => w.toLowerCase() === written.toLowerCase());
+    const who = known ?? written;
+    groups.set(who, [...(groups.get(who) ?? []), row]);
+  }
+  return [...groups].map(([who, list]) => ({ who, rows: list })).sort((a, b) => whoRank(a.who) - whoRank(b.who));
 }

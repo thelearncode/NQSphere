@@ -34,6 +34,7 @@ export function FollowUpTabs({
   serviceId,
   items,
   counts,
+  todoNotes,
   canWrite,
 }: {
   educatorId: string;
@@ -41,6 +42,8 @@ export function FollowUpTabs({
   serviceId: string;
   items: FollowItem[];
   counts: FollowCounts;
+  /** Menus whose To do is hers but is not connected yet, or could not be read: said, so nothing is hidden by accident. */
+  todoNotes: { notYet: string[]; failed: string[] };
   canWrite: boolean;
 }) {
   const [tab, setTab] = useState<Tab>("all");
@@ -105,6 +108,8 @@ export function FollowUpTabs({
     // To clarify has its own tab (Irene, 20/12/2026): it is closed with the outcome, like a to do.
     { key: "clarify", label: "To clarify", count: `${counts.toClarify} open`, tone: counts.toClarify ? "warn" : undefined },
     { key: "contacts", label: "Contacts", count: String(counts.contacts) },
+    // Her Helpdesk tickets (Irene, 21/12/2026): open by default.
+    { key: "helpdesk", label: "Helpdesk", count: `${counts.helpdeskOpen} open` },
     { key: "todo", label: "To do", count: `${counts.todoOpen} open`, tone: counts.late ? "bad" : undefined },
   ];
 
@@ -148,10 +153,16 @@ export function FollowUpTabs({
         {hides && (
           <label className="ml-auto flex items-center gap-1.5 pb-2 text-[13px] text-nq-ink2">
             <input type="checkbox" checked={showClosed} onChange={(e) => setShowClosed(e.target.checked)} />
-            {tab === "todo" ? "Show the done ones" : tab === "clarify" ? "Show the clarified ones" : tab === "all" ? "Show the closed and archived ones" : tab === "contacts" ? "Show the archived ones" : "Show the ones that no longer apply or are archived"}
+            {tab === "todo" ? "Show the done ones" : tab === "helpdesk" ? "Show the resolved ones" : tab === "clarify" ? "Show the clarified ones" : tab === "all" ? "Show the closed and archived ones" : tab === "contacts" ? "Show the archived ones" : "Show the ones that no longer apply or are archived"}
           </label>
         )}
       </div>
+      {(tab === "todo" || tab === "all") && (todoNotes.notYet.length > 0 || todoNotes.failed.length > 0) && (
+        <p className="mb-2 text-xs text-nq-ink3">
+          {todoNotes.notYet.length > 0 && `Not shown here yet (they are in her own To do): ${todoNotes.notYet.join(", ")}. `}
+          {todoNotes.failed.length > 0 && `Could not read: ${todoNotes.failed.join(", ")}.`}
+        </p>
+      )}
       <DataList
         id={`follow-up-${tab}`}
         columns={COLUMNS}
@@ -160,7 +171,9 @@ export function FollowUpTabs({
         empty={
           tab === "todo"
             ? "Nothing to do for her right now."
-            : tab === "clarify"
+            : tab === "helpdesk"
+              ? "She has no open tickets."
+              : tab === "clarify"
               ? "Nothing to clarify with her."
               : tab === "notes"
                 ? "No notes yet."

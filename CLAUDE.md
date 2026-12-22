@@ -19,6 +19,7 @@
 - Reutilizar todo lo posible para todos los roles (formularios, informes). No repetir pantallas ni código por rol.
 - Actuar como consultor senior. Priorizar rapidez, reusabilidad y sencillez. Si dudas del planteamiento, preguntarme antes, en lenguaje sencillo, con pros y contras.
 - Toda lista (una fila por cosa, con columnas), también las pequeñas dentro de una ficha, usa el componente común `components/list/data-list.tsx`, que permite ordenar y filtrar cada columna desde la cabecera y buscar en todas. Solo quedan fuera las cuadrículas de casillas. Ver `docs/base-listas.md` (Irene, 05/12/2026).
+- Un solo selector de vistas en toda la app (Active / Archived, Open / Resolved…): `components/app-shell/segmented.tsx` o `segmented-links.tsx`, en la fila del buscador y a la misma altura que los botones. Nunca hecho a mano. Ver `docs/base-diseno.md` (Irene, 22/12/2026).
 
 ---
 

@@ -2,7 +2,7 @@ import "server-only";
 import type { TodoProvider } from "@/lib/todo/provider";
 import { approvalsTodo } from "@/lib/todo/providers/approvals";
 import { platformInvitationsTodo, platformNotInvitedTodo, teamInvitationsTodo, teamNotInvitedTodo } from "@/lib/todo/providers/invitations";
-import { educatorsWithoutCoordinatorTodo } from "@/lib/todo/providers/team-links";
+import { educatorsWithoutCoordinatorTodo, nobodyResponsibleTodo } from "@/lib/todo/providers/team-links";
 import { documentsTodo, myDocumentsTodo, trainingTodo } from "@/lib/todo/providers/documents";
 import { lostDevicesTodo, myDevicesTodo } from "@/lib/todo/providers/digital-devices";
 import { myDatesTodos, teamDatesTodo } from "@/lib/todo/providers/list-records";
@@ -30,6 +30,8 @@ export const TODO_PROVIDERS: TodoProvider[] = [
   platformNotInvitedTodo,
   teamNotInvitedTodo,
   educatorsWithoutCoordinatorTodo,
+  // Every coordinator of an educator said No to a kind of work: nobody would be told (docs/base-the-team.md, 21/12/2026).
+  nobodyResponsibleTodo,
   myDocumentsTodo,
   documentsTodo,
   myDevicesTodo,

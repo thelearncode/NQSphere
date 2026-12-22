@@ -22,8 +22,8 @@ async function MyDocumentsPage() {
     readExceptions([me.id]),
     readPending([me.id]),
   ]);
-  const self = people[0] ?? { roles: [], roleNames: [] };
-  const items = personItems(types, docs, self.roles, exceptions, today, pending);
+  const self = people[0] ?? { roles: [], roleNames: [], flags: [] };
+  const items = personItems(types, docs, self.roles, exceptions, today, pending, self.flags);
   const shown = items.flatMap((i) => [i.standing.current, i.standing.waiting, i.standing.sentBack]).filter((d) => d !== null);
 
   return (

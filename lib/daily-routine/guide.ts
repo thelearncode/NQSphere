@@ -45,9 +45,7 @@ export function dailyRoutineGuide(): Guide {
           "Open the section, tick the children and press the answer. One tap writes one row for each child, with the time of the clock (the clock button).",
           "Meals: the meal and the food come from the Weekly Menu. Write how much each child ate and a comment if needed. The allergies of the child are shown next to their name.",
           'If there is no published menu for that meal, or today\'s is different: "Change menu". It publishes only today\'s menu. Without a menu the meal can\'t be saved.',
-          'In Health, if a child is unwell: answer "What did you notice?".',
-          'Once a day for each child: "Day details" (dropped off by, collected by).',
-        ],
+          'In Health, if a child is unwell: answer "What did you notice?".',        ],
         then: "The row goes into the list of the day, the last one first. The family reads it.",
       },
       {

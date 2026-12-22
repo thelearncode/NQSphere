@@ -50,6 +50,8 @@ function personRow(item: DocItem, today: string): TodoItem | null {
 export const myDocumentsTodo: TodoProvider = {
   key: "my-documents",
   entryKey: "my-documents",
+  // Her coordinator sees it in her file (Follow-up).
+  forPerson: { how: "as-her", href: (_item, p) => `/master-data/the-team/${p.id}` },
   async load({ user, today }) {
     if (!user.service) return [];
     const [types, people, docs, exceptions, pending] = await Promise.all([
@@ -61,7 +63,7 @@ export const myDocumentsTodo: TodoProvider = {
     ]);
     const self = people[0];
     if (!self) return [];
-    return personItems(types, docs, self.roles, exceptions, today, pending)
+    return personItems(types, docs, self.roles, exceptions, today, pending, self.flags)
       .map((i) => personRow(i, today))
       .filter((r): r is TodoItem => r !== null);
   },
@@ -78,6 +80,8 @@ function teamTodo(area: Area): TodoProvider {
   return {
     key: words.key,
     entryKey: words.key,
+    // "To check" is hers; who has missing or expired things is for her to follow (Service overview).
+    watches: true,
     async load({ user, today }) {
       if (!user.service) return [];
       const [people, waiting] = await Promise.all([peopleICheck(user), readWaiting(user.service.id, area)]);
@@ -120,6 +124,8 @@ function teamTodo(area: Area): TodoProvider {
             p.roles,
             exceptions.filter((e) => e.personId === p.id),
             today,
+            [],
+            p.flags,
           );
       }
       const problems = seen.flatMap((p) =>
@@ -142,6 +148,7 @@ function teamTodo(area: Area): TodoProvider {
           action: "Open",
           href: `${words.page}?tab=people`,
           count: names.length,
+          scope: "watch",
         });
       } else {
         for (const { person, item } of problems) {
@@ -153,6 +160,7 @@ function teamTodo(area: Area): TodoProvider {
             action: "Open",
             href: area === "training" ? `${words.page}?tab=people` : `/master-data/the-team/${person.id}`,
             due: item.standing.current?.expiresOn ?? undefined,
+            scope: "watch",
           });
         }
       }

@@ -1,9 +1,9 @@
 import {
   ArrowLeftRight, Baby, Book, BookOpen, Bookmark, Building2, Calendar, CalendarClock, Car, ChartColumn, CircleHelp,
-  ClipboardCheck, ClipboardList, ClipboardX, Eye, FileBadge, FileChartColumn, FileText, FileWarning, Folder, Gavel, GraduationCap, Handshake,
-  HeartHandshake, HeartPulse, House, HousePlus, IdCard, Inbox, KeyRound, LayoutDashboard, Lightbulb, ListChecks,
+  ClipboardCheck, ClipboardList, ClipboardX, Database, Eye, FileBadge, FileChartColumn, FileText, FileWarning, Folder, Gavel, GraduationCap, Handshake,
+  HeartHandshake, HeartPulse, House, HousePlus, IdCard, Inbox, KeyRound, LayoutDashboard, Library, Lightbulb, ListChecks,
   ListOrdered, ListTodo, MessageCircle, MessageSquareWarning, MessagesSquare, Headset, Newspaper, PawPrint, Pill,
-  RefreshCw, Repeat, Route, ShieldAlert, ShieldCheck, Smartphone, Sparkles, Star, Sun, Target, Telescope, TriangleAlert, UserCog,
+  RefreshCw, Repeat, Route, Scale, School, ShieldAlert, ShieldCheck, Smartphone, Sparkles, Star, Sun, Target, Telescope, TriangleAlert, UserCog,
   UserPlus, Users, UsersRound, UtensilsCrossed, type LucideIcon,
 } from "lucide-react";
 
@@ -25,6 +25,7 @@ export const MENU_ICONS = {
   "clipboard-check": ClipboardCheck,
   "clipboard-list": ClipboardList,
   "clipboard-x": ClipboardX,
+  database: Database,
   eye: Eye,
   "file-badge": FileBadge,
   "file-chart": FileChartColumn,
@@ -43,6 +44,7 @@ export const MENU_ICONS = {
   inbox: Inbox,
   key: KeyRound,
   "layout-dashboard": LayoutDashboard,
+  library: Library,
   lightbulb: Lightbulb,
   "list-checks": ListChecks,
   "list-ordered": ListOrdered,
@@ -56,6 +58,8 @@ export const MENU_ICONS = {
   refresh: RefreshCw,
   repeat: Repeat,
   route: Route,
+  scale: Scale,
+  school: School,
   "shield-alert": ShieldAlert,
   "shield-check": ShieldCheck,
   sparkles: Sparkles,

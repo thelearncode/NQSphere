@@ -181,3 +181,7 @@ Irene (06/12/2026): "Sí, constrúyelo". El SQL se dio en el chat (no está en n
 - Sin boceto: el móvil del staff y la vista del Service Admin (es la de la coordinadora con todo el servicio).
 - Añadir la fila del boceto a `base-bocetos.md` (índice compartido; no se ha tocado para no pisar a otros hilos).
 - ~~Sin SQL ni código hasta que Irene apruebe el diseño.~~ Irene dio paso el 06/12/2026 ("Sí, constrúyelo").
+
+## Chat desde una ficha: panel lateral (22/12/2026)
+
+**Decidido** (Irene, 22/12/2026: "Sí, panel lateral"; antes: "lo que no me gusta es que desaparezca donde estoy"): los botones "Chat with …" de una ficha (los cuatro planes, Parent Requirements y Medication) abren la conversación en un panel a la derecha, sin salir de la pantalla. Pieza común `components/chat/chat-panel.tsx` (`ChatButton`), con la misma conversación que Chats. **Opción** de Claude: el panel no tapa ni bloquea la página (se puede seguir leyendo) y no tiene la ventana de información (miembros y ficheros), que sigue en Chats; en el móvil ocupa toda la pantalla.

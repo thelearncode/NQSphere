@@ -70,7 +70,7 @@ function DecidePanel({ requestId, onDone }: { requestId: string; onDone: (m: str
     <div className="space-y-3 rounded-[14px] border border-nq-acc/30 bg-nq-accbg px-4 py-3.5">
       <p className="text-[13px] font-medium">Waiting for your approval</p>
       <p className="text-[13px] text-nq-ink2">Approve it and it shows on the Noticeboard at once, to the people it is for.</p>
-      <label className="block text-[13px] text-nq-ink2">
+      <label className="nq-label">
         Comment (to request changes or reject)
         <textarea
           value={comment}
@@ -182,7 +182,7 @@ export function PostScreen({
       )}
       <FormError message={error} />
 
-      <div className={readers ? "grid items-start gap-7 xl:grid-cols-[minmax(0,1fr)_minmax(420px,35%)]" : "max-w-[860px] space-y-4"}>
+      <div className={readers ? "grid items-start gap-7 xl:grid-cols-[minmax(0,1fr)_minmax(420px,35%)]" : "space-y-4"}>
         {readers && <Readers readers={readers} post={post} dates={dates} />}
         <div className="space-y-4">
           {canDecide && post.approvalRequestId && <DecidePanel requestId={post.approvalRequestId} onDone={setNotice} />}

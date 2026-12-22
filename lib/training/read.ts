@@ -70,11 +70,19 @@ export const linesOf = (data: TrainingData, person: { id: string; roles: string[
     today,
   });
 
+/**
+ * The training of ONE person, as My Training, Courses and To do see it. With the session of who looks (RLS): her own, or
+ * her coordinator's view of her (Follow-up, Irene 21/12/2026).
+ */
+export async function trainingOf(serviceId: string, personId: string, name: string, today: string) {
+  const [people, data] = await Promise.all([readPeople(serviceId, [personId]), readTraining(serviceId, [personId])]);
+  const person = people[0] ?? { id: personId, name, roles: [], roleNames: [], relief: false };
+  return { person, data, lines: linesOf(data, person, today) };
+}
+
 /** My own training, as My Training, Courses and To do see it. */
 export async function myTraining() {
   const me = await getCurrentUser();
   if (!me?.service) return null;
-  const [people, data] = await Promise.all([readPeople(me.service.id, [me.id]), readTraining(me.service.id, [me.id])]);
-  const person = people[0] ?? { id: me.id, name: me.profile?.fullName ?? "", roles: [], roleNames: [], relief: false };
-  return { person, data, lines: linesOf(data, person, todayIn(timeZoneOf(me))) };
+  return trainingOf(me.service.id, me.id, me.profile?.fullName ?? "", todayIn(timeZoneOf(me)));
 }

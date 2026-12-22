@@ -12,7 +12,8 @@
     --card-foreground: 0 0% 3.9%;
     --popover: 0 0% 100%;
     --popover-foreground: 0 0% 3.9%;
-    --primary: 0 0% 9%;
+    /* The main button: deep blue (violet in Admin mode below) instead of black (Irene, 21/12/2026, docs/base-diseno.md). */
+    --primary: 211 67% 18%;
     --primary-foreground: 0 0% 98%;
     --secondary: 0 0% 96.1%;
     --secondary-foreground: 0 0% 9%;
@@ -37,6 +38,7 @@
     --nq-acc-rgb: 91 63 168;
     --nq-accbg-rgb: 239 234 250;
     --nq-page-rgb: 247 246 250;
+    --primary: 255 49% 24%;
   }
   * {
     @apply border-border;
@@ -45,6 +47,33 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Colour by area in the menu (Irene, 21/12/2026: menu A; docs/base-diseno.md "Color por área"). Each block of the
+   menu (data-area = its key in lib/menu/definition.ts) has its colour. Soft colours, none of red, orange or green,
+   which mean alert and status. Quality and Reconciliation share the colour of Governance, and Platform that of Master
+   Data. The colour never goes alone: the name of the block and its icon go with it. */
+/* The colour also reaches the forms of the page and their windows, from :root (below). With no area: the accent. */
+:root { --nq-area-rgb: var(--nq-acc-rgb); --nq-areabg-rgb: var(--nq-accbg-rgb); }
+[data-area="child-learning"],
+:root:has([data-area="child-learning"][data-current="true"]) { --nq-area-rgb: 107 79 187; --nq-areabg-rgb: 240 236 250; }
+[data-area="care"],
+:root:has([data-area="care"][data-current="true"]) { --nq-area-rgb: 19 122 114; --nq-areabg-rgb: 227 244 242; }
+[data-area="safety"],
+:root:has([data-area="safety"][data-current="true"]) { --nq-area-rgb: 61 85 181; --nq-areabg-rgb: 232 236 250; }
+[data-area="knowledge-base"],
+:root:has([data-area="knowledge-base"][data-current="true"]) { --nq-area-rgb: 22 104 143; --nq-areabg-rgb: 227 241 248; }
+[data-area="master-data"],
+:root:has([data-area="master-data"][data-current="true"]) { --nq-area-rgb: 79 99 119; --nq-areabg-rgb: 234 239 243; }
+[data-area="platform"],
+:root:has([data-area="platform"][data-current="true"]) { --nq-area-rgb: 79 99 119; --nq-areabg-rgb: 234 239 243; }
+[data-area="governance"],
+:root:has([data-area="governance"][data-current="true"]) { --nq-area-rgb: 150 64 127; --nq-areabg-rgb: 248 232 243; }
+[data-area="quality"],
+:root:has([data-area="quality"][data-current="true"]) { --nq-area-rgb: 150 64 127; --nq-areabg-rgb: 248 232 243; }
+[data-area="reconciliation"],
+:root:has([data-area="reconciliation"][data-current="true"]) { --nq-area-rgb: 150 64 127; --nq-areabg-rgb: 248 232 243; }
+[data-area="people"],
+:root:has([data-area="people"][data-current="true"]) { --nq-area-rgb: 24 95 165; --nq-areabg-rgb: 230 241 251; }
 
 /* The blocks of a lesson come in softly as the learner scrolls (components/courses/course-player.tsx). Only where the
    browser can do it by itself, and never for someone who asked for less motion. */
@@ -100,3 +129,19 @@
   .nq-clauses > ol > li > ol > li > ol[type="i"] > li::before { content: counter(nqc, lower-roman) ")"; }
   .nq-clauses td ol { list-style: decimal; }
 }
+
+/* ONE look for every form of the app (Irene, 22/12/2026: variant 4 of docs/mockups/nqsphere-form-style.html;
+   docs/base-diseno.md "Formularios"): a band with the colour of the area on each section, each group (table) in its box,
+   names in bold and boxes that are clearly seen. Plain CSS, so it wins over the utilities of each screen. */
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea):is(.border, .border-input):not(.border-transparent) {
+  border-width: 1.5px;
+  border-color: #a9a79c;
+}
+:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea):is(.border, .border-input):not(.border-transparent):focus {
+  border-color: rgb(var(--nq-area-rgb));
+  outline: 2px solid rgb(var(--nq-area-rgb));
+  outline-offset: 0;
+}
+.nq-label { display: block; font-size: 13px; font-weight: 600; color: #1f1f1d; }
+/* A name that wraps its box must not make bold what is written in it. */
+.nq-label :is(input, select, textarea) { font-weight: 400; }

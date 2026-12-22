@@ -96,7 +96,7 @@ export function TemplateEditor({
       <div className="mb-3">
         <FormError message={error} />
       </div>
-      <div className="max-w-5xl space-y-5">
+      <div className="space-y-5">
         <Panel className="grid gap-3 sm:grid-cols-2">
           <Field label="Name" htmlFor="te-name">
             <Input id="te-name" value={name} maxLength={80} onChange={(e) => setName(e.target.value)} />

@@ -54,6 +54,9 @@ export default {
           ink3: "#8A8984",
           acc: "rgb(var(--nq-acc-rgb) / <alpha-value>)",
           accbg: "rgb(var(--nq-accbg-rgb) / <alpha-value>)",
+          // The colour of the area of a block of the menu (app/globals.css, data-area).
+          area: "rgb(var(--nq-area-rgb) / <alpha-value>)",
+          areabg: "rgb(var(--nq-areabg-rgb) / <alpha-value>)",
           bad: "#A32D2D",
           badbg: "#FCEBEB",
           badfill: "#E24B4A",

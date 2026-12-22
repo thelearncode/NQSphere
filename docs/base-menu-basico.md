@@ -158,6 +158,16 @@ Boceto: `docs/mockups/koolanga-coordinator-home.html`. `#all` abre todos los blo
 - Dónde van RA Templates y la biblioteca de RA (hoy en el código con permiso; no salen en este menú).
 - Si a la coordinadora también se le quita algo de Governance, Quality o Reconciliation.
 
+## Inicio del padre (22/12/2026)
+
+**Estado: Opción** (Irene, 22/12/2026: "tiene muy vacío todo, quizás en el dashboard puede ver el menú de la semana y el daily communication (si hay algo informado para su hijo, si no, que no aparezca)"). Programado el mismo día; pasa a Decidido cuando Irene lo diga.
+
+Para quien solo es padre, el centro del Home es:
+- **El día de cada hijo** ("Leo's day"): la misma línea de tiempo de Daily Routine, solo si hoy hay algo apuntado. Enlace "Open Daily Routine".
+- **Menu this week**: el menú publicado de la educadora, como en Weekly Menu. Con dos educadoras, uno por educadora con su nombre.
+
+Opciones de Claude: "daily communication" es el Daily Routine (no se crea un nombre nuevo en la app); el día del hijo va encima del menú porque es lo nuevo de hoy; un menú sin publicar no sale; sin nada de las dos cosas, una línea "Nothing from your educator yet. It will show here." (para que el centro no quede en blanco). To do y Coming up siguen a la derecha. Código: `components/home/parent-today.tsx`.
+
 ## El marco en el móvil (06/12/2026)
 
 **Estado: Opción** (hecho por Claude, 06/12/2026, pendiente de que Irene lo apruebe). Problema: en un teléfono (375 px) el menú lateral ocupaba 240 px en todas las páginas y la página quedaba en una columna de una palabra por línea. Ningún boceto ni documento decía cómo debía verse en el móvil.

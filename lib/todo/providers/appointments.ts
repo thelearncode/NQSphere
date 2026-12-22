@@ -24,6 +24,8 @@ const daysBetween = (from: string, to: string) => Math.round((Date.parse(`${to}T
 export const appointmentsTodo: TodoProvider = {
   key: "appointments",
   entryKey: "calendar",
+  // Her calendar is hers: invitations and reminders of her appointments are not shown to her coordinator (Claude 21/12/2026, Opción).
+  forPerson: { how: "private" },
   async load({ user, supabase, today, timeZone }) {
     // From today to the end of next year is more than enough: a reminder is at most a day before.
     const rows = await readAppointmentRows(supabase, today, addDays(today, 400));

@@ -32,8 +32,10 @@ export type PlanKind = {
   column?: string;
   /** Only the coordinator or the Service Admin starts a plan (the educator asks them). */
   coordinatorStarts?: true;
-  /** Marked "Confidential": the parent who does not sign it never sees it. */
+  /** Marked "Confidential": only the staff who care for the child read it. */
   confidential?: true;
+  /** The family never receives, reads or signs it: only the staff (Court Order; Irene, 22/12/2026). */
+  noParent?: true;
   /**
    * One sheet, signed when it is sent (Parent Requirements): no parts, no drafts and its own screens
    * (components/care-plans/requirement-*). The record, the signatures, the history, To do and Calendar are the common ones.
@@ -116,6 +118,7 @@ export const PLAN_KINDS: Partial<Record<PlanKindKey, PlanKind>> = {
     column: "Order",
     coordinatorStarts: true,
     confidential: true,
+    noParent: true,
     archivesWithNeed: true,
     subtitle: "The children with a court order or a parenting arrangement: who can collect them, and what to do.",
   },

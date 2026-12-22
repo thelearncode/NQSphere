@@ -57,6 +57,91 @@ export const SIGNATURES_SECTION = "signatures";
 /** How the history of a plan starts when the parent returns it with a comment (the database function writes it). */
 export const PARENT_RETURN = "Returned by the parent:";
 
+/** How the history says what the parent changed before signing (the database function writes it). */
+export const PARENT_CHANGE = "Changed by the parent:";
+
+/**
+ * What the parent may change while it is their turn to sign, in Medical Conditions and Support Plans: the general
+ * information and the part about their child. The rest they read (Irene, 22/12/2026).
+ */
+/**
+ * How Medical Conditions and Support Plans are laid out (Irene, 22/12/2026), in the plans already started too: "Comments"
+ * ends the part about the child, and everything about medication (does the child take it, where it is kept and, on the
+ * screen, its Medication forms) is a part of its own, before the communication plan.
+ */
+export const ABOUT_COMMENT: FieldDef = { key: "about_comment", label: "Comments", type: "long_text" };
+export const MEDICATION_SECTION = "medication";
+const MEDICATION_FIELDS = ["takes_medication", "medication_where", "on_medication", "medication_detail"];
+
+/** The last part of every plan: its dates, all together (Irene, 22/12/2026). */
+export const DATES_SECTION = "dates";
+/** The day the plan is checked again: that answer is review_on (lists, Calendar and To do show one date only). */
+export const RENEWAL_FIELD = "renew_on";
+
+/**
+ * All the dates of a plan together, as its last part (before the signatures): the renewal date (asked in every plan) and the dates that expire
+ * (the doctor's plan, the end of an order, a report due), taken out of the parts where the design had them.
+ */
+export function withDates(content: FormContent): FormContent {
+  const isDate = (f: FieldDef) => f.type === "date" && (f.key === RENEWAL_FIELD || Boolean(f.expires));
+  const found = content.sections
+    .flatMap((s) => s.fields)
+    .filter(isDate)
+    // Plans written with the old name of the doctor's date get the new one (Irene, 22/12/2026).
+    .map((f) => (f.label === "Renew the doctor's plan on" ? { ...f, label: "New medical plan from practitioner due on" } : f));
+  const renewal: FieldDef = { key: RENEWAL_FIELD, label: "Renewal date", type: "date", required: true };
+  const fields = [renewal, ...found.filter((f) => f.key !== RENEWAL_FIELD)];
+  const rest = content.sections
+    .filter((s) => s.key !== DATES_SECTION)
+    .map((s) => ({ ...s, fields: s.fields.filter((f) => !isDate(f)) }))
+    .filter((s) => s.fields.length > 0);
+  const signing = rest.findIndex((s) => s.key === "signatures");
+  rest.splice(signing < 0 ? rest.length : signing, 0, { key: DATES_SECTION, title: "Dates", fields });
+  return { ...content, sections: rest };
+}
+
+export function withComment(kindKey: string, content: FormContent): FormContent {
+  if (!parentEditsKind(kindKey)) return content;
+  let sections = content.sections.map((s) =>
+    s.key === "about" && !s.fields.some((f) => f.key === ABOUT_COMMENT.key) ? { ...s, fields: [...s.fields, ABOUT_COMMENT] } : s,
+  );
+  const medication = sections.flatMap((s) => s.fields).filter((f) => MEDICATION_FIELDS.includes(f.key));
+  if (medication.length && !sections.some((s) => s.key === MEDICATION_SECTION)) {
+    sections = sections.map((s) => ({ ...s, fields: s.fields.filter((f) => !MEDICATION_FIELDS.includes(f.key)) }));
+    const before = sections.findIndex((s) => s.key === "communication" || s.key === "signatures");
+    sections.splice(before < 0 ? sections.length : before, 0, { key: MEDICATION_SECTION, title: "Medication", who: "parent", fields: medication });
+  }
+  return { ...content, sections };
+}
+
+/**
+ * The history a parent sees (Irene, 22/12/2026): when it was sent to them, who signed and when, and new versions. Only
+ * these lines of the plan's history, in their words; the notes and the talk of the staff are not theirs.
+ */
+export function parentHistory<T extends { text: string; byName: string }>(events: T[]): T[] {
+  const lines: [RegExp, (m: RegExpMatchArray, by: string) => string][] = [
+    [/^Sent for signatures\./, () => "The plan was sent to you"],
+    [/^Signed as parent\./, (_, by) => `Signed by you (${by})`],
+    [/^Signed as educator\./, (_, by) => `Signed by the educator, ${by}`],
+    [/^Signed as service\./, (_, by) => `Signed by the service, ${by}`],
+    [/^Signed by everybody: version (\d+)/, (m) => `Signed by everybody: version ${m[1]} is in place`],
+    [/^Version (\d+) opened/, (m) => `A new version (${m[1]}) was started: you will be asked to sign it`],
+    [/^Changed by the parent: (.*)/, (m) => `You changed: ${m[1]}`],
+    [/^Returned by the parent: (.*)/, (m) => `You returned it: ${m[1]}`],
+    [/^Taken back to draft/, () => "The service took it back to change it"],
+  ];
+  return events.flatMap((e) => {
+    for (const [pattern, say] of lines) {
+      const m = e.text.match(pattern);
+      if (m) return [{ ...e, text: say(m, e.byName) }];
+    }
+    return [];
+  });
+}
+
+export const parentEditsKind = (kindKey: string) => kindKey === "medical_condition" || kindKey === "support";
+export const parentSections = (content: FormContent) => content.sections.filter((s) => s.key === "general" || s.who === "parent").map((s) => s.key);
+
 /**
  * The sections the staff write: all of them (Irene, 20/12/2026: there are no parts to mark; the staff fill in the plan
  * and send it; the parent reads it and signs it or returns it with a comment). The signatures are not written.
@@ -102,12 +187,25 @@ export function planLevel(content: FormContent, answers: Answers): RiskLevel | n
 /** The question of the frame that says the child takes medication (a system question). */
 export const TAKES_MEDICATION = "takes_medication";
 
-export const takesMedication = (answers: Answers) => answers[TAKES_MEDICATION] === "yes";
+/** Support Plans ask it with their own question; the link with Medication is the same (Irene, 22/12/2026). */
+export const takesMedication = (answers: Answers) => answers[TAKES_MEDICATION] === "yes" || answers.on_medication === "yes";
 
 // ---- The life of the plan (the strip on top; docs/base-medical-condition.md, "Diagrama de vida del plan")
 
-export type StepState = "done" | "now" | "wait";
-export type LifeStep = { key: string; title: string; who: string; detail: string; state: StepState; medication?: boolean };
+/** now = it is somebody's turn (blue); todo = the staff have to start it, nothing was sent to anybody yet (orange); wait = not yet (grey). */
+export type StepState = "done" | "now" | "todo" | "wait";
+export type LifeStep = {
+  key: string;
+  title: string;
+  who: string;
+  /** Who has to bring it to them: the medicine comes from the family. */
+  from?: string;
+  detail: string;
+  state: StepState;
+  medication?: boolean;
+  /** Not counted yet: medication is not dealt with until the parent has the plan (Irene, 21/12/2026). */
+  later?: boolean;
+};
 
 export type SignatureFact = { role: PlanSigner; name: string; at: string; revision: number };
 
@@ -182,26 +280,41 @@ export function lifeSteps(i: LifeInput): LifeStep[] {
     });
   }
   // The two steps of medication only exist if the plan says the child takes medication.
+  // Medication is not dealt with until the parent has the plan: while it is a draft (not sent, or returned by the parent) the
+  // two steps are grey and count for nothing (Irene, 21/12/2026). Once sent: no form yet = the staff's turn to create it
+  // (orange: nothing was sent to the parent), form not signed = the parent's turn (blue), signed = green.
   if (takesMedication(i.answers)) {
     const forms = i.medication ?? [];
+    const medicines = forms.map((f) => f.medicine).join(", ");
     const allSigned = forms.length > 0 && forms.every((f) => f.signed);
     const allReceived = forms.length > 0 && forms.every((f) => f.received);
-    steps.push({
-      key: "med_signed",
-      title: "Medication form signed",
-      who: i.names.parent,
-      detail: forms.length === 0 ? "No Medication form yet" : forms.map((f) => f.medicine).join(", "),
-      state: allSigned ? "done" : "now",
-      medication: true,
-    });
-    steps.push({
-      key: "med_received",
-      title: "Medicine received",
-      who: i.names.educator,
-      detail: allReceived ? "Received" : allSigned ? "Waiting for the medicine" : "After the form is signed",
-      state: allReceived ? "done" : allSigned ? "now" : "wait",
-      medication: true,
-    });
+    if (i.status === "draft") {
+      for (const [key, title, who] of [
+        ["med_signed", "Medication form signed", i.names.parent],
+        ["med_received", "Medicine received", i.names.educator],
+      ] as const) {
+        steps.push({ key, title, who, detail: "After the plan is sent to the parent", state: "wait", medication: true, later: true });
+      }
+    } else {
+      // The Medication form is created by the educator of the child or by the parent, never by the coordinator (Irene, 21/12/2026).
+      steps.push({
+        key: "med_signed",
+        title: "Medication form signed",
+        who: forms.length === 0 ? i.names.educator : i.names.parent,
+        detail: forms.length === 0 ? "Create the Medication form · the parent can also do it" : allSigned ? medicines : `Waiting for the parent to sign · ${medicines}`,
+        state: allSigned ? "done" : forms.length === 0 ? "todo" : "now",
+        medication: true,
+      });
+      steps.push({
+        key: "med_received",
+        title: "Medicine received",
+        who: i.names.educator,
+        from: i.names.parent,
+        detail: allReceived ? "Received" : allSigned ? "Waiting for the medicine" : "After the form is signed",
+        state: allReceived ? "done" : allSigned ? "now" : "wait",
+        medication: true,
+      });
+    }
   }
   const open = steps.filter((s) => s.state !== "done");
   steps.push({ key: "closed", title: "Closed", who: "", detail: "", state: open.length === 0 ? "done" : "wait" });
@@ -209,22 +322,76 @@ export function lifeSteps(i: LifeInput): LifeStep[] {
 }
 
 /** Steps still to do (the plan is "Not closed yet · N steps left"). */
-export const stepsLeft = (steps: LifeStep[]) => steps.filter((s) => s.state !== "done" && s.key !== "closed").length;
+export const stepsLeft = (steps: LifeStep[]) => steps.filter((s) => s.state !== "done" && s.key !== "closed" && !s.later).length;
 
-/** "With": who has to do something now; "Missing": what is missing, short, for the list. */
-export function whoHasIt(steps: LifeStep[], status: PlanStatus): { with: string; missing: string } {
-  if (status === "archived") return { with: "—", missing: "—" };
+/**
+ * The next thing a plan waits for, in words, for the grey summary row of To do (Irene, 21/12/2026): what it is and of whom.
+ * null = nothing is left.
+ */
+export const nextPendingStep = (steps: LifeStep[]) => steps.find((x) => x.state !== "done" && x.key !== "closed" && !x.later);
+
+/** The keys of the lines of `pendingFor` that are the person's own action on a step: if one is there, the next step is theirs. */
+export const STEP_ACTIONS: Record<string, string[]> = {
+  created: ["send", "returned"],
+  approval: ["approve"],
+  sign_parent: ["sign"],
+  sign_educator: ["sign"],
+  sign_service: ["sign"],
+  med_signed: ["med_create", "med_signed"],
+  med_received: ["med_received"],
+};
+
+export function nextStepText(steps: LifeStep[]): string | null {
+  const s = nextPendingStep(steps);
+  if (!s) return null;
+  if (s.key === "created") return s.detail === "Returned by the parent" ? "Returned by the parent: it has to be changed and sent again" : "Plan not sent yet";
+  // "The coordinator" / "The educator" are the names when nobody is known: in the middle of a sentence they start in lower case.
+  const name = s.who.replace(/^The /, "the ");
+  if (s.key === "approval") return s.detail === "Waiting for the coordinator" ? `Waiting for ${name} to approve` : "Plan not sent for approval yet";
+  if (s.key.startsWith("sign_")) return `Waiting for ${s.key === "sign_parent" ? "the parent" : name} to sign`;
+  if (s.key === "med_signed") return s.state === "todo" ? "Medication form to create" : "Waiting for the parent to sign the Medication form";
+  if (s.key === "med_received") return "Medicine to receive";
+  return s.title;
+}
+
+/**
+ * "With": who has to do something now; "Missing": what is missing, short, for the list. "Line": the same as one sentence
+ * for the cards, each thing next to whoever has it, in order (Irene, 22/12/2026: "1 signature with the coordinator y luego
+ * lo de la medicina").
+ */
+export function whoHasIt(steps: LifeStep[], status: PlanStatus, me = ""): { with: string; missing: string; line: string } {
+  if (status === "archived") return { with: "—", missing: "—", line: "" };
   const now = steps.filter((s) => s.state === "now");
-  const pending = steps.filter((s) => s.state !== "done" && s.key !== "closed");
-  if (pending.length === 0) return { with: "—", missing: "—" };
+  const todo = steps.filter((s) => s.state === "todo");
+  const pending = steps.filter((s) => s.state !== "done" && s.key !== "closed" && !s.later);
+  if (pending.length === 0) return { with: "—", missing: "—", line: "" };
   const signatures = pending.filter((s) => s.key.startsWith("sign_")).length;
   const parts: string[] = [];
   const created = steps.find((s) => s.key === "created");
   if (created && created.state !== "done") parts.push(created.detail === "Returned by the parent" ? "returned by the parent" : "plan not sent");
   if (pending.some((s) => s.key === "approval")) parts.push("approval");
   if (signatures) parts.push(`${signatures} signature${signatures === 1 ? "" : "s"}`);
-  for (const s of pending) if (s.medication) parts.push(s.key === "med_signed" ? "Medication form" : "Medicine received");
-  return { with: now[0]?.who || "—", missing: parts.join(", ") || "—" };
+  for (const s of pending) {
+    if (!s.medication) continue;
+    parts.push(s.key === "med_received" ? "Medicine to receive" : s.state === "todo" ? "Medication form to create" : "Medication form to sign");
+  }
+  // The line: who has each thing, "the coordinator" in small letters inside the sentence.
+  // The reader's own name reads "you" (Irene, 22/12/2026).
+  const named = (name: string) => (me && name === me ? "you" : name.replace(/^The /, "the "));
+  const by = (list: LifeStep[]) => [...new Set(list.map((s) => named(s.who)).filter(Boolean))].join(" and ");
+  const withWho = (what: string, list: LifeStep[]) => (by(list) ? `${what} with ${by(list)}` : what);
+  const line: string[] = [];
+  if (created && created.state !== "done") line.push(withWho(parts[0], [created]));
+  const approval = pending.filter((s) => s.key === "approval");
+  if (approval.length) line.push(withWho("approval", approval));
+  if (signatures) line.push(withWho(`${signatures} signature${signatures === 1 ? "" : "s"}`, pending.filter((s) => s.key.startsWith("sign_"))));
+  for (const s of pending) {
+    if (!s.medication) continue;
+    const what = s.key === "med_received" ? "medicine to receive" : s.state === "todo" ? "Medication form to create" : "Medication form to sign";
+    // The medicine is named by who brings it, not by who records it.
+    line.push(s.key === "med_received" && s.from ? `${what} from ${named(s.from)}` : withWho(what, [s]));
+  }
+  return { with: (now[0] ?? todo[0])?.who || "—", missing: parts.join(", ") || "—", line: line.join(", then ") };
 }
 
 /** A table question of the frame, by key. */
@@ -264,6 +431,8 @@ export function pendingFor(
     renewalId?: string | null;
     /** Court Order: another educator of the child signs it. */
     notMySignature?: boolean;
+    /** false = a parent who can't authorise medication. */
+    mayCreateMedication?: boolean;
     /** The coordinator's approval was asked and nobody decided it yet. */
     approval?: ApprovalState;
   },
@@ -287,8 +456,9 @@ export function pendingFor(
   if (plan.status === "archived") return out;
   if (role === "parent") {
     if (plan.status === "waiting" && now("sign_parent")) out.push({ key: "sign", text: "Read and sign the plan" });
-    const med = plan.steps.find((x) => x.key === "med_signed" && x.state === "now");
-    if (med) out.push({ key: "med_signed", text: med.detail === "No Medication form yet" ? "Fill in the Medication form" : "Sign the Medication form" });
+    if (plan.mayCreateMedication === false) return out;
+    if (plan.steps.some((x) => x.key === "med_signed" && x.state === "now")) out.push({ key: "med_signed", text: "Sign the Medication form" });
+    if (plan.steps.some((x) => x.key === "med_signed" && x.state === "todo")) out.push({ key: "med_create", text: "Create the Medication form" });
     return out;
   }
   if (role === "service" && plan.pendingSuggestions) out.push({ key: "suggestion", text: "Decide a suggested change" });
@@ -305,8 +475,9 @@ export function pendingFor(
     }
   }
   if (plan.status === "waiting" && now(`sign_${role}`) && !(role === "educator" && plan.notMySignature)) out.push({ key: "sign", text: role === "service" ? "Sign the plan as the service" : "Sign the plan" });
+  // The educator creates the Medication form once the plan was sent to the parent (the parent can too, see above).
+  if (role === "educator" && plan.steps.some((x) => x.key === "med_signed" && x.state === "todo")) out.push({ key: "med_create", text: "Create the Medication form" });
   if (role === "educator" && now("med_received")) out.push({ key: "med_received", text: "Receive the medicine" });
-  if (role === "service" && now("med_signed")) out.push({ key: "med_signed", text: "The Medication form is not signed yet" });
   if (plan.state === "renewal" && plan.reviewOn) out.push({ key: "renewal", text: "Review the plan: it is due", urgent: true });
   return out;
 }

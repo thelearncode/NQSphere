@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NQSphere – Readiness (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--hl:#FFF6D6;
+--c-ok:#4E8F2B;--c-soon:#E3A82B;--c-prog:#6AA5DB;--c-gap:#CD4B4B;--prog:#1F5F99;--progbg:#E6F1FB}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+.side{background:var(--card);border-right:1px solid var(--line);position:sticky;top:0;height:100vh;padding:18px 12px;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 16px;font-weight:500;font-size:15px}
+.logo{width:32px;height:32px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:14px}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);cursor:pointer;font-size:14px}
+.nv:hover{background:#F1F0EC}
+.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv i{font-size:19px}
+.nv .n{margin-left:auto;font-size:11px;background:var(--badbg);color:var(--bad);border-radius:9px;padding:1px 7px}
+.blk{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--t3);padding:9px 10px 5px}
+.hr{border-top:1px solid var(--line);margin:10px 10px}
+.new{font-size:10px;background:var(--hl);color:var(--warn);border:1px solid #F0DC9A;border-radius:6px;padding:0 5px;margin-left:auto}
+.main{padding:28px 32px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 18px}
+.back{font-size:13px;color:var(--t3);display:inline-flex;align-items:center;gap:4px;margin-bottom:8px;cursor:pointer}
+.who{display:flex;gap:4px;background:#fff;border:1px solid var(--line2);border-radius:9px;padding:3px;flex:none}
+.who span{padding:5px 11px;border-radius:7px;font-size:12.5px;cursor:pointer;color:var(--t2)}
+.who span.on{background:var(--t1);color:#fff}
+.bar{display:flex;align-items:center;gap:10px;margin:0 0 14px;flex-wrap:wrap}
+.btn{border:1px solid var(--line2);border-radius:8px;padding:7px 12px;font-size:13px;background:#fff;display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.btn.dark{background:var(--t1);color:#fff;border-color:var(--t1)}
+.right{margin-left:auto;display:flex;gap:8px}
+.scope{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--t2);background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.search{font:inherit;font-size:13px;border:1px solid var(--line2);border-radius:8px;padding:7px 10px 7px 32px;width:260px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%238A8984' stroke-width='2' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") 10px center no-repeat}
+.note{background:var(--hl);border:1px solid #F0DC9A;border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--t2);margin-bottom:14px;max-width:1200px;line-height:1.5}
+.note b{color:var(--t1);font-weight:500}
+.parts{display:flex;gap:6px;margin-bottom:18px;flex-wrap:wrap}
+.parts a{font-size:12px;color:var(--t2);border:1px dashed var(--line2);border-radius:7px;padding:3px 9px;text-decoration:none}
+.parts a:hover{color:var(--t1);border-color:var(--t2)}
+.hide{display:none}
+.small{font-size:12px;color:var(--t3)}
+.muted{color:var(--t2)}
+
+/* hero */
+.hero{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 24px;display:flex;align-items:center;gap:28px;margin-bottom:14px;flex-wrap:wrap}
+.hero .big{display:flex;align-items:center;gap:16px}
+.hero .big b{display:block;font-size:15px;font-weight:500}
+.hero .big span{font-size:12.5px;color:var(--t3)}
+.kp{display:flex;gap:10px;flex:1;min-width:480px}
+.k{flex:1;border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:120px}
+.k b{display:block;font-size:22px;font-weight:500}
+.k span{font-size:12px;color:var(--t3);display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.legend{font-size:12px;color:var(--t2);line-height:1.55;max-width:1200px;margin:0 0 16px}
+.legend b{font-weight:500;color:var(--t1)}
+.legend a{color:var(--acc);cursor:pointer}
+
+/* critical */
+.crit{background:#FFF8F7;border:1px solid #F1C9C6;border-radius:14px;padding:12px 18px;margin-bottom:18px}
+.crit h3{margin:0 0 4px;font-size:14px;font-weight:500;color:var(--bad);display:flex;align-items:center;gap:8px}
+.crit .sm{font-size:12px;color:var(--t2);margin-bottom:6px}
+.cr{display:flex;align-items:center;gap:12px;padding:8px 0;border-top:1px solid #F4DAD7}
+.cr i.ti{color:var(--bad);font-size:18px}
+.cr .tx{flex:1;min-width:0}
+.cr .tx b{font-weight:500}
+.cr .tx small{display:block;color:var(--t2);font-size:12.5px}
+
+/* layout */
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.sec{margin-bottom:22px}
+.sh{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.sh .nm{font-size:15px;font-weight:500;display:flex;align-items:center;gap:8px}
+.sh .ar{width:9px;height:9px;border-radius:3px}
+.sh .of{font-size:12px;color:var(--t3)}
+.sh .pc{font-size:12px;border-radius:20px;padding:2px 9px;background:#F1F0EC;color:var(--t2)}
+.sh a{margin-left:auto;font-size:12.5px;color:var(--acc);cursor:pointer;display:inline-flex;gap:3px;align-items:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}
+.tile{background:#fff;border:1px solid var(--line);border-top-width:3px;border-radius:12px;padding:11px 12px 10px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;min-height:176px}
+.tile.go{cursor:pointer;box-shadow:0 0 0 2px #fff,0 0 0 3px var(--acc)}
+.tile .tt{font-size:12.5px;font-weight:500;line-height:1.3;min-height:33px;display:flex;align-items:center;justify-content:center}
+.tile .tg{font-size:9.5px;letter-spacing:.04em;border-radius:5px;padding:1px 6px;margin:5px 0 6px;background:var(--okbg);color:var(--ok)}
+.tile .tg.rec{background:var(--progbg);color:var(--prog)}
+.tile .of{font-size:11.5px;color:var(--t2);margin-top:6px}
+.tile .st{font-size:11px;margin-top:3px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:15px}
+.tile .st span{display:inline-flex;align-items:center;gap:3px}
+.tile .fl{position:absolute;top:8px;right:9px;color:var(--bad);font-size:15px}
+.tile .gt{position:absolute;top:8px;left:9px;color:var(--acc);font-size:14px}
+.counts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.cn{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.cn b{font-size:24px;font-weight:500;display:block}
+.cn span{font-size:12.5px;color:var(--t2)}
+.cn.bad b{color:var(--bad)}
+.cn.zero b{color:var(--ok)}
+
+/* side panels */
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:16px;overflow:hidden}
+.ph{padding:12px 16px 0;font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px}
+.tabs{display:flex;gap:2px;padding:8px 12px 0;border-bottom:1px solid var(--line)}
+.tabs span{padding:6px 10px;font-size:12.5px;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:6px;align-items:center}
+.tabs span.on{color:var(--t1);border-color:var(--t1);font-weight:500}
+.tabs em{font-style:normal;font-size:11px;border-radius:9px;padding:0 6px}
+.al{padding:9px 16px;border-bottom:1px solid var(--line);font-size:13px}
+.al:last-child{border-bottom:0}
+.al b{font-weight:500}
+.al small{display:block;color:var(--t3);font-size:12px;margin-top:1px}
+.al .row{display:flex;gap:8px;align-items:center}
+.al .row .tx{flex:1;min-width:0}
+.link{font-size:12.5px;color:var(--acc);cursor:pointer;white-space:nowrap}
+.pf{padding:9px 16px;font-size:12.5px;color:var(--acc);border-top:1px solid var(--line);cursor:pointer}
+.q{padding:10px 16px 14px;font-size:13px}
+.qr{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--line)}
+.qr:last-child{border:0}
+.qr b{font-weight:500}
+
+/* tables */
+.wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:100%}
+th,td{border-bottom:1px solid var(--line);text-align:left}
+tbody tr:last-child td{border-bottom:0}
+thead th{font-weight:400;color:var(--t3);font-size:12px;padding:0 12px;height:40px;white-space:nowrap}
+thead th:first-child,td:first-child{padding-left:20px}
+thead th .f{font-size:13px;opacity:.5;margin-left:4px}
+td{padding:10px 12px;vertical-align:middle}
+tbody tr:hover td{background:#FAFAF8}
+.pill{display:inline-block;border-radius:20px;padding:2px 9px;font-size:12px;background:#F1F0EC;color:var(--t2);white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.soon{background:var(--warnbg);color:var(--warn)}
+.pill.prog{background:var(--progbg);color:var(--prog)}
+.pill.gap{background:var(--badbg);color:var(--bad)}
+.pill.rq{background:var(--okbg);color:var(--ok);font-size:11px}
+.pill.rc{background:var(--progbg);color:var(--prog);font-size:11px}
+.cell{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;font-size:14px}
+.cell.ok{background:var(--okbg);color:var(--ok)}
+.cell.soon{background:var(--warnbg);color:var(--warn)}
+.cell.prog{background:var(--progbg);color:var(--prog)}
+.cell.gap{background:var(--badbg);color:var(--bad)}
+.center{text-align:center}
+.chips{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.chip{border:1px solid var(--line2);border-radius:20px;padding:4px 12px;font-size:12.5px;background:#fff;cursor:pointer;color:var(--t2)}
+.chip.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.foot{margin-top:9px;font-size:12px;color:var(--t3);max-width:1000px;line-height:1.5}
+.tg2{width:34px;height:20px;border-radius:12px;background:var(--c-ok);position:relative;display:inline-block}
+.tg2::after{content:"";position:absolute;top:2px;right:2px;width:16px;height:16px;border-radius:50%;background:#fff}
+.tg2.off{background:#D6D4CC}.tg2.off::after{right:auto;left:2px}
+select{font:inherit;font-size:12.5px;border:1px solid var(--line2);border-radius:7px;padding:3px 6px;background:#fff}
+tr.later td{color:var(--t3)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><span class="logo">K</span>Koolanga</div>
+    <div class="nv"><i class="ti ti-home"></i>Home</div>
+    <div class="nv"><i class="ti ti-calendar"></i>Calendar</div>
+    <div class="nv"><i class="ti ti-inbox"></i>Approvals<span class="n">2</span></div>
+    <div class="blk">Child Learning <i class="ti ti-chevron-right"></i></div>
+    <div class="blk">Care <i class="ti ti-chevron-right"></i></div>
+    <div class="blk">Safety <i class="ti ti-chevron-right"></i></div>
+    <div class="blk">Knowledge Base <i class="ti ti-chevron-right"></i></div>
+    <div class="blk">Master Data <i class="ti ti-chevron-right"></i></div>
+    <div class="hr"></div>
+    <div class="blk">Governance <i class="ti ti-chevron-right"></i></div>
+    <div class="blk">Quality <i class="ti ti-chevron-right"></i></div>
+    <div class="blk">Reconciliation <i class="ti ti-chevron-right"></i></div>
+    <div class="blk">People <i class="ti ti-chevron-right"></i></div>
+    <div class="hr"></div>
+    <div class="nv"><i class="ti ti-file-analytics"></i>Reports</div>
+    <div class="nv on" onclick="location.hash='admin'"><i class="ti ti-chart-bar"></i>Analytics<span class="new">new</span></div>
+  </aside>
+
+  <main class="main">
+    <div class="note"><b>Mockup (Option).</b> <b>Readiness</b> is the first page of <b>Analytics</b> (working name; the question it answers is "are we ready for a visit today?"). Reports are lists to export; this is the one-look picture of the whole service in percentages, and every tile opens the same list the menu already has, filtered (nothing new to maintain). <b>Who sees what:</b> the coordinator sees only her educators and the admin the whole service, like Reports; a tile only shows if the person can open that menu and the service has the module. <b>Nothing is stored</b>: every number is calculated when you open the page, like To do. All names and numbers are made up. In this mockup only the <b>Medical Conditions</b> tile (blue frame) opens its list.</div>
+    <div class="parts">
+      <a href="#admin">#admin (whole service)</a><a href="#coordinator">#coordinator (her educators)</a><a href="#drill">#drill (Medical Conditions, from the tile)</a><a href="#people">#people (by person)</a><a href="#settings">#settings (what counts)</a>
+    </div>
+
+    <!-- ============ BOARD ============ -->
+    <section id="vBoard">
+      <div class="top">
+        <div><h1>Readiness</h1><p class="sub">Is everything in order for a visit today? Checked live across people, children, homes and the service.</p></div>
+        <div class="who"><span data-role="admin">As FDC admin</span><span data-role="coord">As coordinator</span></div>
+      </div>
+      <div class="bar">
+        <span class="scope" id="scope"></span>
+        <span class="small" id="asof">As of Mon 21 Dec 2026, 09:14</span>
+        <div class="right">
+          <span class="btn" onclick="location.hash='settings'"><i class="ti ti-settings"></i>What counts</span>
+          <span class="btn dark"><i class="ti ti-file-download"></i>Export PDF</span>
+        </div>
+      </div>
+
+      <div class="hero" id="hero"></div>
+      <p class="legend"><span class="dot" style="background:var(--c-ok)"></span> <b>Valid</b> = done, signed and in date. <span class="dot" style="background:var(--c-soon)"></span> <b>Expiring</b> = still valid today but ends in the next 30 days (counts as valid). <span class="dot" style="background:var(--c-prog)"></span> <b>In progress</b> = someone is working on it (draft, with the coordinator, waiting for a parent): does not count yet. <span class="dot" style="background:var(--c-gap)"></span> <b>Gap</b> = missing or expired. <a onclick="location.hash='settings'">Change what counts</a></p>
+
+      <div class="crit" id="crit"></div>
+
+      <div class="cols">
+        <div id="sections"></div>
+        <aside>
+          <div class="panel">
+            <div class="ph"><i class="ti ti-bell"></i>Needs attention</div>
+            <div class="tabs" id="altabs"></div>
+            <div id="alist"></div>
+            <div class="pf">See everything in Service overview <i class="ti ti-arrow-right"></i></div>
+          </div>
+          <div class="panel" id="qual">
+            <div class="ph"><i class="ti ti-school"></i>Team qualifications</div>
+            <div class="q">
+              <div class="qr"><span>Certificate III</span><b id="q1">6</b></div>
+              <div class="qr"><span>Diploma</span><b id="q2">4</b></div>
+              <div class="qr"><span>Bachelor</span><b id="q3">2</b></div>
+              <div class="small" style="margin-top:8px">Needs a "highest qualification" field in The Team (not captured today). Decision pending.</div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ DRILL: MEDICAL CONDITIONS ============ -->
+    <section id="vDrill" class="hide">
+      <span class="back" onclick="location.hash=(role==='coord'?'coordinator':'admin')"><i class="ti ti-chevron-left"></i>Readiness</span>
+      <div class="top">
+        <div><h1>Medical Conditions</h1><p class="sub">Children who need a medical plan, and the state of each plan. The same list as Care › Medical Conditions, filtered.</p></div>
+        <div class="who"><span data-role="admin">As FDC admin</span><span data-role="coord">As coordinator</span></div>
+      </div>
+      <div class="chips" id="dchips"></div>
+      <div class="bar">
+        <input class="search" placeholder="Search in every column">
+        <span class="scope" id="dscope"></span>
+        <div class="right">
+          <span class="btn"><i class="ti ti-file-spreadsheet"></i>Export (Excel)</span>
+          <span class="btn"><i class="ti ti-printer"></i>Print</span>
+        </div>
+      </div>
+      <div class="wrap"><table>
+        <thead><tr><th>Child<i class="ti ti-filter f"></i></th><th>Condition<i class="ti ti-filter f"></i></th><th>Educator<i class="ti ti-filter f"></i></th><th>Readiness<i class="ti ti-filter f"></i></th><th>Plan state<i class="ti ti-filter f"></i></th><th>Valid until<i class="ti ti-filter f"></i></th><th>Who has it now<i class="ti ti-filter f"></i></th><th></th></tr></thead>
+        <tbody id="drows"></tbody>
+      </table></div>
+      <div class="foot">Readiness is the colour of the tile: <b style="font-weight:500">Valid</b> (Active), <b style="font-weight:500">Expiring</b> (Renewal due), <b style="font-weight:500">In progress</b> (draft, with coordinator, waiting for the parent) and <b style="font-weight:500">Gap</b> (no plan, or expired). Each tile of the board works like this one: it opens the screen of its menu with the filter on.</div>
+    </section>
+
+    <!-- ============ BY PERSON ============ -->
+    <section id="vPeople" class="hide">
+      <span class="back" onclick="location.hash=(role==='coord'?'coordinator':'admin')"><i class="ti ti-chevron-left"></i>Readiness</span>
+      <div class="top">
+        <div><h1>Readiness · by person</h1><p class="sub">One row per person, one column per thing we ask for. Look for the red squares.</p></div>
+        <div class="who"><span data-role="admin">As FDC admin</span><span data-role="coord">As coordinator</span></div>
+      </div>
+      <div class="bar">
+        <input class="search" placeholder="Search in every column">
+        <span class="scope" id="pscope"></span>
+        <div class="right">
+          <span class="btn"><i class="ti ti-file-spreadsheet"></i>Export (Excel)</span>
+          <span class="btn"><i class="ti ti-printer"></i>Print</span>
+        </div>
+      </div>
+      <div class="wrap"><table>
+        <thead id="phead"></thead>
+        <tbody id="prows"></tbody>
+      </table></div>
+      <div class="foot">The columns are the same tiles of the People area (what the service asks for in Documents and Training, plus policies). A column added in <i>What we ask for</i> appears here by itself. Click a person to open her file, already on the tab with the gaps.</div>
+    </section>
+
+    <!-- ============ SETTINGS ============ -->
+    <section id="vSettings" class="hide">
+      <span class="back" onclick="location.hash=(role==='coord'?'coordinator':'admin')"><i class="ti ti-chevron-left"></i>Readiness</span>
+      <div class="top">
+        <div><h1>Readiness · what counts</h1><p class="sub">Choose what the service tracks and whether each check is Required or Recommended. Only the FDC admin.</p></div>
+      </div>
+      <div class="bar"><span class="scope"><i class="ti ti-clock"></i>"Expiring" window: 30 days (same as To do everywhere)</span><span class="small">Training and documents are not set here: they come from <b style="font-weight:500">What we ask for</b>.</span></div>
+      <div class="wrap"><table>
+        <thead><tr><th>Check<i class="ti ti-filter f"></i></th><th>Area<i class="ti ti-filter f"></i></th><th>Counts</th><th>It is valid when</th><th>Set in</th><th>Level</th><th>Track</th></tr></thead>
+        <tbody id="srows"></tbody>
+      </table></div>
+      <div class="foot">"Later" rows are for menus that are not built yet: they will appear here, switched off, the day each menu exists.</div>
+    </section>
+  </main>
+</div>
+
+<script>
+const COL={ok:'#4E8F2B',soon:'#E3A82B',prog:'#6AA5DB',gap:'#CD4B4B'};
+const sum=c=>c[0]+c[1]+c[2]+c[3];
+const pct=c=>sum(c)?Math.round((c[0]+c[1])/sum(c)*100):0;
+function ring(c,size,sw,fs){
+  const t=sum(c)||1,r=(size-sw)/2,C=2*Math.PI*r,m=size/2;let off=0;
+  let s=`<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}"><circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="#EEEDE8" stroke-width="${sw}"/>`;
+  [COL.ok,COL.soon,COL.prog,COL.gap].forEach((col,i)=>{const len=c[i]/t*C;if(len>0)s+=`<circle cx="${m}" cy="${m}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-off}" transform="rotate(-90 ${m} ${m})"/>`;off+=len});
+  return s+`<text x="50%" y="52%" text-anchor="middle" dominant-baseline="central" font-size="${fs}" font-weight="500" fill="#1F1F1D" font-family="Inter,sans-serif">${pct(c)}%</text></svg>`;
+}
+const worst=c=>c[3]?COL.gap:c[1]?COL.soon:c[2]?COL.prog:COL.ok;
+
+/* ---- people matrix: columns WWCC, First aid, CPR, Anaphylaxis, Child protection, Policies read. o=valid s=expiring p=in progress g=gap ---- */
+const PCOLS=['Working with Children Check','First aid','CPR','Anaphylaxis & asthma','Child protection','Policies read'];
+const PEOPLE=[
+ ['Sarah Jones','Educator',1,'oooooo'],['Adriana Costa','Educator',1,'oooooo'],['Mei Tan','Educator',1,'osooog'],
+ ['Priya Nair','Educator',1,'gggggg'],['Tom Becker','Educator',0,'soopoo'],['Grace Liu','Educator',0,'oooooo'],
+ ['Olivia Hart','Educator',0,'ososog'],['Daniel Reyes','Educator',0,'ogogog'],['Hannah Brooks','Educator',0,'oogooo'],
+ ['Sofia Marin','Educator',0,'oosooo'],['Jess Walker','Assistant',0,'ooopoo'],['Ben Ortiz','Assistant',0,'ooooog']
+];
+const MAP={o:'ok',s:'soon',p:'prog',g:'gap'},IDX={o:0,s:1,p:2,g:3};
+const IC={ok:'ti-check',soon:'ti-clock',prog:'ti-hourglass',gap:'ti-x'};
+const team=()=>role==='coord'?PEOPLE.filter(p=>p[2]):PEOPLE;
+function col(i){const c=[0,0,0,0];team().forEach(p=>c[IDX[p[3][i]]]++);return c}
+
+/* ---- tiles. a = whole service, c = coordinator's educators [valid, expiring, in progress, gap] ---- */
+const AREAS=[
+ {k:'people',n:'People',color:'#7C5CBF',of:()=>role==='coord'?'4 people':'12 people'},
+ {k:'children',n:'Children',color:'#C94F7C',of:()=>role==='coord'?'14 children':'36 children'},
+ {k:'safety',n:'Safety',color:'#E07B2E',of:()=>role==='coord'?'4 homes':'10 homes'},
+ {k:'gov',n:'Governance',color:'#2F7DB5',of:()=>'whole service'}
+];
+const TILES=[
+ // PEOPLE
+ {id:'wwcc',ar:'people',t:'Working with Children Check',rq:1,crit:1,f:()=>col(0),who:'Everyone who works with children',rule:'Check in date and verified',src:'Documents › What we ask for',lvl:'Required'},
+ {id:'fa',ar:'people',t:'First aid',rq:1,f:()=>col(1),who:'Everyone asked for it',rule:'Certificate or course in date',src:'Training › What we ask for',lvl:'Required'},
+ {id:'cpr',ar:'people',t:'CPR',rq:1,f:()=>col(2),who:'Everyone asked for it',rule:'Certificate or course in date',src:'Training › What we ask for',lvl:'Required'},
+ {id:'an',ar:'people',t:'Anaphylaxis & asthma',rq:1,f:()=>col(3),who:'Everyone asked for it',rule:'Certificate or course in date',src:'Training › What we ask for',lvl:'Required'},
+ {id:'cp',ar:'people',t:'Child protection',rq:1,f:()=>col(4),who:'Everyone asked for it',rule:'Certificate or course in date',src:'Training › What we ask for',lvl:'Required'},
+ {id:'sleep',ar:'people',t:'Safe sleep training',rq:0,a:[5,0,1,6],c:[2,0,0,2],who:'Everyone asked for it',rule:'Certificate or course in date',src:'Training › What we ask for',lvl:'Recommended'},
+ {id:'pol',ar:'people',t:'Policies read (current version)',rq:1,f:()=>col(5),who:'Everyone',rule:'Read the current version of every policy',src:'Governance › Policies',lvl:'Required'},
+ {id:'qual',ar:'people',t:'Minimum qualification',rq:1,a:[9,0,1,0],c:[4,0,0,0],who:'Educators',rule:'Certificate III or higher on file',src:'The Team (new field)',lvl:'Required',later:'Decision pending'},
+ {id:'growth',ar:'people',t:'Growth Plan on track',rq:0,a:[6,2,1,1],c:[2,1,0,1],who:'Educators',rule:'Plan signed and check-ins on time',src:'People › Growth Plan',lvl:'Recommended'},
+ {id:'dev',ar:'people',t:'Digital devices approved',rq:1,a:[8,0,1,1],c:[3,0,1,0],who:'Educators',rule:'Every device approved by the service',src:'Master Data › Digital Devices',lvl:'Required'},
+ // CHILDREN
+ {id:'reg',ar:'children',t:'Registration & emergency contacts',rq:1,a:[33,0,0,3],c:[13,0,0,1],who:'Active children',rule:'Registration form complete, emergency contact and who can collect',src:'Master Data › Children',lvl:'Required'},
+ {id:'imm',ar:'children',t:'Immunisation record',rq:1,a:[28,3,2,3],c:[11,1,1,1],who:'Active children',rule:'Record on file, in date, checked',src:'Master Data › Children (documents it needs)',lvl:'Required'},
+ {id:'med',ar:'children',t:'Medical Conditions plan',rq:1,crit:1,go:1,a:[5,1,2,1],c:[3,1,1,1],who:'Children with a medical condition',rule:'Plan Active and signed',src:'Care › Medical Conditions',lvl:'Required'},
+ {id:'sup',ar:'children',t:'Support Plans',rq:1,a:[3,0,1,1],c:[1,0,1,0],who:'Children with a support need',rule:'Plan Active and signed',src:'Care › Support Plans',lvl:'Required'},
+ {id:'par',ar:'children',t:'Parent Requirements signed',rq:1,a:[27,4,3,2],c:[10,2,1,1],who:'Active children',rule:'Every requirement signed by the parents and in date',src:'Care › Parent Requirements',lvl:'Required'},
+ {id:'court',ar:'children',t:'Court Order',rq:1,crit:1,a:[3,0,1,0],c:[1,0,0,0],who:'Children with a court order',rule:'Order recorded, in date and read by the educator',src:'Care › Court Order',lvl:'Required'},
+ {id:'meds',ar:'children',t:'Medication authorisations',rq:1,crit:1,a:[5,1,0,0],c:[2,0,0,0],who:'Children who take medication',rule:'Authorisation signed and in date',src:'Care › Medication',lvl:'Required'},
+ {id:'rout',ar:'children',t:'Daily Routine (under 2 years)',rq:0,a:[6,0,1,1],c:[3,0,0,1],who:'Children under 2',rule:'Routine and sleep plan in place',src:'Care › Daily Routine',lvl:'Recommended'},
+ // SAFETY
+ {id:'ra',ar:'safety',t:'Home Risk Assessments (6 types)',rq:1,a:[44,6,5,5],c:[18,3,2,1],who:'Each home × 6 types',rule:'Approved and in date',src:'Safety › Risk Assessments',lvl:'Required'},
+ {id:'exc',ar:'safety',t:'Excursions: every parent signed',rq:1,a:[3,0,2,0],c:[1,0,1,0],who:'Excursion assessments',rule:'All parents have signed',src:'Safety › Risk Assessments',lvl:'Required'},
+ {id:'chk',ar:'safety',t:'Daily Checklist (last 7 days)',rq:1,a:[61,0,0,9],c:[26,0,0,2],who:'Working days',rule:'Checklist finished that day',src:'Safety › Daily Checklist',lvl:'Required'},
+ {id:'emg',ar:'safety',t:'Emergency practice (12 months)',rq:1,a:[7,1,0,2],c:[3,0,0,1],who:'Homes',rule:'A practice run reported in the last 12 months',src:'Safety › Emergency',lvl:'Required'},
+ {id:'ha',ar:'safety',t:'Home assessment this year',rq:1,a:[6,2,1,1],c:[2,1,0,1],who:'Homes',rule:'Assessment done this calendar year',src:'Safety › Home Assessments',lvl:'Required'},
+ {id:'cv',ar:'safety',t:'Compliance visit (12 months)',rq:1,a:[7,1,1,1],c:[3,0,1,0],who:'Educators',rule:'A visit signed in the last 12 months',src:'Safety › Compliance Visits',lvl:'Required'},
+ {id:'nc',ar:'safety',t:'Non-compliance points on time',rq:1,a:[5,0,3,1],c:[2,0,1,0],who:'Points raised',rule:'Resolved by the due date',src:'Safety › Non-compliance',lvl:'Required'},
+ // GOVERNANCE
+ {id:'pols',ar:'gov',t:'Policies reviewed in date',rq:1,a:[20,2,0,2],c:[20,2,0,2],who:'Policies',rule:'Reviewed before its review date',src:'Governance › Policies',lvl:'Required'},
+ {id:'proc',ar:'gov',t:'Procedures up to date',rq:1,a:[10,0,1,1],c:[10,0,1,1],who:'Procedures',rule:'Published and up to date',src:'Governance › Procedures',lvl:'Required'},
+ {id:'act',ar:'gov',t:'Meeting actions on time',rq:0,a:[12,0,4,2],c:[12,0,4,2],who:'Actions from meetings',rule:'Done by the due date',src:'Governance › Meetings and Decisions',lvl:'Recommended'},
+ {id:'wr',ar:'gov',t:'Worker Register complete',rq:1,a:[11,0,0,1],c:[4,0,0,0],who:'Everyone who works',rule:'Every person registered with the details asked',src:'Governance › Worker Register',lvl:'Required'}
+];
+const LATER=[
+ ['Planning cycle done on time','Child Learning','Children','Cycle completed on time','Child Learning › Planning Cycle'],
+ ['Self-assessment written (7 quality areas)','Quality','Quality areas','Every area has its self-assessment','Quality › Self-Assessment'],
+ ['QIP actions on time','Quality','Actions','Done by the due date','Quality › Actions'],
+ ['Complaints answered on time','Governance','Complaints','Answered within the service limit','Governance › Complaints'],
+ ['Vehicles: rego, insurance and car seats','Safety','Vehicles','Documents in date','Master Data › Transport'],
+ ['Pets: vaccinations in date','Safety','Animals','Vaccinations in date','Master Data › Animals'],
+ ['Other adults in the home: checks in date','Safety','Adults','Checks in date','Master Data › Other Adults'],
+ ['Onboarding finished','People','New starters','All steps done','People › Onboarding']
+];
+const COUNTS=[
+ ['Incidents waiting for a parent signature',2,'bad'],['Child safety concerns open',1,'bad'],['Complaints open',0,'zero'],['Changes at the residence not reported',1,'bad']
+];
+const CRIT=[
+ {c:1,t:'Priya Nair: Working with Children Check expired on 12 Dec',d:'She cannot be left alone with children until it is renewed.',b:'Open her file'},
+ {c:1,t:'Zoe Patel: anaphylaxis, no medical plan',d:'A child with a serious condition is in care with no plan started (educator: Priya Nair).',b:'Start the plan'},
+ {c:0,t:'Daniel Reyes: Water hazard risk assessment expired on 4 Dec',d:'Water activities at his home cannot run until a new one is approved.',b:'Open the RA'},
+ {c:0,t:'Hannah Brooks: no valid CPR',d:'Expired 2 Dec. She is the only adult at home on Fridays.',b:'Open her file'}
+];
+const ALERTS={
+ gap:[[1,'Priya Nair','Working with Children Check expired 12 Dec'],[1,'Priya Nair','First aid, CPR, Anaphylaxis, Child protection: none on file'],[1,'Zoe Patel','No medical plan started'],[0,'Daniel Reyes','Water hazard RA expired 4 Dec'],[0,'Hannah Brooks','CPR expired 2 Dec'],[0,'Daniel Reyes','First aid: none on file']],
+ soon:[[0,'Tom Becker','Working with Children Check ends 9 Jan'],[1,'Mei Tan','First aid ends 4 Jan'],[1,'Jack Taylor','Medical plan renewal 12 Jan'],[0,'Olivia Hart','First aid ends 15 Jan'],[0,'Sofia Marin','CPR ends 18 Jan'],[0,'Grace Liu (home)','Sleep and rest RA ends 20 Jan']],
+ prog:[[0,'Ava Smith','Medical plan with the coordinator since 15 Dec'],[1,'Emma White','Medical plan waiting for the parent signature (6 days)'],[0,'Tom Becker','Anaphylaxis certificate to check'],[0,'Jess Walker','Anaphylaxis certificate to check'],[1,'Sarah Jones (home)','Water hazard RA waiting for approval'],[0,'Pip Lowe','Parent Requirements: 2 waiting for the parents']]
+};
+const DRILL=[
+ ['Leo Brown','Anaphylaxis','Sarah Jones','ok','Active','14 Aug 2027','Nobody',1],
+ ['Mia Chen','Type 1 diabetes','Adriana Costa','ok','Active','2 Mar 2027','Nobody',1],
+ ['Noah Reid','Asthma','Sarah Jones','ok','Active','30 Oct 2027','Nobody',1],
+ ['Jack Taylor','Epilepsy','Mei Tan','soon','Renewal due','12 Jan 2027','Mei Tan (start the renewal)',1],
+ ['Ava Smith','Anaphylaxis (nuts)','Tom Becker','prog','With coordinator','—','Helen Park (to approve)',0],
+ ['Emma White','Asthma','Priya Nair','prog','Waiting for the parent','—','Her mother (to sign)',1],
+ ['Zoe Patel','Anaphylaxis (egg)','Priya Nair','gap','No plan','—','Nobody: not started',1],
+ ['Ethan Cole','Asthma','Grace Liu','ok','Active','9 Jun 2027','Nobody',0],
+ ['Lily Novak','Epilepsy','Olivia Hart','ok','Active','21 Sep 2027','Nobody',0]
+];
+const LBL={ok:'Valid',soon:'Expiring',prog:'In progress',gap:'Gap'};
+
+let role='admin',view='board',altab='gap',dfilter='all';
+const val=t=>t.f?t.f():(role==='coord'?t.c:t.a);
+const total=ts=>ts.reduce((a,t)=>{const c=val(t);return a.map((x,i)=>x+c[i])},[0,0,0,0]);
+
+function renderBoard(){
+  const all=total(TILES);
+  document.getElementById('scope').innerHTML=role==='coord'?'<i class="ti ti-users"></i>Covers: your educators only (Helen Park) · 4 people · 14 children · 4 homes':'<i class="ti ti-building"></i>Covers: the whole service · 12 people · 36 children · 10 homes';
+  document.getElementById('hero').innerHTML=
+   `<div class="big">${ring(all,132,14,30)}<div><b>Valid today</b><span>${all[0]+all[1]} of ${sum(all)} checks</span></div></div>
+    <div class="kp">
+     <div class="k"><span><i class="dot" style="background:var(--c-ok)"></i>Valid</span><b>${all[0]}</b></div>
+     <div class="k"><span><i class="dot" style="background:var(--c-soon)"></i>Expiring in 30 days</span><b>${all[1]}</b></div>
+     <div class="k"><span><i class="dot" style="background:var(--c-prog)"></i>In progress</span><b>${all[2]}</b></div>
+     <div class="k"><span><i class="dot" style="background:var(--c-gap)"></i>Gaps</span><b>${all[3]}</b></div>
+    </div>`;
+  const cr=CRIT.filter(x=>role==='admin'||x.c);
+  document.getElementById('crit').innerHTML=`<h3><i class="ti ti-flag-3"></i>Critical gaps · ${cr.length}</h3><div class="sm">Gaps in checks marked <i class="ti ti-flag-3" style="color:var(--bad)"></i> are shown here whatever the percentage says: one expired check can matter more than ninety valid ones.</div>`+
+    cr.map(x=>`<div class="cr"><i class="ti ti-alert-triangle"></i><div class="tx"><b>${x.t}</b><small>${x.d}</small></div><span class="btn">${x.b}</span></div>`).join('');
+  document.getElementById('sections').innerHTML=AREAS.map(a=>{
+    const ts=TILES.filter(t=>t.ar===a.k);const c=total(ts);
+    return `<div class="sec"><div class="sh"><span class="nm"><span class="ar" style="background:${a.color}"></span>${a.n}</span><span class="of">${a.of()}</span><span class="pc">${pct(c)}% valid</span>${a.k==='people'?'<a onclick="location.hash=\'people\'">By person <i class="ti ti-arrow-right"></i></a>':''}</div>
+    <div class="tiles">${ts.map(t=>{const v=val(t);return `<div class="tile${t.go?' go':''}" style="border-top-color:${worst(v)}" ${t.go?'onclick="location.hash=\'drill\'"':''}>${t.crit?'<i class="ti ti-flag-3 fl" title="Critical"></i>':''}${t.go?'<i class="ti ti-external-link gt"></i>':''}<div class="tt">${t.t}</div><span class="tg${t.rq?'':' rec'}">${t.rq?'REQUIRED':'RECOMMENDED'}</span>${ring(v,66,7,15)}<div class="of">${v[0]+v[1]} of ${sum(v)} valid</div><div class="st">${v[1]?`<span style="color:var(--warn)"><i class="dot" style="background:var(--c-soon)"></i>${v[1]} expiring</span>`:''}${v[2]?`<span style="color:var(--prog)"><i class="dot" style="background:var(--c-prog)"></i>${v[2]} in progress</span>`:''}${v[3]?`<span style="color:var(--bad)"><i class="dot" style="background:var(--c-gap)"></i>${v[3]} gap${v[3]>1?'s':''}</span>`:''}</div></div>`}).join('')}</div></div>`;
+  }).join('')+
+  `<div class="sec"><div class="sh"><span class="nm"><span class="ar" style="background:#8A8984"></span>Things to keep an eye on</span><span class="of">counts, no percentage</span></div><div class="counts">${COUNTS.map(c=>`<div class="cn ${c[2]}${c[1]===0?'':''}"><b>${role==='coord'&&c[1]>0?Math.max(0,c[1]-1):c[1]}</b><span>${c[0]}</span></div>`).join('')}</div></div>`;
+  renderAlerts();
+  document.getElementById('qual').style.display='';
+  document.getElementById('q1').textContent=role==='coord'?'3':'6';document.getElementById('q2').textContent=role==='coord'?'1':'4';document.getElementById('q3').textContent=role==='coord'?'0':'2';
+}
+function renderAlerts(){
+  const tabs=[['gap','Gaps'],['soon','Expiring'],['prog','Waiting']];
+  const items=k=>ALERTS[k].filter(x=>role==='admin'||x[0]);
+  document.getElementById('altabs').innerHTML=tabs.map(([k,n])=>`<span class="${k===altab?'on':''}" onclick="altab='${k}';renderAlerts()">${n}<em style="background:${k==='gap'?'var(--badbg)':k==='soon'?'var(--warnbg)':'var(--progbg)'};color:${k==='gap'?'var(--bad)':k==='soon'?'var(--warn)':'var(--prog)'}">${items(k).length}</em></span>`).join('');
+  document.getElementById('alist').innerHTML=items(altab).map(x=>`<div class="al"><div class="row"><div class="tx"><b>${x[1]}</b><small>${x[2]}</small></div><span class="link">Open</span></div></div>`).join('');
+}
+function renderDrill(){
+  const rows=DRILL.filter(r=>role==='admin'||r[7]===1).filter(r=>dfilter==='all'||r[3]===dfilter);
+  const base=DRILL.filter(r=>role==='admin'||r[7]===1);
+  const n=k=>base.filter(r=>r[3]===k).length;
+  document.getElementById('dscope').innerHTML=role==='coord'?'<i class="ti ti-users"></i>Covers: your educators only':'<i class="ti ti-building"></i>Covers: the whole service';
+  document.getElementById('dchips').innerHTML=[['all','All '+base.length],['ok','Valid '+n('ok')],['soon','Expiring '+n('soon')],['prog','In progress '+n('prog')],['gap','Gap '+n('gap')]].map(([k,l])=>`<span class="chip${dfilter===k?' on':''}" onclick="dfilter='${k}';renderDrill()">${l}</span>`).join('');
+  document.getElementById('drows').innerHTML=rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><span class="pill ${r[3]}">${LBL[r[3]]}</span></td><td>${r[4]}</td><td>${r[5]}</td><td class="muted">${r[6]}</td><td><span class="link">Open plan</span></td></tr>`).join('');
+}
+function renderPeople(){
+  document.getElementById('pscope').innerHTML=role==='coord'?'<i class="ti ti-users"></i>Covers: your educators only':'<i class="ti ti-building"></i>Covers: the whole service';
+  document.getElementById('phead').innerHTML='<tr><th>Person<i class="ti ti-filter f"></i></th><th>Role<i class="ti ti-filter f"></i></th>'+PCOLS.map(c=>`<th class="center">${c}<i class="ti ti-filter f"></i></th>`).join('')+'<th>Valid today<i class="ti ti-filter f"></i></th><th>Gaps<i class="ti ti-filter f"></i></th></tr>';
+  document.getElementById('prows').innerHTML=team().map(p=>{
+    const s=p[3];const g=[...s].filter(x=>x==='g').length;const v=[...s].filter(x=>x==='o'||x==='s').length;
+    return `<tr><td>${p[0]}</td><td class="muted">${p[1]}</td>${[...s].map(x=>`<td class="center"><span class="cell ${MAP[x]}"><i class="ti ${IC[MAP[x]]}"></i></span></td>`).join('')}<td>${Math.round(v/6*100)}%</td><td>${g?`<span class="pill gap">${g}</span>`:'<span class="muted">0</span>'}</td></tr>`}).join('');
+}
+function renderSettings(){
+  const A={people:'People',children:'Children',safety:'Safety',gov:'Governance'};
+  document.getElementById('srows').innerHTML=TILES.map(t=>{
+    const fixed=/What we ask for/.test(t.src);
+    return `<tr><td>${t.t}</td><td>${A[t.ar]}</td><td class="muted">${t.who}</td><td class="muted">${t.rule}</td><td class="muted">${t.src}${t.later?` <span class="pill soon">${t.later}</span>`:''}</td><td>${fixed?`<span class="pill ${t.rq?'rq':'rc'}">${t.lvl}</span> <span class="small">by role</span>`:`<select><option${t.rq?' selected':''}>Required</option><option${t.rq?'':' selected'}>Recommended</option></select>`}</td><td>${fixed?'<span class="small">always</span>':'<span class="tg2"></span>'}</td></tr>`}).join('')+
+  LATER.map(l=>`<tr class="later"><td>${l[0]}</td><td>${l[1]}</td><td>${l[2]}</td><td>${l[3]}</td><td>${l[4]} <span class="pill">Later</span></td><td>—</td><td><span class="tg2 off"></span></td></tr>`).join('');
+}
+function show(){
+  const h=location.hash.slice(1)||'admin';
+  if(h==='coordinator')role='coord';else if(h==='admin')role='admin';
+  view=['people','drill','settings'].includes(h)?h:'board';
+  ['Board','Drill','People','Settings'].forEach(n=>document.getElementById('v'+n).classList.toggle('hide',n.toLowerCase()!==view));
+  document.querySelectorAll('.who span').forEach(s=>s.classList.toggle('on',s.dataset.role===role));
+  if(view==='board')renderBoard();if(view==='drill'){dfilter='all';renderDrill()}if(view==='people')renderPeople();if(view==='settings')renderSettings();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('.who span').forEach(s=>s.onclick=()=>{role=s.dataset.role;if(view==='board')location.hash=role==='coord'?'coordinator':'admin';else show()});
+window.addEventListener('hashchange',show);
+show();
+</script>
+</body>
+</html>

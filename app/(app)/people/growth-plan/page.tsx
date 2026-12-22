@@ -24,7 +24,7 @@ async function MyGrowthPlan() {
         <PlanPage planId={open.id} me={me} />
       ) : (
         <>
-          <Panel className="max-w-xl space-y-3">
+          <Panel className="space-y-3">
             <p className="font-medium">You don&apos;t have an open Growth Plan.</p>
             <p className="text-[13px] text-nq-ink2">
               You start with a self-assessment of your practice. Then you and your coordinator set goals and actions,

@@ -25,10 +25,13 @@ import type { AnswerValue } from "@/lib/forms/types";
 import { FormSheet } from "@/components/forms/form-sheet";
 import { printInputOf, printInputsOfList, printListOf, sheetProps } from "@/components/forms/record-sheet";
 import { PrintChoice, type PrintOption } from "@/components/forms/print-choice";
+import { CoordinatorDuties } from "@/components/team/duties";
 import { TeamLinks } from "@/components/team/her-team";
 import { PersonDocumentsSection, readPersonDocuments } from "@/components/documents/person-section";
 import { AiCreditSection } from "@/components/ai-credit/ai-credit-section";
 import { readAiCredit } from "@/lib/ai-credit/read";
+import { dutiesOff } from "@/lib/team/duties";
+import { DUTIES } from "@/lib/team/duty-types";
 import { linksOf, peopleForLinks } from "@/lib/team/links";
 import type { LinkKind, PersonOption, TeamLink } from "@/lib/team/types";
 
@@ -100,7 +103,9 @@ export async function PersonFile({ id, me, mode }: { id: string; me: CurrentUser
   // What asks for something, and Follow-up (notes, contacts and to dos about an educator: docs/base-notas-educadora.md).
   // The automatic to dos of Follow-up are the same notices that show above the sections.
   const notices = team?.visible ? await noticesOf(p.id, me, team) : [];
-  const followUp = team?.visible && team.isEducator && !isMe && canSeeFollowUp(me) ? await readFollowUp(p.id, me, notices) : null;
+  // What her To do already says (expired documents, expired Transport dates) is not repeated from the notices.
+  const followNotices = notices.filter((n) => !n.inTodo);
+  const followUp = team?.visible && team.isEducator && !isMe && canSeeFollowUp(me) ? await readFollowUp({ id: p.id, name: p.full_name }, me, followNotices) : null;
 
   const details = (
     <PersonDetails
@@ -244,6 +249,8 @@ type TeamRecords = {
   /** Who can be added to her team, per kind, and the educators (only for who manages the team). */
   options: ({ educators: PersonOption[] } & Record<LinkKind, PersonOption[]>) | null;
   canManage: boolean;
+  /** A coordinator: the kinds of work she is NOT responsible for (null: she is not a coordinator). */
+  dutiesOff: string[] | null;
   dates: { dateFormat: DateFormat; timeZone: string; today: string };
 };
 
@@ -260,10 +267,11 @@ async function teamRecords(
   roleCodes: string[],
   canManage: boolean,
 ): Promise<TeamRecords> {
-  const [profile, links, options] = await Promise.all([
+  const [profile, links, options, off] = await Promise.all([
     readRecord("team_member", id, me),
     linksOf(id),
     canManage && me.service ? peopleForLinks(me.service.id) : null,
+    roleCodes.includes("COORDINATOR") ? dutiesOff(id) : null,
   ]);
   const timeZone = timeZoneOf(me);
   const dateFormat = me.profile?.dateFormat ?? "dd/mm/yyyy";
@@ -328,6 +336,7 @@ async function teamRecords(
     links,
     options,
     canManage,
+    dutiesOff: off ? [...off] : null,
     dates: { dateFormat, timeZone, today: formatDate(new Date(), "yyyy-mm-dd", timeZone) },
   };
 }
@@ -380,6 +389,12 @@ function TeamExtras({ id, name, me, team }: { id: string; name: string; me: Curr
           />
         </FileSection>
       )}
+      {/* What the coordinator is responsible for (Irene, 21/12/2026): whose To do gets the notices of each kind of work. */}
+      {team.dutiesOff && (
+        <FileSection id="duties" title="Responsible for" summary={dutiesText(team.dutiesOff)}>
+          <CoordinatorDuties personId={id} off={team.dutiesOff} canManage={team.canManage} />
+        </FileSection>
+      )}
       {/* Documents thread (05/12/2026): only for herself and who can check her documents. */}
       <PersonDocumentsSection personId={id} me={me} />
     </>
@@ -401,6 +416,12 @@ function profileText(profile: RecordView, dates: TeamRecords["dates"]): string {
   ]
     .filter(Boolean)
     .join(" · ");
+}
+
+/** The line of "Responsible for": all of them, or which ones she does not receive. */
+function dutiesText(off: string[]): string {
+  const no = DUTIES.filter((d) => off.includes(d.key)).map((d) => d.label);
+  return no.length === 0 ? "All kinds of work" : `Not: ${no.join(", ")}`;
 }
 
 /** The line of "Her team": who works with her, by kind. */
@@ -468,7 +489,7 @@ async function noticesOf(personId: string, me: CurrentUser, team: TeamRecords): 
     const toCheck = documents.items.filter((i) => i.standing.waiting);
     const names = (list: typeof expired) => list.map((i) => i.rule.name).join(", ");
     if (expired.length) {
-      notices.push({ tone: "bad", text: `${expired.length === 1 ? "1 document" : `${expired.length} documents`} expired: ${names(expired)}` });
+      notices.push({ tone: "bad", text: `${expired.length === 1 ? "1 document" : `${expired.length} documents`} expired: ${names(expired)}`, inTodo: true });
     }
     if (toCheck.length && !documents.forMe) {
       notices.push({ tone: "warn", text: `${toCheck.length === 1 ? "1 document" : `${toCheck.length} documents`} to check: ${names(toCheck)}` });
@@ -478,7 +499,7 @@ async function noticesOf(personId: string, me: CurrentUser, team: TeamRecords): 
   if (team.transport) {
     const expired = expiredOf(team.transport, team.dates.today);
     if (expired) {
-      notices.push({ tone: "bad", text: `Transport: ${expired === 1 ? "1 date has" : `${expired} dates have`} expired`, href: `${base}/transport`, link: "Transport" });
+      notices.push({ tone: "bad", text: `Transport: ${expired === 1 ? "1 date has" : `${expired} dates have`} expired`, href: `${base}/transport`, link: "Transport", inTodo: true });
     }
   }
   const waiting = [

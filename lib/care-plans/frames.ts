@@ -104,7 +104,7 @@ export const MEDICAL_CONDITION_FRAME: FormKind = {
           field({ key: "what_to_do", label: "What to do in an emergency", type: "long_text", quick: true }),
           field({ key: "history", label: "History of the condition", type: "long_text", help: "When it started, the last episode" }),
           field({ key: "action_plan", label: "Doctor's action plan", type: "files", help: "A photo or PDF of the plan the doctor signed" }),
-          field({ key: "action_plan_renew", label: "Renew the doctor's plan on", type: "date", expires: {} }),
+          field({ key: "action_plan_renew", label: "New medical plan from practitioner due on", type: "date", expires: {} }),
           field({ key: "takes_medication", label: "Takes medication for this condition?", type: "yes_no", required: true }),
           field({
             key: "medication_where",

@@ -94,7 +94,7 @@ export function MenuRead({ menu, weekStart, todayDay }: { menu: MenuPublished; w
       <div className="overflow-x-auto pb-1">
         {/* The columns of the style only count from md, where it is a grid. */}
         <div
-          className="flex flex-col gap-2.5 md:grid md:min-w-[760px]"
+          className="flex flex-col gap-2.5 md:grid md:min-w-[700px]"
           style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}
         >
           {days.map((d) => (

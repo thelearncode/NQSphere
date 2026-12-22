@@ -85,10 +85,12 @@ export function personItems(
   exceptions: DocException[],
   today: string,
   pending: PendingDoc[] = [],
+  /** The conditions she meets (her professional details): for the documents asked only if. */
+  flags: string[] = [],
 ): DocItem[] {
   const byType = new Map(exceptions.map((e) => [e.typeId, e]));
   const asked = types
-    .filter((t) => isAskedOf(t, roles, byType.get(t.id)?.kind))
+    .filter((t) => isAskedOf(t, roles, byType.get(t.id)?.kind, flags))
     .map((t) => ({
       onlyHer: byType.get(t.id)?.kind === "add",
       key: t.id,
@@ -155,7 +157,12 @@ export type ExceptionView = {
   canAdd: { typeId: string; name: string }[];
 };
 
-export function exceptionView(types: DocumentType[], roles: string[], exceptions: DocException[]): ExceptionView {
+export function exceptionView(
+  types: DocumentType[],
+  roles: string[],
+  exceptions: DocException[],
+  flags: string[] = [],
+): ExceptionView {
   const active = types.filter((t) => !t.archived);
   const byType = new Map(exceptions.map((e) => [e.typeId, e]));
   return {
@@ -163,7 +170,7 @@ export function exceptionView(types: DocumentType[], roles: string[], exceptions
       .filter((t) => byType.get(t.id)?.kind === "skip")
       .map((t) => ({ typeId: t.id, name: t.name, byName: byType.get(t.id)!.byName, createdAt: byType.get(t.id)!.createdAt })),
     canAdd: active
-      .filter((t) => !isAskedOf(t, roles, byType.get(t.id)?.kind) && byType.get(t.id)?.kind !== "skip")
+      .filter((t) => !isAskedOf(t, roles, byType.get(t.id)?.kind, flags) && byType.get(t.id)?.kind !== "skip")
       .map((t) => ({ typeId: t.id, name: t.name })),
   };
 }

@@ -2,7 +2,8 @@ import Link from "next/link";
 import { Clock, TriangleAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export type FileNotice = { tone: "bad" | "warn"; text: string; href?: string; link?: string };
+/** `inTodo`: her To do (every menu) already says it, so Follow-up does not repeat it. */
+export type FileNotice = { tone: "bad" | "warn"; text: string; href?: string; link?: string; inTodo?: boolean };
 
 /** What asks for something in a file, above its sections (Irene, 16/12/2026). Nothing when there is nothing. */
 export function FileNotices({ notices }: { notices: FileNotice[] }) {

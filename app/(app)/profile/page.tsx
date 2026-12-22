@@ -26,7 +26,7 @@ async function ProfilePage() {
     return (
       <>
         <PageTitle title="My profile" />
-        <Panel className="max-w-xl text-sm text-nq-ink2">Your account is not set up in NQSphere yet.</Panel>
+        <Panel className="text-sm text-nq-ink2">Your account is not set up in NQSphere yet.</Panel>
       </>
     );
   }
@@ -46,7 +46,7 @@ async function ProfilePage() {
   return (
     <>
       <PageTitle title="My profile" />
-      <div className="grid max-w-4xl gap-6 lg:grid-cols-[2fr_1fr]">
+      <div className="grid gap-6 lg:grid-cols-[2fr_1fr]">
         <div>
           <ProfileForm
             initial={{ fullName: me.profile.fullName, phone: data.phone ?? "", dateFormat: data.date_format }}
@@ -89,12 +89,12 @@ async function ProfilePage() {
       </div>
       {/* What coordinators emailed her from the app (docs/base-notas-educadora.md). */}
       <MyEmails me={me} />
-      <div className="max-w-4xl">
+      <div>
         <SectionLabel label="AI credit" className="mt-7" />
         <AiCreditSection credit={aiCredit} />
       </div>
       {professional && (
-        <div className="max-w-4xl">
+        <div>
           <SectionLabel label="Professional details" className="mt-7" />
           <FormSheet {...sheetProps("team_member", me.id, professional, me, ["Team member", me.profile.fullName])} />
         </div>

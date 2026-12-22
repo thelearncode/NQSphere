@@ -7,7 +7,7 @@ import {
   outcomeLabel,
   periodText,
   statusOf,
-  STATUS_LABELS,
+  statusShown,
   TODAY_LABELS,
   todayState,
   whenText,
@@ -57,8 +57,8 @@ export function activeRows(me: CurrentUser, forms: MedicationForm[], today: stri
   const now = nowIn(timeZone);
   return forms.map((f) => {
     const s = f.schedule;
-    const status = statusOf(f, today);
     const box = boxState(f, today);
+    const shown = statusShown(f, today);
     const state = todayState(f, today, now, day);
     const action = nextAction(f, today);
     const boxText =
@@ -103,12 +103,12 @@ export function activeRows(me: CurrentUser, forms: MedicationForm[], today: stri
         },
         last: { value: lastText || null, show: lastText || <span className="text-nq-ink3">—</span> },
         status: {
-          value: STATUS_LABELS[status],
-          show: <Pill tone={status === "signed" ? "ok" : "warn"}>{STATUS_LABELS[status]}</Pill>,
+          value: shown.label,
+          show: <Pill tone={shown.tone}>{shown.label}</Pill>,
         },
         box: {
           value: boxText,
-          show: <Pill tone={box.state === "ok" ? "ok" : box.state === "soon" ? "warn" : box.state === "expired" ? "bad" : "neutral"}>{boxText}</Pill>,
+          show: <Pill tone={box.state === "ok" ? "ok" : box.state === "soon" ? "warn" : "bad"}>{boxText}</Pill>,
         },
         action: {
           show: action ? (

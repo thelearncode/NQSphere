@@ -1,5 +1,6 @@
 "use client";
 
+import { Segmented } from "@/components/app-shell/segmented";
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Copy, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/app-shell/modal";
 import { Pill } from "@/components/app-shell/page-parts";
 import { Field, FormError, Notice, selectClass, textareaClass } from "@/components/app-shell/form-parts";
+import { conditionLabel, DOC_CONDITIONS } from "@/lib/documents/conditions";
 import { useAction } from "@/components/app-shell/use-action";
 import { DataList, type ListColumn, type ListRow } from "@/components/list/data-list";
 import { cn } from "@/lib/utils";
@@ -42,9 +44,10 @@ function typeCells(t: DocumentType, roleName: (code: string) => string, courses:
         <span className="font-medium">
           {t.name}
           {t.askNumber && <span className="ml-1.5 text-xs font-normal text-nq-ink3">· asks the number</span>}
+          {t.onlyIf && <span className="mt-0.5 block text-xs font-normal text-nq-ink3">Only if: {conditionLabel(t.onlyIf)}</span>}
         </span>
       ),
-      also: t.askNumber ? "asks the number" : undefined,
+      also: [t.askNumber ? "asks the number" : "", t.onlyIf ? `Only if ${conditionLabel(t.onlyIf)}` : ""].filter(Boolean).join(" ") || undefined,
     },
     required: {
       value: t.roles.length ? required : [none],
@@ -241,18 +244,14 @@ export function TypesList({
         }
         actions={
           <>
-            <span className="inline-flex overflow-hidden rounded-lg border border-nq-line2 bg-white text-[13px]">
-              {[false, true].map((a) => (
-                <button
-                  key={String(a)}
-                  type="button"
-                  onClick={() => setShowArchived(a)}
-                  className={cn("px-3 py-1.5", showArchived === a ? "bg-nq-ink text-white" : "text-nq-ink2 hover:bg-nq-hover")}
-                >
-                  {a ? `Archived (${archived.length})` : "Active"}
-                </button>
-              ))}
-            </span>
+            <Segmented
+              options={[
+                { key: "active", label: "Active" },
+                { key: "archived", label: "Archived", count: archived.length },
+              ]}
+              value={showArchived ? "archived" : "active"}
+              onChange={(v) => setShowArchived(v === "archived")}
+            />
             {canEdit && scope === "service" && baseToCopy.length > 0 && (
               <Button variant="outline" size="sm" onClick={() => setCopying(true)}>
                 <Copy strokeWidth={1.75} /> Copy from the NQSphere list ({baseToCopy.length})
@@ -456,6 +455,7 @@ function TypeForm({
     help: type?.help ?? "",
     roles: type?.roles ?? [],
     optionalRoles: type?.optionalRoles ?? [],
+    onlyIf: type?.onlyIf ?? null,
     expiry: type?.expiry ?? "none",
     periodValue: type?.periodValue ?? 1,
     periodUnit: type?.periodUnit ?? "years",
@@ -580,6 +580,26 @@ function TypeForm({
             </div>
           ))}
         </div>
+        {!training && v.roles.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 pt-1 text-[13px]">
+            <label htmlFor="type-only-if" className="text-nq-ink2">
+              Asked of
+            </label>
+            <select
+              id="type-only-if"
+              className={cn(selectClass, "h-8 w-auto")}
+              value={v.onlyIf ?? ""}
+              onChange={(e) => set({ onlyIf: e.target.value || null })}
+            >
+              <option value="">Everyone with these roles</option>
+              {DOC_CONDITIONS.map((c) => (
+                <option key={c.key} value={c.key}>
+                  Only those whose details say: {c.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
         {/* Irene, 05/12/2026: no "Not relief educators" box. Exceptions go person by person, both ways. */}
         <p className="text-xs text-nq-ink3">
           {v.roles.length === 0

@@ -2,7 +2,7 @@
 // shape. Pure: the server fills it with the dates already written; components/policies/print-policies.tsx draws it.
 
 import type { PolicyWithVersions } from "@/lib/policies/read";
-import { standingOf, type Part, type Version } from "@/lib/policies/types";
+import { amendmentsOf, standingOf, type Part, type Version } from "@/lib/policies/types";
 
 export type PaperPolicy = {
   number: string;
@@ -50,7 +50,7 @@ export function paperPolicy(
             effective,
             // The review date is the one of the policy today: an old version has none.
             review: version.id === latest?.id && policy.nextReview ? write(policy.nextReview) : null,
-            amendments: version.changeNote,
+            amendments: amendmentsOf(version, write),
           }
         : null,
   };

@@ -122,6 +122,13 @@ const TEAM_MEMBER: FormKind = {
       type: "yes_no",
       label: "Relief educator (no home of their own)",
     },
+    // The documents asked only of who lives in a bushfire zone (the Emergency Bushfire Plan) read this answer
+    // (lib/documents/conditions.ts; Irene, 21/12/2026).
+    {
+      key: "bushfire_zone",
+      type: "yes_no",
+      label: "Lives in a bushfire zone",
+    },
     // The Weekly Menu takes its days from here (docs/base-weekly-menu.md, Opción, 16/12/2026).
     {
       key: "days_of_care",
@@ -227,6 +234,12 @@ const TEAM_MEMBER: FormKind = {
             label: "Relief educator (no home of their own)",
             type: "yes_no",
             help: "Yes only if this educator works at other educators' homes. A relief educator has no My Home.",
+          },
+          {
+            key: "bushfire_zone",
+            label: "Lives in a bushfire zone",
+            type: "yes_no",
+            help: "Yes if the home is in a bushfire-prone area: the documents asked only of those (the Emergency Bushfire Plan) become required for this educator.",
           },
           {
             key: "days_of_care",
@@ -1578,8 +1591,9 @@ const WEEKLY_MENU: FormKind = {
  * Daily Routine (Care; docs/base-daily-routine.md, "NQSphere (10/12/2026)"; Irene: "doy por bueno todo. haz la app").
  * Not a sheet: the board has its own screen (components/daily-routine). Each section is a button of the board; its
  * questions are what is asked for each entry (the time is never a question: the clock button writes it). Meals, Sleep
- * and Sleep check are locked (ROUTINE_LOCKED). The base: the sections of riskcare (Irene, 09/11/2026), Day details and
+ * and Sleep check are locked (ROUTINE_LOCKED). The base: the sections of riskcare (Irene, 09/11/2026) and
  * the sleep checks (Irene, 04/12/2026: "las comprobaciones de sueño estarán en el daily routine").
+ * No "Day details" in the base (Irene, 22/12/2026).
  */
 export const DAILY_ROUTINE_KIND = "daily_routine";
 const opt = (key: string, label: string, icon?: string) => ({ key, label, ...(icon ? { icon } : {}) });
@@ -1710,15 +1724,6 @@ const DAILY_ROUTINE: FormKind = {
         look: { icon: "notes", colour: "sand", how: "tick", short: "Notes" },
         // The note is required (riskcare, 09/11/2026).
         fields: [{ key: "note", label: "Note for the parents", type: "long_text", required: true }],
-      },
-      {
-        key: "day",
-        title: "Day details",
-        look: { icon: "door", colour: "stone", how: "day", short: "Day details" },
-        fields: [
-          { key: "dropped_off_by", label: "Dropped off by", type: "short_text" },
-          { key: "collected_by", label: "Collected by", type: "short_text" },
-        ],
       },
     ],
   },

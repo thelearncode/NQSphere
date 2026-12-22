@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parent · Medical Conditions</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Inter,system-ui,sans-serif;background:#f6f7f3;color:#1f1f1c;font-size:14px;line-height:1.5}
+  .app{display:flex;min-height:100vh}
+  nav{width:255px;background:#fff;border-right:1px solid #e6e6e0;padding:24px 20px;flex:none}
+  nav p{padding:8px 10px;color:#55554f;display:flex;justify-content:space-between}
+  nav p.on{background:#e3f3f1;color:#0f7a70;border-radius:10px;font-weight:500}
+  .ball{background:#fdf0db;color:#8a5a0a;border-radius:10px;font-size:11px;padding:0 7px}
+  main{flex:1;padding:30px 32px}
+  h1{font-size:24px;font-weight:500}
+  .sub{color:#66665f;margin:2px 0 20px}
+  .card{background:#fff;border:1px solid #e6e6e0;border-radius:14px;box-shadow:0 1px 4px #0000000d;overflow:hidden}
+  .head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 22px;border-bottom:1px solid #e6e6e0}
+  .head h2{font-size:18px;font-weight:600}
+  .head span{color:#66665f}
+  .todo{font-weight:600;color:#1b5e9e;padding:16px 22px 4px;font-size:15px}
+  .task{display:flex;align-items:center;gap:16px;margin:10px 22px;padding:16px 18px;border:1px solid #9cc3ea;background:#eef6fd;border-radius:12px}
+  .num{width:34px;height:34px;border-radius:50%;background:#1b5e9e;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;flex:none}
+  .task div.t{flex:1;min-width:0}
+  .task b{display:block;font-size:15px}
+  .task small{color:#55554f;font-size:13px}
+  .btn{background:#14304f;color:#fff;border-radius:8px;padding:11px 18px;font-weight:500;white-space:nowrap;text-align:center;min-width:210px;text-decoration:none}
+  .task.done{border-color:#bfe0c6;background:#f0f9f2}
+  .task.done .num{background:#2e8b47}
+  .task.done .btn{background:#fff;color:#1f1f1c;border:1px solid #cfcfc8}
+  .info{display:flex;gap:24px;flex-wrap:wrap;margin:14px 22px;padding:14px 18px;background:#fbecec;border-radius:12px}
+  .info h3{width:100%;color:#a8323c;font-size:13px;font-weight:600}
+  .info div{min-width:200px;font-size:13px}
+  .info div span{display:block;color:#66665f}
+  .foot{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 22px;border-top:1px solid #e6e6e0;color:#66665f;font-size:13px}
+  .foot a{color:#1b5e9e;font-weight:500}
+  @media(max-width:700px){
+    nav{display:none}
+    main{padding:18px 14px}
+    .task{flex-wrap:wrap;margin:10px 12px;padding:14px}
+    .btn{width:100%;min-width:0}
+    .head,.todo,.foot{padding-left:14px;padding-right:14px}
+    .info{margin:12px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <nav>
+    <p>Home</p>
+    <p>Care</p>
+    <p class="on">Medical Conditions <span class="ball">2</span></p>
+    <p>Support Plans</p>
+    <p>Medication</p>
+  </nav>
+  <main>
+    <h1>Medical Conditions</h1>
+    <p class="sub">What the service will do for your child, and what we need from you.</p>
+
+    <section class="card">
+      <div class="head">
+        <h2>Leo Brown <span>· Milk allergy</span></h2>
+        <span>Version 1 · sent on 22/12/2026</span>
+      </div>
+
+      <p class="todo">2 things to do</p>
+
+      <div class="task">
+        <span class="num">1</span>
+        <div class="t">
+          <b>Read and sign the plan</b>
+          <small>Check what we will do and sign at the end. The educator and the service sign after you.</small>
+        </div>
+        <a class="btn" href="#">Read and sign</a>
+      </div>
+
+      <div class="task">
+        <span class="num">2</span>
+        <div class="t">
+          <b>Fill in the Medication form</b>
+          <small>Leo takes medication for this. We can't give it without this form.</small>
+        </div>
+        <a class="btn" href="#">Create Medication form</a>
+      </div>
+
+      <div class="info">
+        <h3>In an emergency</h3>
+        <div><span>Triggers</span>Drinking milk</div>
+        <div><span>Signs to look for</span>Anaphylaxis reaction</div>
+        <div><span>What to do</span>Give the EpiPen and call 000</div>
+      </div>
+
+      <div class="foot">
+        <span>Then bring the medicine to the educator.</span>
+        <a href="#">Open the plan</a>
+      </div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

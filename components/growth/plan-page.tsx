@@ -264,7 +264,8 @@ export async function PlanPage({ planId, me }: { planId: string; me: CurrentUser
             key={s.key}
             id={sectionId(s.key)}
             rememberAs={`plan:${plan.id}:${s.key}`}
-            title={`${i + 1}. ${s.name}`}
+            number={i + 1}
+            title={s.name}
             summary={boxes.find((b) => b.key === s.key)?.note}
             defaultOpen={!(s.key === "self_assessment" && plan.selfDone)}
           >

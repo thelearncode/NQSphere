@@ -112,7 +112,7 @@ export function PersonDetails({
         {/* The roles and the buttons on one line (Irene, 05/12/2026: no extra space for nothing). */}
         <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
           <fieldset className="min-w-0 flex-1">
-            <legend className="mb-1.5 block text-[13px] text-nq-ink2">Roles</legend>
+            <legend className="nq-label mb-1.5">Roles</legend>
             <div className="flex flex-wrap gap-x-6 gap-y-2">
               {roles.options.map((r) => (
                 <label key={r.value} className="flex items-center gap-2 text-sm">

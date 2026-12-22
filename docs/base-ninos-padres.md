@@ -227,3 +227,5 @@ Pedido: "me confunde el 2 en la bola. Eso es que faltan dos cosas, hay dos mensa
 - **Opción** (de Claude): la respuesta es obligatoria (sin valor de partida) al marcar "Must not collect"; a quien ya estaba marcado no se le cambia nada.
 - **Opción**: lo que ya se habló en su propio chat lo sigue leyendo.
 - Construido: solo `tsc` y eslint; sin probar en pantalla ni contra Supabase. **Pendiente**: ejecutar el SQL (en el chat).
+
+**Decidido** (Irene, 22/12/2026: "cuando se añade un padre o una madre, por defecto esa casilla debe estar marcada, al igual que el resto"): al añadir un adulto como Mother o Father salen marcadas todas las casillas de lo que puede hacer (menos "Must not collect"). **Opción** de Claude: Guardian, Grandparent y Other empiezan sin marcar; las personas ya añadidas no cambian.

@@ -22,6 +22,8 @@ export type RulesRow = {
   /** Parent Requirements: Parent and Educator always sign (the one who writes it signs when sending it). */
   fixed: boolean;
   acknowledgement: boolean;
+  /** The family never gets this document. */
+  noParent: boolean;
   design: PlanSigner[];
 };
 
@@ -71,12 +73,14 @@ export function PlanRulesScreen({ rows }: { rows: RulesRow[] }) {
   const changedCount = rows.filter(differs).length;
 
   const box = (r: RulesRow, who: keyof SignFlags) => {
-    const locked = r.fixed && who !== "service";
+    // Court Order: the family never gets it (Irene, 22/12/2026).
+    const never = r.noParent && who === "parent";
+    const locked = never || (r.fixed && who !== "service");
     return (
       <input
         type="checkbox"
         aria-label={`${r.label}: ${who} signs`}
-        checked={locked ? true : rules[r.key].sign[who]}
+        checked={never ? false : locked ? true : rules[r.key].sign[who]}
         disabled={locked}
         onClick={(e) => e.stopPropagation()}
         onChange={(e) => change(r.key, { sign: { ...rules[r.key].sign, [who]: e.target.checked } })}
@@ -90,7 +94,7 @@ export function PlanRulesScreen({ rows }: { rows: RulesRow[] }) {
   const shape = current ? { acknowledgement: current.acknowledgement, design: current.design } : null;
   const warnings: string[] = [];
   if (current && cur) {
-    if (!cur.sign.parent) warnings.push("The family will not sign this document.");
+    if (!cur.sign.parent && !current.noParent) warnings.push("The family will not sign this document.");
     if (!cur.sign.parent && !cur.sign.educator && !cur.sign.service) warnings.push("Somebody has to sign it: tick at least one.");
   }
   const nobodySigns = rows.some((r) => !rules[r.key].sign.parent && !rules[r.key].sign.educator && !rules[r.key].sign.service);

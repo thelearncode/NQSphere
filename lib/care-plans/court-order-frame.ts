@@ -5,10 +5,10 @@ import { PARENTS_TABLE, RISKS_TABLE } from "@/lib/care-plans/frames";
 // The FRAME of the Court Order plan (docs/base-court-order.md, "NQSphere"; Irene, 16/12/2026: "codifica"). One form per
 // service for both kinds of order ("Kind of order"). It is a form of the engine, with the normal cycle of the other plans.
 // What the child's file says (who can and who must not collect) starts the two tables; the answers marked "Quick guide"
-// make the "At pick-up" box. The parent never fills a part: reads and signs.
+// make the "At pick-up" box. The family never receives it: the educator and the coordinator sign (Irene, 22/12/2026).
 
 export const COURT_ORDER_DEFAULTS: PlanSettings = {
-  signers: ["parent", "educator", "service"],
+  signers: ["educator", "service"],
   reviewMonths: 12,
   quickTitle: "At pick-up",
 };
@@ -111,8 +111,7 @@ export const COURT_ORDER_FRAME: FormKind = {
         key: "signatures",
         title: "Signatures",
         fields: [
-          field({ key: "agree_changes", label: "The parent tells the service at once if the order changes or ends, or a new order is made.", type: "info" }),
-          field({ key: "agree_private", label: "The service keeps this plan confidential: only the staff who care for the child and the parent who signs it can read it.", type: "info" }),
+          field({ key: "agree_private", label: "The service keeps this plan confidential: only the staff who care for the child can read it.", type: "info" }),
           field({ key: "agree", label: "I have read the whole plan and I agree to it", type: "agree" }),
         ],
       },

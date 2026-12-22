@@ -113,7 +113,7 @@ function AddGoal({ planId }: { planId: string }) {
   }
   return (
     <div className="space-y-2 rounded-[14px] border border-dashed border-nq-line2 p-4">
-      <label htmlFor="new-goal" className="block text-[13px] text-nq-ink2">
+      <label htmlFor="new-goal" className="nq-label">
         New goal
       </label>
       <Input
@@ -125,7 +125,7 @@ function AddGoal({ planId }: { planId: string }) {
       />
       <div className="flex flex-wrap items-end gap-3">
         <div>
-          <label htmlFor="new-goal-due" className="block text-[13px] text-nq-ink2">
+          <label htmlFor="new-goal-due" className="nq-label">
             Due (optional)
           </label>
           <Input

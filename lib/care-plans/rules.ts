@@ -23,12 +23,36 @@ export const signFlagsOf = (signers: PlanSigner[]): SignFlags => ({
   service: signers.includes("service"),
 });
 
+/**
+ * A plan the family never gets (Court Order; Irene, 22/12/2026): the parent is not one of its signers and nobody is marked
+ * "Gets the plan", whatever a published design or a plan already started still says.
+ */
+export function withoutParent(kind: PlanKind, frame: FormContent): FormContent {
+  if (!kind.noParent || !frame.plan) return frame;
+  const signers = frame.plan.signers.filter((r) => r !== "parent");
+  return {
+    ...frame,
+    plan: { ...frame.plan, signers: signers.length ? signers : ["educator", "service"] },
+    sections: frame.sections.map((s) => ({
+      ...s,
+      fields: s.fields
+        .filter((f) => f.key !== "agree_changes")
+        .map((f) => {
+          if (f.key === "agree_private") return { ...f, label: "The service keeps this plan confidential: only the staff who care for the child can read it." };
+          if (!f.table) return f;
+          return { ...f, table: { ...f.table, columns: f.table.columns.filter((c) => c.type !== "radio") } };
+        }),
+    })),
+  };
+}
+
 /** What a service gets when it saved nothing: the code of the kind and the signers of the design. */
 export function defaultRules(kind: PlanKind, frame: FormContent): PlanRules {
   const signers = frame.plan?.signers ?? ALL;
   const sign = signFlagsOf(signers);
   // Parent Requirements: the coordinator's signature is its own option of the design.
   if (kind.acknowledgement) sign.service = frame.plan?.serviceSigns === true || signers.includes("service");
+  if (kind.noParent) sign.parent = false;
   return { educatorStarts: !kind.coordinatorStarts, needsApproval: false, sign };
 }
 
@@ -66,6 +90,7 @@ export const needsApprovalFor = (kind: PlanKind, rules: PlanRules, author: "educ
 export function frameWithRules(kind: PlanKind, frame: FormContent, rules: PlanRules, author: "educator" | "coordinator" = "coordinator"): FormContent {
   if (kind.acknowledgement) return frame;
   const design = frame.plan?.signers ?? ALL;
+  if (kind.noParent) rules = { ...rules, sign: { ...rules.sign, parent: false } };
   const approval = needsApprovalFor(kind, rules, author);
   // The flag of the plan is decided again by the rules of the day (a plan that does not need it loses it).
   const plan = { ...frame.plan!, signers: signersByRules(design, rules.sign, approval) };

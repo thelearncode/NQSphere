@@ -1,3 +1,4 @@
+import { SegmentedLinks } from "@/components/app-shell/segmented-links";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireAuth, timeZoneOf } from "@/lib/auth/current-user";
@@ -38,11 +39,6 @@ function notSetUp(title: string) {
 }
 
 const theKind = () => planKind(REQUIREMENT_KIND) ?? notFound();
-
-const toggle = (on: boolean) =>
-  on
-    ? "rounded-full bg-nq-ink px-3 py-1 text-[13px] text-white"
-    : "rounded-full border border-nq-line bg-white px-3 py-1 text-[13px] hover:bg-nq-page";
 
 // ?educator=<id> comes from the file of an educator: only the children she cares for (Irene, 16/12/2026).
 export async function RequirementList({ searchParams }: { searchParams: Promise<{ child?: string; view?: string; educator?: string }> }) {
@@ -94,7 +90,7 @@ export async function RequirementList({ searchParams }: { searchParams: Promise<
     also: line,
     show: (
       <span className="flex flex-col">
-        <span className={name === "You" ? "font-medium text-nq-warn" : undefined}>{name}</span>
+        {name && <span className={name === "You" ? "font-medium text-nq-warn" : undefined}>{name}</span>}
         {line && <span className={bad ? "text-xs text-nq-bad" : "text-xs text-nq-ink3"}>{line}</span>}
       </span>
     ),
@@ -116,16 +112,17 @@ export async function RequirementList({ searchParams }: { searchParams: Promise<
     const signed = p.signatures.filter((s) => s.revision === p.revision);
     const last = signed.at(-1);
     const late = p.state === "renewal" && p.reviewOn ? daysBetween(p.reviewOn, today) : 0;
-    let name = "—";
+    // Nobody has to do anything = no name and no dash, only the line (Irene, 22/12/2026).
+    let name = "";
     let line = "";
     if (p.status === "waiting" && next) {
       const names = { parent: p.parentName ?? "The parent", educator: p.educatorName ?? "The educator", service: "The coordinator" };
-      name = next === mine ? "You" : parent ? "—" : names[next];
+      name = next === mine ? "You" : names[next];
       const sent = p.updatedAt.slice(0, 10);
       const ago = daysBetween(sent, today);
-      line = next === mine && last ? `${last.name} signed on ${day(last.at)}` : `Sent ${day(sent)}${ago > 0 ? ` · ${ago} day${ago === 1 ? "" : "s"} ago` : ""}`;
+      line = `Pending signature · ${next === mine && last ? `${last.name} signed on ${day(last.at)}` : `sent ${day(sent)}${ago > 0 ? ` · ${ago} day${ago === 1 ? "" : "s"} ago` : ""}`}`;
     } else if (p.state === "renewal") {
-      name = parent || p.renewalId ? "—" : p.access === "view" ? "You" : (p.educatorName ?? "—");
+      name = parent || p.renewalId ? "" : p.access === "view" ? "You" : (p.educatorName ?? "");
       line = p.renewalId ? "The renewal was sent" : late > 0 ? `Overdue by ${late} day${late === 1 ? "" : "s"}` : `Renewal on ${day(p.reviewOn!)}`;
     } else if (p.status === "signed") {
       line = last ? `Signed on ${day(last.at)}` : "";
@@ -205,29 +202,32 @@ export async function RequirementList({ searchParams }: { searchParams: Promise<
       {filtered && !parentOnly && (
         <ChildButtons childId={filtered.id} firstName={filtered.firstName} access={filtered.access as ChildAccess} current="parent-requirements" />
       )}
-      <div className="mb-3 flex flex-wrap items-center gap-1.5">
-        {!parentOnly && (
-          <>
-            <Link href={`${kind.href}${base}`} className={toggle(!archived)}>
-              Active
-            </Link>
-            <Link href={`${kind.href}${base ? `${base}&` : "?"}view=archived`} className={toggle(archived)}>
-              Archived ({all.filter((p) => p.status === "archived" && inFilter(p.childId)).length})
-            </Link>
-          </>
-        )}
-        {(canStart || family.length > 0) && (
-          <span className="ml-auto">
-            <Button asChild size="sm">
-              <Link href={`${kind.href}/new${base}`}>New requirement</Link>
-            </Button>
-          </span>
-        )}
-      </div>
       <DataList
         id={archived ? `${kind.key}-archived` : kind.key}
         noun={["requirement", "requirements"]}
         empty={archived ? "Nothing archived." : "No requirements yet."}
+        actions={
+          <>
+            {!parentOnly && (
+              <SegmentedLinks
+                options={[
+                  { href: `${kind.href}${base}`, label: "Active", on: !archived },
+                  {
+                    href: `${kind.href}${base ? `${base}&` : "?"}view=archived`,
+                    label: "Archived",
+                    count: all.filter((p) => p.status === "archived" && inFilter(p.childId)).length,
+                    on: archived,
+                  },
+                ]}
+              />
+            )}
+            {(canStart || family.length > 0) && (
+              <Button asChild size="sm">
+                <Link href={`${kind.href}/new${base}`}>New requirement</Link>
+              </Button>
+            )}
+          </>
+        }
         columns={columns}
         rows={rows}
       />

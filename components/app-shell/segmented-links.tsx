@@ -2,30 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
+import { SEGMENTED_BOX, segmentedOption } from "@/components/app-shell/segmented";
 
 /**
- * The small selector in the row of the title that moves between the views of one menu (Board / Sent on the Noticeboard),
- * with the look of the one of Ideas. Each option is a page. Pieza común.
+ * The same selector of views as Segmented, when each view is a page or a query of the address. `on` says which one is
+ * open when the path is not enough (?view=archived). Pieza común (docs/base-diseno.md, Irene, 22/12/2026).
  */
-export function SegmentedLinks({ options }: { options: { href: string; label: string; count?: number }[] }) {
+export function SegmentedLinks({ options }: { options: { href: string; label: string; count?: number; on?: boolean }[] }) {
   const pathname = usePathname();
   return (
-    <span className="inline-flex gap-0.5 rounded-[9px] border border-nq-line2 bg-white p-0.5">
+    <span className={SEGMENTED_BOX}>
       {options.map((o) => {
-        const on = pathname === o.href;
+        const on = o.on ?? pathname === o.href;
         return (
-          <Link
-            key={o.href}
-            href={o.href}
-            aria-current={on ? "page" : undefined}
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-[7px] px-3.5 py-[5px] text-[13px]",
-              on ? "bg-nq-ink text-white" : "text-nq-ink2 hover:bg-nq-page",
-            )}
-          >
+          <Link key={o.href} href={o.href} aria-current={on ? "page" : undefined} className={segmentedOption(on)}>
             {o.label}
-            {o.count !== undefined && o.count > 0 && <span className="text-[11px] opacity-75">{o.count}</span>}
+            {o.count !== undefined && ` (${o.count})`}
           </Link>
         );
       })}

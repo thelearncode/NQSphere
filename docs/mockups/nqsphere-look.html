@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NQSphere – Look: before and after (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--btn:#0F2D4D;--ink:#12263F;
+--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--hl:#FFF6D6}
+/* Admin mode of a person who is also Coordinator: the accent goes violet (base-usuarios-autorizaciones.md). */
+body.admin{--acc:#5B3FA8;--accbg:#EFEAFA;--btn:#2E1F5C;--ink:#241A45;--bg:#F7F6FA}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px;padding:24px 32px 48px}
+.note{background:var(--hl);border:1px solid #F0DC9A;border-radius:10px;padding:10px 14px;font-size:12.5px;color:var(--t2);margin:0 0 14px;max-width:1200px;line-height:1.5}
+.note b{color:var(--t1);font-weight:500}
+.parts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.parts a{font-size:12px;color:var(--t2);border:1px dashed var(--line2);border-radius:7px;padding:3px 9px;text-decoration:none}
+.parts a:hover{color:var(--t1);border-color:var(--t2)}
+.cols{display:grid;grid-template-columns:1fr;gap:28px;max-width:1200px}
+body.side .cols{grid-template-columns:1fr 1fr;max-width:none;gap:20px}
+.tag{display:inline-block;font-size:12px;font-weight:500;border-radius:7px;padding:3px 10px;margin-bottom:8px}
+.tag.b{background:#ECEBE6;color:var(--t2)}
+.tag.a{background:var(--accbg);color:var(--acc)}
+.tog{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.tog label{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;border:1px solid var(--line2);border-radius:8px;background:#fff;padding:5px 10px;cursor:pointer;user-select:none}
+.tog label:has(input:checked){border-color:var(--acc);background:var(--accbg);color:var(--acc)}
+.tog input{accent-color:var(--acc);margin:0}
+.frame{background:var(--bg);border:1px dashed var(--line2);border-radius:14px;padding:26px 28px}
+
+/* ---- the screen (as the app is today) ---- */
+.head{margin-bottom:22px}
+.head .row{display:flex;align-items:center;gap:14px}
+.ico{display:none}
+h1{font-size:24px;font-weight:500;margin:0}
+.sub{color:var(--t2);margin:4px 0 0}
+.actions{margin-left:auto;display:flex;gap:8px;flex:none}
+.btn{border:1px solid var(--line2);border-radius:8px;padding:7px 12px;font-size:13px;background:#fff;display:inline-flex;gap:6px;align-items:center;cursor:pointer;font-family:inherit;color:var(--t1)}
+.btn.dark{background:var(--t1);color:#fff;border-color:var(--t1)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.kpis .panel span{font-size:12.5px;color:var(--t3);display:block}
+.kpis .panel b{font-size:26px;font-weight:500;display:block;margin-top:2px}
+.kpis .panel small{font-size:12px;color:var(--t3)}
+.lbl{font-size:13px;color:var(--t2);margin:0 0 10px;display:flex;justify-content:space-between}
+.lbl em{font-style:normal;color:var(--t3)}
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;font-weight:400;color:var(--t3);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:10px 8px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+td.n{font-weight:500}
+.pill{display:inline-block;border-radius:99px;padding:2px 9px;font-size:12px;white-space:nowrap}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.warn{background:var(--warnbg);color:var(--warn)}
+.pill.bad{background:var(--badbg);color:var(--bad)}
+
+/* ---- AFTER: each change is a class, so each can be switched off ---- */
+/* 1. Header card (PageTitle): very soft gradient of the accent, heavier title, optional icon. */
+.after.hd .head{background:linear-gradient(120deg,var(--accbg) 0%,#fff 62%);border:1px solid var(--line);border-radius:16px;padding:20px 24px;position:relative;overflow:hidden}
+.after.hd h1{font-weight:600;color:var(--ink);letter-spacing:-.01em}
+.after.hd .ico{width:46px;height:46px;border-radius:13px;background:#fff;color:var(--acc);align-items:center;justify-content:center;font-size:23px;border:1px solid var(--line);flex:none}
+.after.hd.ic .ico{display:flex}
+/* 2. A hint of shadow on the cards (Panel). */
+.after.sh .panel{box-shadow:0 1px 2px rgba(16,24,40,.05),0 2px 6px rgba(16,24,40,.04)}
+/* 3. Main button in a deep blue (violet in Admin mode) instead of black. */
+.after.bt .btn.dark{background:var(--btn);border-color:var(--btn)}
+</style>
+</head>
+<body>
+
+<p class="note"><b>Mockup (Option).</b> The same screen, <b>as it is today</b> and <b>with three small changes</b> that every screen would get at once (the title block, the cards, the main button). Switch each change on or off under "After". All names and numbers are made up.</p>
+<div class="parts">
+  <a href="#">#compare (one under the other)</a>
+  <a href="#side">#side (next to each other)</a>
+  <a href="#admin">#admin (violet Admin mode)</a>
+</div>
+
+<div class="cols">
+
+  <!-- BEFORE -->
+  <section>
+    <span class="tag b">Before (today)</span>
+    <div class="frame before">
+      <div class="head">
+        <div class="row">
+          <div><h1>Children</h1><p class="sub">Every child enrolled at the service, with the state of their plans.</p></div>
+          <div class="actions"><button class="btn"><i class="ti ti-download"></i>Export</button><button class="btn dark"><i class="ti ti-plus"></i>Add child</button></div>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="panel"><span>Children</span><b>36</b><small>across 10 homes</small></div>
+        <div class="panel"><span>Plans in date</span><b>31</b><small>of 36</small></div>
+        <div class="panel"><span>Expiring in 30 days</span><b>3</b><small>review them soon</small></div>
+        <div class="panel"><span>Overdue</span><b>2</b><small>need attention</small></div>
+      </div>
+      <div class="panel">
+        <p class="lbl"><span>Children with something to do</span><em>3 of 36</em></p>
+        <table>
+          <tr><th>Child</th><th>Educator</th><th>Plan</th><th>Status</th></tr>
+          <tr><td class="n">Leo Brown</td><td>Sarah Jones</td><td>Anaphylaxis</td><td><span class="pill warn">Expires in 12 days</span></td></tr>
+          <tr><td class="n">Mia Chen</td><td>Sarah Jones</td><td>Type 1 diabetes</td><td><span class="pill ok">In date</span></td></tr>
+          <tr><td class="n">Noah Reid</td><td>Sarah Jones</td><td>Asthma</td><td><span class="pill bad">Overdue</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- AFTER -->
+  <section>
+    <span class="tag a">After (three changes)</span>
+    <div class="tog">
+      <label><input type="checkbox" data-c="hd" checked>1. Title block as a soft card</label>
+      <label><input type="checkbox" data-c="ic" checked>&nbsp;with an icon</label>
+      <label><input type="checkbox" data-c="sh" checked>2. Cards with a hint of shadow</label>
+      <label><input type="checkbox" data-c="bt" checked>3. Main button in deep blue</label>
+    </div>
+    <div class="frame after hd ic sh bt" id="after">
+      <div class="head">
+        <div class="row">
+          <span class="ico"><i class="ti ti-users"></i></span>
+          <div><h1>Children</h1><p class="sub">Every child enrolled at the service, with the state of their plans.</p></div>
+          <div class="actions"><button class="btn"><i class="ti ti-download"></i>Export</button><button class="btn dark"><i class="ti ti-plus"></i>Add child</button></div>
+        </div>
+      </div>
+      <div class="kpis">
+        <div class="panel"><span>Children</span><b>36</b><small>across 10 homes</small></div>
+        <div class="panel"><span>Plans in date</span><b>31</b><small>of 36</small></div>
+        <div class="panel"><span>Expiring in 30 days</span><b>3</b><small>review them soon</small></div>
+        <div class="panel"><span>Overdue</span><b>2</b><small>need attention</small></div>
+      </div>
+      <div class="panel">
+        <p class="lbl"><span>Children with something to do</span><em>3 of 36</em></p>
+        <table>
+          <tr><th>Child</th><th>Educator</th><th>Plan</th><th>Status</th></tr>
+          <tr><td class="n">Leo Brown</td><td>Sarah Jones</td><td>Anaphylaxis</td><td><span class="pill warn">Expires in 12 days</span></td></tr>
+          <tr><td class="n">Mia Chen</td><td>Sarah Jones</td><td>Type 1 diabetes</td><td><span class="pill ok">In date</span></td></tr>
+          <tr><td class="n">Noah Reid</td><td>Sarah Jones</td><td>Asthma</td><td><span class="pill bad">Overdue</span></td></tr>
+        </table>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+// The switches only add or remove the class of each change on the "After" frame.
+var after = document.getElementById('after');
+document.querySelectorAll('.tog input').forEach(function (i) {
+  i.addEventListener('change', function () { after.classList.toggle(i.dataset.c, i.checked); });
+});
+function applyHash() {
+  var h = location.hash;
+  document.body.classList.toggle('admin', h === '#admin');
+  document.body.classList.toggle('side', h === '#side');
+}
+window.addEventListener('hashchange', applyHash);
+applyHash();
+</script>
+</body>
+</html>

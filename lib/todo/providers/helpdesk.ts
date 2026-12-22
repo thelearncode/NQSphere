@@ -37,6 +37,8 @@ function workingDaysBetween(from: string, to: string): number {
 export const helpdeskTodo: TodoProvider = {
   key: "helpdesk",
   entryKey: "helpdesk",
+  // Her tickets have their own tab in Follow-up (Irene, 21/12/2026), not rows of the To do.
+  forPerson: { how: "private" },
   async load({ supabase, today, timeZone }) {
     const { data, error } = await supabase.rpc("helpdesk_list");
     // Before the SQL of Helpdesk is run there is nothing to do yet (not an error to show on Home).

@@ -4,8 +4,8 @@ import { formatDate } from "@/lib/date-format";
 import { BackLink, PageTitle, Panel, Pill } from "@/components/app-shell/page-parts";
 import { NotReady } from "@/components/procedures/list-screen";
 import { ProcedureActions } from "@/components/procedures/procedure-actions";
-import { WithDiagram } from "@/components/procedures/procedure-diagram";
-import { ProcedureText, type ShownStep } from "@/components/procedures/procedure-text";
+import { ProcedurePage, type AboutLine } from "@/components/procedures/procedure-page";
+import type { ShownStep } from "@/components/procedures/procedure-text";
 import { readOverview } from "@/lib/procedures/overview";
 import { paperOf } from "@/lib/procedures/paper";
 import { readServiceRoles } from "@/lib/procedures/read";
@@ -37,15 +37,30 @@ export async function ProcedureViewScreen({ scope, procedureRef, v }: { scope: P
   const flow = flowOf(procedure.guide, content.steps.filter((s) => !s.hidden).map((s) => s.app));
 
   const subtitle = shown
-    ? [
-        ...(platform ? [serviceName] : []),
-        `Version ${shown.version}`,
-        `published ${write(shown.publishedAt!)}`,
-        ...(manages && !procedure.appKey && procedure.row?.reviewDate ? [`next review ${write(procedure.row.reviewDate)}`] : []),
-      ].join(" · ")
+    ? platform
+      ? serviceName
+      : undefined
     : platform
       ? `${serviceName} · Not published yet: the service does not see it.`
       : "Not published yet: the team does not see it.";
+
+  // Who and when, on the right (Irene, 21/12/2026). The review date is the service's own, for the ones it wrote.
+  const none = <span className="text-nq-ink3">—</span>;
+  const about: AboutLine[] = [
+    { label: "Area", value: procedure.area },
+    { label: "Version", value: shown ? shown.version : none },
+    { label: "Published", value: shown ? write(shown.publishedAt!) : none },
+    ...(!procedure.appKey && procedure.row?.reviewDate ? [{ label: "Next review", value: write(procedure.row.reviewDate) }] : []),
+    { label: "Comes from", value: procedure.appKey ? "NQSphere" : serviceName },
+    ...(manages
+      ? [
+          {
+            label: "Who can see it",
+            value: roleOptions.filter((r) => procedure.roles.includes(r.code)).map((r) => r.name).join(", ") || "Nobody",
+          },
+        ]
+      : []),
+  ];
 
   return (
     <>
@@ -82,14 +97,6 @@ export async function ProcedureViewScreen({ scope, procedureRef, v }: { scope: P
         paper={shown ? paperOf(procedure, shown, { serviceName, roleOptions, write }) : null}
       />
 
-      {manages && procedure.changes && !old && (
-        <Panel className="mb-4 text-sm">
-          The app has changed since this version was published.{" "}
-          <Link className="text-nq-acc hover:underline" href={`${base}/${procedureRef}/edit`}>
-            Review the change
-          </Link>
-        </Panel>
-      )}
       {old && (
         <Panel className="mb-4 text-sm">
           You are looking at version {asked!.version}.{" "}
@@ -99,11 +106,23 @@ export async function ProcedureViewScreen({ scope, procedureRef, v }: { scope: P
         </Panel>
       )}
 
-      <WithDiagram steps={steps} flow={flow}>
-        <Panel>
-          <ProcedureText intro={content.intro} steps={steps} />
-        </Panel>
-      </WithDiagram>
+      <ProcedurePage
+        intro={content.intro}
+        steps={steps}
+        flow={flow}
+        about={about}
+        aside={
+          manages && procedure.changes && !old ? (
+            <Panel>
+              <h2 className="mb-1 text-sm font-medium">Waiting for you</h2>
+              <p className="mb-3 text-[13px] text-nq-ink2">The app has changed since this version was published. Read what changed and decide.</p>
+              <Link className="text-[13px] text-nq-acc hover:underline" href={`${base}/${procedureRef}/edit`}>
+                Review the change
+              </Link>
+            </Panel>
+          ) : undefined
+        }
+      />
     </>
   );
 }

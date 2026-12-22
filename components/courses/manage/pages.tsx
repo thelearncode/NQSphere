@@ -44,7 +44,7 @@ async function ManageList({ scope }: { scope: CourseScope }) {
         }
       />
       {courses === null ? (
-        <Panel className="max-w-xl">
+        <Panel>
           <p className="font-medium">The course tables are not there yet.</p>
           <p className="mt-1 text-[13px] text-nq-ink3">Run the SQL of the courses in Supabase and reload this page.</p>
         </Panel>

@@ -195,29 +195,6 @@ export function HelpdeskScreen({
       </p>
       <Notice message={notice} onClose={() => setNotice(null)} />
       <FormError message={taking.error} />
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        {handles && (
-          <Segmented
-            options={views}
-            value={view}
-            onChange={(v) => {
-              setView(v);
-              remember({ view: v });
-            }}
-          />
-        )}
-        <Segmented
-          options={[
-            { key: "open", label: "Open" },
-            { key: "resolved", label: "Resolved" },
-          ]}
-          value={side}
-          onChange={(s) => {
-            setSide(s);
-            remember({ side: s });
-          }}
-        />
-      </div>
       <DataList
         id="tickets"
         columns={columns}
@@ -225,11 +202,34 @@ export function HelpdeskScreen({
         empty={side === "open" ? "No open tickets." : "No resolved tickets."}
         noun={["ticket", "tickets"]}
         actions={
-          canWrite ? (
-            <Button onClick={() => setWriting(true)}>
-              <Plus strokeWidth={2} /> New ticket
-            </Button>
-          ) : undefined
+          <>
+            {handles && (
+              <Segmented
+                options={views}
+                value={view}
+                onChange={(v) => {
+                  setView(v);
+                  remember({ view: v });
+                }}
+              />
+            )}
+            <Segmented
+              options={[
+                { key: "open", label: "Open" },
+                { key: "resolved", label: "Resolved" },
+              ]}
+              value={side}
+              onChange={(s) => {
+                setSide(s);
+                remember({ side: s });
+              }}
+            />
+            {canWrite && (
+              <Button onClick={() => setWriting(true)}>
+                <Plus strokeWidth={2} /> New ticket
+              </Button>
+            )}
+          </>
         }
       />
       {serviceId && (

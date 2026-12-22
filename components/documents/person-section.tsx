@@ -29,7 +29,7 @@ export const readPersonDocuments = cache(async (personId: string, me: CurrentUse
   ]);
   const person = people[0];
   if (!person) return null;
-  const items = personItems(types, docs, person.roles, exceptions, today, pending);
+  const items = personItems(types, docs, person.roles, exceptions, today, pending, person.flags);
   return { forMe, canCheck: canCheck === true, today, types, person, exceptions, items };
 });
 
@@ -85,7 +85,7 @@ export async function PersonDocumentsSection({ personId, me }: { personId: strin
           canCheck={canCheck && !forMe}
           serviceId={me.service.id}
           dates={{ dateFormat: me.profile?.dateFormat ?? "dd/mm/yyyy", timeZone: timeZoneOf(me), today }}
-          exceptions={canManage ? exceptionView(types, person.roles, exceptions) : undefined}
+          exceptions={canManage ? exceptionView(types, person.roles, exceptions, person.flags) : undefined}
           focus
         />
       </div>

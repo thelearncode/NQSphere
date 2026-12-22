@@ -250,6 +250,11 @@ export function entryByHref(href: string): MenuEntry | undefined {
   return allEntries().find((e) => e.href === href);
 }
 
+/** Care and Safety: what is pending there goes above everything else (Irene, 22/12/2026). */
+export function isCareOrSafety(entryKey: string): boolean {
+  return MENU.blocks.some((b) => !isDivider(b) && (b.key === "care" || b.key === "safety") && b.entries.some((e) => e.key === entryKey));
+}
+
 /** The entry with this key. */
 export function entryByKey(key: string): MenuEntry | undefined {
   return allEntries().find((e) => e.key === key);

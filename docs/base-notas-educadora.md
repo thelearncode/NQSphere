@@ -133,6 +133,15 @@ Todo programado, **pero sin SQL ejecutado ni probado en pantalla**: no funciona 
 5. **El Service Admin ve Follow-up y el botón Log igual que una coordinadora** (con `SERVICE.ALL_DATA`, sin depender de que el rol tenga la cadena `MASTER_DATA.EDUCATOR_LOG`).
 6. **Las notas, las situaciones y "other" pueden dejar de aplicar**: se cierran con un check y un texto opcional; no se borran, salen como cerradas (casilla "Show the ones that no longer apply") y no cuentan arriba.
 
+### To do de la educadora en Follow-up (Irene, 21/12/2026) — **Decidido**
+La pestaña To do enseña los to dos que ponen las coordinadoras **y todo lo que sale en el To do de la educadora en la app**, de todos los menús, con enlace. Cómo funciona y qué está conectado: `docs/base-todo-aprobaciones.md` ("To do de otra persona"). Los avisos de la ficha que ya dice su To do (documentos y Transport caducados) no se repiten.
+
+### Pestaña Helpdesk en Follow-up (Irene, 21/12/2026) — **Decidido**
+Otra pestaña en Follow-up con los **tickets de Helpdesk de esa educadora** (abiertos por defecto; casilla para ver los resueltos). Cada fila abre el ticket en Helpdesk. Solo se ven los que la persona que mira ya puede ver en Helpdesk (su coordinadora, o el Service Admin): los de tipo "service office" no llegan a la coordinadora. **Pendiente:** `helpdesk_list` da el nombre de quien pidió, no su id; se filtra por nombre. Mejor que la lista dé el id.
+
+### Situation con fecha (Irene, 21/12/2026) — **Decidido**
+Cuando una Situation tiene "Matters until", al pasar esa fecha deja de fijarse arriba de la ficha, pero **no se cierra sola**: a quien la escribió le sale un **to do** en su To do (Calendar): "Confirm it is over: <situation>" con un enlace a la ficha de la educadora. Se cierra con el check "No longer applies" (texto opcional). Mientras tanto sigue abierta en Follow-up con el estado "Date passed: confirm". Se calcula al leer (sin tabla ni SQL nuevos). Lo archivado o cerrado deja de salir en el To do.
+
 ### Pendiente de engancharlo (Irene, 20/12/2026)
 Cuando se construyan, hay que **enganchar al registro**:
 1. **Non-compliance**: sus to dos (se crean con `educator_tasks.source_label` y `source_href`, y salen solos en la pestaña To do con enlace al Non-compliance) y el aviso enviado como entrada **Notice** en Contacts (`kind = notice`, con `link_label` / `link_href`).

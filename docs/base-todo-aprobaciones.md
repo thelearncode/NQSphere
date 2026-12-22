@@ -63,7 +63,49 @@ De dónde sale: `base-tecnico.md` (paso 7 del hilo GENERAL), `base-menu-basico.m
 - La bandeja la abre quien tiene `APPROVALS.INBOX`; lo que puede decidir lo marca la cadena de aprobar de cada tipo.
 - Los números de la campana y del menú se actualizan al hacer cualquier cambio en la app o al recargar la página; al pasar de una pantalla a otra sin cambiar nada, se quedan como estaban.
 
+### To do o Follow-up: quién tiene que hacerlo (Irene, 21/12/2026) — **Decidido**
+- Un **To do** es algo que la persona tiene que hacer ella. Un **Follow-up** es algo pendiente que el servicio sigue de cerca, y se ve en la ficha de la educadora (Follow-up), no en el To do de la coordinadora.
+- **Medication:** la medicina (recibirla, darla, anotar una dosis) es un to do de quien la da, la educadora. Para su coordinadora es **Follow-up**, nunca to do. Dentro del plan Medical Conditions, "Receive the medicine" también es de la educadora.
+- **Medical Conditions (y los otros planes de Care):** el plan pendiente es un **to do de la coordinadora que lo empezó**. Para las demás coordinadoras y el Service Admin es **Follow-up del servicio**: sale en la ficha de la educadora, con quién lo tiene y cuál es el siguiente paso. Aprobar, firmar y decidir un cambio sugerido siguen siendo to dos de quien le toca, aunque no lo haya empezado.
+- Hoy "quien lo empezó" se reconoce por el nombre (`created_by_name`). Mejor con el id: pendiente de que la tabla lo dé.
+- Vale para los módulos que vengan, Care y Safety incluidos: antes de dar un to do a una coordinadora, ¿es suyo o es de otra persona y ella lo sigue?
+
+### To do de otra persona: Follow-up enseña todo lo de su To do (Irene, 21/12/2026) — **Decidido (opción A)**
+En la pestaña To do de Follow-up, una coordinadora ve **todo lo que le sale a la educadora en su To do**, de cualquier menú, cada cosa con su enlace. Una sola fuente: los mismos providers de To do (`lib/todo/providers/*`), leídos "para ella" (`lib/todo/person.ts`, contrato `forPerson` en `lib/todo/provider.ts`). Solo corren los de los menús que ella puede abrir, con la sesión de quien mira (RLS).
+
+Cada provider que es el To do **propio** de una persona debe declarar `forPerson`:
+- **as-her**: ya lee por el id de la persona; corre con ella de usuaria y el enlace se lleva a su ficha.
+- **own**: lectura propia para ella (Training y Courses; los cuatro planes de Care; Medication).
+- **private**: solo suyo, no se enseña. **Decidido (Irene, 21/12/2026): el Calendar no se enseña** (invitaciones y recordatorios de sus citas). Sus tickets de Helpdesk tienen su propia pestaña en Follow-up.
+- **elsewhere**: ya está en Follow-up de otra forma (los to dos que ponen las coordinadoras).
+- **not-yet**: es suyo pero aún no está conectado; Follow-up lo nombra para que nada se esconda por descuido.
+Un provider sin `forPerson` es de equipo (de una coordinadora o de quien gestiona): no es de ella.
+
+**Regla para módulos nuevos (Care y Safety incluidos)**: si el módulo tiene un To do de la persona, tiene que declarar `forPerson`. Hoy: Care (Medical Conditions, Support Plans, Parent Requirements, Court Order, Medication, Weekly Menu) conectado; Daily Routine y todos los menús de Safety **todavía no tienen To do**, así que cuando lo tengan se conectan así.
+
+**Conectado hoy**: My Documents, Digital Devices, fechas de Transport y Other Adults (listas con fechas), Training, Courses, Growth Plan, acciones de reuniones, Weekly Menu, los cuatro planes de Care, Medication, Children (los que se van) y Policies (leer versiones; con la función SQL `policy_pending_reads_of`). Noticeboard (confirmar updates, con `noticeboard_to_confirm_of`). Ya no queda ningún provider en not-yet.
+
+## Lo suyo y el seguimiento (21/12/2026)
+
+**Decidido** (Irene, 21/12/2026: "Sí, con resumen en Home", a mi propuesta; antes: "ya en la lista de la educadora tendremos todos sus to do, pero necesitamos algo general para ver la situación de todo el servicio"): el To do se separa en dos cosas.
+- **To do = solo lo que puede resolver ella ya** (quien tiene la pelota): firmar, aprobar, empezar un plan que falta, invitar, revisar lo que han subido, los planes de cuidado que ella inició (aunque el paso lo tenga otra persona: fila gris). Es lo que cuenta la campana y los números del menú.
+- **Service overview = la situación del servicio**: lo que tienen que hacer otros y ella solo controla (documentos y training que faltan o caducan, fechas caducadas de las educadoras, autoevaluaciones sin escribir, actualizaciones sin confirmar). Tarjeta compacta en Home, debajo del To do (una línea por menú, rojos primero), y página `/service-overview` con todo.
+
+**Opción** de Claude (provisional, a confirmar por Irene):
+- La campana y los números del menú **no** cuentan el seguimiento (para que el To do se pueda vaciar). El rojo del seguimiento se ve en la tarjeta de Home.
+- Cada aviso lleva `scope: "watch"` si es de seguimiento (por defecto es suyo). Se decide por fila, no por módulo: un mismo módulo puede dar las dos cosas (Documents: "3 documents to check" es suyo; "47 people with missing documents" es seguimiento).
+- La tarjeta solo sale a quien tiene algún módulo de seguimiento. Si no hay nada: "Everything is in order".
+
+## La campana abre una ventana a la derecha (22/12/2026)
+**Estado: Decidido** (Irene, 22/12/2026: "¿no sería mejor una ventana a la derecha…?", "sí, hazla"). Sustituye a "la campana abre `/todo`".
+- La campana abre una ventana a la derecha, como "Chat with…": la persona no sale de donde está. A todo lo ancho en el móvil. Se cierra con la X, Escape o pulsando fuera.
+- Enseña el número de pendientes, las 8 primeras filas (las más urgentes) con sus botones y abajo "View all", que lleva a `/todo`. Pulsar un botón de una fila o "View all" cierra la ventana.
+- Al abrirla se vuelve a leer la lista (`router.refresh`, no borra lo escrito).
+- Hecho en `components/app-shell/bell-panel.tsx` y `header-actions.tsx`, con las mismas filas de To do para todos los roles. Probado solo typecheck y ESLint; sin probar en la app.
+
 ## Pendiente
 - Prueba del aviso "Invitation not accepted": Irene la deja para cuando cree coordinadores y educadoras (04/12/2026: "no quiero invitar a nadie falso"). SQL ejecutado; la tabla de aprobaciones necesitó además `grant select, insert` a authenticated.
 - La bandeja no tiene todavía ningún tipo real. Para probarla, Irene puede crear dos peticiones de prueba con el SQL del chat (tipo `test`) y borrarlas al acabar.
 - Primer tipo real: con el módulo que lo necesite primero (Risk Assessments o Digital Devices).
+
+**Decidido** (Irene, 22/12/2026): lo pendiente de Medical Conditions, Support Plans, Parent Requirements y Court Order es siempre rojo; y lo de Care y Safety va arriba de la lista, antes que training, documentos y lo demás. **Opción** de Claude: los avisos grises (esperan a otro) siguen grises y al final; si Medication ya dice lo mismo (medicina sin recibir, firma del Medication form), la línea del plan no sale.

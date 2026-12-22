@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AtSign, BellOff, Eye, PanelRight, Pencil, Phone, Plus, Search, Trash2, Users } from "lucide-react";
+import { AtSign, BellOff, Eye, PanelRight, Pencil, Phone, Plus, Search, Trash2, Users, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -85,7 +85,7 @@ export function ChatScreen({
 
   if (parentMode) {
     return (
-      <div className="mx-auto max-w-3xl">
+      <div>
         {header}
         <div className="mt-4 flex h-[calc(100svh-150px)] min-h-[420px] flex-col overflow-hidden rounded-[14px] border border-nq-line bg-white">
           {conversation ? (
@@ -261,7 +261,7 @@ function Inbox({
 
 // ---- One conversation ----
 
-function ConversationView({
+export function ConversationView({
   conversation,
   myId,
   myName,
@@ -270,6 +270,8 @@ function ConversationView({
   people,
   serviceName,
   parentMode,
+  onClose,
+  onChanged,
 }: {
   conversation: Conversation;
   myId: string;
@@ -279,6 +281,10 @@ function ConversationView({
   people: ChatPerson[];
   serviceName: string;
   parentMode: boolean;
+  /** In the side panel of a record (chat-panel.tsx): it has an X instead of the information window. */
+  onClose?: () => void;
+  /** After sending, editing or deleting: the side panel reads its messages again. */
+  onChanged?: () => void;
 }) {
   const { detail } = conversation;
   const [older, setOlder] = useState<ChatMessage[]>([]);
@@ -402,6 +408,11 @@ function ConversationView({
               </p>
             )}
           </div>
+          {onClose ? (
+            <button type="button" onClick={onClose} aria-label="Close the chat" title="Close" className="rounded-md p-1.5 text-nq-ink3 hover:bg-nq-hover hover:text-nq-ink2">
+              <X className="size-4" strokeWidth={1.75} />
+            </button>
+          ) : (
           <button
             type="button"
             onClick={() => setInfoOpen((o) => !o)}
@@ -411,6 +422,7 @@ function ConversationView({
           >
             <PanelRight className="size-4" strokeWidth={1.75} />
           </button>
+          )}
         </div>
 
         {reading && (
@@ -503,6 +515,7 @@ function ConversationView({
                 primary: true,
                 onClick: async (s) => {
                   const r = await sendMessage({ conversationId: detail.id, body: s.text, files: s.files, mentions: s.mentions });
+                  if (!r.error) onChanged?.();
                   return r.error ?? null;
                 },
               },
@@ -524,7 +537,7 @@ function ConversationView({
             <Button type="button" variant="outline" onClick={() => setEditing(null)}>
               Cancel
             </Button>
-            <Button type="button" disabled={pending} onClick={() => editing && run(() => editMessage(editing.id, editText), () => setEditing(null))}>
+            <Button type="button" disabled={pending} onClick={() => editing && run(() => editMessage(editing.id, editText), () => { setEditing(null); onChanged?.(); })}>
               Save
             </Button>
           </div>
@@ -544,7 +557,7 @@ function ConversationView({
           <Button type="button" variant="outline" onClick={() => setDeleting(null)}>
             Cancel
           </Button>
-          <Button type="button" disabled={pending} onClick={() => deleting && run(() => deleteMessage(detail.id, deleting.id), () => setDeleting(null))}>
+          <Button type="button" disabled={pending} onClick={() => deleting && run(() => deleteMessage(detail.id, deleting.id), () => { setDeleting(null); onChanged?.(); })}>
             Delete
           </Button>
         </div>

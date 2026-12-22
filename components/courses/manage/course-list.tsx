@@ -1,9 +1,9 @@
 "use client";
 
+import { Segmented } from "@/components/app-shell/segmented";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Archive, Building2, Plus, RotateCcw, Trash2 } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Modal } from "@/components/app-shell/modal";
@@ -146,18 +146,14 @@ export function CourseList({ scope, courses, selling }: { scope: CourseScope; co
         empty={archivedView ? "No archived courses." : "No courses yet. Create the first one."}
         actions={
           <>
-            <span className="inline-flex overflow-hidden rounded-lg border border-nq-line2 bg-white text-[13px]">
-              {[false, true].map((a) => (
-                <button
-                  key={String(a)}
-                  type="button"
-                  onClick={() => setArchivedView(a)}
-                  className={cn("px-3 py-1.5", archivedView === a ? "bg-nq-ink text-white" : "text-nq-ink2 hover:bg-nq-hover")}
-                >
-                  {a ? `Archived (${archived.length})` : "Active"}
-                </button>
-              ))}
-            </span>
+            <Segmented
+              options={[
+                { key: "active", label: "Active" },
+                { key: "archived", label: "Archived", count: archived.length },
+              ]}
+              value={archivedView ? "archived" : "active"}
+              onChange={(v) => setArchivedView(v === "archived")}
+            />
             <Button
               size="sm"
               onClick={() => {

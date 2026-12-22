@@ -1,6 +1,6 @@
 import "server-only";
 import { AUTH } from "@/lib/auth/codes";
-import { readNotes, readPendingReads, readPolicies } from "@/lib/policies/read";
+import { readNotes, readPendingReads, readPendingReadsOf, readPolicies } from "@/lib/policies/read";
 import { labelOf, reviewState, standingOf } from "@/lib/policies/types";
 import type { TodoProvider } from "@/lib/todo/provider";
 import type { TodoItem } from "@/lib/todo/types";
@@ -12,6 +12,25 @@ import type { TodoItem } from "@/lib/todo/types";
 export const policyReadsTodo: TodoProvider = {
   key: "policy-reads",
   entryKey: "policies",
+  // For her coordinator (Follow-up): the same rule of the database for another person (policy_pending_reads_of).
+  forPerson: {
+    how: "own",
+    async load({ user, today }, person) {
+      if (!user.service) return [];
+      const team = user.authorizations.has(AUTH.GOVERNANCE_POLICIES_SUGGEST);
+      return (await readPendingReadsOf(person.id, team)).map(
+        (p): TodoItem => ({
+          id: `policy-reads-person:${p.versionId}`,
+          urgency: p.effectiveDate <= today ? "red" : "orange",
+          title: "Read the new version of a policy",
+          detail: labelOf(p),
+          action: "Open",
+          href: `/governance/policies/${p.policyId}`,
+          due: p.effectiveDate,
+        }),
+      );
+    },
+  },
   async load({ user, today }) {
     if (!user.service) return [];
     return (await readPendingReads()).map(

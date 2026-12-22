@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { ChatButton } from "@/components/chat/chat-panel";
+import { openMyChat } from "@/lib/chat/actions";
 import { useRouter } from "next/navigation";
 import { HeartPulse, Package, Pencil, Phone, Pill as PillIcon, Printer, Send, Signature, Square } from "lucide-react";
 import { formatDate, formatDateTime } from "@/lib/date-format";
@@ -17,6 +19,7 @@ import {
   outcomeLabel,
   periodText,
   statusOf,
+  statusShown,
   STATUS_LABELS,
   todayState,
   whenText,
@@ -58,6 +61,7 @@ export function MedicationView({
   born,
   allowVerbal,
   open: openAtStart,
+  fromPlan = false,
 }: {
   form: MedicationForm;
   design: FormContent;
@@ -71,8 +75,11 @@ export function MedicationView({
   /** The service accepts a verbal authorisation in an emergency (the wheel of Medication). */
   allowVerbal: boolean;
   open: FormOpen;
+  /** Opened from the plan it belongs to: the back link and the signature return there. */
+  fromPlan?: boolean;
 }) {
   const router = useRouter();
+  const backToPlan = fromPlan ? form.carePlan : null;
   const [open, setOpen] = useState<FormOpen | "here" | "verbal" | "change" | "stop">(openAtStart);
   const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -85,6 +92,7 @@ export function MedicationView({
   const box = boxState(form, sheet.today);
   const state = todayState(form, sheet.today, now, day);
   const archived = status === "archived";
+  const shown = statusShown(form, sheet.today);
   const carer = form.role === "carer";
   const parent = form.role === "parent";
   const unsigned = !form.signedDay && !archived;
@@ -208,7 +216,7 @@ export function MedicationView({
 
   return (
     <>
-      <BackLink href="/care/medication" label="Medication" />
+      <BackLink href={backToPlan?.href ?? "/care/medication"} label={backToPlan?.label ?? "Medication"} />
       <Notice message={notice} onClose={() => setNotice(null)} />
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3 pr-28">
         <div>
@@ -219,7 +227,7 @@ export function MedicationView({
             {whenText(s)} · {periodText(s, day)}
           </p>
           <p className="mt-2 flex flex-wrap items-center gap-1.5">
-            <Pill tone={status === "signed" ? "ok" : status === "archived" ? "neutral" : "warn"}>{STATUS_LABELS[status]}</Pill>
+            <Pill tone={shown.tone}>{shown.label}</Pill>
             {!archived && (
               <Pill tone={box.state === "none" || box.state === "expired" ? "bad" : box.state === "soon" ? "warn" : "ok"}>
                 {box.state === "none"
@@ -237,10 +245,10 @@ export function MedicationView({
       </div>
 
       <div className="mb-4 flex flex-wrap gap-2">
-        {form.carePlanId && (
+        {form.carePlan && (
           <Button asChild size="sm" variant="outline">
-            <Link href={`/care/medical-conditions/${form.carePlanId}`}>
-              <HeartPulse className="size-4" strokeWidth={1.75} /> Medical condition plan
+            <Link href={form.carePlan.href}>
+              <HeartPulse className="size-4" strokeWidth={1.75} /> {form.carePlan.label}
             </Link>
           </Button>
         )}
@@ -250,9 +258,7 @@ export function MedicationView({
           </Button>
         )}
         {unsigned && parent && (
-          <Button asChild size="sm" variant="outline">
-            <Link href="/chats">Something is wrong? Chat with the educators</Link>
-          </Button>
+          <ChatButton open={openMyChat}>Something is wrong? Chat with the educators</ChatButton>
         )}
         {!archived && carer && (form.signedDay || form.verbalDay) && (
           <Button
@@ -309,12 +315,13 @@ export function MedicationView({
       </div>
 
       <p
-        className={`mb-4 rounded-lg px-3.5 py-2.5 text-sm ${strip.tone === "ok" ? "bg-nq-okbg text-nq-ok" : strip.tone === "warn" ? "bg-nq-warnbg text-nq-warn" : "bg-nq-page text-nq-ink2"}`}
+        className={`mb-4 rounded-lg px-3.5 py-2.5 text-sm ${shown.tone === "bad" ? "bg-nq-badbg text-nq-bad" : strip.tone === "ok" ? "bg-nq-okbg text-nq-ok" : strip.tone === "warn" ? "bg-nq-warnbg text-nq-warn" : "bg-nq-page text-nq-ink2"}`}
       >
         {strip.text}
         {!archived && received
           ? ` Received on ${formatDateTime(received.at, sheet.dateFormat, sheet.timeZone)} by ${received.byName}.`
           : ""}
+        {shown.tone === "bad" ? ` ${shown.label}: it can't be given.` : ""}
       </p>
       {form.home.length > 0 && !archived && (
         <p className="mb-4 text-[13px] text-nq-ink2">
@@ -322,7 +329,7 @@ export function MedicationView({
         </p>
       )}
 
-      <div className="max-w-4xl">
+      <div>
         {editing ? (
           <FormSheet
             kindKey="medication"
@@ -463,7 +470,11 @@ export function MedicationView({
         signers={open === "here" ? authorisers : me}
         sentence={Object.fromEntries(authorisers.map((p) => [p.contactId, sentenceFor(p.name)]))}
         onClose={close}
-        onDone={done}
+        // Opened from its plan: once signed, back to the plan.
+        onDone={(...args: Parameters<typeof done>) => {
+          done(...args);
+          if (backToPlan) router.push(backToPlan.href);
+        }}
       />
       <AskWindow open={open === "ask"} formId={form.id} signers={askable} askedContactId={form.askedContactId} onClose={close} onDone={done} />
       <VerbalWindow open={open === "verbal"} formId={form.id} parents={authorisers} today={sheet.today} now={now} onClose={close} onDone={done} />
@@ -475,7 +486,11 @@ export function MedicationView({
         initial={s.expiry ? { box_expiry: s.expiry } : {}}
         sheet={sheet}
         onClose={close}
-        onDone={done}
+        // Opened from its plan: once received, back to the plan.
+        onDone={(...args: Parameters<typeof done>) => {
+          done(...args);
+          if (backToPlan) router.push(backToPlan.href);
+        }}
       />
       <DoseWindow
         open={open === "dose" && carer && !archived && Boolean(form.signedDay || form.verbalDay)}

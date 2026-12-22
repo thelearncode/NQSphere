@@ -21,7 +21,7 @@ async function Store() {
       <BackLink href="/people/courses" label="Courses" />
       <PageTitle title="Course store" subtitle="Courses made by NQSphere. Once you buy one, your team has it in Courses." />
       {items === null || items.length === 0 ? (
-        <Panel className="max-w-xl">
+        <Panel>
           <p className="text-sm text-nq-ink2">
             {items === null ? "The store is not ready yet: run its SQL in Supabase." : "There are no courses in the store yet."}
           </p>

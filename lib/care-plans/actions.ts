@@ -4,7 +4,7 @@ import { refresh } from "next/cache";
 import { getCurrentUser, hasAuth, timeZoneOf, type CurrentUser } from "@/lib/auth/current-user";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { notifyPeople } from "@/lib/email/notify";
-import { peopleProblem, removeOrderPhotos } from "@/lib/care-plans/court-order-server";
+import { orderPhotos, peopleProblem, removeOrderPhotos } from "@/lib/care-plans/court-order-server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { openChat } from "@/lib/chat/actions";
 import { checkSignatureImage } from "@/lib/signature/image";
@@ -12,7 +12,7 @@ import { checkAnswers, designKeys, visibleKeys } from "@/lib/forms/answers";
 import { newRowId, rowsOf, startingRows } from "@/lib/forms/table";
 import type { Answers, FieldDef, FormContent, TableRow } from "@/lib/forms/types";
 import { planKind, type PlanKind } from "@/lib/care-plans/kinds";
-import { reviewDayAfter, roleOfAccess, SIGNATURES_SECTION, staffSections } from "@/lib/care-plans/model";
+import { RENEWAL_FIELD, reviewDayAfter, roleOfAccess, SIGNATURES_SECTION, parentEditsKind, parentSections, staffSections } from "@/lib/care-plans/model";
 import { frameFor, isMissing, NOT_SET_UP, readPlans, readStartPeople, UUID, type CarePlan } from "@/lib/care-plans/read";
 import { frameWithRules } from "@/lib/care-plans/rules";
 import { rulesFor } from "@/lib/care-plans/rules-read";
@@ -59,7 +59,7 @@ async function logEvent(planId: string, serviceId: string, me: CurrentUser, text
  * A frame with a date question "renew_on" (Support Plans; Irene, 16/12/2026: the renewal date is in the document itself):
  * that answer IS the day the plan is checked again (review_on), so the list, the Calendar and To do show one date only.
  */
-const RENEW = "renew_on";
+const RENEW = RENEWAL_FIELD;
 const hasRenewDate = (content: FormContent) => content.sections.some((s) => s.fields.some((f) => f.key === RENEW && f.type === "date"));
 
 /** The frame with nothing required: a draft can be saved half written (Irene, 16/12/2026: "guardar el borrador"). */
@@ -77,14 +77,13 @@ async function startingAnswers(
   vars: { child: string; condition: string; service: string },
   template: { key: string; comm: Record<string, string>[]; risks: Record<string, string>[] } | null,
   kind: PlanKind,
-  chosen: string | null = null,
 ): Promise<{ answers: Answers; parentContactId: string | null; parentName: string | null }> {
   const people = await readStartPeople(childId);
   // Confidential plans (Court Order): who must not collect is never one of the parents who can get it.
   // Nobody who sees nothing of the child in the app (a court order) is offered as the parent who gets it.
   const parents = people.filter((p) => p.parentGuardian && p.seesChild && !(kind.confidential && p.mustNotCollect));
   // The plan goes to the first parent who can log in (the one marked "Gets the plan" can be changed in the sheet).
-  const gets = parents.find((p) => p.contactId === chosen) ?? parents.find((p) => p.hasLogin) ?? parents[0] ?? null;
+  const gets = kind.noParent ? null : (parents.find((p) => p.hasLogin) ?? parents[0] ?? null);
   const answers: Answers = {};
   for (const f of frame.sections.flatMap((s) => s.fields)) {
     // A question with the answers of the templates ("Kind of order") starts with the one of the chosen template.
@@ -137,8 +136,6 @@ export async function createPlan(
   childId: string,
   title: string,
   templateKey: string | null,
-  /** The parent the plan goes to, chosen in "New plan" (the confidential plans ask it). */
-  parentChosen: string | null = null,
 ): Promise<ActionResult & { id?: string }> {
   const who = await user(kindKey);
   if (!who) return fail(NO);
@@ -171,7 +168,6 @@ export async function createPlan(
     { child: child.data.first_name as string, condition: name, service: service.name },
     template,
     kind,
-    parentChosen,
   );
   const reviewOn = reviewDayAfter(today, frame.plan?.reviewMonths ?? 12);
   if (hasRenewDate(frame)) answers[RENEW] = reviewOn;
@@ -241,6 +237,31 @@ export async function savePlan(kindKey: string, planId: string, draft: Record<st
 }
 
 /**
+ * The parent changes the general information and what is about their child before signing (Irene, 22/12/2026). The
+ * database keeps only those parts and writes in the history what changed (care_plan_parent_edit).
+ */
+export async function parentEdit(kindKey: string, planId: string, draft: Record<string, unknown>): Promise<ActionResult> {
+  const who = await user(kindKey);
+  if (!who) return fail(NO);
+  const { me, kind } = who;
+  const plan = await planOf(me, kind, planId);
+  if (!plan || plan.access !== "parent" || !parentEditsKind(kind.key)) return fail(NO);
+  if (plan.status !== "waiting") return fail("The plan is not open for changes now.");
+  const today = todayIn(timeZoneOf(me));
+  const result = checkAnswers(relaxed(plan.frame), draft, { today }, me.service!.id);
+  if (!result.ok) return fail(result.error);
+  const open = new Set(
+    plan.frame.sections.filter((s) => parentSections(plan.frame).includes(s.key)).flatMap((s) => s.fields.map((f) => f.key)),
+  );
+  const mine = Object.fromEntries(Object.entries(result.answers).filter(([k]) => open.has(k)));
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("care_plan_parent_edit", { p_plan: plan.id, p_answers: mine, p_name: plan.parentName ?? nameOf(me) });
+  if (error) return dbMessage(error);
+  refresh();
+  return ok("Saved. You can sign at the end of the plan.");
+}
+
+/**
  * The parent the plan goes to is the one marked "Gets the plan": the adult of the child's file with that name. Nobody
  * marked, or a name that is not a parent of the file (or who may not see a confidential plan) = no parent, and the plan
  * can't be sent. Empty = the frame has no such table.
@@ -273,9 +294,10 @@ export async function deletePlan(kindKey: string, planId: string): Promise<Actio
     return fail("A plan that was signed is archived, not deleted.");
   }
   const supabase = await createClient();
-  if (kind.confidential) await removeOrderPhotos(plan.id, me.service!.id);
+  const photos = kind.confidential ? await orderPhotos(plan.id, me.service!.id) : null;
   const { error } = await supabase.rpc("care_plan_delete", { p_plan: plan.id });
   if (error) return dbMessage(error);
+  await photos?.();
   refresh();
   return ok("Deleted.");
 }
@@ -289,7 +311,8 @@ const authorOf = (plan: CarePlan): "educator" | "coordinator" => (plan.access ==
 
 /** The email of the parent who gets the plan (staff read the contacts; a failure never stops what was done). */
 async function tellParent(plan: CarePlan, line: string, button: string) {
-  if (!plan.parentContactId) return;
+  // A plan the family never gets (Court Order; Irene, 22/12/2026): nothing is sent to them.
+  if (!plan.parentContactId || planKind(plan.kind)?.noParent) return;
   try {
     if ((await readStartPeople(plan.childId)).some((p) => p.contactId === plan.parentContactId && !p.seesChild)) return;
     const supabase = await createClient();
@@ -328,7 +351,7 @@ async function readyProblem(me: CurrentUser, plan: CarePlan): Promise<string | n
   if (asksWhy && !(Array.isArray(report) && report.length > 0) && !String(plan.answers.report_none ?? "").trim()) {
     return "Upload the report from a professional, or write why there is none.";
   }
-  if (!plan.parentContactId) return "Choose the parent who gets the plan (the radio \"Gets the plan\" of General information).";
+  if (!plan.parentContactId && !planKind(plan.kind)?.noParent) return "Choose the parent who gets the plan (the radio \"Gets the plan\" of General information).";
   return peopleProblem(plan);
 }
 
@@ -426,18 +449,13 @@ export async function withdrawPlan(kindKey: string, planId: string, reason: stri
   const supabase = await createClient();
   const { error } = await supabase.rpc("care_plan_withdraw", { p_plan: found.plan.id, p_reason: text, p_name: nameOf(found.me) });
   if (error) return dbMessage(error);
-  if (found.kind.confidential) await tellReopened(found.plan);
   refresh();
   return ok("The plan is a draft again. The signatures of this version were withdrawn.");
 }
 
-/** The parent of a confidential plan is told that it was opened again (Court Order; docs/base-court-order.md). */
-const tellReopened = (plan: CarePlan) =>
-  tellParent(plan, `The plan for ${plan.childName.split(" ")[0]} was reopened to be changed. You will be asked to sign it again.`, "Open the plan");
-
 /**
  * A signed plan that changes: the next version opens as a draft, and everybody signs it again. A confidential plan asks
- * why, keeps it in the history and tells the parent.
+ * why and keeps it in the history.
  */
 export async function changePlan(kindKey: string, planId: string, reason = ""): Promise<ActionResult> {
   const found = await staffPlan(kindKey, planId);
@@ -463,7 +481,6 @@ export async function changePlan(kindKey: string, planId: string, reason = ""): 
     }
   }
   if (why) await logEvent(found.plan.id, found.me.service!.id, found.me, `Reopened: ${why}`, found.plan.revision + 1);
-  if (found.kind.confidential) await tellReopened(found.plan);
   refresh();
   return ok("A new version is open. Change what you need and send it for signatures.");
 }
@@ -534,20 +551,6 @@ export async function openPlanChat(kindKey: string, planId: string): Promise<Act
 }
 
 // ---- Only the confidential plan (Court Order)
-
-export type SignerOption = { id: string; name: string; relationship: string; blocked: boolean; inApp: boolean };
-
-/** The parents of a child, to choose in "New plan" who signs and sees it. Who must not collect is shown and can't be chosen. */
-export async function planSigners(kindKey: string, childId: string): Promise<SignerOption[]> {
-  const who = await user(kindKey);
-  if (!who || !who.kind.confidential || !UUID.test(childId)) return [];
-  const supabase = await createClient();
-  const access = await supabase.rpc("child_access", { p_child: childId });
-  if (access.data !== "edit") return [];
-  return (await readStartPeople(childId))
-    .filter((p) => p.parentGuardian)
-    .map((p) => ({ id: p.contactId, name: p.name, relationship: p.relationship, blocked: p.mustNotCollect || !p.seesChild, inApp: p.hasLogin }));
-}
 
 /** The copies of the order once the plan was sent: they are not part of what is signed. */
 export async function setPlanFiles(kindKey: string, planId: string, files: unknown): Promise<ActionResult> {

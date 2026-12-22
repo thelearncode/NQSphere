@@ -3,6 +3,7 @@ import { AUTH } from "@/lib/auth/codes";
 import { hasAuth, timeZoneOf, type CurrentUser } from "@/lib/auth/current-user";
 import { careOf } from "@/lib/children/read";
 import { fullName, relationshipLabel, type Relationship } from "@/lib/children/types";
+import { planKind } from "@/lib/care-plans/kinds";
 import { effectiveForm, storedAnswers } from "@/lib/forms/read";
 import type { Answers, FormContent } from "@/lib/forms/types";
 import { MEDICATION_KIND, scheduleOf, type FormFacts, type Outcome } from "@/lib/medication/model";
@@ -45,6 +46,8 @@ export type MedicationForm = FormFacts & {
   childId: string;
   childName: string;
   educators: string[];
+  /** The ids of the same educators (To do of an educator, seen by her coordinator). */
+  educatorIds: string[];
   role: MedRole;
   answers: Answers;
   askedContactId: string | null;
@@ -55,8 +58,10 @@ export type MedicationForm = FormFacts & {
   verbal: Verbal | null;
   createdByName: string;
   replacesId: string | null;
-  /** The Medical Conditions plan this form was asked by (docs/base-medication.md); null = none. */
+  /** The plan (Medical Conditions or Support Plans) this form was asked by (docs/base-medication.md); null = none. */
   carePlanId: string | null;
+  /** Where that plan is and what it is called, for the link back to it. */
+  carePlan: { href: string; label: string } | null;
   receipts: Receipt[];
   doseRows: Dose[];
   home: HomeDose[];
@@ -177,6 +182,9 @@ export async function readForms(me: CurrentUser, only: { childId?: string; id?: 
   const names = new Map(
     (children.data ?? []).map((c) => [c.id as string, fullName({ firstName: c.first_name as string, lastName: c.last_name as string })]),
   );
+  const planIds = [...new Set(rows.map((x) => x.care_plan_id).filter((x): x is string => Boolean(x)))];
+  const planRows = planIds.length ? ((await supabase.from("care_plans").select("id, kind").in("id", planIds)).data ?? []) : [];
+  const planKinds = new Map(planRows.map((p) => [p.id as string, p.kind as string]));
   const timeZone = timeZoneOf(me);
   const today = todayIn(timeZone);
   const localDay = (at: string) => todayIn(timeZone, new Date(at));
@@ -214,6 +222,7 @@ export async function readForms(me: CurrentUser, only: { childId?: string; id?: 
       childId: r.child_id,
       childName: names.get(r.child_id) ?? "Child",
       educators: [...new Set(educators)],
+      educatorIds: [...new Set((care.get(r.child_id) ?? []).filter((c) => !c.endsOn || c.endsOn >= today).map((c) => c.educatorId))],
       role: roles.get(r.child_id) ?? "viewer",
       answers,
       askedContactId: r.asked_contact_id,
@@ -225,6 +234,7 @@ export async function readForms(me: CurrentUser, only: { childId?: string; id?: 
       createdByName: r.created_by_name,
       replacesId: r.replaces_id,
       carePlanId: r.care_plan_id,
+      carePlan: r.care_plan_id ? planLink(r.care_plan_id, planKinds.get(r.care_plan_id)) : null,
       receipts,
       doseRows,
       home: r.medication_home_doses
@@ -306,16 +316,22 @@ export async function readWritableChildren(me: CurrentUser): Promise<MedChild[]>
   }));
 }
 
-export type ConditionPlan = { id: string; childId: string; title: string };
+export type ConditionPlan = { id: string; childId: string; title: string; kind: string };
 
-/** The medical condition plans of these children, to link a medication form to one (none before care_plans exists). */
+/** Where a plan lives and what it is called ("Medical condition plan", "Support plan"). */
+export const planLink = (id: string, kindKey: string | undefined) => {
+  const kind = planKind(kindKey ?? "") ?? planKind("medical_condition")!;
+  return { href: `${kind.href}/${id}`, label: kind.noun };
+};
+
+/** The medical condition and support plans of these children, to link a medication form to one (none before care_plans exists). */
 export async function readConditionPlans(childIds: string[]): Promise<ConditionPlan[]> {
   if (childIds.length === 0) return [];
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("care_plans")
-    .select("id, child_id, title")
-    .eq("kind", "medical_condition")
+    .select("id, child_id, title, kind")
+    .in("kind", ["medical_condition", "support"])
     .neq("status", "archived")
     .in("child_id", childIds)
     .order("title");
@@ -323,7 +339,7 @@ export async function readConditionPlans(childIds: string[]): Promise<ConditionP
     if (isMissing(error)) return [];
     throw failed(error, "the medical condition plans");
   }
-  return (data ?? []).map((p) => ({ id: p.id as string, childId: p.child_id as string, title: p.title as string }));
+  return (data ?? []).map((p) => ({ id: p.id as string, childId: p.child_id as string, title: p.title as string, kind: p.kind as string }));
 }
 
 /** A dose given in an anaphylaxis or asthma emergency without a form (regulation 94). */

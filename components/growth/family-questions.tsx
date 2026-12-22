@@ -77,7 +77,7 @@ export function FamilyQuestions({
     >
       <div className="space-y-3">
         <div className="flex flex-wrap items-end gap-3">
-          <label className="block text-[13px] text-nq-ink2">
+          <label className="nq-label">
             Start from
             <select
               value={from}

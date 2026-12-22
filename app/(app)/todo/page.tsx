@@ -17,11 +17,11 @@ async function TodoPage() {
   return (
     <>
       <PageTitle title="To do" subtitle={total === 1 ? "1 pending" : `${total} pending`} />
-      <Panel className="max-w-3xl">
+      <Panel>
         <TodoRows rows={rows} />
         <TodoFailed failed={failed} />
       </Panel>
-      <div className="max-w-3xl">
+      <div>
         <Suspense fallback={null}>
           <OtherModeLine />
         </Suspense>

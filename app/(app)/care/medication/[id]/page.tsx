@@ -16,7 +16,7 @@ import { MedicationView, type FormOpen } from "@/components/medication/form-view
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const OPEN = ["sign", "ask", "receive", "dose", "home"];
 
-type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ do?: string }> };
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ do?: string; from?: string }> };
 
 async function FormPage({ params, searchParams }: Props) {
   const me = await requireAuth(AUTH.CARE_MEDICATION);
@@ -52,6 +52,7 @@ async function FormPage({ params, searchParams }: Props) {
       born={(child.data?.date_of_birth as string | null) ?? null}
       allowVerbal={settings.allowVerbal}
       open={OPEN.includes(query.do ?? "") ? (query.do as FormOpen) : null}
+      fromPlan={query.from === "plan"}
     />
   );
 }

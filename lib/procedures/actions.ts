@@ -137,6 +137,7 @@ export async function setProcedureArchived(id: string, archived: boolean): Promi
  */
 export async function proceduresToPrint(
   serviceId?: string,
+  area?: string,
 ): Promise<{ serviceName: string; asAt: string; papers: ProcedurePaper[] } | { error: string }> {
   const me = await getCurrentUser();
   const platform = Boolean(serviceId);
@@ -154,7 +155,9 @@ export async function proceduresToPrint(
     readServiceRoles(),
   ]);
   const ctx = { serviceName: service.name, roleOptions, write };
-  const papers = procedures.flatMap((p) => (p.published && !p.row?.archived ? [paperOf(p, p.published, ctx)] : []));
-  if (!papers.length) return { error: "Nothing is published yet." };
+  const papers = procedures.flatMap((p) =>
+    p.published && !p.row?.archived && (!area || p.area === area) ? [paperOf(p, p.published, ctx)] : [],
+  );
+  if (!papers.length) return { error: area ? `Nothing is published in ${area}.` : "Nothing is published yet." };
   return { serviceName: service.name, asAt: write(todayIn(service.timeZone)), papers };
 }

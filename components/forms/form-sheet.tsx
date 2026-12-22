@@ -14,8 +14,10 @@ import { createClient } from "@/lib/supabase/client";
 import { createRecord, saveAnswers } from "@/lib/forms/answer-actions";
 import { printHtml, type PrintInput } from "@/lib/forms/print-html";
 import { printDocument } from "@/components/forms/print-document";
-import { TableInput, TableView } from "@/components/forms/table-field";
-import { rowsOf } from "@/lib/forms/table";
+import { FoldBody, FoldToggle, useFold } from "@/components/app-shell/fold";
+import { TableGroup, TableInput, TableView } from "@/components/forms/table-field";
+import { useUnsavedChanges } from "@/components/forms/use-unsaved";
+import { DATES_SECTION } from "@/lib/care-plans/model";
 import { answerText, sectionShows, visibleKeys } from "@/lib/forms/answers";
 import { expiryAfterText, expiryOf, expiryState, expiryText, localToday } from "@/lib/forms/dates";
 import {
@@ -64,6 +66,23 @@ export type FormSheetProps = {
   canEdit: boolean;
   /** Written by two people: only these sections open to write; the rest are read. Missing = all of them. */
   editSections?: string[];
+  /** Questions inside those sections that stay read only while writing. */
+  lockedFields?: string[];
+  /** Save and Cancel at the bottom of the sheet, even with read only sections after the written ones (the plans). */
+  saveAtEnd?: boolean;
+  /** Following a link with changes not saved saves them first (the plans). Otherwise the sheet asks before leaving. */
+  saveBeforeLeaving?: boolean;
+  /** The plans: the day it was created, shown first in the "Dates" part (not a question). */
+  created?: string;
+  /** Something of the screen at the end of a section (the plan: its Medication forms inside "Medication"). */
+  sectionExtras?: Record<string, React.ReactNode>;
+  /**
+   * Parts that must be read before signing: they start folded, with a mark, and have "I have read this part" at the end
+   * (Irene, 22/12/2026). The screen keeps which ones were read.
+   */
+  mustRead?: { keys: string[]; read: string[]; onRead: (key: string, read: boolean) => void };
+  /** `handle.saveIfEditing` also saves with `onSave` (when something changed): the parent signs what they wrote. */
+  saveWithHandle?: boolean;
   /** Next to the title of a section that is the other person's, while writing. */
   lockedNote?: string;
   dateFormat: DateFormat;
@@ -149,14 +168,34 @@ export function FormSheet(props: FormSheetProps) {
 
   // Written by two: Save goes at the end of the part of who writes, not under the other one's (Irene, 08/12/2026: "el save
   // está en la parte del coordinador… es confuso"). Otherwise, at the bottom of the sheet.
-  const saveAfter = props.editSections
+  const saveAfter = props.editSections && !props.saveAtEnd
     ? sections.reduce((last, s, i) => (props.editSections!.includes(s.key) ? i : last), -1)
     : -1;
+
+  const dirty = editing && !preview && JSON.stringify(draft) !== JSON.stringify(answers);
+  useUnsavedChanges(
+    dirty,
+    props.saveBeforeLeaving && props.onSave
+      ? async () => {
+          if (uploading > 0) {
+            setError("Wait for the files to finish uploading.");
+            return false;
+          }
+          const result = await props.onSave!(draft);
+          if (result.error !== undefined) setError(result.error);
+          return result.error === undefined;
+        }
+      : undefined,
+  );
 
   const set = (key: string, value: unknown) => setDraft((d) => ({ ...d, [key]: value }));
 
   useImperativeHandle(props.handle, () => ({
     async saveIfEditing() {
+      if (editing && props.onSave && props.saveWithHandle) {
+        if (uploading > 0) return fail("Wait for the files to finish uploading.");
+        return JSON.stringify(draft) === JSON.stringify(answers) ? null : props.onSave(draft);
+      }
       if (!editing || !props.recordId || props.onSave) return null;
       if (uploading > 0) return fail("Wait for the files to finish uploading.");
       const result = await saveAnswers(props.kindKey, props.recordId, draft);
@@ -301,29 +340,31 @@ export function FormSheet(props: FormSheetProps) {
         {sections.map((section, index) => {
           const writes = !props.editSections || props.editSections.includes(section.key);
           const compared = props.compare ? section.fields.filter((f) => f.type === "rating") : [];
-          return (
-            <section key={section.key} id={`section-${section.key}`} className="scroll-mt-4 break-inside-avoid-page">
-              <h3 className="bg-nq-page px-6 py-2 text-[13px] font-medium text-nq-ink2">
-                {index + 1}. {section.title}
-                {editing && !writes && props.lockedNote && (
-                  <span className="font-normal text-nq-ink3"> · {props.lockedNote}</span>
-                )}
-              </h3>
-              <div className="grid gap-x-6 gap-y-4 px-6 py-4 sm:grid-cols-2">
-                {section.fields.map((field) =>
+          // Every piece of data has its box, headed by the question, like the tables: on every sheet, never one loose
+          // (Irene, 22/12/2026). Tables draw their own; an info text is not data.
+          const box = (f: FieldDef, node: React.ReactNode) =>
+            f.type === "table" || f.type === "info" ? (
+              node
+            ) : (
+              <TableGroup key={f.key} title={f.type === "agree" ? "" : f.label} required={f.required} half={!wide(f)}>
+                <div className="px-1 [&>div>label:first-child]:sr-only">{node}</div>
+              </TableGroup>
+            );
+          const cells = section.fields.map((field) =>
                   compared.includes(field) ? (
                     // One table for all the ratings of the section, where the first one is.
                     field === compared[0] ? (
-                      <RatingTable
-                        key={field.key}
-                        fields={compared}
-                        before={props.compare!}
-                        values={(editing && writes ? draft : answers) as Draft}
-                        onChange={editing && writes ? set : undefined}
-                      />
+                      <TableGroup key={field.key} title="">
+                        <RatingTable
+                          fields={compared}
+                          before={props.compare!}
+                          values={(editing && writes ? draft : answers) as Draft}
+                          onChange={editing && writes ? set : undefined}
+                        />
+                      </TableGroup>
                     ) : null
-                  ) : editing && writes ? (
-                    <FieldInput
+                  ) : editing && writes && !props.lockedFields?.includes(field.key) ? (
+                    box(field, <FieldInput
                       key={field.key}
                       field={field}
                       value={draft[field.key]}
@@ -331,10 +372,10 @@ export function FormSheet(props: FormSheetProps) {
                       onUpload={(files) => upload(field, files)}
                       uploadsOff={Boolean(preview)}
                       links={links}
-                    />
+                    />)
                   ) : (
-                    <FieldView
-                fresh={props.freshRows}
+                    box(field, <FieldView
+                      fresh={props.freshRows}
                       key={field.key}
                       field={field}
                       value={answers[field.key]}
@@ -342,12 +383,32 @@ export function FormSheet(props: FormSheetProps) {
                       dateFormat={props.dateFormat}
                       timeZone={props.timeZone}
                       extra={props.extras?.[field.key]}
-                    />
+                    />)
                   ),
-                )}
-              </div>
+          );
+          return (
+            <SheetSection
+              key={section.key}
+              id={`section-${section.key}`}
+              rememberAs={`sheet:${props.kindKey}:${section.key}`}
+              number={index + 1}
+              title={section.title}
+              note={editing && !writes ? props.lockedNote : undefined}
+              toRead={
+                props.mustRead?.keys.includes(section.key)
+                  ? { done: props.mustRead.read.includes(section.key), set: (on) => props.mustRead!.onRead(section.key, on) }
+                  : undefined
+              }
+            >
+              {section.key === DATES_SECTION && props.created && (
+                <TableGroup title="Created" half>
+                  <div className="px-1">{props.created}</div>
+                </TableGroup>
+              )}
+              {cells}
               {index === saveAfter && buttons}
-            </section>
+              {props.sectionExtras?.[section.key] && <div className="min-w-0 sm:col-span-2">{props.sectionExtras[section.key]}</div>}
+            </SheetSection>
           );
         })}
 
@@ -365,7 +426,7 @@ const wide = (field: FieldDef) =>
 
 function Label({ field, htmlFor }: { field: FieldDef; htmlFor?: string }) {
   return (
-    <label htmlFor={htmlFor} className="block text-[13px] text-nq-ink2">
+    <label htmlFor={htmlFor} className="nq-label">
       {field.label}
       {field.required && <span className="text-nq-bad"> *</span>}
     </label>
@@ -410,11 +471,17 @@ function FieldView({
   }
   if (field.type === "table" && field.table) {
     return (
-      <div className="min-w-0 sm:col-span-2">
-        {field.label && (field.table.columns[0]?.label !== field.label || rowsOf(value).length === 0) && <Label field={field} />}
-        <TableView table={field.table} value={value} dateFormat={dateFormat} timeZone={timeZone} fresh={fresh ? new Set(fresh) : undefined} />
+      <TableGroup title={field.label} required={field.required}>
+        <TableView
+          table={field.table}
+          label={field.label}
+          value={value}
+          dateFormat={dateFormat}
+          timeZone={timeZone}
+          fresh={fresh ? new Set(fresh) : undefined}
+        />
         {extra}
-      </div>
+      </TableGroup>
     );
   }
   let shown: React.ReactNode = answerText(field, value) || <span className="text-nq-ink3">—</span>;
@@ -469,8 +536,8 @@ function FieldView({
 
 const pillClass = (on: boolean) =>
   cn(
-    "rounded-full border px-3 py-1 text-[13px] transition-colors",
-    on ? "border-nq-acc bg-nq-accbg text-nq-acc" : "border-nq-line bg-white text-nq-ink2 hover:bg-nq-hover",
+    "rounded-full border-[1.5px] px-3 py-1 text-[13px] transition-colors",
+    on ? "border-nq-area bg-nq-area text-white" : "border-nq-line2 bg-white text-nq-ink hover:bg-nq-hover",
   );
 
 /** Pills to choose one. */
@@ -671,11 +738,10 @@ export function FieldInput({
     case "table":
       if (!field.table) return null;
       return (
-        <div className="min-w-0 space-y-1.5 sm:col-span-2">
-          {field.table.columns[0]?.label !== field.label && <Label field={field} />}
+        <TableGroup title={field.label} required={field.required}>
           <TableInput table={field.table} label={field.label} value={value} onChange={onChange} />
-          {field.help && <p className="text-xs text-nq-ink3">{field.help}</p>}
-        </div>
+          {field.help && <p className="mt-1.5 text-xs text-nq-ink3">{field.help}</p>}
+        </TableGroup>
       );
     case "address": {
       const a = typeof value === "object" && value !== null && !Array.isArray(value) ? (value as AddressValue) : emptyAddress;
@@ -829,5 +895,62 @@ function PhotoRow({
         );
       })}
     </div>
+  );
+}
+
+/** A part of the sheet: it folds (Irene, 22/12/2026), and stays as it was left. */
+function SheetSection({
+  id,
+  rememberAs,
+  number,
+  title,
+  note,
+  toRead,
+  children,
+}: {
+  id: string;
+  rememberAs: string;
+  number: number;
+  title: string;
+  note?: string;
+  toRead?: { done: boolean; set: (read: boolean) => void };
+  children: React.ReactNode;
+}) {
+  // A part to read starts folded every time until it is read.
+  const [open, setOpen] = useFold(toRead ? undefined : rememberAs, !toRead);
+  return (
+    <section id={id} className="m-3 scroll-mt-4 break-inside-avoid-page overflow-hidden rounded-xl border border-nq-line2 shadow-sm">
+      <h3 className="bg-nq-area text-base font-semibold text-white">
+        <FoldToggle open={open} onToggle={() => setOpen(!open)} className="w-full gap-2.5 px-4 py-3">
+          <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white text-sm text-nq-area">{number}</span>
+          <span>
+            {title}
+            {note && <span className="text-[13px] font-normal text-white/80"> · {note}</span>}
+          </span>
+          {toRead && (
+            <span className={cn("ml-auto shrink-0 rounded-full", toRead.done ? "bg-nq-okbg px-2.5 py-0.5 text-xs text-nq-ok" : "bg-white px-3.5 py-1 text-sm font-semibold text-nq-area")}>
+              {toRead.done ? "Read ✓" : "Open, read and tick the box"}
+            </span>
+          )}
+        </FoldToggle>
+      </h3>
+      <FoldBody open={open} className="grid gap-x-6 gap-y-4 px-6 py-4 sm:grid-cols-2 [&[hidden]]:hidden">
+        {children}
+        {toRead && (
+          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-nq-acc/40 bg-nq-accbg px-4 py-3 text-sm text-nq-ink sm:col-span-2">
+            <input
+              type="checkbox"
+              checked={toRead.done}
+              onChange={(e) => {
+                toRead.set(e.target.checked);
+                if (e.target.checked) setOpen(false);
+              }}
+              className="size-4 cursor-pointer accent-nq-acc"
+            />
+            I have read this part
+          </label>
+        )}
+      </FoldBody>
+    </section>
   );
 }
