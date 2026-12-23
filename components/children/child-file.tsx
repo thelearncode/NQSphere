@@ -16,6 +16,7 @@ import { ChildHistory } from "@/components/children/child-history";
 import { EntryTodo } from "@/components/todo/entry-todo";
 import { DeleteChildButton, LeavingButton } from "@/components/children/child-actions";
 import { Initials } from "@/components/children/children-screen";
+import { ArchiveButton } from "@/components/children/archive-button";
 import { PlanAlerts } from "@/components/care-plans/child-alerts";
 
 /**
@@ -53,6 +54,7 @@ export function ChildFileView({ child, me }: { child: ChildFile; me: CurrentUser
           <h1 className="flex flex-wrap items-center gap-2.5 text-2xl font-medium">
             {name}
             <Pill tone={status.tone}>{statusText}</Pill>
+            {child.archived && <Pill>Archived</Pill>}
           </h1>
           <p className="mt-0.5 text-nq-ink2">
             {[ageOf(child.dateOfBirth, child.today), child.dateOfBirth ? `born ${f(child.dateOfBirth)}` : null, withWhom]
@@ -60,11 +62,12 @@ export function ChildFileView({ child, me }: { child: ChildFile; me: CurrentUser
               .join(" · ")}
           </p>
         </div>
-        {child.canSayLeaving && (
-          <div className="ml-auto">
+        <div className="ml-auto flex items-start gap-2">
+          {child.canSayLeaving && !child.archived && (
             <LeavingButton childId={child.id} firstName={child.firstName} applies={edit} today={child.today} />
-          </div>
-        )}
+          )}
+          {edit && <ArchiveButton kind="child" id={child.id} name={name} archived={child.archived} />}
+        </div>
       </div>
       <ChildButtons childId={child.id} firstName={child.firstName} access={child.access} current="file" />
       {(edit || child.access === "view") && (

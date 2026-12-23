@@ -1,6 +1,7 @@
 import { formatDate, type DateFormat } from "@/lib/date-format";
 import { answerText, isEmpty, sectionShows, visibleKeys } from "@/lib/forms/answers";
 import { expiryOf, expiryState, localToday } from "@/lib/forms/dates";
+import { DATES_SECTION } from "@/lib/care-plans/model";
 import { byWho, cellText, isByWho, rowIsEmpty, rowsOf } from "@/lib/forms/table";
 import { RATING_OPTIONS, type AddressAnswer, type AnswerValue, type Answers, type FieldDef, type FileAnswer, type FormContent, type FormContext, type TableColumn, type TableRow } from "@/lib/forms/types";
 
@@ -217,7 +218,16 @@ function sheetHtml(p: PrintInput): string {
           return `<div class="nqp-field${isWide(f) ? " wide" : ""}"><p class="nqp-label">${esc(f.label)}</p><div>${answer}</div></div>`;
         })
         .join("");
-      return `<section class="nqp-section"><h2 class="nqp-band"><span class="nqp-no">${i + 1}</span>${esc(s.title)}</h2><div class="nqp-fields">${cells}</div></section>`;
+      // The dates written with a document show again in Dates, as on the screen.
+      const copies =
+        s.key === DATES_SECTION
+          ? sections
+              .flatMap((x) => x.fields)
+              .filter((f) => f.withFile && !isEmpty(p.answers[f.key]))
+              .map((f) => `<div class="nqp-field"><p class="nqp-label">${esc(f.label)}</p><div>${answerHtml(f, p.answers[f.key], p.dateFormat, p.timeZone, p.links ?? {})}</div></div>`)
+              .join("")
+          : "";
+      return `<section class="nqp-section"><h2 class="nqp-band"><span class="nqp-no">${i + 1}</span>${esc(s.title)}</h2><div class="nqp-fields">${cells}${copies}</div></section>`;
     })
     .join("");
 

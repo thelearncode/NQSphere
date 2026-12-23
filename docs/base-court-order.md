@@ -44,7 +44,7 @@ Creado: 30/11/2026. Estado de cada punto: **Decidido** (lo dijo Irene), **Opció
   - **Recuadro rojo "At pick-up"** al principio de la hoja: quién puede recoger (con teléfono), quién no (nombre, relación, fecha de fin de la orden y **foto**: Decidido, Irene, 03/12/2026: "sí foto"; corrige un "sin foto" anterior del mismo día que fue un error) y **qué hacer si aparece** ("Do not release Koa... Call 000, then the mother and the coordinator").
 - Etiqueta **Confidential** en la lista y en el plan ("only you, the coordinator and one parent see this"), porque el otro padre no lo ve (Decidido, 30/11/2026).
 - Secciones de la hoja: At pick-up, 1 About the order (con la copia de la orden), 2 Minimisation plan, 3 Signatures (padre, educadora, servicio).
-- **Opción de Claude** sobre la foto (es un dato muy sensible): la sube solo la coordinadora o el admin, con el consentimiento del padre que tiene la orden; se ve solo en el plan y en el recuadro "At pick-up", no en listas ni tarjetas; se borra al archivar el plan.
+- **Opción de Claude** sobre la foto (es un dato muy sensible): la sube solo la coordinadora o el admin, con el consentimiento del padre que tiene la orden; se ve solo en el plan y en el recuadro "At pick-up", no en listas ni tarjetas; se borra al archivar el plan. (El borrado al archivar ya no vale: Decidido 23/12/2026, se conserva.)
 - **Por decidir**: si "quién recoge hoy" del parenting plan se rellena con un calendario semanal dentro del formulario; si el recuadro "At pick-up" sale también en el inicio de la educadora cuando el niño está presente.
 
 ## Pendiente
@@ -117,7 +117,7 @@ Boceto: `docs/mockups/nqsphere-care-court-order.html` (http://localhost:4317/nqs
 
    Se quita la pregunta "¿tiene el servicio copia de la orden?": ya lo dice que haya un fichero.
 9. **Fin de la orden**: "Ends on" es una pregunta del sistema. Pone el fin en Calendar y, 30 días antes, un To do a la coordinadora: "check whether it was renewed". No quita la marca "Must not collect" sola: la orden puede renovarse y quitarla por error es peligroso. La revisión del plan sigue siendo cada 12 meses o cuando llega una orden nueva.
-10. **Foto de la persona restringida**: la sube la coordinadora, con el consentimiento del padre que firma. Se ve en el plan y en "At pick-up" (también la relief), nunca en las listas, y se borra al archivar el plan (es lo de 03/12/2026).
+10. **Foto de la persona restringida**: la sube la coordinadora, con el consentimiento del padre que firma. Se ve en el plan y en "At pick-up" (también la relief), nunca en las listas, y ~~se borra al archivar el plan~~ (desde el 23/12/2026 se conserva) (es lo de 03/12/2026).
 11. **"Who opened it"** (nuevo): una pestaña del plan, que solo ven la coordinadora y el Service Admin, con quién abrió el plan, sus ficheros o el recuadro, y cuándo.
     - Pro: es un dato muy sensible (dónde está el niño y quién no puede acercarse), y así el servicio puede contestar "¿quién lo sabía?".
     - Contra: una tabla más, que solo escribe.
@@ -150,7 +150,7 @@ La primera versión de arriba (10/12/2026) salió de `base-court-order.md` y de 
 | Funcionalidad de riskcare | Estado en la propuesta de NQSphere |
 |---|---|
 | **Reabrir con motivo**: retira las firmas, el plan vuelve a borrador (revisión +1) y avisa al padre. | **Añadido al boceto** (`#history`, "Reopen for changes"). |
-| **Archivar con motivo** (se guardan firmas, ficheros e historial). | **Añadido** la ventana con motivo. La foto se borra al archivar. |
+| **Archivar con motivo** (se guardan firmas, ficheros e historial). | **Añadido** la ventana con motivo. La foto se conserva (Decidido 23/12/2026). |
 | **Recordar la firma** a quien tiene el turno (email y To do, queda en el historial). | **Añadido** ("Remind"). |
 | **Avisos**: sin plan (AL-E33), firma pendiente del servicio (C02), "te toca" (C03), firma pendiente y "te toca" del padre (P05, P06), revisión anual (E34). | En NQSphere serán **To do y Calendar** (esqueleto común). Faltaban los de **firma pendiente** para educadora, coordinadora y padre. Quedan en Opción; los pone la pieza común. |
 | **Pasos con turnos configurables por servicio**: "About the order" y "Minimisation plan", cada uno con sus roles y turnos (educadora, coordinadora, admin; el padre solo lee y firma). Se puede **devolver un paso con comentario**. Modo libre u ordenado. | El boceto dibuja **una sola hoja** que escribe la coordinadora. Los pasos con turnos son lo común: lo decide Medical Conditions. Court Order solo pide que, de base, **rellenen la coordinadora, la educadora o el admin** y que el padre solo firme (como en riskcare). |
@@ -199,7 +199,7 @@ Irene (16/12/2026, hilo principal): "dejame todo programado y luego probare". Lo
 - "Remind" avisa a quien tiene el turno: el padre o la educadora.
 - Con dos educadoras firma la primera de "Cared for by" (pregunta 10).
 - **Copies of the order** se añaden y quitan también con el plan enviado o firmado, sin volver a firmar (Decidido el 30/11 que se suben; que no formen parte de lo firmado es Opción). Se corrige lo apuntado arriba en "Programado".
-- La foto de la persona restringida sale en "At pick-up" (plan y ficha del niño, también assistant y relief; pregunta 5) y se borra al archivar.
+- La foto de la persona restringida sale en "At pick-up" (plan y ficha del niño, también assistant y relief; pregunta 5) y se conserva al archivar (Decidido 23/12/2026).
 - **Who opened it** (pregunta 6: sí): el plan y el "At pick-up" de la ficha, como mucho una línea por persona y hora. Los ficheros abiertos no se apuntan.
 - Al desmarcar la casilla del niño se archivan sus planes de Court Order.
 - Procedimiento "Court Order Plan" en Governance > Procedures. La plantilla de Court Order no tiene Communication plan.
@@ -231,3 +231,17 @@ Irene (16/12/2026, hilo principal): "dejame todo programado y luego probare". Lo
 - En Plan rules, "Parent signs" sale sin marcar y bloqueado para Court Order.
 - Consecuencia: la familia ya no confirma por escrito que está de acuerdo ni que avisará si la orden cambia.
 - En el código: `noParent` en `lib/care-plans/kinds.ts`. SQL dado en el chat, sin ejecutar. Solo `tsc` y eslint; sin probar en pantalla ni contra Supabase.
+
+## Fecha de la orden junto a su copia (23/12/2026)
+**Decidido** (Irene, 23/12/2026): la orden puede tener fecha de renovación; se informa al subir el documento y en la parte "Dates" sale sin poder cambiarse, como el plan del médico en Medical Condition.
+- Es la fecha que ya había ("The order ends on"), que pasa a llamarse "The order ends or must be renewed on" (nombre en inglés: **Opción** de Claude). Sigue yendo a Calendar y a To do.
+- No es obligatoria aunque haya copia: no todas las órdenes tienen fin (**Opción** de Claude).
+- Cambiar la fecha en un plan enviado o firmado pide "Change the plan" y firmar otra vez.
+- No hace falta SQL. Solo `tsc` y eslint; sin probar en pantalla.
+
+## Plan firmado: las copias de la orden tampoco cambian (23/12/2026)
+Por la regla de `base-documentos-firmados.md` (**Decidido**, Irene, 23/12/2026). Sustituye a lo de arriba sobre añadir o quitar copias con el plan firmado.
+- "Copies of the order" solo se puede tocar mientras el plan espera firmas. Firmado, se ven en el documento; para añadir una nueva, "Make a new copy".
+- La copia del plan usa los mismos ficheros. La foto de la persona restringida solo se borra al borrar un plan sin firmar, y si ningún otro plan la enseña.
+- **Decidido** (Irene, 23/12/2026: "Sí, consérvala", contestado en el hilo principal): al archivar un plan de Court Order la foto de la persona restringida se conserva; el archivado queda entero. "At pick-up" de la ficha del niño no enseña planes archivados.
+- SQL de `care_plan_set_files` dado en el chat, sin ejecutar. Solo `tsc` y eslint; sin probar en pantalla.

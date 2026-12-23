@@ -22,7 +22,7 @@ export const childrenTodo: TodoProvider = {
   forPerson: {
     how: "own",
     async load({ supabase, user, today, timeZone }, person) {
-      const { data: children, error } = await supabase.from("children").select("id, first_name, last_name").order("first_name");
+      const { data: children, error } = await supabase.from("children").select("id, first_name, last_name").is("archived_at", null).order("first_name");
       if (error) throw new Error(error.message);
       const ids = (children ?? []).map((c) => c.id as string);
       if (ids.length === 0) return [];
@@ -112,6 +112,10 @@ export const childrenTodo: TodoProvider = {
 
     // Parents and guardians of current children, not in the app (no login, or invited and not accepted).
     if (parentsToInvite.size) {
+      // An archived adult is not asked to be invited.
+      const gone = await supabase.from("contacts").select("id").not("archived_at", "is", null);
+      if (gone.error) throw new Error(gone.error.message);
+      for (const g of gone.data) parentsToInvite.delete(g.id as string);
       const contactIds = [...parentsToInvite];
       const logins = await supabase.rpc("contacts_login", { p_contacts: contactIds });
       if (logins.error) throw new Error(logins.error.message);

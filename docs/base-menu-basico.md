@@ -158,6 +158,25 @@ Boceto: `docs/mockups/koolanga-coordinator-home.html`. `#all` abre todos los blo
 - Dónde van RA Templates y la biblioteca de RA (hoy en el código con permiso; no salen en este menú).
 - Si a la coordinadora también se le quita algo de Governance, Quality o Reconciliation.
 
+## Excursiones y avisos en el inicio de la educadora (23/12/2026)
+
+**Decidido** (Irene, 23/12/2026):
+- Lo de Risk Assessments se **adapta al inicio que ya existe**, no a un inicio distinto.
+- Los avisos ("needs your attention") **son el To do**: no hay otro bloque.
+- "Today you can't go to…" **no puede ser un cuadro por excursión** (10 excursiones y un niño sin firmar no pueden ser 10 cuadros).
+- Una excursión regular **puede no tener día fijo** (por ejemplo, cada quince días, avisando a los padres): esa **no puede salir en Coming up**.
+
+**Opción** (Claude, boceto http://localhost:4317/nqsphere-ra.html#home): dentro de "Outings today", una frase ("Today you can't go to…") y **una línea por niño** con lo que le falta y el botón "Ask parents"; al pulsarla, el detalle sale a la derecha.
+
+**Segunda ronda** (Irene, 23/12/2026):
+- **Decidido**: la sección se llama **Outings**, no "Outings today" (algunas son regulares y no se sabe si va hoy).
+- **Decidido**: "Who's here today" puede estar en el inicio y también en Daily Routine, y es **una sola lista**: al cambiar una cambia la otra. Daily Routine ya la tiene; el inicio real todavía no.
+- **Decidido**: el menú Analytics se llama **Readiness** (`base-readiness.md`).
+
+**Tercera ronda** (Irene, 23/12/2026):
+- **Decidido**: **Outings** es **la lista de excursiones** de la versión anterior ("con la lista de las excursiones"), ordenada por color y con leyenda. Sustituye a la propuesta de "una línea por niño".
+- **Opción** (Claude): una fila por excursión con su estado (Can't go, Renewal soon, In progress, Ready), el motivo y un botón. Se calcula con los niños marcados en "Who's here today". Se ven las que necesitan algo y, hasta ocho filas, las listas; el resto con "Show all". La frase "Today you can't go to…" ya no va aparte: lo dicen las filas rojas, que van primero.
+
 ## Inicio del padre (22/12/2026)
 
 **Estado: Opción** (Irene, 22/12/2026: "tiene muy vacío todo, quizás en el dashboard puede ver el menú de la semana y el daily communication (si hay algo informado para su hijo, si no, que no aparezca)"). Programado el mismo día; pasa a Decidido cuando Irene lo diga.

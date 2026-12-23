@@ -170,7 +170,7 @@ export function statusShown(f: FormFacts, today: string): { label: string; tone:
 
 export function archivedWhy(f: FormFacts): string {
   if (f.closed?.reason === "replaced") return "Replaced by a new form";
-  if (f.closed?.reason === "stopped") return "Stopped";
+  if (f.closed?.reason === "stopped") return "Archived by hand";
   return "Period ended";
 }
 

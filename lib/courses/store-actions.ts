@@ -49,8 +49,8 @@ export async function decideCourse(courseId: string, serviceId: string, what: "o
 }
 
 /**
- * The admin of a service buys a course (or adds a free one): the team has it at once and the invoice is made
- * (Irene, 08/12/2026). `total`: what they were shown, GST included; the database refuses if it is not that any more.
+ * The admin of a service buys a course (or adds a free one): the team has it at once and it goes to what NQSphere
+ * has to invoice (Irene, 08/12/2026 and 23/12/2026). `total`: what they were shown, GST included; the database refuses if it is not that any more.
  */
 export async function buyCourse(courseId: string, total: number): Promise<ActionResult> {
   const me = await getCurrentUser();
@@ -59,5 +59,5 @@ export async function buyCourse(courseId: string, total: number): Promise<Action
   const { data, error } = await supabase.rpc("course_buy", { p_course: courseId, p_total: Number(total) });
   if (error) return fail(error.message);
   refresh();
-  return ok(data ? "Bought. Your team has it in Courses. The invoice is below." : "Added. Your team has it in Courses.");
+  return ok(data ? "Bought. Your team has it in Courses." : "Added. Your team has it in Courses.");
 }

@@ -1,38 +1,40 @@
 import { money } from "@/lib/billing/money";
 import type { Invoice } from "@/lib/billing/types";
 
-// An invoice as a page, to look at and to print or save as PDF.
+// What is to be invoiced, on one page: everything needed to create it in the accounting system (docs/base-facturacion.md).
+// It is not a tax invoice: that one is made there.
 
-export function InvoiceSheet({ invoice, issued, due, paid }: { invoice: Invoice; issued: string; due: string; paid: string | null }) {
-  const { seller, customer } = invoice;
+export function InvoiceSheet({ invoice, issued, done }: { invoice: Invoice; issued: string; done: string | null }) {
+  const { customer } = invoice;
   const line = (value: string) => value && <p className="whitespace-pre-line">{value}</p>;
+  const lines = invoice.lines.length ? invoice.lines : [{ label: invoice.description, amount: invoice.subtotal }];
   return (
     <article className="mx-auto max-w-[800px] rounded-[14px] border border-nq-line bg-white p-8 print:max-w-none print:border-0 print:p-0 sm:p-12">
       <header className="flex flex-wrap items-start justify-between gap-6">
         <div className="text-[13px] text-nq-ink2">
-          <p className="text-base font-medium text-nq-ink">{seller.businessName}</p>
-          {seller.abn && <p>ABN {seller.abn}</p>}
-          {line(seller.address)}
-          {line(seller.email)}
+          <p className="text-nq-ink3">Customer</p>
+          <p className="text-base font-medium text-nq-ink">{customer.legalName || customer.name}</p>
+          {customer.legalName && customer.legalName !== customer.name && <p>{customer.name}</p>}
+          <p>{customer.abn ? `ABN ${customer.abn}` : "No ABN written"}</p>
+          {line(customer.address)}
+          {line(customer.email)}
         </div>
         <div className="text-right text-[13px] text-nq-ink2">
-          <h1 className="text-2xl font-medium text-nq-ink">{seller.gstRegistered ? "Tax invoice" : "Invoice"}</h1>
-          <p>{invoice.number}</p>
+          <h1 className="text-2xl font-medium text-nq-ink">To invoice</h1>
+          <p>Ref {invoice.number}</p>
           <p>Date: {issued}</p>
-          <p>Pay by: {due}</p>
-          {invoice.status === "paid" && <p className="font-medium text-nq-ok">Paid{paid ? ` on ${paid}` : ""}</p>}
-          {invoice.status === "void" && <p className="font-medium text-nq-bad">Cancelled</p>}
+          {invoice.status === "void" ? (
+            <p className="font-medium text-nq-bad">Cancelled</p>
+          ) : (
+            done && (
+              <p className="font-medium text-nq-ok">
+                Invoiced on {done}
+                {invoice.invoicedRef ? ` · ${invoice.invoicedRef}` : ""}
+              </p>
+            )
+          )}
         </div>
       </header>
-
-      <section className="mt-8 text-[13px] text-nq-ink2">
-        <p className="text-nq-ink3">Bill to</p>
-        <p className="font-medium text-nq-ink">{customer.legalName || customer.name}</p>
-        {customer.legalName && customer.legalName !== customer.name && <p>{customer.name}</p>}
-        {customer.abn && <p>ABN {customer.abn}</p>}
-        {line(customer.address)}
-        {line(customer.email)}
-      </section>
 
       <table className="mt-8 w-full text-sm">
         <thead>
@@ -42,10 +44,12 @@ export function InvoiceSheet({ invoice, issued, due, paid }: { invoice: Invoice;
           </tr>
         </thead>
         <tbody>
-          <tr className="border-b border-nq-line">
-            <td className="py-3">{invoice.description}</td>
-            <td className="py-3 text-right">{money(invoice.subtotal)}</td>
-          </tr>
+          {lines.map((l, i) => (
+            <tr key={i} className="border-b border-nq-line">
+              <td className="py-3">{l.label}</td>
+              <td className="py-3 text-right">{money(l.amount)}</td>
+            </tr>
+          ))}
         </tbody>
       </table>
       <dl className="ml-auto mt-3 grid w-60 grid-cols-2 gap-y-1 text-sm">
@@ -56,14 +60,6 @@ export function InvoiceSheet({ invoice, issued, due, paid }: { invoice: Invoice;
         <dt className="border-t border-nq-line2 pt-1 font-medium">Total (AUD)</dt>
         <dd className="border-t border-nq-line2 pt-1 text-right font-medium">{money(invoice.total)}</dd>
       </dl>
-
-      {seller.paymentDetails && (
-        <section className="mt-10 text-[13px]">
-          <p className="text-nq-ink3">How to pay</p>
-          <p className="whitespace-pre-line">{seller.paymentDetails}</p>
-          <p className="text-nq-ink2">Write {invoice.number} as the reference.</p>
-        </section>
-      )}
     </article>
   );
 }

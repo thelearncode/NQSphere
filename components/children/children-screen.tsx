@@ -11,25 +11,20 @@ import { Pill } from "@/components/app-shell/page-parts";
 import { Field, FormError, selectClass } from "@/components/app-shell/form-parts";
 import { useAction } from "@/components/app-shell/use-action";
 import { DataList, type ListColumn, type ListRow } from "@/components/list/data-list";
+import { Segmented } from "@/components/app-shell/segmented";
+import { ArchiveButton } from "@/components/children/archive-button";
 import { DaysPicker, DaysShort } from "@/components/children/days";
 import { formatDate, type DateFormat } from "@/lib/date-format";
 import { addChild } from "@/lib/children/actions";
 import type { ChildListRow } from "@/lib/children/read";
-import { ageOf, hoursText, NEEDS, openRows, STATUS_LABEL, type ChildStatus } from "@/lib/children/types";
-
-type Tab = "current" | "starting" | "left";
-const TAB_OF: Record<ChildStatus, Tab> = { active: "current", leaving: "current", none: "current", starting: "starting", left: "left" };
-const TABS: { key: Tab; label: string }[] = [
-  { key: "current", label: "Current" },
-  { key: "starting", label: "Starting" },
-  { key: "left", label: "Left" },
-];
+import { ageOf, hoursText, NEEDS, openRows, STATUS_LABEL } from "@/lib/children/types";
 
 export type Dates = { dateFormat: DateFormat; timeZone: string; today: string };
 
 /**
  * Master Data -> Children: the same list for everybody (docs/base-ninos-padres.md), with the children each person sees
- * (the database decides). Current, Starting and Left; Add a child for the Service Admin and the coordinators.
+ * (the database decides). Active and Archived (Irene, 22/12/2026); Starting, Leaving and Left are in Status. Add a child
+ * for the Service Admin and the coordinators.
  */
 export function ChildrenScreen({
   rows,
@@ -47,11 +42,12 @@ export function ChildrenScreen({
   showApp: boolean;
   dates: Dates;
 }) {
-  const [tab, setTab] = useState<Tab>("current");
+  const [showArchived, setShowArchived] = useState(false);
   const [adding, setAdding] = useState(false);
   const router = useRouter();
   const f = (d: string) => formatDate(d, dates.dateFormat, dates.timeZone);
-  const count = (t: Tab) => rows.filter((r) => TAB_OF[r.status] === t).length;
+  const archivedCount = rows.filter((r) => r.archived).length;
+  const canArchive = rows.some((r) => r.access === "edit");
 
   const columns: ListColumn[] = [
     { key: "name", label: "Name" },
@@ -62,10 +58,11 @@ export function ChildrenScreen({
     { key: "parents", label: "Parents" },
     ...(showApp ? [{ key: "app", label: "In the app" }] : []),
     { key: "status", label: "Status" },
+    ...(canArchive ? [{ key: "buttons", label: "" }] : []),
   ];
 
   const listRows: ListRow[] = rows
-    .filter((r) => TAB_OF[r.status] === tab)
+    .filter((r) => r.archived === showArchived)
     .map((r) => {
       const name = `${r.firstName} ${r.lastName}`.trim();
       const open = openRows(r.care, dates.today);
@@ -132,39 +129,37 @@ export function ChildrenScreen({
               }
             : { value: null, show: <span className="text-nq-ink3">—</span> },
           status: { value: statusText, show: <Pill tone={status.tone}>{statusText}</Pill> },
+          buttons: { show: r.access === "edit" ? <ArchiveButton kind="child" id={r.id} name={name} archived={r.archived} /> : null },
         },
       };
     });
 
   return (
     <>
-      <div className="mb-3 inline-flex rounded-lg border border-nq-line bg-white p-0.5 text-sm">
-        {TABS.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            onClick={() => setTab(t.key)}
-            className={`rounded-md px-3 py-1 ${tab === t.key ? "bg-nq-accbg font-medium text-nq-acc" : "text-nq-ink2 hover:bg-nq-page"}`}
-          >
-            {t.label}
-            {t.key !== "current" && count(t.key) > 0 && <span className="ml-1 text-nq-ink3">({count(t.key)})</span>}
-          </button>
-        ))}
-      </div>
       <DataList
         id="children"
         columns={columns}
         rows={listRows}
-        empty={tab === "current" ? "No children yet." : tab === "starting" ? "No child starting later." : "No child has left."}
+        empty={showArchived ? "No archived children." : "No children yet."}
         noun={["child", "children"]}
         output={{ title: "Children", fileName: "children" }}
         actions={
-          educators && (
-            <Button onClick={() => setAdding(true)}>
-              <Plus className="size-4" strokeWidth={1.75} />
-              Add a child
-            </Button>
-          )
+          <>
+            <Segmented
+              options={[
+                { key: "active", label: "Active" },
+                { key: "archived", label: "Archived", count: archivedCount },
+              ]}
+              value={showArchived ? "archived" : "active"}
+              onChange={(v) => setShowArchived(v === "archived")}
+            />
+            {educators && (
+              <Button onClick={() => setAdding(true)}>
+                <Plus className="size-4" strokeWidth={1.75} />
+                Add a child
+              </Button>
+            )}
+          </>
         }
       />
       {educators && (

@@ -8,13 +8,13 @@ import { Button } from "@/components/ui/button";
 import { FormError, Notice } from "@/components/app-shell/form-parts";
 import { useAction } from "@/components/app-shell/use-action";
 import { DataList, type ListColumn, type ListRow } from "@/components/list/data-list";
+import { Segmented } from "@/components/app-shell/segmented";
+import { ArchiveButton } from "@/components/children/archive-button";
 import { Initials } from "@/components/children/children-screen";
 import { AppPill } from "@/components/children/app-pill";
 import { inviteContacts } from "@/lib/children/actions";
 import type { ContactListRow } from "@/lib/children/read";
 import { relationshipLabel, TICKS } from "@/lib/children/types";
-
-type Tab = "parents" | "others" | "all";
 
 /**
  * Master Data -> Parents: the other door to the adults of the children (docs/base-ninos-padres.md, point 1). Nobody is
@@ -22,25 +22,24 @@ type Tab = "parents" | "others" | "all";
  * children and invite them to the app.
  */
 export function ParentsScreen({ rows }: { rows: ContactListRow[] }) {
-  const [tab, setTab] = useState<Tab>("parents");
+  const [showArchived, setShowArchived] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const router = useRouter();
   const { pending, error, run } = useAction();
-  const tabs: { key: Tab; label: string; n: number }[] = [
-    { key: "parents", label: "Parents and guardians", n: rows.filter((r) => r.isParent).length },
-    { key: "others", label: "Other contacts", n: rows.filter((r) => !r.isParent).length },
-    { key: "all", label: "Everybody", n: rows.length },
-  ];
-  const shown = rows.filter((r) => (tab === "all" ? true : tab === "parents" ? r.isParent : !r.isParent));
+  const shown = rows.filter((r) => r.archived === showArchived);
+  const archivedCount = rows.filter((r) => r.archived).length;
+  const canArchive = rows.some((r) => r.canEdit);
   // Parents and guardians with an email and no login, that the person may invite.
-  const toInvite = rows.filter((r) => r.canEdit && r.isParent && r.email && r.login.state === "none");
+  const toInvite = rows.filter((r) => !r.archived && r.canEdit && r.isParent && r.email && r.login.state === "none");
 
   const columns: ListColumn[] = [
     { key: "name", label: "Name" },
+    { key: "type", label: "Type" },
     { key: "of", label: "Of" },
     { key: "phone", label: "Phone" },
     { key: "email", label: "Email" },
     { key: "app", label: "App" },
+    ...(canArchive ? [{ key: "buttons", label: "" }] : []),
   ];
   const listRows: ListRow[] = shown.map((r) => {
     const name = `${r.firstName} ${r.lastName}`.trim();
@@ -58,6 +57,7 @@ export function ParentsScreen({ rows }: { rows: ContactListRow[] }) {
             </Link>
           ),
         },
+        type: { value: r.isParent ? "Parent or guardian" : "Other contact" },
         of: { value: of, show: <span className="text-nq-ink2">{of || "—"}</span> },
         phone: { value: r.phone, show: <span className="whitespace-nowrap">{r.phone || "—"}</span> },
         email: { value: r.email, show: r.email || <span className="text-nq-ink3">—</span> },
@@ -65,6 +65,7 @@ export function ParentsScreen({ rows }: { rows: ContactListRow[] }) {
           value: r.isParent ? (r.login.state === "in" ? "In the app" : r.login.state === "invited" ? "Invited" : r.email ? "Not invited" : "No email") : "Not a parent",
           show: r.isParent ? <AppPill login={r.login} email={r.email} /> : <span className="text-xs text-nq-ink3">Not a parent</span>,
         },
+        buttons: { show: r.canEdit ? <ArchiveButton kind="contact" id={r.id} name={name} archived={r.archived} /> : null },
       },
     };
   });
@@ -72,27 +73,24 @@ export function ParentsScreen({ rows }: { rows: ContactListRow[] }) {
   return (
     <>
       <Notice message={notice} onClose={() => setNotice(null)} />
-      <div className="mb-3 inline-flex rounded-lg border border-nq-line bg-white p-0.5 text-sm">
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            onClick={() => setTab(t.key)}
-            className={`rounded-md px-3 py-1 ${tab === t.key ? "bg-nq-accbg font-medium text-nq-acc" : "text-nq-ink2 hover:bg-nq-page"}`}
-          >
-            {t.label} <span className="text-nq-ink3">({t.n})</span>
-          </button>
-        ))}
-      </div>
       <DataList
         id="parents"
         columns={columns}
         rows={listRows}
-        empty={tab === "others" ? "No other contacts." : "Nobody yet. Adults are added from a child's file."}
+        empty={showArchived ? "Nobody archived." : "Nobody yet. Adults are added from a child's file."}
         noun={["person", "people"]}
         output={{ title: "Parents", fileName: "parents" }}
         actions={
-          toInvite.length > 0 && (
+          <>
+          <Segmented
+            options={[
+              { key: "active", label: "Active" },
+              { key: "archived", label: "Archived", count: archivedCount },
+            ]}
+            value={showArchived ? "archived" : "active"}
+            onChange={(v) => setShowArchived(v === "archived")}
+          />
+          {toInvite.length > 0 && (
             <Button
               variant="outline"
               disabled={pending}
@@ -105,7 +103,8 @@ export function ParentsScreen({ rows }: { rows: ContactListRow[] }) {
               <Send className="size-4" strokeWidth={1.75} />
               {pending ? "Sending..." : `Invite the ${toInvite.length} not in the app`}
             </Button>
-          )
+          )}
+          </>
         }
       />
       <FormError message={error} />

@@ -102,12 +102,16 @@ export async function saveRequirement(input: RequirementInput): Promise<ActionRe
   // ---- What it is written over
   const plan = input.planId ? await planOf(me, kind, input.planId) : null;
   if (input.planId && (!plan || plan.status === "archived")) return fail("This requirement can't be changed.");
+  // Signed by everybody is never touched: a new copy (Irene, 23/12/2026; docs/base-documentos-firmados.md).
+  if (plan?.status === "signed") return fail("A signed requirement can't be changed: make a new copy.");
   const childId = plan?.childId ?? input.childId ?? "";
   if (!UUID.test(childId)) return fail("Choose the child.");
   const accessRead = await supabase.rpc("child_access", { p_child: childId });
   if (accessRead.error) return dbMessage(accessRead.error);
   const access = accessRead.data as string | null;
   if (access !== "edit" && access !== "view" && access !== "parent") return fail(NO);
+  // Coordinator only (Plan rules): the educator reads and signs; she does not write, change or copy one (Irene, 23/12/2026).
+  if (access === "view" && !(await rulesFor(kind, service.id)).educatorStarts) return fail("Only the coordinator writes a parent requirement. You can read it and sign it.");
   // The one who signs as they write: a parent or an educator. The coordinator only writes it.
   const role: PlanSigner | null = access === "edit" ? null : roleOfAccess(access);
   // A parent changes it only while it is their turn.
@@ -116,8 +120,6 @@ export async function saveRequirement(input: RequirementInput): Promise<ActionRe
   const frame = plan?.frame ?? (await frameFor(kind, service.id));
   // A new one follows the Plan rules of the service: can the educator start it, and does the coordinator sign too.
   const rules = plan ? null : await rulesFor(kind, service.id, frame);
-  // (Renewing one that exists is not starting a new one: the educator can.)
-  if (rules && access === "view" && !rules.educatorStarts && !input.replacesId) return fail("The coordinator starts a parent requirement. Ask them.");
   // The renewal date: proposed from today; a parent does not set it.
   const proposed = reviewDayAfter(today, frame.plan?.reviewMonths ?? 12);
   const kept = plan?.answers[RENEWAL_FIELD] ?? proposed;
@@ -160,8 +162,8 @@ export async function saveRequirement(input: RequirementInput): Promise<ActionRe
     educatorName = chosen.name;
     if (input.replacesId) {
       const old = await planOf(me, kind, input.replacesId);
-      if (!old || old.childId !== childId || old.status !== "signed" || access === "parent") return fail("This one can't be renewed.");
-      if (old.renewalId) return fail("The renewal was already sent.");
+      if (!old || old.childId !== childId || old.status !== "signed" || access === "parent") return fail("This one can't be copied.");
+      if (old.renewalId) return fail("A new copy of this one is already open.");
       replacesId = old.id;
     }
   }
@@ -177,7 +179,7 @@ export async function saveRequirement(input: RequirementInput): Promise<ActionRe
   const name = role === "parent" ? (parentName ?? myName(me)) : myName(me);
   const history = plan
     ? `Changed it. ${changeText(changes)}${reason ? `. Reason: ${reason}` : ""}`
-    : `${replacesId ? "Wrote the renewal" : "Wrote it"} and sent it to ${role === "parent" ? educatorName : parentName}.`;
+    : `${replacesId ? "Wrote a new copy" : "Wrote it"} and sent it to ${role === "parent" ? educatorName : parentName}.`;
 
   const { data, error } = await createAdminClient().rpc("care_requirement_save", {
     p: {

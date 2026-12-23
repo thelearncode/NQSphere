@@ -58,6 +58,8 @@ export type ListRow = {
   cells: Record<string, ListCell>;
   onClick?: () => void;
   className?: string;
+  /** Anything else the row listens to: double click, right click, drag (Shared Files). */
+  rowProps?: React.HTMLAttributes<HTMLTableRowElement> & { draggable?: boolean };
 };
 
 type Sort = { key: string; dir: 1 | -1 } | null;
@@ -513,9 +515,10 @@ export function DataList({
               <tr
                 key={row.id}
                 onClick={row.onClick}
+                {...row.rowProps}
                 className={cn(
                   "border-b border-nq-line last:border-b-0 hover:bg-nq-page",
-                  row.onClick && "cursor-pointer",
+                  (row.onClick || row.rowProps?.onClick) && "cursor-pointer",
                   row.className,
                 )}
               >

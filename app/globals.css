@@ -130,12 +130,13 @@
   .nq-clauses td ol { list-style: decimal; }
 }
 
-/* ONE look for every form of the app (Irene, 22/12/2026: variant 4 of docs/mockups/nqsphere-form-style.html;
-   docs/base-diseno.md "Formularios"): a band with the colour of the area on each section, each group (table) in its box,
-   names in bold and boxes that are clearly seen. Plain CSS, so it wins over the utilities of each screen. */
+/* ONE look for every form of the app (Irene, 22/12/2026 and 23/12/2026: docs/mockups/nqsphere-form-design.html;
+   docs/base-diseno.md "Formularios compactos"): a band with the colour of the area on each section, no boxes inside it,
+   names in bold and rounded boxes that are clearly seen. Plain CSS, so it wins over the utilities of each screen. */
 :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea):is(.border, .border-input):not(.border-transparent) {
   border-width: 1.5px;
-  border-color: #a9a79c;
+  border-color: #c3c1b7;
+  border-radius: 10px;
 }
 :is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"]), select, textarea):is(.border, .border-input):not(.border-transparent):focus {
   border-color: rgb(var(--nq-area-rgb));
@@ -145,3 +146,11 @@
 .nq-label { display: block; font-size: 13px; font-weight: 600; color: #1f1f1d; }
 /* A name that wraps its box must not make bold what is written in it. */
 .nq-label :is(input, select, textarea) { font-weight: 400; }
+/* Read: the name in grey over its value (Irene, 23/12/2026). */
+.nq-label.nq-read { font-size: 12.5px; font-weight: 500; color: #8a8984; }
+
+/* A value that is only read: a soft grey field, with no border and no lines (Irene, 23/12/2026: "con fondo gris"). In the
+   components layer, so a screen can still set its width or tint it (the rows new since the person signed). */
+@layer components {
+  .nq-value { min-height: 2rem; border-radius: 8px; background: #f4f4f0; padding: 6px 10px; overflow-wrap: break-word; }
+}

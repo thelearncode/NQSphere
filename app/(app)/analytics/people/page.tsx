@@ -47,7 +47,7 @@ async function PeoplePage() {
     { key: "roles", label: "Role" },
     ...people.map((c) => ({ key: c.key, label: c.title, align: "left" as const })),
     { key: "valid", label: "Valid today", type: "number" as const, className: "w-28" },
-    { key: "gaps", label: "Gaps", type: "number" as const, className: "w-20" },
+    { key: "gaps", label: STANDING_LABEL.gap, type: "number" as const, className: "w-32" },
   ];
   const rows: ListRow[] = [...persons.entries()].map(([id, p]) => {
     const own = [...p.facts.values()];

@@ -7,14 +7,21 @@ import { planKind, type PlanKindKey } from "@/lib/care-plans/kinds";
 // the server, To do and Calendar use the same ones.
 
 export type PlanStatus = "draft" | "waiting" | "signed" | "archived";
-/** What the lists show: the stored status, and "Renewal due" when a signed plan is due to be checked. */
-export type PlanState = PlanStatus | "renewal";
+/**
+ * What the lists show: the stored status, "Renewal due" when a signed plan is due to be checked and "Expired" once that day
+ * has passed (Irene, 23/12/2026: a signed plan stays in force while its copy is signed, unless its date has passed).
+ */
+export type PlanState = PlanStatus | "renewal" | "expired";
+
+/** Due to be renewed: close to its date, or past it. */
+export const isDue = (state: PlanState) => state === "renewal" || state === "expired";
 
 export const STATE_LABELS: Record<PlanState, string> = {
   draft: "Draft",
   waiting: "Waiting for signatures",
   signed: "Signed",
   renewal: "Renewal due",
+  expired: "Expired",
   archived: "Archived",
 };
 export const STATE_TONES: Record<PlanState, "neutral" | "accent" | "ok" | "warn" | "bad"> = {
@@ -22,6 +29,7 @@ export const STATE_TONES: Record<PlanState, "neutral" | "accent" | "ok" | "warn"
   waiting: "warn",
   signed: "ok",
   renewal: "warn",
+  expired: "bad",
   archived: "neutral",
 };
 
@@ -31,7 +39,7 @@ export const RENEWAL_DAYS = 30;
 const between = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
 
 export function stateOf(status: PlanStatus, reviewOn: string | null, today: string): PlanState {
-  if (status === "signed" && reviewOn && between(today, reviewOn) <= RENEWAL_DAYS) return "renewal";
+  if (status === "signed" && reviewOn && between(today, reviewOn) <= RENEWAL_DAYS) return between(today, reviewOn) < 0 ? "expired" : "renewal";
   return status;
 }
 
@@ -78,9 +86,15 @@ export const DATES_SECTION = "dates";
 /** The day the plan is checked again: that answer is review_on (lists, Calendar and To do show one date only). */
 export const RENEWAL_FIELD = "renew_on";
 
+/** The dates that belong to a file, by their key: the doctor's plan, the report from a professional and the court order. */
+const FILE_DATES: Record<string, string> = { action_plan_renew: "action_plan", report_due: "report", ends_on: "order_copy" };
+/** Not every court order has an end: its date is not asked for just because the copy is there (Irene, 23/12/2026). */
+const OPTIONAL_FILE_DATES = new Set(["ends_on"]);
+
 /**
- * All the dates of a plan together, as its last part (before the signatures): the renewal date (asked in every plan) and the dates that expire
- * (the doctor's plan, the end of an order, a report due), taken out of the parts where the design had them.
+ * All the dates of a plan together, as its last part (before the signatures): the renewal date (asked in every plan) and the
+ * dates that expire (the end of an order), taken out of the parts where the design had them. The date of a file goes right
+ * after that file, in its part: it is asked when the file is uploaded (Irene, 23/12/2026).
  */
 export function withDates(content: FormContent): FormContent {
   const isDate = (f: FieldDef) => f.type === "date" && (f.key === RENEWAL_FIELD || Boolean(f.expires));
@@ -88,12 +102,18 @@ export function withDates(content: FormContent): FormContent {
     .flatMap((s) => s.fields)
     .filter(isDate)
     // Plans written with the old name of the doctor's date get the new one (Irene, 22/12/2026).
-    .map((f) => (f.label === "Renew the doctor's plan on" ? { ...f, label: "New medical plan from practitioner due on" } : f));
+    .map((f) => (f.label === "Renew the doctor's plan on" ? { ...f, label: "New medical plan from practitioner due on" } : f))
+    .map((f) => (f.key === "ends_on" && f.label === "The order ends on" ? { ...f, label: "The order ends or must be renewed on" } : f));
   const renewal: FieldDef = { key: RENEWAL_FIELD, label: "Renewal date", type: "date", required: true };
-  const fields = [renewal, ...found.filter((f) => f.key !== RENEWAL_FIELD)];
-  const rest = content.sections
-    .filter((s) => s.key !== DATES_SECTION)
-    .map((s) => ({ ...s, fields: s.fields.filter((f) => !isDate(f)) }))
+  const kept = content.sections.filter((s) => s.key !== DATES_SECTION).map((s) => ({ ...s, fields: s.fields.filter((f) => !isDate(f)) }));
+  const keys = new Set(kept.flatMap((s) => s.fields.map((f) => f.key)));
+  const ofFile = found.filter((f) => keys.has(FILE_DATES[f.key] ?? ""));
+  const fields = [renewal, ...found.filter((f) => f.key !== RENEWAL_FIELD && !ofFile.includes(f))];
+  const rest = kept
+    .map((s) => ({
+      ...s,
+      fields: s.fields.flatMap((f) => [f, ...ofFile.filter((d) => FILE_DATES[d.key] === f.key).map((d) => ({ ...d, withFile: f.key, ...(OPTIONAL_FILE_DATES.has(d.key) ? { withFileOptional: true as const } : {}) }))]),
+    }))
     .filter((s) => s.fields.length > 0);
   const signing = rest.findIndex((s) => s.key === "signatures");
   rest.splice(signing < 0 ? rest.length : signing, 0, { key: DATES_SECTION, title: "Dates", fields });
@@ -412,6 +432,9 @@ export function roleOfAccess(access: string): PlanSigner | null {
 export type Pending = { key: string; text: string; urgent?: boolean };
 
 /** What is waiting for this role in a plan (one line per thing, as To do shows it). */
+/** Plan rules "Coordinator only": the educator of the child only reads and signs the plan (Irene, 23/12/2026). */
+export const readsOnly = (plan: { access: string; coordinatorOnly?: boolean }) => plan.access === "view" && Boolean(plan.coordinatorOnly);
+
 export function pendingFor(
   role: PlanSigner,
   plan: {
@@ -431,6 +454,8 @@ export function pendingFor(
     renewalId?: string | null;
     /** Court Order: another educator of the child signs it. */
     notMySignature?: boolean;
+    /** Plan rules: only the coordinator writes it; the educator has nothing to prepare. */
+    coordinatorOnly?: boolean;
     /** false = a parent who can't authorise medication. */
     mayCreateMedication?: boolean;
     /** The coordinator's approval was asked and nobody decided it yet. */
@@ -449,20 +474,22 @@ export function pendingFor(
       const turn = plan.steps.find((s) => s.key.startsWith("sign_") && s.state === "now")?.key.slice("sign_".length);
       if (turn === "parent" || turn === "educator") out.push({ key: "waiting", text: `Waiting for the ${turn} to sign the parent requirement` });
     }
-    if (role !== "parent" && plan.state === "renewal" && !plan.renewalId) out.push({ key: "renewal", text: "Renew the parent requirement", urgent: true });
+    if (role !== "parent" && isDue(plan.state) && !plan.renewalId) out.push({ key: "renewal", text: "Renew the parent requirement", urgent: true });
     return out;
   }
   const now = (key: string) => plan.steps.some((s) => s.key === key && s.state === "now");
   if (plan.status === "archived") return out;
   if (role === "parent") {
-    if (plan.status === "waiting" && now("sign_parent")) out.push({ key: "sign", text: "Read and sign the plan" });
+    if (plan.status === "waiting" && now("sign_parent")) out.push({ key: "sign", text: plan.changedFrom ? "Read the change and sign again" : "Read and sign the plan" });
     if (plan.mayCreateMedication === false) return out;
     if (plan.steps.some((x) => x.key === "med_signed" && x.state === "now")) out.push({ key: "med_signed", text: "Sign the Medication form" });
     if (plan.steps.some((x) => x.key === "med_signed" && x.state === "todo")) out.push({ key: "med_create", text: "Create the Medication form" });
     return out;
   }
   if (role === "service" && plan.pendingSuggestions) out.push({ key: "suggestion", text: "Decide a suggested change" });
-  if (plan.status === "draft") {
+  // Coordinator only: the educator reads and signs, the draft and the review are not hers (Irene, 23/12/2026).
+  const writes = !(role === "educator" && plan.coordinatorOnly);
+  if (plan.status === "draft" && writes) {
     const approves = plan.frame.plan?.approval === true;
     if (approves && plan.approval === "asked") {
       // The educator waits; the coordinator decides.
@@ -474,11 +501,11 @@ export function pendingFor(
       else if (role === "educator") out.push({ key: "send", text: "Finish the plan and send it for approval" });
     }
   }
-  if (plan.status === "waiting" && now(`sign_${role}`) && !(role === "educator" && plan.notMySignature)) out.push({ key: "sign", text: role === "service" ? "Sign the plan as the service" : "Sign the plan" });
+  if (plan.status === "waiting" && now(`sign_${role}`) && !(role === "educator" && plan.notMySignature)) out.push({ key: "sign", text: plan.changedFrom ? "Read the change and sign again" : role === "service" ? "Sign the plan as the service" : "Sign the plan" });
   // The educator creates the Medication form once the plan was sent to the parent (the parent can too, see above).
   if (role === "educator" && plan.steps.some((x) => x.key === "med_signed" && x.state === "todo")) out.push({ key: "med_create", text: "Create the Medication form" });
   if (role === "educator" && now("med_received")) out.push({ key: "med_received", text: "Receive the medicine" });
-  if (plan.state === "renewal" && plan.reviewOn) out.push({ key: "renewal", text: "Review the plan: it is due", urgent: true });
+  if (writes && isDue(plan.state) && plan.reviewOn && !plan.renewalId) out.push({ key: "renewal", text: "Review the plan: it is due", urgent: true });
   return out;
 }
 

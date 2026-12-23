@@ -210,6 +210,18 @@ Pedido: "me confunde el 2 en la bola. Eso es que faltan dos cosas, hay dos mensa
 - **Construido** (sin probar en pantalla): pieza común `components/todo/entry-todo.tsx` ("To do here"; sirve para cualquier menú: se le da la clave de la entrada). Puesta en la lista de Children y, en la ficha del niño, con solo lo de ese niño ("To do for Alicia"). No sale si no hay nada.
 - **Pendiente**: ponerla en Parents (hoy "N parents are not in the app" cuenta en Children) y que otros menús (Documents, Care…) la usen: es una línea en cada pantalla.
 
+## Archivar, y el selector común (Irene, 22/12/2026)
+Pedido: "se deben poder archivar y que el toggler sea como de costumbre".
+
+- **Decidido** (Irene, 22/12/2026): los niños y los adultos se pueden archivar, y las listas usan el selector común Active / Archived (ver `base-diseno.md` y `base-listas.md`).
+- **Opción** (de Claude, sin confirmar):
+  - Desaparecen las pestañas Current / Starting / Left de Children: Starting, Leaving y Left se ven y se filtran en la columna Status. Sustituye a lo decidido el 05/12/2026 sobre la pestaña Left.
+  - En Parents desaparecen Parents and guardians / Other contacts / Everybody: ahora es la columna Type.
+  - Archivar es a mano (un niño que se ha ido no se archiva solo). Archiva quien puede cambiar la ficha (Service Admin y coordinadora). No borra nada y se puede restaurar.
+  - Un niño archivado sale del To do; un adulto archivado sigue en People de sus niños.
+- **Construido** (sin probar en pantalla; necesita el SQL): botón Archive / Restore en las dos listas y las dos fichas, "Child archived / restored" en el historial y la columna "Archived" (solo Excel) en los dos reports.
+- **Pendiente**: que las listas de niños de otros menús (Care, Daily Routine…) escondan también a los archivados.
+
 **Reports** (Irene, 05/12/2026: "uno para los padres y otro para los niños"): Children y Parents and contacts, en el menú Reports. Ver `base-reports.md`.
 
 **Abierto:**

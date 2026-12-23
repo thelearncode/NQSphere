@@ -204,7 +204,7 @@ SQL dado en el chat. Typecheck y lint limpios. Sin probar en pantalla (Claude no
 - **Recordatorios**: son los de siempre, porque lo calcula el mismo motor: To do de la educadora (falta, caduca, devuelto), To do de la coordinadora y del Service Admin, Calendar y Reports.
 - **Analytics (Readiness)**: no hace falta tocar nada más. Lee de What we ask for, así que sale **una tarjeta "Emergency Bushfire Plan"** que cuenta solo a las educadoras marcadas ("3 of 4"). Si se desmarca a una, deja de contar.
 - **Quién ve la pregunta**: la marca se lee de los detalles profesionales con las reglas de siempre (RLS). Si quien calcula (por ejemplo, una coordinadora) no puede leer los detalles de una educadora, para ella la educadora no está marcada y no le salen avisos. Es lo mismo que ya pasa con "Relief".
-- **Construido**: `document_types.only_if` (texto; hoy solo `bushfire_zone`). El SQL va en el chat. Hasta ejecutarlo, **guardar un documento o un training da error** (la app escribe la columna); la lista se lee bien.
+- **Construido**: `document_types.only_if` (texto; hoy solo `bushfire_zone`). **SQL ejecutado por Irene** (23/12/2026): `only_if = bushfire_zone` en el plan de la lista de NQSphere y en la copia del servicio, y **obligatorio** para Educator (`optional_roles` vacío) en las dos.
 - **Probado**: typecheck y lint. Sin probar en pantalla (el navegador de Claude estaba sin sesión).
 - **Pendiente**: la importación masiva del equipo (Excel) no lee esta columna; si hace falta, se añade.
 

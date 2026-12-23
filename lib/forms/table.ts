@@ -68,6 +68,7 @@ function cell(column: TableColumn, raw: unknown): { value?: string; error?: stri
     case "risk":
       return splitRisk(text) ? { value: text } : { error: `"${column.label}": choose a level` };
     case "radio":
+    case "check":
       return text === "yes" ? { value: text } : {};
   }
 }
@@ -115,6 +116,7 @@ export function cellText(column: TableColumn, row: Record<string, string | undef
     case "risk":
       return riskText(v);
     case "radio":
+    case "check":
       return v === "yes" ? "Yes" : "";
     default:
       return v;

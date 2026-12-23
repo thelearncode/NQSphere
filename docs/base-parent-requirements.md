@@ -237,6 +237,9 @@ Decisiones tomadas al programar (**Opción**, dime si alguna no):
 12. El procedimiento está escrito (Governance > Procedures), con su porqué y su diagrama.
 13. (19/12/2026) Lo que un padre no puede leer (quién cuida a su hijo, sus propios datos de contacto) se lee con dos funciones SQL (`care_requirement_educators`, `care_requirement_own_contact`), no con la clave de servicio: `service_role` no tiene permiso sobre `child_care` (error "permission denied for table child_care" al crear uno).
 
+### Firmado por los dos: no se cambia (Decidido, Irene, 23/12/2026)
+Ver `base-documentos-firmados.md`. Sustituye a "Change it" en los firmados (puntos 7 y 10): solo "Make a new copy" ("Renew (new copy)" si toca o ha caducado) y "Archive". La copia usa el flujo de renovación; el firmado sigue vigente hasta que la copia se firma y entonces se archiva ("Replaced by the new signed copy"). Lo rechaza también el servidor y la base. El padre no copia (pide el cambio por Chat).
+
 ### Columna With (Decidido, Irene, 22/12/2026)
 Si alguien tiene que firmar: su nombre y "Pending signature" (también lo ve el padre cuando falta la educadora). Si está todo firmado: sin raya, solo "Signed on ...".
 

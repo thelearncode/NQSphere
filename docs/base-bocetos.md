@@ -63,6 +63,14 @@ Todos están en **Opción** (propuestas de Claude) mientras Irene no diga otra c
 | Risk Assessment (personalizar una) | http://localhost:4317/koolanga-educator-ra.html | `#renew` | `base-risk-assessments.md` |
 | Emergency | http://localhost:4317/koolanga-educator-emergency.html | `#lib`, `#scenario`, `#run`, `#report` | `base-emergency.md` |
 | Incident | http://localhost:4317/koolanga-educator-incident.html | `#new`, `#draft`, `#returned` | `base-incident.md` |
+| **Risk Assessments en NQSphere: inicio, cuadrícula por niño, lista, biblioteca, Readiness y settings** (nuevo, 23/12/2026; Opción, sin programar) | http://localhost:4317/nqsphere-ra.html | `#home`, `#careready`, `#mine`, `#new` (ventana New con buscador de sitios, 23/12), `#library`, `#analytics`, `#analytics-ra`, `#settings` | `base-risk-assessments.md`, `base-safe-care.md` |
+| **El Risk Assessment por dentro, el formulario del padre y la biblioteca del admin** (nuevo, 23/12/2026; Opción, sin programar) | http://localhost:4317/nqsphere-ra-editor.html | `#editor`, `#parent`, `#admin-library` | `base-risk-assessments.md` |
+
+## Knowledge Base
+
+| Pantalla | Enlace | Partes (#) | Documento |
+|---|---|---|---|
+| **Shared Files: explorador para gestionar, vista sencilla para educadoras y padres, permisos y espacio** (nuevo, 23/12/2026; Opción, sin programar) | http://localhost:4317/nqsphere-shared-files.html | Gestión: `#home`, `#folder`, `#icons`, `#details`, `#search`, `#empty`, `#context`, `#newfolder`, `#upload`, `#link`, `#move`, `#delete`, `#bin`, `#share`, `#props`, `#fileshare`, `#conflict`, `#viewas`, `#storage`, `#warn`, `#full`, `#traffic`, `#buy`, `#reduce`, `#ask`. Vista sencilla: `#educator`, `#e-folder`, `#e-search`, `#e-none`, `#parent`, `#phone`. Lectura obligatoria: `#mustread`, `#read`, `#read-done`, `#readlog`, `#newversion`, `#reread`. Master: `#platform` | `base-knowledge-base.md` |
 
 ## Plataforma
 
@@ -119,12 +127,12 @@ Todos están en **Opción** (propuestas de Claude) mientras Irene no diga otra c
 Del menú completo de la educadora (`base-menu-basico.md`), estos no tienen boceto:
 - **Child Learning**: Planning Cycle, The Voice of the Child, Reporting, Resources Library.
 - **Safety**: Child Safety Concern (nuevo, 04/12/2026), Visitor Records, Display, Change at the Residence, Home Assessments, Compliance Visits, Non-compliance.
-- **Knowledge Base**: Shared Files, Guidelines, FAQs, Community.
+- **Knowledge Base**: Guidelines, FAQs, Community.
 - **Governance**: Roles and Responsibilities, Reflective Practice.
 - **Quality**: Vision, QIP. **Reconciliation**: Vision, RAP.
 - **People**: My Team (nuevo, 04/12/2026: su assistant y su relief educator), Growth Plan, My Training, Courses, Collaboration, Strengths.
 - **Comunicación**: Chats, Helpdesk, Got a Good Idea? (Noticeboard ya tiene boceto, 05/12/2026)
-- **Otros roles**: coordinadora (revisar RA, incidentes, propuestas de Medical Conditions), admin (repositorio de plantillas de RA) y padres (firmar incidentes, authority forms, aviso de renovación).
+- **Otros roles**: coordinadora (revisar RA, incidentes, propuestas de Medical Conditions) y padres (firmar incidentes, aviso de renovación). El repositorio de plantillas de RA del admin y el authority form del padre ya tienen boceto (`nqsphere-ra-editor.html`, 23/12/2026).
 
 ## Reglas comunes de los bocetos
 - Texto visible en inglés; los documentos, en español.

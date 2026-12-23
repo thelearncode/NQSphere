@@ -7,7 +7,7 @@ import { readChildren } from "@/lib/children/read";
 import { fullName, type ChildAccess } from "@/lib/children/types";
 import { fileLinks } from "@/lib/forms/read";
 import { planKind } from "@/lib/care-plans/kinds";
-import { STATE_LABELS, STATE_TONES } from "@/lib/care-plans/model";
+import { isDue, readsOnly, STATE_LABELS, STATE_TONES } from "@/lib/care-plans/model";
 import { childrenNeedingPlan, frameFor, NOT_SET_UP, readEvents, readPlans, readRevisions, readSignatureImages, UUID, type CarePlan } from "@/lib/care-plans/read";
 import { changedFields, daysBetween, nextSigner, REQUIREMENT_KIND, STATE_ORDER } from "@/lib/care-plans/requirement";
 import { requirementChildren } from "@/lib/care-plans/requirement-people";
@@ -111,7 +111,7 @@ export async function RequirementList({ searchParams }: { searchParams: Promise<
     const next = nextSigner(p);
     const signed = p.signatures.filter((s) => s.revision === p.revision);
     const last = signed.at(-1);
-    const late = p.state === "renewal" && p.reviewOn ? daysBetween(p.reviewOn, today) : 0;
+    const late = isDue(p.state) && p.reviewOn ? daysBetween(p.reviewOn, today) : 0;
     // Nobody has to do anything = no name and no dash, only the line (Irene, 22/12/2026).
     let name = "";
     let line = "";
@@ -121,9 +121,9 @@ export async function RequirementList({ searchParams }: { searchParams: Promise<
       const sent = p.updatedAt.slice(0, 10);
       const ago = daysBetween(sent, today);
       line = `Pending signature · ${next === mine && last ? `${last.name} signed on ${day(last.at)}` : `sent ${day(sent)}${ago > 0 ? ` · ${ago} day${ago === 1 ? "" : "s"} ago` : ""}`}`;
-    } else if (p.state === "renewal") {
+    } else if (isDue(p.state)) {
       name = parent || p.renewalId ? "" : p.access === "view" ? "You" : (p.educatorName ?? "");
-      line = p.renewalId ? "The renewal was sent" : late > 0 ? `Overdue by ${late} day${late === 1 ? "" : "s"}` : `Renewal on ${day(p.reviewOn!)}`;
+      line = p.renewalId ? "A new copy is open" : late > 0 ? `Overdue by ${late} day${late === 1 ? "" : "s"}` : `Renewal on ${day(p.reviewOn!)}`;
     } else if (p.status === "signed") {
       line = last ? `Signed on ${day(last.at)}` : "";
     } else if (p.status === "archived") {
@@ -135,8 +135,8 @@ export async function RequirementList({ searchParams }: { searchParams: Promise<
         ? action(href(p.id), parent ? "Read and sign" : "Sign", true)
         : (next === "parent" && writes) || (next === "educator" && p.access === "edit")
           ? { value: "", show: <RemindButton planId={p.id} /> }
-          : p.state === "renewal" && writes && !p.renewalId
-            ? action(`${kind.href}/new?renew=${p.id}`, "Renew")
+          : isDue(p.state) && writes && !p.renewalId
+            ? action(`${kind.href}/new?renew=${p.id}`, "Renew (new copy)")
             : nothing;
     return {
       id: p.id,
@@ -253,7 +253,7 @@ export async function RequirementNew({ searchParams }: { searchParams: Promise<{
   const { renewing, frame } = data;
   if (params.renew && (!renewing || renewing.status !== "signed" || renewing.access === "parent")) notFound();
   // Where only the coordinator starts it, the educator does not get to write one (the parent and the coordinator do).
-  const startable = data.children.filter((c) => c.access !== "view" || data.educatorStarts || renewing);
+  const startable = data.children.filter((c) => c.access !== "view" || data.educatorStarts);
   const children = renewing ? startable.filter((c) => c.id === renewing.childId) : startable;
   const wanted = renewing?.childId ?? (params.child && children.some((c) => c.id === params.child) ? params.child : "");
   const timeZone = timeZoneOf(me);
@@ -320,6 +320,7 @@ export async function RequirementDetail({ params, searchParams }: { params: Prom
         currentRevision: plan.revision,
         access: plan.access,
         isParent: plan.isParent,
+        readOnly: readsOnly(plan),
         parentName: plan.parentName,
         educatorName: plan.educatorName,
         createdByName: plan.createdByName,

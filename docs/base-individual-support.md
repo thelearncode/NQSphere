@@ -180,3 +180,9 @@ Irene, 16/12/2026: "en cuanto puedas codifica". Se usa la pieza común de los pl
 - **22/12/2026 (Opción)**: primera pregunta de "About the support need": "What support does the child need?" (obligatoria y en la Quick guide; lo pidió Irene). "Renew this plan on" pasa al final de "Strategies". En los planes, cada respuesta escrita va en su cuadro, como las tablas. En "Communication plan" ya no sale la cabecera "Will" suelta.
 - **Fechas (Irene, 22/12/2026: "deben aparecer las dos fechas")**: creación y renovación en la lista (columnas "Created" y "Renewal"), arriba del plan y en las tarjetas de padre y educadora. Lista y plan los hizo el hilo Medical Conditions en la pieza común; las tarjetas, este hilo.
 - **Impresión (Irene, 22/12/2026: "con el mismo diseño")**: la hoja impresa de los formularios (`lib/forms/print-html.ts`) usa el diseño de la pantalla: secciones en tarjeta con el color del área, preguntas encima de la respuesta, tablas en su cuadro y, en los planes, cada respuesta escrita en el suyo.
+
+- **Fechas de los documentos (Irene, 23/12/2026)**: la fecha de renovación de un informe o plan del médico se pide junto al fichero al subirlo (obligatoria si hay fichero) y se ve además en "Dates", sin poder cambiarla allí. Vale para Support Plans ("New report due on") y Medical Conditions.
+
+- **Documento firmado (Decidido, Irene, 23/12/2026)**: no se modifica; se archiva y se copia. Ver `base-documentos-firmados.md`.
+
+- **Plan necesario sin firmar (Decidido, Irene, 23/12/2026)**: si el niño tiene marcada la necesidad y no hay plan firmado en vigor, sale en rojo en To do para la educadora y todas las coordinadoras hasta que se firme, aunque ya exista un borrador. Sustituye, para este caso, al aviso gris del 21-22/12.

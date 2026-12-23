@@ -6,7 +6,7 @@ import type { PlanState, PlanStatus } from "@/lib/care-plans/model";
 // the sheet and the server use the same ones.
 
 export const REQUIREMENT_KIND = "parent_requirement";
-export const REPLACED_BY_RENEWAL = "Replaced by the renewal";
+export const REPLACED_BY_COPY = "Replaced by the new signed copy";
 
 /** Whoever writes it signs first, then the other one. The coordinator only writes it: the parent first. */
 export function signersFor(author: PlanSigner | null, serviceSigns: boolean): PlanSigner[] {
@@ -42,6 +42,6 @@ export function nextSigner(plan: { status: PlanStatus; steps: { key: string; sta
 }
 
 /** The usual order of the list: what needs someone first. */
-export const STATE_ORDER: Record<PlanState | "needed", number> = { needed: 0, waiting: 1, draft: 1, renewal: 2, signed: 3, archived: 4 };
+export const STATE_ORDER: Record<PlanState | "needed", number> = { needed: 0, waiting: 1, draft: 1, expired: 2, renewal: 2, signed: 3, archived: 4 };
 
 export const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);

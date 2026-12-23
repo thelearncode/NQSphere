@@ -11,12 +11,11 @@ import { PrintButton } from "@/components/courses/print-button";
 import { Button } from "@/components/ui/button";
 import { readInvoice } from "@/lib/billing/read";
 
-// One invoice, for NQSphere and for the admin of the service that bought (RLS decides which ones each sees).
+// One thing to invoice, with everything needed to create it in the accounting system. Only NQSphere (Irene, 23/12/2026).
 async function OneInvoice({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const me = await getCurrentUser();
-  const platform = hasAuth(me, AUTH.PLATFORM_BILLING_MANAGE);
-  if (!me || (!platform && !hasAuth(me, AUTH.PEOPLE_COURSES_BUY))) notFound();
+  if (!me || !hasAuth(me, AUTH.PLATFORM_BILLING_MANAGE)) notFound();
   const invoice = await readInvoice(id);
   if (!invoice) notFound();
   const write = (day: string) => formatDate(day, me.profile?.dateFormat ?? "dd/mm/yyyy", timeZoneOf(me));
@@ -24,19 +23,14 @@ async function OneInvoice({ params }: { params: Promise<{ id: string }> }) {
     <div className="min-h-svh bg-nq-page p-4 text-sm sm:p-8 print:min-h-0 print:bg-white print:p-0">
       <div className="mx-auto mb-4 flex max-w-[800px] justify-between gap-2 print:hidden">
         <Button asChild variant="outline" size="sm">
-          <Link href={platform ? "/platform/invoices" : "/people/courses/store"}>
+          <Link href="/platform/invoices">
             <ArrowLeft />
-            {platform ? "Invoices" : "Course store"}
+            Invoices
           </Link>
         </Button>
         <PrintButton />
       </div>
-      <InvoiceSheet
-        invoice={invoice}
-        issued={write(invoice.issueDate)}
-        due={write(invoice.dueDate)}
-        paid={invoice.paidOn ? write(invoice.paidOn) : null}
-      />
+      <InvoiceSheet invoice={invoice} issued={write(invoice.issueDate)} done={invoice.invoicedOn ? write(invoice.invoicedOn) : null} />
     </div>
   );
 }

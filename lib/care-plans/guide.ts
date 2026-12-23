@@ -84,10 +84,10 @@ export function medicalConditionsGuide(): Guide {
         does: [
           "Read the quick guide of each child with a condition before caring for them.",
           "If a strategy does not work, the educator suggests a change and the coordinator decides.",
-          'After an incident, a change in the condition or when it says "Renewal due": open a new version, change what is needed and get it signed again.',
+          'After an incident, a change in the condition or when it says "Renewal due": press "Make a new copy" (the signed plan can’t be changed), change what is needed and get the copy signed.',
           "Ask the family for the new doctor's action plan before the old one expires.",
         ],
-        then: "The new version is signed by everybody and the old one is kept.",
+        then: "The signed plan stays in force until the copy is signed; then it is archived.",
       },
     ],
     flow: [

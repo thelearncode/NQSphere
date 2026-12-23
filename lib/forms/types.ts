@@ -102,12 +102,13 @@ export type Expiry = { after?: { n: number; unit: "months" | "years" } };
 
 /**
  * A column of a "table" question. `risk` = the ACECQA matrix: the answer is "consequence.likelihood" and the level is
- * calculated (lib/forms/risk-matrix.ts). `radio` = only one row can have it (the parent who gets the plan).
+ * calculated (lib/forms/risk-matrix.ts). `radio` = only one row can have it (the parent who gets the plan). `check` = a
+ * box any row can tick (the adults who count for the ratio of an excursion).
  */
 export type TableColumn = {
   key: string;
   label: string;
-  type: "short_text" | "long_text" | "choice" | "date" | "phone" | "email" | "risk" | "radio";
+  type: "short_text" | "long_text" | "choice" | "date" | "phone" | "email" | "risk" | "radio" | "check";
   options?: FieldOption[];
   /** Share of the width, 1 to 10 (the sheet and the paper). */
   width?: number;
@@ -141,6 +142,13 @@ export type FieldDef = {
   showIf?: ShowIf;
   /** Only dates: it expires (lib/forms/dates.ts). */
   expires?: Expiry;
+  /**
+   * A date that belongs to a files or photos question (the key of that question): both are asked in one box, and the date
+   * is needed once there is a file (Irene, 23/12/2026: "no tiene sentido subir el fichero por un lado y la fecha por otro").
+   */
+  withFile?: string;
+  /** That file may have no date: it is not asked for just because the file is there. */
+  withFileOptional?: true;
   /** Only a rating: the quality area it is about (QA1 to QA7). */
   qa?: string;
   /** Only a rating: an "Improving" answer is offered as a goal of the plan (docs/base-growth-plan.md, point 2). */

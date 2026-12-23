@@ -19,7 +19,7 @@ import { worstOf } from "@/lib/readiness/types";
 import type { TodoContext } from "@/lib/todo/provider";
 
 // What People counts for Readiness besides documents and training (docs/base-readiness.md): the policies a person has to
-// read, the Growth Plan, and Digital Devices. One fact per
+// read, the Growth Plan, Digital Devices and car seats. One fact per
 // person. Same rules as their To do, so the two never disagree.
 
 /** The file of a person (The Team) if the viewer can open it; otherwise the screen of the menu. */
@@ -318,8 +318,19 @@ export const devicesReadiness = listReadiness({
   approval: true,
 });
 
+// Irene, 23/12/2026: car seats only ("si los restrains estan due debe dar aviso en todo"; "Sí, añádelos"). Vehicles and
+// animals stay out (Irene, 21/12/2026).
+export const carSeatsReadiness = listReadiness({
+  key: "car-seats",
+  entryKey: "transport",
+  title: "Car seats in date",
+  counts: "educators with a car seat",
+  specs: [{ kind: "car_seats", entryKey: "transport", path: "transport", label: "Transport" }],
+});
+
 export const TEAM_READINESS_SOURCES: MenuSource<Check>[] = [
   policyReadsReadiness,
   growthReadiness,
   devicesReadiness,
+  carSeatsReadiness,
 ];

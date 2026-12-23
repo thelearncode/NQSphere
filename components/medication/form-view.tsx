@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChatButton } from "@/components/chat/chat-panel";
 import { openMyChat } from "@/lib/chat/actions";
 import { useRouter } from "next/navigation";
-import { HeartPulse, Package, Pencil, Phone, Pill as PillIcon, Printer, Send, Signature, Square } from "lucide-react";
+import { Copy, HeartPulse, Package, Pencil, Phone, Pill as PillIcon, Printer, Send, Signature, Square } from "lucide-react";
 import { formatDate, formatDateTime } from "@/lib/date-format";
 import { answerText, visibleKeys } from "@/lib/forms/answers";
 import { printHtml, type PrintInput } from "@/lib/forms/print-html";
@@ -51,6 +51,7 @@ export type FormOpen = "sign" | "ask" | "receive" | "dose" | "home" | null;
 
 export function MedicationView({
   form,
+  copyId,
   design,
   links,
   people,
@@ -64,6 +65,8 @@ export function MedicationView({
   fromPlan = false,
 }: {
   form: MedicationForm;
+  /** A new copy of this form that is still open; null = none. */
+  copyId: string | null;
   design: FormContent;
   links: Record<string, string>;
   people: Person[];
@@ -92,6 +95,8 @@ export function MedicationView({
   const box = boxState(form, sheet.today);
   const state = todayState(form, sheet.today, now, day);
   const archived = status === "archived";
+  // A signed form is not changed: it is archived, or a new copy is made (Irene, 23/12/2026).
+  const locked = Boolean(form.signedDay) || archived;
   const shown = statusShown(form, sheet.today);
   const carer = form.role === "carer";
   const parent = form.role === "parent";
@@ -301,13 +306,27 @@ export function MedicationView({
             <Button size="sm" variant="outline" onClick={() => setOpen("home")}>
               Last dose at home
             </Button>
-            <Button size="sm" variant="outline" onClick={() => (form.doseRows.length ? setOpen("change") : setEditing(true))}>
-              <Pencil className="size-4" strokeWidth={1.75} /> Change
-            </Button>
+            {!locked && (
+              <Button size="sm" variant="outline" onClick={() => (form.doseRows.length ? setOpen("change") : setEditing(true))}>
+                <Pencil className="size-4" strokeWidth={1.75} /> Change
+              </Button>
+            )}
             <Button size="sm" variant="outline" onClick={() => setOpen("stop")}>
-              <Square className="size-4" strokeWidth={1.75} /> Stop
+              <Square className="size-4" strokeWidth={1.75} /> Archive
             </Button>
           </>
+        )}
+        {locked && (carer || parent) && !copyId && (
+          <Button size="sm" variant="outline" onClick={() => setOpen("change")}>
+            <Copy className="size-4" strokeWidth={1.75} /> Make a new copy
+          </Button>
+        )}
+        {copyId && (
+          <Button asChild size="sm" variant="outline">
+            <Link href={`/care/medication/${copyId}`}>
+              <Copy className="size-4" strokeWidth={1.75} /> Open the new copy
+            </Link>
+          </Button>
         )}
         <Button size="sm" variant="outline" onClick={print}>
           <Printer className="size-4" strokeWidth={1.75} /> Print / Download PDF
@@ -335,7 +354,13 @@ export function MedicationView({
             kindKey="medication"
             title="Medication Authority Form"
             subtitle={form.childName}
-            note={form.signedDay ? "Changing it asks for the signature again." : undefined}
+            note={
+              archived
+                ? "A new copy: change what is needed (the dates too) and save. It is signed before it can be given."
+                : form.signedDay
+                  ? "A new copy: the signed form stays valid until this one is signed."
+                  : undefined
+            }
             content={formContent}
             answers={form.answers}
             links={links}
@@ -357,7 +382,7 @@ export function MedicationView({
               const toSign = signed && signed.error !== undefined ? "?do=sign" : "";
               setEditing(false);
               if (result.id !== form.id || toSign) router.push(`/care/medication/${result.id}${toSign}`);
-              else setNotice(signed ? "Saved and signed." : result.ok);
+              else setNotice(locked ? "Nothing was changed, so no copy was made." : signed ? "Saved and signed." : result.ok);
               return result;
             }}
             onCancel={() => setEditing(false)}
@@ -506,10 +531,21 @@ export function MedicationView({
         onDone={done}
       />
       <HomeWindow open={open === "home"} formId={form.id} today={sheet.today} now={now} onClose={close} onDone={done} />
-      <Modal open={open === "change"} onClose={close} title="Change this form">
+      <Modal open={open === "change"} onClose={close} title={locked ? "Make a new copy" : "Change this form"}>
         <p className="text-sm leading-relaxed">
-          Doses were already recorded with this form, so it is not changed: when you save, <b>it closes today</b> (its doses
-          stay as they are) and <b>a copy with your change</b> is opened. The parent signs the copy before the next dose.
+          {archived ? (
+            <>This form is archived and is not changed: <b>a new copy</b> is made with what you save, to be signed again.</>
+          ) : locked ? (
+            <>
+              A signed form is not changed: <b>a new copy</b> is made with what you save. This one <b>stays valid until the copy is
+              signed</b>, and then it is archived.
+            </>
+          ) : (
+            <>
+              Doses were already recorded with this form, so it is not changed: when you save, <b>it closes today</b> (its doses
+              stay as they are) and <b>a copy with your change</b> is opened. The parent signs the copy before the next dose.
+            </>
+          )}
         </p>
         <div className="flex justify-end gap-2 pt-3">
           <Button type="button" variant="outline" onClick={close}>
@@ -522,11 +558,11 @@ export function MedicationView({
               setEditing(true);
             }}
           >
-            Change it
+            {locked ? "Make the copy" : "Change it"}
           </Button>
         </div>
       </Modal>
-      <Modal open={open === "stop"} onClose={close} title="Stop this form">
+      <Modal open={open === "stop"} onClose={close} title="Archive this form">
         <p className="text-sm leading-relaxed">The medicine is no longer given. The form and its doses are kept, archived.</p>
         <FormError message={error} />
         <div className="flex justify-end gap-2 pt-3">
@@ -534,7 +570,7 @@ export function MedicationView({
             Cancel
           </Button>
           <Button type="button" disabled={pending} onClick={() => run(() => stopMedication(form.id), done)}>
-            {pending ? "Saving..." : "Stop it"}
+            {pending ? "Saving..." : "Archive it"}
           </Button>
         </div>
       </Modal>

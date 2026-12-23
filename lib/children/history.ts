@@ -57,6 +57,7 @@ export function describeLog(r: ChildLogRow, f: (day: string) => string): string 
   switch (r.table) {
     case "children": {
       if (r.operation === "INSERT") return "Child added";
+      if (typeof row.archived === "boolean") return row.archived ? "Child archived" : "Child restored";
       const day = text(row.leaving_last_day);
       return `Leaving${day ? ` on ${f(day)}` : ""}: ${LEAVING[text(row.leaving_status)] ?? "changed"}${
         text(row.leaving_reason) ? `. ${text(row.leaving_reason)}` : ""

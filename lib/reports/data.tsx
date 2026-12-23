@@ -519,6 +519,7 @@ async function childrenReport(ctx: ReportContext): Promise<ReportData> {
 
     const cells: ListRow["cells"] = {
       child: childCell(ctx, c.id, fullName(c), c.parents.join(", ")),
+      archived: { value: c.archived ? "Yes" : "No" },
       dob: dateCell(ctx, c.dateOfBirth),
       age: { value: yearsOf(c.dateOfBirth, ctx.today), show: age ?? "", text: age ?? "" },
       status: { ...pill(status.label, status.tone), text: status.label },
@@ -586,6 +587,7 @@ async function childrenReport(ctx: ReportContext): Promise<ReportData> {
     ],
     columns: [
       { key: "child", label: "Child" },
+      { key: "archived", label: "Archived", exportOnly: true },
       { key: "dob", label: "Date of birth", type: "date" },
       { key: "age", label: "Age", type: "number" },
       { key: "status", label: "Status" },
@@ -643,6 +645,7 @@ async function parentsReport(ctx: ReportContext): Promise<ReportData> {
     const a = answers.get(p.id) ?? {};
     const own: ListRow["cells"] = {
       person: adultCell(ctx, p.id, name, [p.email, p.phone].filter(Boolean).join(" ")),
+      archived: { value: p.archived ? "Yes" : "No" },
       phone: { value: p.phone },
       app: { ...pill(app.label, app.tone), text: app.label },
       email: { value: p.email },
@@ -685,6 +688,7 @@ async function parentsReport(ctx: ReportContext): Promise<ReportData> {
     ],
     columns: [
       { key: "person", label: "Person" },
+      { key: "archived", label: "Archived", exportOnly: true },
       { key: "child", label: "Child" },
       { key: "childStatus", label: "Child's status" },
       { key: "relationship", label: "Relationship" },

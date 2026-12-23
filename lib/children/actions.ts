@@ -182,6 +182,19 @@ export async function setChildNeed(childId: string, need: NeedKey, on: boolean, 
   return ok("Saved.");
 }
 
+/** Archive or restore a child or an adult (public.set_child_archived, public.set_contact_archived). */
+export async function setArchived(kind: "child" | "contact", id: string, archived: boolean): Promise<ActionResult> {
+  if (!UUID.test(id)) return fail("Not found.");
+  const supabase = await createClient();
+  const { error } =
+    kind === "child"
+      ? await supabase.rpc("set_child_archived", { p_child: id, p_on: archived })
+      : await supabase.rpc("set_contact_archived", { p_contact: id, p_on: archived });
+  if (error) return dbProblem(error, "save");
+  refresh();
+  return ok(archived ? "Archived." : "Restored.");
+}
+
 // ---------------------------------------------------------------- The people of a child
 
 export type FoundPerson = {

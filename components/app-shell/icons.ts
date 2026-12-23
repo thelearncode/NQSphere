@@ -2,7 +2,7 @@ import {
   ArrowLeftRight, Baby, Book, BookOpen, Bookmark, Building2, Calendar, CalendarClock, Car, ChartColumn, CircleHelp,
   ClipboardCheck, ClipboardList, ClipboardX, Database, Eye, FileBadge, FileChartColumn, FileText, FileWarning, Folder, Gavel, GraduationCap, Handshake,
   HeartHandshake, HeartPulse, House, HousePlus, IdCard, Inbox, KeyRound, LayoutDashboard, Library, Lightbulb, ListChecks,
-  ListOrdered, ListTodo, MessageCircle, MessageSquareWarning, MessagesSquare, Headset, Newspaper, PawPrint, Pill,
+  ListOrdered, ListTodo, MessageCircle, MessageSquareWarning, MessagesSquare, Headset, Newspaper, PawPrint, Pill, Receipt,
   RefreshCw, Repeat, Route, Scale, School, ShieldAlert, ShieldCheck, Smartphone, Sparkles, Star, Sun, Target, Telescope, TriangleAlert, UserCog,
   UserPlus, Users, UsersRound, UtensilsCrossed, type LucideIcon,
 } from "lucide-react";
@@ -55,6 +55,7 @@ export const MENU_ICONS = {
   newspaper: Newspaper,
   paw: PawPrint,
   pill: Pill,
+  receipt: Receipt,
   refresh: RefreshCw,
   repeat: Repeat,
   route: Route,

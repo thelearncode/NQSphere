@@ -110,6 +110,8 @@ Decisiones de diseño (a confirmar):
 
 ## Formularios: un solo estilo para escribir (22/12/2026)
 
+**Sustituido en parte** (23/12/2026) por "Formularios compactos, sin cajas", más abajo: ya no hay recuadro por tabla ni tarjeta por línea en móvil. Siguen las bandas de sección y el botón "Add a line".
+
 **Decidido** (Irene, 22/12/2026: "unifica para todos igual en TODA la aplicación y a partir de ahora usa el mismo"; "cambia todos los formularios a la 4 y cuando trabaje con ellos te diré si funcionan o no"). Todos los formularios, y los nuevos, usan la **variante 4** del boceto `docs/mockups/nqsphere-form-style.html`. **A prueba**: Irene dirá si funciona al usarlos. Antes se descartaron las tablas con líneas y sin cajas (confunden) y la primera ronda de cajas (plana, demasiado neutra).
 
 La variante 4:
@@ -122,7 +124,28 @@ La variante 4:
 
 ## Todo dato, en su caja (22/12/2026)
 
+**Sustituido** (23/12/2026) por "Formularios compactos, sin cajas", más abajo. No aplicar. Irene: "sé lo que dije, pero cuando empiezas a trabajar con ellos te das cuenta que no es usable".
+
 **Decidido** (Irene, 22/12/2026: "no quiero tener que repetir más que no se quede ningún dato sin caja, si hemos decidido que ese es el formato"). En las hojas de formulario **ningún dato va suelto**: cada pregunta (fecha, sí/no, texto corto, fichero…) tiene su recuadro con cabecera tintada, con el nombre del dato; los cortos van de dos en dos. Sustituye a la **Opción** de arriba ("los campos sueltos no llevan recuadro propio"). Solo quedan fuera los textos informativos, que no son datos. Cómo: `FormSheet` con `TableGroup` (prop `half`). El papel (PDF) no cambia.
+
+## Formularios compactos, sin cajas (23/12/2026)
+
+**Estado: Decidido, rellenar y leer** (Irene, 23/12/2026: "esta para rellenar y la foto anterior para leer", sobre capturas del boceto). **Programado** (23/12/2026: "Sí, prográmalo"); falta verlo con datos reales y la sesión iniciada. Pidió: "sigue sin gustarme nuestros formularios… ocupan mucho y ahora es confuso con tantas cajas"; la cabecera de sección está bien; dentro, algo como su captura, optimizando espacio. Boceto: `docs/mockups/nqsphere-form-design.html` (servidor "mockups": http://localhost:4317/nqsphere-form-design.html), con rellenar y lectura, ordenador y móvil, y un ejemplo con todos los tipos de campo. Vale para todos los formularios.
+
+**Sustituye** a "Todo dato, en su caja" (22/12) y a los recuadros por grupo y la tarjeta por línea en móvil de la variante 4.
+
+- **Campos:** nombre encima en negrita; caja redondeada (10px) con borde gris algo más suave que antes; foco del color del área.
+- **Ancho según el dato:** número 90px, hora 132, fecha 152, teléfono y desplegable 220, nombre, email y texto corto 340, ficheros y fotos 340 (como en las capturas); texto largo y tabla, la línea entera. Dirección: calle 340, suburb 220, state y postcode 90. Textos largos en paralelo si caben (mínimo 340px cada uno).
+- **Opciones:** Yes/No y hasta 8 opciones, chips; más de 8, desplegable.
+- **Agrupar:** banda de sección (la de hoy), subtítulo si hace falta y filas. Ningún recuadro dentro.
+- **Móvil:** una columna; fechas, horas, números y las columnas cortas de tabla, de dos en dos.
+- **Lectura:** mismos anchos y orden que al rellenar; nombre en gris encima y el dato en un campo con fondo gris suave, sin borde. La primera versión, sin fondo y con rayas, no gustó ("me confunden tantas líneas"). **Opción** de Claude, a falta de que Irene lo vea (su captura no tenía tablas): en tablas, communication plan y firmas, el mismo fondo gris y ninguna raya.
+- **Firmas:** dentro de la última sección ("Dates and signatures"), en una fila, no tres tarjetas.
+- **Papel / PDF:** no cambia.
+- **Cancel y Save, arriba y abajo. Decidido y programado** (Irene, 23/12/2026: "no pueden estar arriba y abajo, para facilitar el uso según dónde esté?"): al escribir salen en la cabecera de la hoja y al final. El aviso de error sale junto al botón que se pulsó. En las ventanas sin cabecera (Received, Save dose) solo abajo. La barra fija al pie del boceto no se hace. **Opción** de Claude, sin programar: que los de arriba sigan a la vista al bajar.
+- **Pendiente:** elegir en el diseñador qué campos van en la misma fila y poner subtítulos propios. Hoy los campos van seguidos, en su orden, y los únicos subtítulos son los nombres de las tablas.
+- **Al programar** (23/12/2026, **Opción** de Claude, a falta de que Irene lo vea): la tabla no repite su nombre si ya lo dice la sección o su primera columna; la línea "PDF or image, up to 10 MB each" desaparece (sale al pasar el ratón y en el error); el borde suave y la esquina de 10px son de todos los campos de la app, también los buscadores; en móvil la letra de las fechas es algo menor para que quepan dos.
+- **Dónde está:** `form-sheet.tsx`, `table-field.tsx`, `signature-table.tsx`, `address-fields.tsx` y `globals.css`.
 
 ## Pendiente
 

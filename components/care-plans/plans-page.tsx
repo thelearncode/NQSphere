@@ -10,7 +10,7 @@ import { fileLinks } from "@/lib/forms/read";
 import { fullName } from "@/lib/children/types";
 import { planKind, type PlanKind, type PlanKindKey } from "@/lib/care-plans/kinds";
 import { newMedicationHref, PlanTasks, planTasks } from "@/components/care-plans/plan-tasks";
-import { changesBetween, pendingFor, roleOfAccess, takesMedication } from "@/lib/care-plans/model";
+import { changesBetween, pendingFor, readsOnly, roleOfAccess, takesMedication } from "@/lib/care-plans/model";
 import { rowsOf } from "@/lib/forms/table";
 import { childrenNeedingPlan, frameFor, NOT_SET_UP, readEvents, readParentEvents, readPlanChildren, readPlans, readRevisions, readSignatureImages, readSuggestions, UUID } from "@/lib/care-plans/read";
 import { templatesFor } from "@/lib/care-plans/templates";
@@ -250,13 +250,16 @@ export async function PlanDetail({
   const answers = old?.answers ?? plan.answers;
   // What changed since the last signed version, while the next one is not signed.
   const last = revisions[0];
-  const changes = !old && last && last.revision < plan.revision ? changesBetween(plan.frame, last.answers, plan.answers) : [];
+  // A plan taken back after somebody had signed: what changed since then (Irene, 23/12/2026).
+  const since = !old && plan.status !== "signed" ? plan.changedFrom : null;
+  const base = since ?? (!old && last && last.revision < plan.revision ? last.answers : null);
+  const changes = base ? changesBetween(plan.frame, base, plan.answers) : [];
   // The rows that are new or changed since then, to show them in yellow.
   const freshRows: string[] = [];
-  if (changes.length > 0) {
+  if (base && changes.length > 0) {
     for (const f of plan.frame.sections.flatMap((s) => s.fields)) {
       if (f.type !== "table") continue;
-      const was = new Map(rowsOf(last.answers[f.key]).map((r) => [r._id, JSON.stringify(r)]));
+      const was = new Map(rowsOf(base[f.key]).map((r) => [r._id, JSON.stringify(r)]));
       for (const r of rowsOf(plan.answers[f.key])) if (was.get(r._id) !== JSON.stringify(r)) freshRows.push(r._id);
     }
   }
@@ -296,6 +299,7 @@ export async function PlanDetail({
       status={plan.status}
       state={plan.state}
       revision={plan.revision}
+      renewalId={plan.renewalId}
       frame={frame}
       answers={answers}
       parentReturn={plan.parentReturn}
@@ -315,7 +319,9 @@ export async function PlanDetail({
       freshRows={freshRows}
       newDesign={newDesign}
       approval={plan.approval}
+      readOnly={readsOnly(plan)}
       changes={changes}
+      changedNote={since ? [plan.changedByName, plan.changeReason].filter(Boolean).join(": ") : null}
       reading={old ? old.revision : null}
       confidential={Boolean(kind.confidential)}
       updatedAt={plan.updatedAt}

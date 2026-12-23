@@ -47,7 +47,7 @@ function checked(content: FormContent, raw: unknown, serviceId: string, today: s
   return { ok: true, answers: Object.fromEntries(Object.entries(result.answers).filter(([k]) => shown.has(k))) };
 }
 
-/** Saves a new form (formId null) or a change to one. With doses given, the database opens a copy instead. */
+/** Saves a new form (formId null) or a change to one. A signed form is never changed: the database makes a new copy. */
 export async function saveMedication(
   formId: string | null,
   childId: string,
@@ -376,5 +376,5 @@ export async function stopMedication(formId: string): Promise<ActionResult> {
   const { error } = await supabase.rpc("medication_stop", { p_form: formId });
   if (error) return dbMessage(error.message);
   refresh();
-  return ok("The form is stopped and archived.");
+  return ok("The form is archived.");
 }

@@ -5,7 +5,7 @@ import { Camera, FileText, Paperclip, Pencil, Plus, Printer, X } from "lucide-re
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AddressFields, emptyAddress, type AddressValue } from "@/components/address-fields";
-import { FormError, Notice, textareaClass } from "@/components/app-shell/form-parts";
+import { FormError, Notice, selectClass } from "@/components/app-shell/form-parts";
 import { useAction } from "@/components/app-shell/use-action";
 import { cn } from "@/lib/utils";
 import { fail, type ActionResult } from "@/lib/action-result";
@@ -15,10 +15,11 @@ import { createRecord, saveAnswers } from "@/lib/forms/answer-actions";
 import { printHtml, type PrintInput } from "@/lib/forms/print-html";
 import { printDocument } from "@/components/forms/print-document";
 import { FoldBody, FoldToggle, useFold } from "@/components/app-shell/fold";
-import { TableGroup, TableInput, TableView } from "@/components/forms/table-field";
+import { AutoText, TableGroup, TableInput, TableView } from "@/components/forms/table-field";
 import { useUnsavedChanges } from "@/components/forms/use-unsaved";
 import { DATES_SECTION } from "@/lib/care-plans/model";
 import { answerText, sectionShows, visibleKeys } from "@/lib/forms/answers";
+import { rowIsEmpty, rowsOf } from "@/lib/forms/table";
 import { expiryAfterText, expiryOf, expiryState, expiryText, localToday } from "@/lib/forms/dates";
 import {
   FILE_ACCEPT,
@@ -113,10 +114,13 @@ export type FormSheetProps = {
   beforeSave?: React.ReactNode;
   /** Inside the sheet, under its title: who it is about (Parent Requirements). */
   header?: React.ReactNode;
-  /** Inside the sheet, at the end, when it is read: the signatures table. While editing, use beforeSave. */
-  footer?: React.ReactNode;
   /** What the Edit button says ("Change it"). */
   editLabel?: string;
+  /**
+   * The signatures of a plan or of an acknowledgement: at the end of its "Dates" part, which is then called "Dates and
+   * signatures" (Irene, 23/12/2026). `editing`: the sheet is being written.
+   */
+  signatures?: (editing: boolean) => React.ReactNode;
   /** Signatures for the printed sheet. */
   printSignatures?: PrintInput["signatures"];
   /** A new record of a list (an animal...): Save creates it for this person. */
@@ -158,6 +162,8 @@ export function FormSheet(props: FormSheetProps) {
   const [local, setLocal] = useState<Record<string, string>>({});
   const links = { ...props.links, ...local };
   const { pending, error, setError, run } = useAction();
+  // Cancel and Save are at both ends of the sheet; an error shows by the Save that was pressed.
+  const [savedAtTop, setSavedAtTop] = useState(false);
 
   const values = editing ? draft : answers;
   const shown = visibleKeys(content, values as Answers, ctx);
@@ -291,19 +297,33 @@ export function FormSheet(props: FormSheetProps) {
     if (added.length) setDraft((d) => ({ ...d, [field.key]: [...current, ...added] }));
   }
 
+  const cancelAndSave = (top: boolean) => (
+    <>
+      <Button type="button" variant="outline" size={top ? "sm" : undefined} disabled={pending} onClick={cancel}>
+        Cancel
+      </Button>
+      <Button
+        type="button"
+        size={top ? "sm" : undefined}
+        disabled={pending || uploading > 0}
+        onClick={() => {
+          setSavedAtTop(top);
+          save();
+        }}
+      >
+        {pending ? "Saving..." : (props.saveLabel ?? "Save")}
+      </Button>
+    </>
+  );
+
   const buttons = editing && (
     <div className="space-y-3 border-t border-nq-line px-6 py-4">
       {props.beforeSave}
-      <FormError message={error} />
+      <FormError message={savedAtTop && !props.bare ? null : error} />
       <div className="flex flex-wrap items-center justify-end gap-2">
         {uploading > 0 && <span className="mr-auto text-xs text-nq-ink3">Uploading...</span>}
         {props.saveNote && <span className="text-xs text-nq-ink3">{props.saveNote}</span>}
-        <Button type="button" variant="outline" disabled={pending} onClick={cancel}>
-          Cancel
-        </Button>
-        <Button type="button" disabled={pending || uploading > 0} onClick={save}>
-          {pending ? "Saving..." : (props.saveLabel ?? "Save")}
-        </Button>
+        {cancelAndSave(false)}
       </div>
     </div>
   );
@@ -313,13 +333,15 @@ export function FormSheet(props: FormSheetProps) {
       <Notice message={notice} onClose={() => setNotice(null)} />
       {props.top}
       <div className={props.bare ? undefined : "overflow-hidden rounded-[14px] border border-nq-line bg-white"}>
-        <div className={props.bare ? "hidden" : "flex items-start gap-3 border-b border-nq-line px-6 py-4"}>
-          <div className="min-w-0 flex-1">
+        <div className={props.bare ? "hidden" : "flex flex-wrap items-start gap-3 border-b border-nq-line px-6 py-4"}>
+          {/* On a phone the buttons go under the title, not squeezing it. */}
+          <div className="min-w-0 flex-1 basis-56">
             <h2 className="text-lg font-medium">{props.title}</h2>
             {props.subtitle && <p className="text-[13px] text-nq-ink2">{props.subtitle}</p>}
             {props.note && <p className="mt-0.5 text-xs text-nq-ink3">{props.note}</p>}
           </div>
-          <div className="flex shrink-0 gap-2">
+          <div className="ml-auto flex max-w-full flex-wrap justify-end gap-2">
+            {editing && cancelAndSave(true)}
             {!editing && !props.noPrint && (
               <Button type="button" variant="outline" size="sm" onClick={print}>
                 <Printer className="size-4" strokeWidth={1.75} /> Print / Download PDF
@@ -333,6 +355,12 @@ export function FormSheet(props: FormSheetProps) {
           </div>
         </div>
 
+        {editing && savedAtTop && error && !props.bare && (
+          <div className="border-b border-nq-line px-6 py-3">
+            <FormError message={error} />
+          </div>
+        )}
+
         {props.header}
 
         {sections.length === 0 && !props.bare && <p className="px-6 py-5 text-sm text-nq-ink3">This form has no questions for this person.</p>}
@@ -340,59 +368,75 @@ export function FormSheet(props: FormSheetProps) {
         {sections.map((section, index) => {
           const writes = !props.editSections || props.editSections.includes(section.key);
           const compared = props.compare ? section.fields.filter((f) => f.type === "rating") : [];
-          // Every piece of data has its box, headed by the question, like the tables: on every sheet, never one loose
-          // (Irene, 22/12/2026). Tables draw their own; an info text is not data.
-          const box = (f: FieldDef, node: React.ReactNode) =>
-            f.type === "table" || f.type === "info" ? (
-              node
+          const isDates = section.key === DATES_SECTION;
+          const signs = isDates && Boolean(props.signatures);
+          // The date of a file goes right after that file (withFile).
+          const dateOf = (f: FieldDef) => section.fields.find((d) => d.withFile === f.key);
+          const own = section.fields.filter((f) => !f.withFile || !section.fields.some((x) => x.key === f.withFile));
+          const draw = (field: FieldDef) => {
+            const written = editing && writes && !props.lockedFields?.includes(field.key);
+            const named = field.type === "table" && field.table ? tableName(field, (written ? draft : answers)[field.key], section.title, field === own[0], written) : undefined;
+            return written ? (
+              <FieldInput
+                field={field.withFile ? { ...field, required: !field.withFileOptional && Boolean((draft[field.withFile] as unknown[] | undefined)?.length) } : field}
+                value={draft[field.key]}
+                onChange={(v) => set(field.key, v)}
+                onUpload={(files) => upload(field, files)}
+                uploadsOff={Boolean(preview)}
+                links={links}
+                named={named}
+              />
             ) : (
-              <TableGroup key={f.key} title={f.type === "agree" ? "" : f.label} required={f.required} half={!wide(f)}>
-                <div className="px-1 [&>div>label:first-child]:sr-only">{node}</div>
-              </TableGroup>
+              <FieldView
+                fresh={props.freshRows}
+                field={field}
+                value={answers[field.key]}
+                links={links}
+                dateFormat={props.dateFormat}
+                timeZone={props.timeZone}
+                extra={props.extras?.[field.key]}
+                named={named}
+              />
             );
-          const cells = section.fields.map((field) =>
-                  compared.includes(field) ? (
-                    // One table for all the ratings of the section, where the first one is.
-                    field === compared[0] ? (
-                      <TableGroup key={field.key} title="">
-                        <RatingTable
-                          fields={compared}
-                          before={props.compare!}
-                          values={(editing && writes ? draft : answers) as Draft}
-                          onChange={editing && writes ? set : undefined}
-                        />
-                      </TableGroup>
-                    ) : null
-                  ) : editing && writes && !props.lockedFields?.includes(field.key) ? (
-                    box(field, <FieldInput
-                      key={field.key}
-                      field={field}
-                      value={draft[field.key]}
-                      onChange={(v) => set(field.key, v)}
-                      onUpload={(files) => upload(field, files)}
-                      uploadsOff={Boolean(preview)}
-                      links={links}
-                    />)
-                  ) : (
-                    box(field, <FieldView
-                      fresh={props.freshRows}
-                      key={field.key}
-                      field={field}
-                      value={answers[field.key]}
-                      links={links}
-                      dateFormat={props.dateFormat}
-                      timeZone={props.timeZone}
-                      extra={props.extras?.[field.key]}
-                    />)
-                  ),
+          };
+          // No boxes: the answers go one after another, each as wide as its data (Irene, 23/12/2026).
+          const cell = (field: FieldDef) => (
+            <div key={field.key} className={cn("min-w-0 max-w-full", cellWidth(field))}>
+              {draw(field)}
+            </div>
           );
+          const cells = own.map((field) => {
+            if (compared.includes(field)) {
+              // One table for all the ratings of the section, where the first one is.
+              return field === compared[0] ? (
+                <RatingTable
+                  key={field.key}
+                  fields={compared}
+                  before={props.compare!}
+                  values={(editing && writes ? draft : answers) as Draft}
+                  onChange={editing && writes ? set : undefined}
+                />
+              ) : null;
+            }
+            const date = dateOf(field);
+            // A file and its date stay together.
+            return date ? (
+              <div key={field.key} className="flex w-full min-w-0 max-w-full flex-wrap items-start gap-x-2.5 gap-y-3.5 sm:w-auto sm:gap-x-[18px]">
+                {cell(field)}
+                {cell(date)}
+              </div>
+            ) : (
+              cell(field)
+            );
+          });
           return (
             <SheetSection
               key={section.key}
               id={`section-${section.key}`}
-              rememberAs={`sheet:${props.kindKey}:${section.key}`}
+              // The part with the signatures starts open every time: it cannot stay folded away from who has to sign.
+              rememberAs={signs ? undefined : `sheet:${props.kindKey}:${section.key}`}
               number={index + 1}
-              title={section.title}
+              title={signs ? "Dates and signatures" : section.title}
               note={editing && !writes ? props.lockedNote : undefined}
               toRead={
                 props.mustRead?.keys.includes(section.key)
@@ -400,20 +444,36 @@ export function FormSheet(props: FormSheetProps) {
                   : undefined
               }
             >
-              {section.key === DATES_SECTION && props.created && (
-                <TableGroup title="Created" half>
-                  <div className="px-1">{props.created}</div>
-                </TableGroup>
+              {isDates && props.created && (
+                <Fixed label="Created" editing={editing}>
+                  {props.created}
+                </Fixed>
               )}
               {cells}
-              {index === saveAfter && buttons}
-              {props.sectionExtras?.[section.key] && <div className="min-w-0 sm:col-span-2">{props.sectionExtras[section.key]}</div>}
+              {isDates &&
+                // The dates written with a document (withFile) show here too, read only (Irene, 23/12/2026).
+                sections
+                  .flatMap((s) => s.fields)
+                  .filter((f) => f.withFile)
+                  .map((f) => {
+                    const v = (editing ? draft : answers)[f.key];
+                    return typeof v === "string" && v ? (
+                      <Fixed key={f.key} label={f.label} editing={editing}>
+                        {formatDate(v, props.dateFormat, props.timeZone)}
+                      </Fixed>
+                    ) : null;
+                  })}
+              {signs && <div className="w-full min-w-0 pt-1">{props.signatures!(editing)}</div>}
+              {index === saveAfter && buttons && <div className="w-full">{buttons}</div>}
+              {props.sectionExtras?.[section.key] && <div className="w-full min-w-0">{props.sectionExtras[section.key]}</div>}
             </SheetSection>
           );
         })}
 
+        {props.signatures && !sections.some((s) => s.key === DATES_SECTION) && (
+          <div className="border-t border-nq-line px-3 py-4 sm:px-5">{props.signatures(editing)}</div>
+        )}
         {saveAfter === -1 && buttons}
-        {!editing && props.footer}
       </div>
     </div>
   );
@@ -424,16 +484,68 @@ const wide = (field: FieldDef) =>
   field.type === "info" ||
   field.type === "choices" || (field.type === "choice" && (field.options?.length ?? 0) > 3);
 
-function Label({ field, htmlFor }: { field: FieldDef; htmlFor?: string }) {
+/** With more options than this, one is chosen from a list, not from chips. */
+const MAX_CHIPS = 8;
+const asList = (f: FieldDef) => f.type === "choice" && (f.options?.length ?? 0) > MAX_CHIPS;
+
+/** Answers that take only the room they need: dates, times, numbers and chips. Their name does not break while it can. */
+const ownWidth = (f: FieldDef) =>
+  f.type === "number" || f.type === "date" || f.type === "times" || f.type === "yes_no" || f.type === "rating" || f.type === "choices" ||
+  (f.type === "choice" && !asList(f));
+
+/**
+ * How wide each answer is on the sheet: what its data needs (Irene, 23/12/2026: "para una fecha no me pongas un campo que
+ * ocupa media línea"; docs/base-diseno.md). On a phone one per line, except dates, times, numbers and chips.
+ */
+export function cellWidth(f: FieldDef) {
+  if (f.type === "date") return "w-[calc(50%-5px)] sm:w-auto";
+  if (ownWidth(f)) return "w-auto";
+  if (f.type === "phone" || f.type === "choice") return "w-full sm:w-[220px]";
+  if (f.type === "short_text" || f.type === "email" || f.type === "files" || f.type === "photos") return "w-full sm:w-[340px]";
+  // Long texts share a line when the screen is wide enough.
+  if (f.type === "long_text") return "w-full sm:w-auto sm:flex-1 sm:basis-[340px]";
+  return "w-full";
+}
+
+/**
+ * A table says its name above it, unless the title of the section already says it, or it opens the section and its first
+ * column carries it ("Parents and guardians" over the names). The same to fill in and to read.
+ */
+type TableName = { title: string; headed: boolean };
+function tableName(field: FieldDef, value: unknown, section: string, first: boolean, writing: boolean): TableName {
+  const table = field.table!;
+  const rows = rowsOf(value);
+  const any = writing ? rows.length > 0 : rows.some((r) => !rowIsEmpty(table, r));
+  const carried = first && !field.required && table.columns[0]?.label === field.label && any;
+  const said = field.label.trim().toLowerCase() === section.trim().toLowerCase();
+  return { title: carried || said ? "" : field.label, headed: !carried };
+}
+
+/** A date of the sheet that is not asked here (the day it was created, the date kept with a file): only read. */
+function Fixed({ label, editing, children }: { label: string; editing: boolean; children: React.ReactNode }) {
   return (
-    <label htmlFor={htmlFor} className="nq-label">
+    <div className="w-[calc(50%-5px)] min-w-0 max-w-full sm:w-auto">
+      <p className={cn("nq-label sm:w-max sm:max-w-[340px]", !editing && "nq-read")}>{label}</p>
+      <div className={cn("mt-1 text-sm", editing ? "flex min-h-9 items-center" : "nq-value sm:w-fit sm:min-w-[152px]")}>{children}</div>
+    </div>
+  );
+}
+
+function Label({ field, htmlFor, read }: { field: FieldDef; htmlFor?: string; read?: boolean }) {
+  return (
+    <label htmlFor={htmlFor} className={cn("nq-label", read && "nq-read", ownWidth(field) && "sm:w-max sm:max-w-[340px]")}>
       {field.label}
-      {field.required && <span className="text-nq-bad"> *</span>}
+      {field.required && !read && <span className="text-nq-bad"> *</span>}
     </label>
   );
 }
 
-function FieldView({
+const fileChip = "inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-lg bg-nq-areabg px-2.5 py-1 text-[13px] text-nq-area";
+const addClass =
+  "inline-flex items-center gap-1.5 rounded-lg border-[1.5px] border-dashed border-[#c3c1b7] px-3 py-1.5 text-[13px] font-semibold text-nq-area hover:bg-nq-areabg";
+
+/** One answer to read (also used by the risk assessments, which have their own screen). */
+export function FieldView({
   field,
   value,
   links,
@@ -441,6 +553,7 @@ function FieldView({
   timeZone,
   extra,
   fresh,
+  named,
 }: {
   fresh?: string[];
   field: FieldDef;
@@ -449,18 +562,19 @@ function FieldView({
   dateFormat: DateFormat;
   timeZone: string;
   extra?: React.ReactNode;
+  named?: TableName;
 }) {
   if (field.type === "info") {
-    return <p className="whitespace-pre-line text-[13px] text-nq-ink2 sm:col-span-2">{field.label}</p>;
+    return <p className="whitespace-pre-line text-[13px] text-nq-ink2">{field.label}</p>;
   }
   if (field.type === "agree") {
     const on = value === "yes";
     return (
-      <p className="flex items-start gap-2.5 text-sm sm:col-span-2">
+      <p className="flex items-start gap-2.5 text-sm">
         <span
           className={cn(
             "mt-0.5 flex size-4 shrink-0 items-center justify-center rounded border text-[11px]",
-            on ? "border-nq-acc bg-nq-acc text-white" : "border-nq-line2",
+            on ? "border-nq-area bg-nq-area text-white" : "border-nq-line2",
           )}
         >
           {on ? "✓" : ""}
@@ -471,10 +585,11 @@ function FieldView({
   }
   if (field.type === "table" && field.table) {
     return (
-      <TableGroup title={field.label} required={field.required}>
+      <TableGroup title={named?.title ?? field.label} read>
         <TableView
           table={field.table}
           label={field.label}
+          headed={named?.headed}
           value={value}
           dateFormat={dateFormat}
           timeZone={timeZone}
@@ -504,31 +619,37 @@ function FieldView({
       );
     }
   }
-  if (field.type === "photos" && Array.isArray(value) && value.length) {
-    shown = <PhotoRow files={value as FileAnswer[]} links={links} />;
-  }
   if (field.type === "files" && Array.isArray(value) && value.length) {
     shown = (
-      <ul className="space-y-1">
+      <ul className="flex flex-wrap gap-1.5">
         {(value as FileAnswer[]).map((f) => (
-          <li key={f.path} className="flex items-center gap-1.5">
-            <FileText className="size-4 shrink-0 text-nq-ink3" strokeWidth={1.75} />
+          <li key={f.path} className={fileChip}>
+            <FileText className="size-4 shrink-0" strokeWidth={1.75} />
             {links[f.path] ? (
-              <a href={links[f.path]} target="_blank" rel="noreferrer" className="text-nq-acc hover:underline">
+              <a href={links[f.path]} target="_blank" rel="noreferrer" className="truncate hover:underline">
                 {f.name}
               </a>
             ) : (
-              f.name
+              <span className="truncate">{f.name}</span>
             )}
           </li>
         ))}
       </ul>
     );
   }
+  // As wide as the box it is written in; longer if what it says needs it.
+  const short =
+    field.type === "number" ? "w-fit min-w-[90px]" : field.type === "date" ? "sm:w-fit sm:min-w-[152px]" : field.type === "times" ? "sm:w-fit sm:min-w-[132px]" : "";
   return (
-    <div className={cn("min-w-0", wide(field) && "sm:col-span-2")}>
-      <Label field={field} />
-      <div className={cn("mt-1 break-words", field.type === "long_text" && "whitespace-pre-line")}>{shown}</div>
+    <div className="min-w-0">
+      <Label field={field} read />
+      {field.type === "photos" && Array.isArray(value) && value.length ? (
+        <div className="mt-1">
+          <PhotoRow files={value as FileAnswer[]} links={links} />
+        </div>
+      ) : (
+        <div className={cn("nq-value mt-1 text-sm", short, field.type === "long_text" && "whitespace-pre-line")}>{shown}</div>
+      )}
       {extra}
     </div>
   );
@@ -537,7 +658,7 @@ function FieldView({
 const pillClass = (on: boolean) =>
   cn(
     "rounded-full border-[1.5px] px-3 py-1 text-[13px] transition-colors",
-    on ? "border-nq-area bg-nq-area text-white" : "border-nq-line2 bg-white text-nq-ink hover:bg-nq-hover",
+    on ? "border-nq-area bg-nq-area text-white" : "border-[#c3c1b7] bg-white text-nq-ink hover:bg-nq-hover",
   );
 
 /** Pills to choose one. */
@@ -553,7 +674,7 @@ function OnePills({
   onChange: (value: string) => void;
 }) {
   return (
-    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={label}>
+    <div className="flex min-h-9 flex-wrap items-center gap-1.5" role="radiogroup" aria-label={label}>
       {options.map((o) => (
         <button
           key={o.key}
@@ -585,24 +706,27 @@ function RatingTable({
 }) {
   const named = (value: unknown) => RATING_OPTIONS.find((o) => o.key === value)?.label;
   return (
-    <div className="overflow-x-auto sm:col-span-2">
+    <div className="w-full overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-nq-line text-left text-[13px] text-nq-ink3">
-            <th className="py-1.5 pr-3 font-normal">Area</th>
-            <th className="w-48 bg-nq-page px-3 py-1.5 font-normal">At the start of the plan</th>
-            <th className="w-[22rem] px-3 py-1.5 font-normal">Now</th>
+          <tr className="text-left text-[12.5px] text-nq-ink3">
+            <th className="pb-1 pr-3 font-medium">Area</th>
+            <th className="w-48 px-2 pb-1 font-medium">At the start of the plan</th>
+            <th className="w-[22rem] pb-1 pl-2 font-medium">Now</th>
           </tr>
         </thead>
         <tbody>
           {fields.map((field) => (
-            <tr key={field.key} className="border-b border-nq-line last:border-0">
-              <th scope="row" className="py-2 pr-3 text-left font-normal">
+            // A line between rows only while it is written.
+            <tr key={field.key} className={cn(onChange && "border-t border-nq-line")}>
+              <th scope="row" className="py-1 pr-3 text-left font-normal">
                 {field.label}
                 {field.required && onChange && <span className="text-nq-bad"> *</span>}
               </th>
-              <td className="bg-nq-page px-3 py-2 text-nq-ink2">{named(before[field.key]) ?? "Not rated"}</td>
-              <td className="px-3 py-2">
+              <td className="px-2 py-1">
+                <div className="nq-value">{named(before[field.key]) ?? "Not rated"}</div>
+              </td>
+              <td className="py-1 pl-2">
                 {onChange ? (
                   <OnePills
                     label={field.label}
@@ -611,7 +735,7 @@ function RatingTable({
                     onChange={(v) => onChange(field.key, v)}
                   />
                 ) : (
-                  (named(values[field.key]) ?? <span className="text-nq-ink3">—</span>)
+                  <div className="nq-value">{named(values[field.key]) ?? "—"}</div>
                 )}
               </td>
             </tr>
@@ -630,6 +754,7 @@ export function FieldInput({
   onUpload,
   uploadsOff,
   links,
+  named,
 }: {
   field: FieldDef;
   value: unknown;
@@ -637,6 +762,8 @@ export function FieldInput({
   onUpload: (files: FileList | null) => void;
   uploadsOff: boolean;
   links: Record<string, string>;
+  /** A table of a sheet: how its name is said. */
+  named?: TableName;
 }) {
   const id = `q-${field.key}`;
   const text = typeof value === "string" || typeof value === "number" ? String(value) : "";
@@ -644,7 +771,7 @@ export function FieldInput({
 
   switch (field.type) {
     case "info":
-      return <p className="whitespace-pre-line rounded-lg bg-nq-page px-3 py-2 text-[13px] text-nq-ink2 sm:col-span-2">{field.label}</p>;
+      return <p className="whitespace-pre-line text-[13px] text-nq-ink2 sm:col-span-2">{field.label}</p>;
     case "agree":
       // The sentence is the question: one box to tick, the whole width.
       return (
@@ -654,7 +781,7 @@ export function FieldInput({
             type="checkbox"
             checked={value === "yes"}
             onChange={(e) => onChange(e.target.checked ? "yes" : "")}
-            className="mt-0.5 size-4 shrink-0 cursor-pointer accent-nq-acc"
+            className="mt-0.5 size-4 shrink-0 cursor-pointer accent-nq-area"
           />
           <span>
             {field.label}
@@ -664,20 +791,31 @@ export function FieldInput({
         </label>
       );
     case "long_text":
-      control = <textarea id={id} value={text} onChange={(e) => onChange(e.target.value)} className={textareaClass} />;
+      control = <AutoText id={id} value={text} onChange={onChange} className="min-h-[60px]" />;
       break;
     case "yes_no":
     case "rating":
     case "choice": {
       const options =
         field.type === "yes_no" ? [{ key: "yes", label: "Yes" }, { key: "no", label: "No" }] : field.type === "rating" ? RATING_OPTIONS : field.options ?? [];
-      control = <OnePills label={field.label} options={options} value={value} onChange={onChange} />;
+      control = asList(field) ? (
+        <select id={id} value={typeof value === "string" ? value : ""} onChange={(e) => onChange(e.target.value)} className={selectClass}>
+          <option value="" />
+          {options.map((o) => (
+            <option key={o.key} value={o.key}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      ) : (
+        <OnePills label={field.label} options={options} value={value} onChange={onChange} />
+      );
       break;
     }
     case "choices": {
       const picked = Array.isArray(value) ? (value as string[]) : [];
       control = (
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label={field.label}>
+        <div className="flex min-h-9 flex-wrap items-center gap-1.5" role="group" aria-label={field.label}>
           {(field.options ?? []).map((o) => {
             const on = picked.includes(o.key);
             return (
@@ -701,9 +839,9 @@ export function FieldInput({
       const list = Array.isArray(value) ? (value as string[]) : [];
       const shown = list.length ? list : [""];
       control = (
-        <div className="space-y-1.5">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
           {shown.map((t, i) => (
-            <div key={i} className="flex items-center gap-1.5">
+            <div key={i} className="flex items-center gap-1">
               <Input
                 id={i === 0 ? id : undefined}
                 type="time"
@@ -727,7 +865,7 @@ export function FieldInput({
           <button
             type="button"
             onClick={() => onChange([...shown, ""])}
-            className="inline-flex items-center gap-1 rounded-md border border-dashed border-nq-line2 px-2.5 py-1 text-[13px] text-nq-ink2 hover:bg-nq-hover"
+            className={addClass}
           >
             <Plus className="size-3.5" strokeWidth={1.75} /> Add a time
           </button>
@@ -738,8 +876,8 @@ export function FieldInput({
     case "table":
       if (!field.table) return null;
       return (
-        <TableGroup title={field.label} required={field.required}>
-          <TableInput table={field.table} label={field.label} value={value} onChange={onChange} />
+        <TableGroup title={named?.title ?? field.label} required={field.required}>
+          <TableInput table={field.table} label={field.label} headed={named?.headed} value={value} onChange={onChange} />
           {field.help && <p className="mt-1.5 text-xs text-nq-ink3">{field.help}</p>}
         </TableGroup>
       );
@@ -751,13 +889,11 @@ export function FieldInput({
     case "photos": {
       const files = Array.isArray(value) ? (value as FileAnswer[]) : [];
       control = (
-        <div className="space-y-1.5">
+        <div className="flex min-h-9 flex-wrap items-center gap-2.5">
           <PhotoRow files={files} links={links} onRemove={(path) => onChange(files.filter((x) => x.path !== path))} />
           <label
-            className={cn(
-              "inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-dashed border-nq-line2 px-3 py-1.5 text-[13px] text-nq-ink2 hover:bg-nq-hover",
-              uploadsOff && "pointer-events-none opacity-60",
-            )}
+            title={`JPEG, PNG or WebP, up to ${MAX_FILE_BYTES / 1024 / 1024} MB each`}
+            className={cn(addClass, "cursor-pointer", uploadsOff && "pointer-events-none opacity-60")}
           >
             <Camera className="size-4" strokeWidth={1.75} />
             {uploadsOff ? "Add photos (not in the preview)" : "Add photos"}
@@ -774,7 +910,6 @@ export function FieldInput({
               }}
             />
           </label>
-          <p className="text-xs text-nq-ink3">JPEG, PNG or WebP, up to {MAX_FILE_BYTES / 1024 / 1024} MB each.</p>
         </div>
       );
       break;
@@ -782,26 +917,24 @@ export function FieldInput({
     case "files": {
       const files = Array.isArray(value) ? (value as FileAnswer[]) : [];
       control = (
-        <div className="space-y-1.5">
+        <div className="flex min-h-9 flex-wrap items-center gap-1.5">
           {files.map((f) => (
-            <div key={f.path} className="flex items-center gap-1.5 text-[13px]">
-              <FileText className="size-4 shrink-0 text-nq-ink3" strokeWidth={1.75} />
-              <span className="min-w-0 flex-1 truncate">{f.name}</span>
+            <span key={f.path} className={cn(fileChip, "pr-1")}>
+              <FileText className="size-4 shrink-0" strokeWidth={1.75} />
+              <span className="truncate">{f.name}</span>
               <button
                 type="button"
                 aria-label={`Remove ${f.name}`}
                 onClick={() => onChange(files.filter((x) => x.path !== f.path))}
-                className="rounded p-0.5 text-nq-ink3 hover:bg-nq-hover hover:text-nq-ink2"
+                className="rounded p-0.5 text-nq-ink3 hover:bg-white hover:text-nq-ink2"
               >
-                <X className="size-4" strokeWidth={1.75} />
+                <X className="size-3.5" strokeWidth={2} />
               </button>
-            </div>
+            </span>
           ))}
           <label
-            className={cn(
-              "inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-dashed border-nq-line2 px-3 py-1.5 text-[13px] text-nq-ink2 hover:bg-nq-hover",
-              uploadsOff && "pointer-events-none opacity-60",
-            )}
+            title={`PDF or image, up to ${MAX_FILE_BYTES / 1024 / 1024} MB each`}
+            className={cn(addClass, "cursor-pointer", uploadsOff && "pointer-events-none opacity-60")}
           >
             <Paperclip className="size-4" strokeWidth={1.75} />
             {uploadsOff ? "Upload files (not in the preview)" : "Upload files"}
@@ -818,7 +951,6 @@ export function FieldInput({
               }}
             />
           </label>
-          <p className="text-xs text-nq-ink3">PDF or image, up to {MAX_FILE_BYTES / 1024 / 1024} MB each.</p>
         </div>
       );
       break;
@@ -832,7 +964,7 @@ export function FieldInput({
           value={text}
           inputMode={field.type === "number" ? "decimal" : undefined}
           onChange={(e) => onChange(e.target.value)}
-          className="bg-white"
+          className={cn("bg-white", field.type === "date" && "max-sm:px-2 max-sm:text-sm sm:w-[152px]", field.type === "number" && "w-[90px]")}
         />
       );
     }
@@ -840,10 +972,13 @@ export function FieldInput({
 
   return (
     <div className={cn("min-w-0 space-y-1.5", wide(field) && "sm:col-span-2")}>
-      <Label field={field} htmlFor={field.type === "yes_no" || field.type === "rating" || field.type === "choice" || field.type === "choices" ? undefined : id} />
+      <Label
+        field={field}
+        htmlFor={field.type === "yes_no" || field.type === "rating" || field.type === "choices" || (field.type === "choice" && !asList(field)) ? undefined : id}
+      />
       {control}
-      {field.help && <p className="text-xs text-nq-ink3">{field.help}</p>}
-      {field.expires?.after && <p className="text-xs text-nq-ink3">Expires {expiryAfterText(field.expires)} after this date.</p>}
+      {field.help && <p className="max-w-[340px] text-xs text-nq-ink3">{field.help}</p>}
+      {field.expires?.after && <p className="max-w-[340px] text-xs text-nq-ink3">Expires {expiryAfterText(field.expires)} after this date.</p>}
     </div>
   );
 }
@@ -866,9 +1001,9 @@ function PhotoRow({
         const src = links[f.path];
         const picture = src ? (
           // eslint-disable-next-line @next/next/no-img-element -- a private photo behind a link that expires
-          <img src={src} alt={f.name} className="size-24 rounded-lg border border-nq-line object-cover" />
+          <img src={src} alt={f.name} className="size-[72px] rounded-[10px] border border-nq-line object-cover" />
         ) : (
-          <span className="flex size-24 items-center justify-center rounded-lg border border-nq-line bg-nq-page px-1 text-center text-[11px] text-nq-ink3">
+          <span className="flex size-[72px] items-center justify-center rounded-[10px] border border-nq-line bg-nq-page px-1 text-center text-[11px] text-nq-ink3">
             {f.name}
           </span>
         );
@@ -909,7 +1044,8 @@ function SheetSection({
   children,
 }: {
   id: string;
-  rememberAs: string;
+  /** Missing: it starts open every time. */
+  rememberAs?: string;
   number: number;
   title: string;
   note?: string;
@@ -934,10 +1070,10 @@ function SheetSection({
           )}
         </FoldToggle>
       </h3>
-      <FoldBody open={open} className="grid gap-x-6 gap-y-4 px-6 py-4 sm:grid-cols-2 [&[hidden]]:hidden">
+      <FoldBody open={open} className="flex flex-wrap items-start gap-x-2.5 gap-y-3.5 px-3 py-4 sm:gap-x-[18px] sm:px-5 [&[hidden]]:hidden">
         {children}
         {toRead && (
-          <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-nq-acc/40 bg-nq-accbg px-4 py-3 text-sm text-nq-ink sm:col-span-2">
+          <label className="flex w-full cursor-pointer items-center gap-2 rounded-lg border border-nq-acc/40 bg-nq-accbg px-4 py-3 text-sm text-nq-ink">
             <input
               type="checkbox"
               checked={toRead.done}

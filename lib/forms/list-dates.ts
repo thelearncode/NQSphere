@@ -12,7 +12,14 @@ import type { TodoContext } from "@/lib/todo/provider";
 // ONE place that finds them: To do warns about them (lib/todo/providers/list-records.ts) and Calendar shows them on
 // their day (lib/calendar/sources/list-records.ts), so the two never say different things.
 
-export type ListSpec = { kind: string; entryKey: string; path: string; label: string };
+export type ListSpec = {
+  kind: string;
+  entryKey: string;
+  path: string;
+  label: string;
+  /** Her coordinators are warned 30 days before too, not only once expired; what each thing is called. */
+  teamSoon?: [string, string];
+};
 
 /** The masters that are a list. Transport has two (vehicles and car seats) on one screen. */
 export const DATED_LISTS: ListSpec[] = [
@@ -20,7 +27,8 @@ export const DATED_LISTS: ListSpec[] = [
   { kind: "other_adults", entryKey: "other-adults", path: "other-adults", label: "Other Adults" },
   { kind: "digital_devices", entryKey: "digital-devices", path: "digital-devices", label: "Digital Devices" },
   { kind: "vehicles", entryKey: "transport", path: "transport", label: "Transport" },
-  { kind: "car_seats", entryKey: "transport", path: "transport", label: "Transport" },
+  // Irene, 23/12/2026: "si los restrains estan due debe dar aviso en todo".
+  { kind: "car_seats", entryKey: "transport", path: "transport", label: "Transport", teamSoon: ["car seat", "car seats"] },
 ];
 
 export type Warners = ReturnType<typeof warners>;

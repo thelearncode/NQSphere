@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NQSphere – Knowledge Base: Shared Files (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F6F6F3;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;--acc:#185FA5;--accbg:#E6F1FB;--ink:#12263F;--navy:#10304F;
+--kb:#16688F;--kbbg:#E1F1F8;--warn:#854F0B;--warnbg:#FAEEDA;--bad:#A32D2D;--badbg:#FCEBEB;--ok:#3B6D11;--sel:#D9EAF9;--hover:#F0F6FC}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:13px;color:var(--t1);background:var(--bg);display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+.mk{position:fixed;right:12px;bottom:12px;z-index:60;width:370px;background:#FFF6D6;border:1px solid #F0DC9A;border-radius:12px;box-shadow:0 6px 24px rgba(0,0,0,.12);display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;font-size:12px;color:var(--t2)}
+.mk select,.mk button{background:#fff;border:1px solid var(--line2);border-radius:6px;padding:3px 9px;cursor:pointer}
+.mk select{flex:1;min-width:0}
+#cap{flex-basis:100%;font-size:11.5px;line-height:1.35}
+.app{flex:1;min-height:0;display:flex}
+/* menu */
+.side{width:224px;flex:none;background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:10px 8px;overflow:hidden}
+.svc{font-weight:600;color:var(--ink);font-size:15px;padding:4px 9px 10px}
+.nv,.ar{display:flex;align-items:center;gap:10px;padding:5px 9px;border-radius:8px;color:var(--t2)}
+.nv i{font-size:17px}
+.ar .t{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;background:var(--tb);color:var(--tc)}
+.ar{color:var(--tc);font-weight:600;margin-top:2px}
+.ents{margin:2px 0 4px 20px;border-left:2px solid var(--tc);padding-left:7px}
+.ents div{padding:5px 9px;border-radius:7px;color:var(--t2)}
+.ents div.on{background:var(--tb);color:var(--tc);font-weight:500}
+.comm{margin-top:auto;border-top:1px solid var(--line);padding-top:8px;display:flex;justify-content:space-around;color:var(--t2);font-size:11px;text-align:center}
+.comm i{display:block;font-size:18px}
+/* page */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;gap:10px;padding:12px 18px 14px;position:relative}
+.head{display:flex;align-items:center;gap:16px;min-height:74px}
+h1{font-size:21px;font-weight:600;color:var(--ink);margin:0}
+.sub{color:var(--t2);margin-top:2px}
+.right{margin-left:auto;display:flex;align-items:center;gap:14px}
+.gauge{text-align:center;cursor:pointer;font-size:11.5px;color:var(--t2);border-radius:10px;padding:2px 8px}
+.gauge:hover{background:#fff}
+.gauge b{font-weight:600;color:var(--t1)}
+.av{width:32px;height:32px;border-radius:50%;background:#ECEBE6;display:inline-flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600}
+/* explorer window */
+.win{flex:1;min-height:0;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.05);display:flex;flex-direction:column;overflow:hidden;position:relative}
+.nav{display:flex;align-items:center;gap:4px;padding:7px 10px;background:#FBFBF9;border-bottom:1px solid var(--line)}
+.ib{width:30px;height:30px;border:0;background:none;border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;cursor:pointer;flex:none}
+.ib:hover{background:#EDECE7}
+.ib.dis,.cb.dis{color:#C4C3BD;pointer-events:none}
+.addr{flex:1;display:flex;align-items:center;gap:2px;height:32px;border:1px solid var(--line2);border-radius:6px;background:#fff;padding:0 8px;white-space:nowrap;overflow:hidden}
+.addr a{padding:3px 6px;border-radius:4px;cursor:pointer}
+.addr a:hover{background:var(--hover)}
+.addr .ti-chevron-right{color:var(--t3);font-size:13px}
+.nav .seg{height:36px;margin-left:6px}
+.nav .cb{height:36px}
+.sbox{width:250px;height:36px;border:1px solid var(--line2);border-radius:6px;background:#fff;display:flex;align-items:center;gap:7px;padding:0 9px;color:var(--t3)}
+.sbox input{border:0;outline:0;flex:1;min-width:0;color:var(--t1);background:none}
+.cmd{display:flex;align-items:center;gap:3px;padding:5px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.cb{height:32px;border:0;background:none;border-radius:6px;padding:0 9px;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.cb i{font-size:17px}
+.cb:hover{background:#EDECE7}
+.cb.pri{background:var(--navy);color:#fff}
+.vr{width:1px;height:20px;background:var(--line2);margin:0 5px}
+.seg{display:inline-flex;border:1px solid var(--line2);border-radius:8px;padding:2px;background:#fff}
+.seg button{border:0;background:none;border-radius:6px;padding:3px 10px;cursor:pointer}
+.seg button.on{background:#1F1F1D;color:#fff}
+.bdy{flex:1;min-height:0;display:flex}
+.tree{width:228px;flex:none;border-right:1px solid var(--line);overflow:auto;padding:8px 6px;white-space:nowrap}
+.tn{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:5px;cursor:pointer}
+.tn:hover{background:var(--hover)}
+.tn.on{background:var(--sel)}
+.tn .chev{width:13px;color:var(--t3);font-size:13px;flex:none}
+.tn .n{margin-left:auto;font-size:11px;background:var(--accbg);color:var(--acc);border-radius:9px;padding:0 6px}
+.tree hr,.menu hr{border:0;border-top:1px solid var(--line);margin:6px 4px}
+.list{flex:1;min-width:0;overflow:auto;position:relative;user-select:none}
+.list.drop{outline:2px dashed var(--acc);outline-offset:-8px;background:#F5FAFF}
+table.fl{width:100%;border-collapse:collapse}
+.fl th{position:sticky;top:0;background:#fff;text-align:left;font-weight:500;font-size:12px;color:var(--t2);padding:8px 10px;border-bottom:1px solid var(--line);border-right:1px solid #F1F0EC;white-space:nowrap;cursor:pointer;z-index:1}
+.fl th i{font-size:12px;color:var(--t3)}
+.fl td{padding:5px 10px;white-space:nowrap;color:var(--t2);height:32px}
+.fl td.nm{color:var(--t1)}
+.fl td.nm>*{vertical-align:middle;margin-right:7px}
+.fl tr[data-id]:hover td{background:var(--hover)}
+.fl tr.sel td,.fl tr.sel:hover td{background:var(--sel)}
+.grid{display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px;padding:14px}
+.tile{width:128px;padding:10px 6px;border-radius:6px;text-align:center;cursor:pointer;position:relative;line-height:1.35}
+.tile:hover{background:var(--hover)}
+.tile.sel{background:var(--sel)}
+.tile .lk{position:absolute;right:30px;top:52px;background:var(--acc);color:#fff;border-radius:50%;width:19px;height:19px;display:flex;align-items:center;justify-content:center;font-size:12px}
+.fold{position:relative;display:inline-block;flex:none;line-height:0}
+.fold i{position:absolute;left:50%;top:60%;transform:translate(-50%,-50%);color:#8A6508;line-height:1}
+.pane{width:262px;flex:none;border-left:1px solid var(--line);padding:14px;overflow:auto}
+.thumb{height:150px;border:1px solid var(--line);border-radius:8px;background:#FBFBF9;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.thumb div{width:96px;height:128px;background:#fff;border:1px solid var(--line2);padding:12px 10px}
+.thumb s{display:block;height:4px;background:#DDDCD5;border-radius:2px;margin-bottom:7px}
+dl{margin:12px 0;display:grid;grid-template-columns:78px 1fr;gap:6px 8px}
+dt{color:var(--t3)}dd{margin:0}
+.status{height:28px;flex:none;display:flex;align-items:center;gap:16px;padding:0 12px;border-top:1px solid var(--line);background:#FBFBF9;font-size:12px;color:var(--t2)}
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:99px;padding:1px 9px;font-size:11.5px;background:#EFEEE9;color:var(--t2)}
+.chip.only{background:var(--accbg);color:var(--acc)}
+.mut{color:var(--t3)}
+input.ren{border:1px solid var(--acc);border-radius:3px;padding:1px 5px;width:170px;outline:0}
+/* menus, dialogs, alerts */
+.menu{position:fixed;width:264px;background:#fff;border:1px solid var(--line2);border-radius:9px;box-shadow:0 10px 30px rgba(0,0,0,.16);padding:5px;z-index:20}
+.menu .top{display:flex;justify-content:space-between;padding:0 4px 4px;border-bottom:1px solid var(--line);margin-bottom:4px}
+.mi{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:5px;cursor:pointer}
+.mi:hover{background:#EDECE7}
+.mi i{font-size:17px}
+.mi kbd{margin-left:auto;font:inherit;font-size:11.5px;color:var(--t3)}
+.shade{position:fixed;inset:0;background:rgba(20,20,20,.3);display:flex;align-items:center;justify-content:center;z-index:30}
+.dlg{background:#fff;border-radius:11px;box-shadow:0 18px 60px rgba(0,0,0,.28);max-height:calc(100vh - 70px);display:flex;flex-direction:column;overflow:hidden}
+.dlg header{display:flex;align-items:center;gap:10px;padding:10px 12px 10px 18px;border-bottom:1px solid var(--line);font-weight:600;font-size:14px}
+.db{padding:14px 18px;overflow:auto;line-height:1.5}
+.dlg footer{display:flex;gap:8px;justify-content:flex-end;padding:11px 16px;border-top:1px solid var(--line);background:#FBFBF9}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin:-6px 0 12px}
+.tabs span{padding:7px 12px;color:var(--t2);border-bottom:2px solid transparent;cursor:pointer}
+.tabs span.on{color:var(--t1);border-color:var(--acc);font-weight:500}
+.btn{border:1px solid var(--line2);background:#fff;border-radius:8px;padding:6px 13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.off{opacity:.45;pointer-events:none}
+.alert{display:flex;align-items:center;gap:10px;border-radius:10px;padding:9px 14px;line-height:1.45}
+.alert i{font-size:18px;flex:none}
+.alert .btn{padding:4px 10px;color:var(--t1)}
+.warn{background:var(--warnbg);color:var(--warn);border:1px solid #EFD49E}
+.bad{background:var(--badbg);color:var(--bad);border:1px solid #F1C3C3}
+.info{background:var(--accbg);color:var(--acc);border:1px solid #C5DCF3}
+.opt{display:flex;align-items:center;gap:10px;padding:5px 0;cursor:pointer}
+.opt input{width:15px;height:15px;accent-color:var(--acc);margin:0}
+.indent{margin:2px 0 6px 25px;padding-left:12px;border-left:2px solid var(--line)}
+.lbl{font-weight:600;margin:10px 0 3px}
+.inp{width:100%;border:1px solid var(--line2);border-radius:7px;padding:7px 10px}
+.pick{border:1px solid var(--line2);border-radius:8px;padding:5px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.pick .chip{font-size:12.5px;padding:3px 10px}
+.pick input{border:0;outline:0;flex:1;min-width:140px}
+.plan{border:1px solid var(--line2);border-radius:10px;padding:10px 13px;display:flex;align-items:center;gap:11px;margin-bottom:8px}
+.plan.on{border-color:var(--acc);background:var(--accbg)}
+.plan b{font-size:14px}.plan .pr{margin-left:auto;font-weight:600}
+.meter{height:12px;border-radius:6px;background:#EFEEE9;overflow:hidden;display:flex}
+.meter span{display:block;height:100%}
+.two{display:grid;grid-template-columns:1fr 1.25fr;gap:22px;margin-top:14px}
+table.s{width:100%;border-collapse:collapse}
+.s th{text-align:left;font-weight:500;font-size:12px;color:var(--t2);border-bottom:1px solid var(--line);padding:5px 6px}
+.s td{padding:6px;border-bottom:1px solid #F1F0EC}
+.upl{position:absolute;right:14px;bottom:40px;width:380px;background:#fff;border:1px solid var(--line2);border-radius:10px;box-shadow:0 12px 34px rgba(0,0,0,.18);z-index:5}
+.upl h4{margin:0;padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;display:flex}
+.upl .u{padding:8px 14px;display:flex;gap:10px;align-items:center;border-bottom:1px solid #F1F0EC}
+.upl .u>i{font-size:18px}
+.upl small{display:block;color:var(--t3)}
+.center{display:flex;flex-direction:column;align-items:center;text-align:center;padding:36px 20px;gap:8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 1px 3px rgba(16,24,40,.05)}
+.card h3{margin:0 0 10px;font-size:14px;color:var(--ink)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;overflow:auto}
+.num{width:80px;border:1px solid var(--line2);border-radius:7px;padding:5px 8px;text-align:right}
+/* simple view */
+.read{flex:1;min-height:0;overflow:auto}
+.rwrap{display:grid;grid-template-columns:minmax(0,1fr) 270px;gap:16px;align-items:start;padding-bottom:10px}
+.rcol,#rbody{display:flex;flex-direction:column;gap:12px;min-width:0}
+.rs{height:46px;flex:none;border:1px solid var(--line2);border-radius:12px;background:#fff;display:flex;align-items:center;gap:10px;padding:0 14px;color:var(--t3);box-shadow:0 1px 3px rgba(16,24,40,.05)}
+.rs i{font-size:19px}
+.rs input{border:0;outline:0;flex:1;min-width:0;background:none;color:var(--t1);font-size:15px}
+.rcrumb{display:flex;align-items:center;gap:8px;min-height:34px;color:var(--t2)}
+.rcrumb a{cursor:pointer}.rcrumb a:last-child{color:var(--t1);font-weight:600}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.fcard{display:flex;align-items:center;gap:12px;min-width:0;min-height:62px;border:1px solid var(--line);background:#fff;border-radius:12px;padding:9px 10px 9px 14px;cursor:pointer}
+.fcard:hover,.pinb:hover{border-color:var(--acc)}
+.fcard .t{flex:1;min-width:0}
+.fcard b,.fcard small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fcard b{font-weight:600}
+.fcard small{color:var(--t3);font-size:12px}
+.rside{display:flex;flex-direction:column;gap:12px}
+.rside .card{padding:10px 8px}
+.rside h3{margin:0 0 4px;padding:0 6px;font-size:13px;display:flex;align-items:center;gap:7px}
+.ql,.rd{display:flex;align-items:center;gap:9px;padding:7px 6px;border-radius:8px;cursor:pointer}
+.ql:hover,.rd:hover{background:var(--hover)}
+.ql span{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd>i{font-size:20px;flex:none}
+.rd div{min-width:0}
+.rd b,.rd small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd b{font-weight:500}
+.rd small{color:var(--t3);font-size:11.5px}
+.cnt{margin-left:auto;font-size:11px;font-weight:600;border-radius:99px;padding:1px 8px;background:var(--warnbg);color:var(--warn)}
+.dot{position:relative;display:inline-flex}
+.dot::after{content:'';position:absolute;top:-1px;right:-1px;width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.chip.rdc{background:var(--accbg);color:var(--acc);cursor:pointer;margin-left:6px}
+.pins{display:flex;flex-wrap:wrap;gap:6px}
+.pinb{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;border:1px solid var(--line2);border-radius:99px;background:#fff;cursor:pointer;white-space:nowrap}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#1F1F1D;color:#fff;border-radius:8px;padding:9px 16px;z-index:70;white-space:nowrap}
+/* phone */
+.phones{flex:1;display:flex;justify-content:center;align-items:center;gap:28px}
+.ph{width:316px;height:660px;border:9px solid #23262B;border-radius:40px;background:#fff;overflow:hidden;display:flex;flex-direction:column;position:relative;font-size:14px}
+.ph h5{margin:0;padding:22px 16px 10px;font-size:18px;color:var(--ink);display:flex;align-items:center;gap:8px}
+.ph .row{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid #F1F0EC}
+.ph .row small{display:block;color:var(--t3);font-size:11.5px}
+.ph .row>i{margin-left:auto;color:var(--t3);font-size:18px}
+.ph .srch{margin:0 14px 8px;border:1px solid var(--line2);border-radius:10px;padding:8px 11px;color:var(--t3)}
+.ph .row{padding:6px 16px}
+.ph .plbl{padding:9px 16px 3px;font-weight:600;color:var(--ink);font-size:13px}
+.ph .pins{padding:0 14px;gap:6px}
+.ph .pinb{font-size:12px;height:30px;padding:0 9px}.ph .tabbar{margin-top:auto;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:9px 0 14px;color:var(--t2);font-size:11px;text-align:center}
+.ph .tabbar i{display:block;font-size:20px}
+.ph .veil{position:absolute;inset:0;background:rgba(0,0,0,.32)}
+.ph .sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:8px 0 16px}
+</style>
+</head>
+<body>
+<div class="mk"></div>
+<div class="app" id="app"></div>
+<div id="ov"></div>
+<script>
+/* ---------- example data ---------- */
+const ROLES={admin:['Service Admin',1],coordinator:['Coordinator',3],educator:['Educator',42],assistant:['Assistant',11],parent:['Parent',186]};
+const PEOPLE={helen:['Helen Clark','admin'],anna:['Anna Lee','coordinator'],sarah:['Sarah Jones','educator'],maria:['Maria Rossi','educator'],tom:['Tom Wilson','educator'],james:['James Brown','parent'],grace:['Grace Kim','parent'],irene:['Irene','master']};
+const MANAGERS=['helen','anna'], STAFF=['coordinator','educator','assistant'];
+const P=(r,p=[])=>({r,p});
+const N=[], ID={};
+const add=o=>{N.push(o);ID[o.id]=o};
+const D=(id,parent,name,mod,perm,badge)=>add({id,parent,name,mod,perm,badge,dir:true});
+let fi=0;
+const F=(parent,name,kb,mod,perm,id)=>add({id:id||'x'+(++fi),parent,name,kb,mod,perm,type:name.includes('.')?name.split('.').pop():'link'});
+D('pol','root','Safety and emergencies','28/11/2026',null,'shield-check');
+D('edu','root','Educator resources','02/12/2026',P(STAFF),'puzzle');
+D('act','edu','Activity ideas','02/12/2026');D('frm','edu','Forms to print','19/11/2026');D('food','edu','Food and menus','24/11/2026',null,'apple');
+D('fam','root','Families','03/12/2026',null,'heart');
+D('wel','fam','Welcome pack','11/11/2026');D('news','fam','Newsletters','01/12/2026');
+D('vid','root','Training videos','30/11/2026',P(STAFF),'video');
+D('coo','root','Coordinators','26/11/2026',P(['coordinator']),'clipboard-check');
+D('efi','root','Educator files','27/11/2026',P(['coordinator','educator']),'users');
+D('sj','efi','Sarah Jones','27/11/2026',P([],['sarah']));D('mr','efi','Maria Rossi','20/11/2026',P([],['maria']));D('tw','efi','Tom Wilson','12/11/2026',P([],['tom']));
+D('mgt','root','Management','15/11/2026',P([],['helen','anna']),'lock');
+F('root','Emergency contacts.pdf',184,'18/11/2026');F('root','How to use Shared Files.pdf',420,'02/11/2026');
+F('pol','Child Safe Standards.pdf',1360,'12/11/2026');F('pol','First aid chart.jpg',512,'03/11/2026');F('pol','Evacuation plan.pdf',880,'28/11/2026');F('pol','Emergency numbers poster.pdf',96,'20/11/2026');
+F('edu','Summer activities.pptx',8420,'02/12/2026');F('edu','Menu planner.xlsx',64,'24/11/2026');F('edu','Nature play guide.pdf',2310,'10/11/2026',null,'nature');
+F('act','Water play.pdf',740,'02/12/2026');F('act','Christmas crafts.jpg',2900,'30/11/2026');
+F('frm','Excursion permission.docx',86,'19/11/2026');F('frm','Sunscreen permission.pdf',120,'05/11/2026');
+F('food','Healthy lunch ideas.pdf',1530,'24/11/2026');F('food','Allergy poster.jpg',1180,'09/11/2026');
+F('fam','Family Handbook 2027.pdf',2140,'02/12/2026',null,'hand');F('fam','Fee schedule 2027.pdf',312,'01/12/2026');F('fam','Summer holidays.jpg',3480,'27/11/2026');F('fam','Welcome video',0,'11/11/2026');F('fam','James Brown - payment plan.pdf',96,'30/11/2026',P([],['james']),'pay');
+F('wel','Enrolment checklist.pdf',150,'11/11/2026');F('wel','What to bring.pdf',98,'11/11/2026');
+F('news','Newsletter December.pdf',1720,'01/12/2026');F('news','Newsletter November.pdf',1610,'02/11/2026');
+F('vid','Safe sleep.mp4',46200,'30/11/2026');F('vid','Nappy change hygiene.mp4',38900,'16/11/2026');F('vid','CPR refresher',0,'04/11/2026');
+F('coo','Visit template.docx',74,'26/11/2026',null,'visit');F('coo','Coordinator roster.xlsx',41,'23/11/2026');
+F('sj','Visit notes 2026.pdf',640,'27/11/2026');F('sj','Growth plan feedback.docx',58,'18/11/2026');F('sj','Play area photo.jpg',2760,'06/11/2026');
+F('mgt','Budget 2027.xlsx',128,'15/11/2026');
+/* pinned by whoever manages it, and optional search words */
+for(const name of ['Emergency contacts.pdf','Evacuation plan.pdf','Excursion permission.docx','Family Handbook 2027.pdf'])N.find(n=>n.name===name).pin=1;
+N.find(n=>n.name==='Summer activities.pptx').k='sun hats outdoor';
+N.find(n=>n.name==='Water play.pdf').k='sun summer';
+ID.hand.k='enrolment parents';
+/* policies live in Governance: the search only finds them */
+const POLICIES=[{id:'pl1',pol:1,name:'Sun Protection Policy',mod:'28/11/2026',k:'sun hat sunscreen'}];
+/* files somebody has been asked to read: who, by when, and how many have confirmed */
+const fileId=name=>N.find(n=>n.name===name).id;
+const EV=fileId('Evacuation plan.pdf'),CS=fileId('Child Safe Standards.pdf'),FH=fileId('Family Handbook 2027.pdf'),FS=fileId('Fee schedule 2027.pdf');
+const MUST={[EV]:{due:'10/12/2026',who:STAFF,done:31,of:56},[CS]:{due:'30/11/2026',who:STAFF,done:55,of:56},[FH]:{due:'31/01/2027',who:['parent'],done:64,of:186},[FS]:{due:'15/12/2026',who:['parent'],done:102,of:186}};
+
+/* a new version asked to be read again starts from zero (Irene, 23/12/2026: ask when it is uploaded) */
+const must=id=>S.newv[id]?{...MUST[id],...S.newv[id],done:0}:MUST[id];
+
+/* ---------- rules ---------- */
+const chain=n=>{const a=[];for(let x=n;x;x=ID[x.parent])a.unshift(x);return a};
+const roleOk=(x,r)=>!x.perm||x.perm.r.includes(r);
+const canSee=(n,u)=>MANAGERS.includes(u)||chain(n).every(x=>roleOk(x,PEOPLE[u][1])||x.perm.p.includes(u));
+function viewers(n){const ch=chain(n);let c=1;for(const r of ['coordinator','educator','assistant','parent'])if(ch.every(x=>roleOk(x,r)))c+=ROLES[r][1];
+  const who=new Set();ch.forEach(x=>x.perm&&x.perm.p.forEach(p=>who.add(p)));
+  who.forEach(p=>{const r=PEOPLE[p][1];if(r!=='admin'&&!ch.every(x=>roleOk(x,r))&&ch.every(x=>roleOk(x,r)||x.perm.p.includes(p)))c++});return c}
+const under=id=>N.filter(x=>x.id!==id&&chain(x).some(y=>y.id===id));
+const sizeOf=n=>n.dir?under(n.id).reduce((s,x)=>s+(x.kb||0),0):n.kb;
+const KB=k=>k?k.toLocaleString('en-AU')+' KB':'';
+const MB=k=>k>=1024?(k/1024).toFixed(1)+' MB':k+' KB';
+const TYPE={pdf:'PDF document',docx:'Word document',xlsx:'Excel worksheet',pptx:'PowerPoint',mp4:'MP4 video',jpg:'JPG image',link:'Internet shortcut'};
+const ICO={pdf:['#8E3B63','PDF'],docx:['#2B579A','W'],xlsx:['#217346','X'],pptx:['#8A5A2B','P'],mp4:['#5B4BB7','▶'],jpg:['#137A72',''],link:['#185FA5','↗']};
+const typeName=n=>n.dir?'File folder':TYPE[n.type];
+
+/* ---------- icons ---------- */
+function folder(s,badge){return `<span class="fold" style="width:${s}px;height:${s}px"><svg width="${s}" height="${s}" viewBox="0 0 32 32"><path d="M2 7a2 2 0 0 1 2-2h8l3 3h13a2 2 0 0 1 2 2v4H2z" fill="#D29E1E"/><path d="M2 11h28v14a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z" fill="#F7CF57"/></svg>${badge&&s>=40?`<i class="ti ti-${badge}" style="font-size:${s*.32}px"></i>`:''}</span>`}
+function fileIco(t,s){const[c,l]=ICO[t];return `<svg width="${s}" height="${s}" viewBox="0 0 32 32" style="flex:none"><path d="M7 2h13l7 7v19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#fff" stroke="#B9B8B2"/><path d="M20 2v5a2 2 0 0 0 2 2h5" fill="#EFEEE9" stroke="#B9B8B2"/>${t==='jpg'?'<rect x="8" y="14" width="16" height="12" rx="1" fill="#137A72"/><circle cx="13" cy="18" r="1.7" fill="#fff"/><path d="M8 26l6-6 3 3 3-3 4 6z" fill="#BFE3DF"/>':`<rect x="2" y="16" width="21" height="11" rx="2" fill="${c}"/><text x="12.5" y="24.3" font-size="${l.length>1?7:9}" font-weight="700" fill="#fff" text-anchor="middle" font-family="Segoe UI,Arial">${l}</text>`}</svg>`}
+const icon=(n,s)=>n.dir?folder(s,n.badge):fileIco(n.type,s);
+const ti=(n,x='')=>`<i class="ti ti-${n}" ${x}></i>`;
+
+/* ---------- screens ---------- */
+const BASE={user:'helen',folder:'root',view:'details',sel:[],pane:false,q:'',sort:['name',1],ov:null,tab:'who',used:6.4,max:10,extra:0,pick:null,traffic:5.1,tmax:20,mode:'files',banner:null,newF:false,up:false,viewAs:null,open:['fam','edu'],special:null,empty:false,hist:[],ctx:'fam',cx:null,cy:null,toast:null,opened:false,newv:{},again:null,read:{sarah:{[CS]:'20/11/2026, 4:12 pm'},james:{[FS]:'02/12/2026, 7:45 pm'}}};
+const SCREENS=[
+['Explorer','home','Home folder (Service Admin)','Para quien gestiona (admin y coordinadora): como el Explorador de Windows. Un clic selecciona, doble clic abre, clic derecho abre el menú.',{}],
+['Explorer','folder','Inside a folder','Primero las subcarpetas y después los ficheros. Un fichero puede ser solo para una persona (candado).',{folder:'fam'}],
+['Explorer','icons','Large icons','La misma carpeta en iconos grandes.',{folder:'fam',view:'icons'}],
+['Explorer','details','Details pane','Panel de detalles: qué es, cuánto ocupa y quién lo ve, sin abrirlo.',{folder:'fam',pane:true,sel:['hand']}],
+['Explorer','search','Search','Busca en todas las carpetas que la persona puede ver y dice dónde está cada cosa.',{q:'safe'}],
+['Explorer','empty','First time (empty)','El primer día: carpetas sugeridas para no empezar en blanco.',{empty:true,used:0,traffic:0}],
+['Work','context','Right-click menu','Clic derecho, como en Windows, con sus atajos de teclado.',{ov:'context',sel:['fam']}],
+['Work','newfolder','New folder','New folder crea la carpeta con el nombre listo para escribir (Enter).',{newF:true}],
+['Work','upload','Upload','Arrastrar desde el ordenador. Las fotos se reducen al subir; lo que pasa de 50 MB se ofrece como enlace.',{folder:'fam',up:true}],
+['Work','link','Add a link','Un vídeo largo o una web oficial como enlace: no ocupa espacio ni gasta tráfico.',{folder:'vid',ov:'link'}],
+['Work','move','Move to… (warns)','Mover algo puede cambiar quién lo ve: se avisa antes.',{folder:'coo',ov:'move',sel:['visit']}],
+['Work','delete','Delete','Borrar manda a la papelera; no se pierde nada de golpe.',{folder:'edu',ov:'delete',sel:['food']}],
+['Work','bin','Recycle Bin','Papelera: 30 días para recuperar. Lo que está en ella sigue ocupando espacio.',{mode:'bin'}],
+['Who sees it','share','Folder: who can see','Por roles y, además, personas concretas. Los roles salen de Roles and Authorizations.',{ov:'share',sel:['edu']}],
+['Who sees it','props','Folder: properties','Icono y color de la carpeta (60 iconos y 8 colores, como en riskcare).',{ov:'share',tab:'general',sel:['edu']}],
+['Who sees it','fileshare','File for one person','Un fichero solo para una persona. Dentro de una carpeta solo se puede restringir, nunca ampliar.',{folder:'fam',ov:'fileshare',sel:['pay']}],
+['Who sees it','conflict','Person cannot reach it','Si la persona elegida no puede abrir la carpeta de arriba, se dice antes de guardar.',{folder:'edu',ov:'conflict',sel:['nature']}],
+['Who sees it','viewas','View as a person','El admin o la coordinadora ven exactamente la vista sencilla de una persona.',{viewAs:'sarah'}],
+['Space','storage','Storage details','Se abre al pulsar un indicador: en qué se va el espacio y qué se puede borrar.',{ov:'storage'}],
+['Space','warn','Almost full (90%)','Ámbar desde el 70 %, rojo desde el 90 %.',{used:9.2,banner:'warn'}],
+['Space','full','No space left','Lleno: no se sube nada más, pero todo se sigue abriendo.',{used:10,banner:'full'}],
+['Space','traffic','Traffic used up','Propuesta: documentos y fotos se abren siempre; solo se pausan los vídeos.',{folder:'vid',traffic:20,banner:'traffic'}],
+['Space','buy','Get more (per month)','Cuota mensual que se puede cambiar de un mes a otro. NQSphere todavía no genera la factura mensual.',{ov:'buy',used:9.2}],
+['Space','reduce','Change or reduce the extra','Otro mes se puede bajar, pero no por debajo de lo que ocupan: primero hay que borrar.',{ov:'buy',extra:50,max:60,used:24}],
+['Space','ask','Coordinator asks admin','La coordinadora ve los indicadores, pero no compra: avisa al admin.',{user:'anna',used:9.2,banner:'warn',ov:'ask'}],
+['Educators and parents','educator','Educator: home','Vista sencilla para quien no gestiona: en el centro, buscador y sus carpetas y ficheros. A la derecha, siempre en el mismo sitio, lo que tiene que leer, los accesos fijados y lo suyo.',{user:'sarah'}],
+['Educators and parents','e-folder','Inside a folder','Dentro de una carpeta se ve igual que fuera: las mismas tarjetas y la misma columna. Solo cambian la ruta y Back.',{user:'sarah',folder:'fam'}],
+['Educators and parents','e-search','Search','Los resultados salen con las mismas tarjetas y dicen dónde está cada cosa. Encuentra también las Policies.',{user:'sarah',q:'sun'}],
+['Educators and parents','e-none','Nothing found','Si no encuentra nada, se le dice qué hacer.',{user:'sarah',q:'payslip'}],
+['Educators and parents','parent','Parent: home','El padre usa la misma pantalla: solo cambia lo que puede ver.',{user:'james'}],
+['Educators and parents','phone','Phone','En el móvil, una columna: primero carpetas y ficheros, debajo lo suyo y los accesos.',{special:'phone'}],
+['Must read','mustread','Ask to read a file','Quien gestiona pide que se lea: a quién y para cuándo. Les llega una notificación y se queda en su To do.',{folder:'pol',ov:'mustread',sel:[EV]}],
+['Must read','read','Educator: read and confirm','Lo abre y pulsa I have read it, como en Policies. El botón se activa al abrirlo.',{user:'sarah',ov:'read',sel:[EV]}],
+['Must read','read-done','Read: green tick','Queda con tick verde y la fecha en la columna derecha.',{user:'sarah',read:{sarah:{[CS]:'20/11/2026, 4:12 pm',[EV]:'03/12/2026, 9:14 am'}}}],
+['Must read','readlog','Who has read it','Quien gestiona ve quién lo ha leído y cuándo, y puede recordárselo a los que faltan.',{folder:'pol',ov:'readlog',sel:[EV]}],
+['Must read','newversion','Upload a new version','Si había que leerlo, se pregunta al subirlo. No viene nada marcado: hay que elegir. Al marcar Yes se pide la fecha y, si se quiere, qué ha cambiado.',{folder:'pol',ov:'newversion',sel:[EV]}],
+['Must read','reread','New version: read it again','Si se pide otra vez, vuelve a salir en To read como New version, con notificación y To do. Las lecturas de la versión anterior se conservan.',{user:'sarah',newv:{[EV]:{due:'17/12/2026',note:'New assembly point: front gate'}}}],
+['Master','platform','Platform (master)','Tu pantalla: cuánto incluye cada servicio, los precios y cómo va el hosting.',{user:'irene',special:'platform'}]
+];
+let S={...BASE}, cur='home';
+function screen(id){const s=SCREENS.find(x=>x[1]===id)||SCREENS[0];cur=s[1];S={...BASE,...s[4]};S.read=JSON.parse(JSON.stringify(S.read));S.sel=[...S.sel];S.open=[...S.open];S.hist=[];
+  document.querySelector('.mk select').value=cur;document.getElementById('cap').textContent=s[3];if(location.hash!=='#'+cur)history.replaceState(null,'','#'+cur);render()}
+
+/* ---------- shell ---------- */
+const AREAS={cl:['school','Child Learning','#6B4FBB','#F0ECFA'],care:['heart-handshake','Care','#137A72','#E3F4F2'],safety:['shield-check','Safety','#3D55B5','#E8ECFA'],kb:['library','Knowledge Base','#16688F','#E1F1F8'],md:['database','Master Data','#4F6377','#EAEFF3'],gov:['scale','Governance','#96407F','#F8E8F3'],ppl:['users','People','#185FA5','#E6F1FB'],plat:['building','Platform','#4F6377','#EAEFF3']};
+function side(){const r=PEOPLE[S.user][1];
+  const blocks={admin:['care','safety','kb','md','gov'],coordinator:['care','safety','kb','md'],educator:['cl','care','safety','kb','ppl'],parent:['kb'],master:['plat']}[r];
+  const top=r==='master'?[['home','Home']]:[['home','Home'],['calendar','Calendar'],...(r==='admin'||r==='coordinator'?[['circle-check','Approvals'],['report','Reports']]:[])];
+  const ents={kb:r==='parent'?['Shared Files','FAQs']:['Shared Files','Guidelines','FAQs','Community'],plat:['Services','Users','Roles and Authorizations','Forms','Invoices','AI usage']};
+  return `<div class="side"><div class="svc">${r==='master'?'NQSphere':'Koolanga'}</div>${top.map(t=>`<div class="nv">${ti(t[0])}${t[1]}</div>`).join('')}<div style="border-top:1px solid var(--line);margin:6px 8px"></div>
+  ${blocks.map(b=>{const a=AREAS[b],v=`--tc:${a[2]};--tb:${a[3]}`;return `<div style="${v}"><div class="ar"><span class="t">${ti(a[0])}</span>${a[1]}</div>${(b==='kb'||b==='plat')?`<div class="ents">${ents[b].map((e,i)=>`<div class="${i===0?'on':''}">${e}</div>`).join('')}</div>`:''}</div>`}).join('')}
+  <div class="comm">${[['speakerphone','News'],['messages','Chats'],['lifebuoy','Help'],['bulb','Ideas']].map(c=>`<span>${ti(c[0])}${c[1]}</span>`).join('')}</div></div>`}
+function gauge(label,used,max){const p=Math.min(used/max,1),col=p>=.9?'#A32D2D':p>=.7?'#B9770E':'#3B6D11',a=Math.PI*(1-p),pt=r=>[50+r*Math.cos(a),48-r*Math.sin(a)],e=pt(40),n=pt(30);
+  return `<div class="gauge" data-act="ov" data-arg="storage" title="Click to see details"><svg width="100" height="54" viewBox="0 0 100 54"><path d="M10 48A40 40 0 0 1 90 48" fill="none" stroke="#E2E1DB" stroke-width="8"/>${p>0?`<path d="M10 48A40 40 0 0 1 ${e[0].toFixed(1)} ${e[1].toFixed(1)}" fill="none" stroke="${col}" stroke-width="8"/>`:''}<line x1="50" y1="48" x2="${n[0].toFixed(1)}" y2="${n[1].toFixed(1)}" stroke="#1F1F1D" stroke-width="2.4"/><circle cx="50" cy="48" r="4" fill="#1F1F1D"/></svg><div><b>${label}</b> ${+used.toFixed(1)} / ${max} GB</div></div>`}
+function head(){const mgr=isMgr(),init=PEOPLE[S.user][0].split(' ').map(w=>w[0]).join('');
+  return `<div class="head"><div><h1>Shared Files</h1><div class="sub">${mgr?'Documents, photos, videos and links your service shares.':'Documents, photos and videos from Koolanga.'}</div></div>
+  <div class="right">${mgr?gauge('Space',S.used,S.max)+gauge('Traffic',S.traffic,S.tmax):''}<span class="${!mgr&&pending().length?'dot':''}">${ti('bell','style="font-size:19px"')}</span><span class="av">${init}</span></div></div>`}
+function banner(){
+  const buy=S.user==='helen'?'<button class="btn" data-act="ov" data-arg="buy">Get more space</button>':'<button class="btn" data-act="ov" data-arg="ask">Ask your Service Admin</button>';
+  if(S.banner==='warn')return `<div class="alert warn">${ti('alert-triangle')}<span><b>Space is almost full (${Math.round(S.used/S.max*100)}%).</b> ${(S.max-S.used).toFixed(1)} GB left.</span><span style="margin-left:auto;display:flex;gap:8px"><button class="btn" data-act="ov" data-arg="storage">Free up space</button>${buy}</span></div>`;
+  if(S.banner==='full')return `<div class="alert bad">${ti('database-off')}<span><b>No space left.</b> Uploading is paused. Everything can still be opened and downloaded.</span><span style="margin-left:auto;display:flex;gap:8px"><button class="btn" data-act="ov" data-arg="storage">Free up space</button>${buy}</span></div>`;
+  if(S.banner==='traffic')return `<div class="alert warn">${ti('cloud-down')}<span><b>This month's traffic is used up.</b> Documents and photos still open. Videos are paused until 1 January.</span><span style="margin-left:auto"><button class="btn" data-act="ov" data-arg="buy">Get more traffic</button></span></div>`;
+  if(S.viewAs)return `<div class="alert info">${ti('eye')}<span><b>Viewing as ${PEOPLE[S.viewAs][0]} (${ROLES[PEOPLE[S.viewAs][1]][0]}).</b> This is exactly what ${PEOPLE[S.viewAs][0].split(' ')[0]} sees. Nothing can be changed here.</span><button class="btn" style="margin-left:auto" data-act="screen" data-arg="home">Exit</button></div>`;
+  return ''}
+
+/* ---------- explorer ---------- */
+const viewer=()=>S.viewAs||S.user;
+const isMgr=()=>MANAGERS.includes(viewer());
+function items(){
+  if(S.empty||S.mode==='bin')return [];
+  let a=S.q?N.filter(n=>n.name.toLowerCase().includes(S.q.toLowerCase())):S.mode==='justme'?N.filter(n=>n.perm&&n.perm.p.includes(viewer())):N.filter(n=>n.parent===S.folder);
+  const [k,d]=S.sort, val=n=>k==='date'?n.mod.split('/').reverse().join(''):k==='size'?sizeOf(n):k==='type'?typeName(n):n.name.toLowerCase();
+  return a.filter(n=>canSee(n,viewer())).sort((x,y)=>(!!y.dir-!!x.dir)||(val(x)>val(y)?d:val(x)<val(y)?-d:0))}
+function who(n){
+  if(!n.perm)return n.parent==='root'?`<span class="chip">${ti('users')}Everyone</span>`:'<span class="mut">Same as folder</span>';
+  const{r,p}=n.perm;
+  if(!r.length)return `<span class="chip only">${ti('lock')}Only ${p.length===1?PEOPLE[p[0]][0]:p.map(x=>PEOPLE[x][0].split(' ')[0]).join(', ')}</span>`;
+  return `<span class="chip">${ti('users')}${r.map(x=>ROLES[x][0]).join(', ')}${p.length?' +'+p.length:''}</span>`}
+function crumbs(){
+  if(S.mode==='bin')return `${ti('trash')}<a>Recycle Bin</a>`;
+  if(S.mode==='justme')return `${ti('user-star')}<a>Just for me</a>`;
+  const path=S.folder==='root'?[]:chain(ID[S.folder]);
+  return `${folder(17)}<a data-act="go" data-arg="root">Shared Files</a>${path.map(x=>`${ti('chevron-right')}<a data-act="go" data-arg="${x.id}">${x.name}</a>`).join('')}${S.q?`${ti('chevron-right')}<a>Search: “${S.q}”</a>`:''}`}
+function navbar(){const here=S.folder==='root'?'Shared Files':ID[S.folder].name;
+  return `<div class="nav"><button class="ib ${S.hist.length?'':'dis'}" data-act="back" title="Back">${ti('arrow-left')}</button><button class="ib dis" title="Forward">${ti('arrow-right')}</button><button class="ib ${S.folder==='root'?'dis':''}" data-act="up" title="Up">${ti('arrow-up')}</button><button class="ib" title="Refresh">${ti('refresh')}</button>
+  <div class="addr">${crumbs()}</div><div class="sbox">${ti('search')}<input id="q" placeholder="Search ${here}" value="${S.q}"></div>
+  <span class="seg"><button class="${S.view==='details'?'on':''}" data-act="view" data-arg="details">Details</button><button class="${S.view==='icons'?'on':''}" data-act="view" data-arg="icons">Icons</button></span><button class="cb" data-act="pane">${ti('layout-sidebar-right')}Details pane</button></div>`}
+function cmdbar(){
+  if(!isMgr())return `<div class="cmd"><button class="cb">${ti('external-link')}Open</button><button class="cb">${ti('download')}Download</button><button class="cb">${ti('link')}Copy link</button></div>`;
+  const off=S.sel.length?'':'dis', full=S.used>=S.max;
+  if(S.mode==='bin')return `<div class="cmd"><button class="cb">${ti('arrow-back-up')}Restore</button><button class="cb">${ti('trash-x')}Delete forever</button><span class="vr"></span><button class="cb">${ti('trash')}Empty Recycle Bin</button></div>`;
+  return `<div class="cmd"><button class="cb" data-act="newf">${ti('folder-plus')}New folder</button><button class="cb pri ${full?'off':''}" style="${full?'opacity:.4;pointer-events:none':''}" data-act="upload">${ti('upload')}Upload</button><button class="cb" data-act="ov" data-arg="link">${ti('link-plus')}Add link</button><span class="vr"></span>
+  <button class="ib ${off}" title="Cut (Ctrl+X)">${ti('cut')}</button><button class="ib ${off}" title="Copy (Ctrl+C)">${ti('copy')}</button><button class="ib dis" title="Paste (Ctrl+V)">${ti('clipboard')}</button><button class="ib ${off}" title="Rename (F2)">${ti('cursor-text')}</button><button class="ib ${off}" title="Move to…" data-act="ov" data-arg="move">${ti('folder-symlink')}</button>
+  <button class="cb ${off}" data-act="share">${ti('users')}Who can see</button><button class="cb ${off}" data-act="ov" data-arg="delete">${ti('trash')}Delete</button><span class="vr"></span><button class="cb" data-act="screen" data-arg="viewas">${ti('eye')}View as…</button></div>`}
+function tree(){
+  const u=viewer(), mine=N.filter(n=>n.perm&&n.perm.p.includes(u)&&!MANAGERS.includes(u)).length;
+  const branch=(pid,depth)=>N.filter(n=>n.dir&&n.parent===pid&&canSee(n,u)).map(n=>{const kids=N.some(k=>k.dir&&k.parent===n.id),op=S.open.includes(n.id)||(S.folder!=='root'&&chain(ID[S.folder]).some(x=>x.id===n.id));
+    return `<div class="tn ${S.folder===n.id&&S.mode==='files'?'on':''}" style="padding-left:${6+depth*15}px" data-act="go" data-arg="${n.id}"><span class="chev" ${kids?`data-act="chev" data-arg="${n.id}"`:''}>${kids?ti(op?'chevron-down':'chevron-right'):''}</span>${folder(17)}<span>${n.name}</span></div>${kids&&op?branch(n.id,depth+1):''}`}).join('');
+  return `<div class="tree"><div class="tn">${ti('clock')}Recent</div><div class="tn ${S.mode==='justme'?'on':''}" data-act="justme">${ti('user-star')}Just for me${mine?`<span class="n">${mine}</span>`:''}</div><hr>
+  <div class="tn ${S.folder==='root'&&S.mode==='files'?'on':''}" data-act="go" data-arg="root"><span class="chev">${ti('chevron-down')}</span>${folder(17)}<b style="font-weight:600">Shared Files</b></div>${S.empty?'':branch('root',1)}
+  ${isMgr()?`<hr><div class="tn ${S.mode==='bin'?'on':''}" data-act="bin">${ti('trash')}Recycle Bin</div>`:''}</div>`}
+function content(){
+  if(S.empty)return `<div class="center">${folder(72)}<div style="font-size:16px;font-weight:600">No folders yet</div><div class="mut">Start with these folders. You can rename or delete them later.</div>
+    <div style="text-align:left;margin:6px 0">${['Safety and emergencies|Everyone','Educator resources|Coordinator, Educator, Assistant','Families|Everyone','Training videos|Coordinator, Educator, Assistant','Coordinators|Coordinator','Educator files (one private folder per educator)|Each educator'].map(x=>{const[a,b]=x.split('|');return `<label class="opt"><input type="checkbox" checked>${folder(20)} ${a} <span class="chip">${b}</span></label>`}).join('')}</div>
+    <div style="display:flex;gap:8px"><button class="btn pri">Create these folders</button><button class="btn">${ti('folder-plus')}Start from scratch</button></div></div>`;
+  if(S.mode==='bin')return `<table class="fl"><tr><th>Name</th><th>Original location</th><th>Deleted by</th><th>Date deleted</th><th>Days left</th><th>Size</th></tr>${[['pdf','Old fee schedule 2025.pdf','Families','Anna Lee','01/12/2026',28,'298 KB'],['docx','Draft newsletter.docx','Families › Newsletters','Anna Lee','26/11/2026',23,'84 KB'],['','Playgroup photos','Educator resources','Helen Clark','05/11/2026',2,'412,300 KB']].map(b=>`<tr data-id="bin${b[5]}"><td class="nm">${b[0]?fileIco(b[0],20):folder(20)}<span>${b[1]}</span></td><td>${b[2]}</td><td>${b[3]}</td><td>${b[4]}</td><td>${b[5]<5?`<span style="color:var(--warn)">${b[5]} days</span>`:b[5]+' days'}</td><td>${b[6]}</td></tr>`).join('')}</table>`;
+  const a=items(), name=n=>n.name;
+  if(S.view==='icons'&&!S.q)return `<div class="grid">${a.map(n=>`<div class="tile ${S.sel.includes(n.id)?'sel':''}" data-id="${n.id}">${icon(n,64)}${n.perm&&!n.perm.r.length?`<span class="lk">${ti('lock')}</span>`:''}<div>${name(n)}</div></div>`).join('')}</div>`;
+  const th=(k,l)=>`<th data-act="sort" data-arg="${k}">${l} ${S.sort[0]===k?ti(S.sort[1]>0?'chevron-up':'chevron-down'):ti('selector')}</th>`;
+  const mgr=isMgr();
+  let rows=a.map(n=>`<tr data-id="${n.id}" class="${S.sel.includes(n.id)?'sel':''}"><td class="nm">${icon(n,20)}<span>${name(n)}</span>${mgr&&MUST[n.id]?`<span class="chip rdc" data-act="readlog" data-arg="${n.id}">${ti('book')}Read by ${must(n.id).done} of ${must(n.id).of}</span>`:''}</td>${S.q?`<td>${['Shared Files',...chain(n).slice(0,-1).map(x=>x.name)].join(' › ')}</td>`:''}<td>${n.mod}</td><td>${typeName(n)}</td><td style="text-align:right">${n.dir?'':KB(n.kb)}</td>${mgr?`<td>${who(n)}</td>`:''}</tr>`);
+  if(S.newF){const i=a.filter(n=>n.dir).length;rows.splice(i,0,`<tr class="sel"><td class="nm">${folder(20)}<input class="ren" value="New folder"></td><td>03/12/2026</td><td>File folder</td><td></td><td><span class="chip">${ti('users')}Everyone</span></td></tr>`)}
+  return `<table class="fl"><tr>${th('name','Name')}${S.q?'<th>In folder</th>':''}${th('date','Date modified')}${th('type','Type')}${th('size','Size')}${mgr?'<th>Who can see</th>':''}</tr>${rows.join('')}</table>`}
+function status(){
+  if(S.mode==='bin')return '<span>3 items</span><span>Items are deleted for good after 30 days and use space until then</span>';
+  const a=items(), sel=a.filter(n=>S.sel.includes(n.id));
+  return `<span>${a.length} item${a.length===1?'':'s'}</span>${sel.length?`<span>${sel.length} selected · ${MB(sel.reduce((s,n)=>s+sizeOf(n),0))}</span>`:''}<span style="margin-left:auto">${isMgr()?'Drag files from your computer to upload · Up to 50 MB each':'Only what you can open is listed'}</span>`}
+function pane(){
+  const n=ID[S.sel[0]]; if(!n)return `<div class="pane"><div class="center">${ti('info-circle','style="font-size:30px;color:var(--t3)"')}<span class="mut">Select a file or folder to see its details.</span></div></div>`;
+  return `<div class="pane"><div class="thumb">${n.dir?folder(84,n.badge):`<div>${[90,70,95,60,85,75,50].map(w=>`<s style="width:${w}%"></s>`).join('')}</div>`}</div>
+  <div style="display:flex;gap:8px;align-items:center">${icon(n,22)}<b>${n.name}</b></div>
+  <dl><dt>Type</dt><dd>${typeName(n)}</dd><dt>Size</dt><dd>${MB(sizeOf(n))}</dd><dt>Modified</dt><dd>${n.mod}</dd><dt>Added by</dt><dd>Anna Lee</dd>${isMgr()&&!n.dir?`<dt>Search words</dt><dd>${n.k||'<span class="mut">Add…</span>'}</dd>`:''}<dt>Who</dt><dd>${isMgr()?`${who(n)}<div class="mut">${viewers(n)} people</div>`:'You can open it'}</dd></dl>
+  <div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn pri">${ti('external-link')}Open</button><button class="btn">${ti('download')}Download</button><button class="btn">${ti('link')}Copy link</button></div></div>`}
+function uploadPanel(){
+  const row=(i,c,t,s,x='')=>`<div class="u">${ti(i,`style="color:${c}"`)}<div style="flex:1;min-width:0">${t}<small>${s}</small></div>${x}</div>`;
+  return `<div class="upl"><h4>Uploading to Families · 2 of 3<span style="margin-left:auto;font-weight:400">${ti('minus')} ${ti('x')}</span></h4>
+  ${row('circle-check','var(--ok)','Christmas party.jpg','3.4 MB → 610 KB (photo made smaller)')}${row('circle-check','var(--ok)','Newsletter January.pdf','1.2 MB')}
+  ${row('loader-2','var(--acc)','Water safety.mp4',`<span class="meter" style="height:6px;margin-top:5px"><span style="width:42%;background:var(--acc)"></span></span>`,'<span class="mut">42%</span>')}
+  ${row('alert-circle','var(--bad)','Birthday party.mov','182 MB: files can be up to 50 MB','<button class="btn">Add as link</button>')}</div>`}
+function explorer(){return `<div class="win">${navbar()}${cmdbar()}<div class="bdy">${tree()}<div class="list ${S.up?'drop':''}" id="list">${content()}</div>${S.pane?pane():''}</div><div class="status" id="status">${status()}</div>${S.up?uploadPanel():''}</div>`}
+
+/* ---------- simple view: everyone who does not manage (educators, assistants, parents) ----------
+   The central panel is always the same: search, where you are, and cards. What to read and the shortcuts stay on the right (Irene, 23/12/2026). */
+const nice=n=>n.dir?n.name:n.name.replace(/\.\w+$/,'');
+const visible=()=>N.filter(n=>canSee(n,viewer()));
+const counts=f=>{const k=visible().filter(n=>n.parent===f.id),d=k.filter(n=>n.dir).length,l=k.length-d;return[d&&`${d} folder${d>1?'s':''}`,l&&`${l} file${l>1?'s':''}`].filter(Boolean).join(' · ')||'Empty'};
+const meta=n=>n.dir?counts(n):n.type==='link'?'Link':`${n.type.toUpperCase()} · ${MB(n.kb)}`;
+const where=n=>chain(n).slice(0,-1).map(x=>x.name).join(' › ')||'Shared Files';
+const childrenOf=id=>visible().filter(n=>n.parent===id).sort((a,b)=>!!b.dir-!!a.dir);
+/* shared with this person by name: a personal folder counts by its files */
+const forMe=()=>visible().filter(n=>!n.dir&&chain(n).some(x=>x.perm&&x.perm.p.includes(viewer())));
+const hits=q=>n=>n.name.toLowerCase().includes(q)||(n.k||'').includes(q);
+const openAct=n=>`data-act="${n.dir?'go':'open'}" data-arg="${n.id}"`;
+const rIcon=(n,s)=>n.pol?ti('file-text',`style="font-size:${s}px;color:#96407F;flex:none;margin:0"`):icon(n,s);
+const card=(n,sub)=>`<div class="fcard" ${openAct(n)}>${rIcon(n,n.dir?44:34)}<span class="t"><b>${nice(n)}</b><small>${sub||meta(n)}</small></span>${n.dir?ti('chevron-right','style="color:var(--t3)"'):n.pol?'':`<button class="ib" data-act="dl" data-arg="${n.id}" title="Download">${ti(n.type==='link'?'external-link':'download')}</button>`}</div>`;
+/* asked to read: pending until the person confirms, then a green tick with the date (Irene, 23/12/2026) */
+const mustFor=()=>visible().filter(n=>MUST[n.id]&&MUST[n.id].who.includes(PEOPLE[viewer()][1]));
+const readOn=n=>(S.read[viewer()]||{})[n.id];
+const pending=()=>mustFor().filter(n=>!readOn(n));
+function toRead(){
+  const left=pending(),done=mustFor().filter(readOn);
+  const item=n=>{const d=readOn(n);return `<div class="rd" data-act="${d?'open':'read'}" data-arg="${n.id}">${d?ti('circle-check','style="color:var(--ok)"'):ti('circle','style="color:var(--warn)"')}<div><b>${nice(n)}</b><small>${d?`Read ${d.split(',')[0]}`:`${S.newv[n.id]?'New version · ':''}Due ${must(n.id).due}`}</small></div></div>`};
+  return `<div class="card"><h3>${ti('book')}To read${left.length?`<span class="cnt">${left.length}</span>`:''}</h3>${[...left,...done].map(item).join('')||'<div class="mut" style="padding:4px 6px">Nothing to read.</div>'}</div>`}
+const rbody=()=>{
+  const q=S.q.trim().toLowerCase(),f=ID[S.folder];
+  const path=`<div class="rcrumb"><button class="btn ${f||q?'':'off'}" data-act="${q?'clear':'up'}">${ti('arrow-left')}Back</button><a data-act="go" data-arg="root">Shared Files</a>${f?chain(f).map(x=>`${ti('chevron-right')}<a data-act="go" data-arg="${x.id}">${x.name}</a>`).join(''):''}${q?`${ti('chevron-right')}<a>Search: “${S.q}”</a>`:''}</div>`;
+  const list=q?[...visible().filter(n=>(!f||(n!==f&&chain(n).includes(f)))&&hits(q)(n)),...(f?[]:POLICIES.filter(hits(q)))]:childrenOf(S.folder);
+  if(q&&!list.length)return `${path}<div class="center">${ti('file-search','style="font-size:40px;color:var(--t3)"')}<div style="font-size:16px;font-weight:600">Nothing found for “${S.q}”</div><div class="mut">Try a shorter word, or look in the folders. If a file is missing, ask your coordinator.</div><button class="btn" data-act="clear">Show the folders</button></div>`;
+  return `${path}<div class="fgrid">${list.map(n=>card(n,q?(n.pol?'Policy in Governance':where(n)):'')).join('')}</div>`};
+function aside(){
+  const box=(t,i,a)=>a.length?`<div class="card"><h3>${ti(i)}${t}</h3>${a.map(n=>`<div class="ql" ${openAct(n)}>${icon(n,20)}<span>${nice(n)}</span></div>`).join('')}</div>`:'';
+  return `<div class="rside">${toRead()}${box('Quick links','pin',visible().filter(n=>n.pin))}${box('Just for you','user-star',forMe())}</div>`}
+function reader(){const f=ID[S.folder];
+  return `<div class="read"><div class="rwrap"><div class="rcol"><div class="rs">${ti('search')}<input id="rq" placeholder="${f?`Search in ${f.name}…`:'Search files and folders…'}" value="${S.q}">${ti('x',`id="rx" data-act="clear" title="Clear" style="cursor:pointer;${S.q?'':'display:none'}"`)}</div><div id="rbody">${rbody()}</div></div>${aside()}</div></div>`}
+
+/* ---------- windows ---------- */
+const dlg=(title,body,foot,w=520)=>`<div class="shade"><div class="dlg" style="width:${w}px"><header>${title}<button class="ib" style="margin-left:auto" data-act="close">${ti('x')}</button></header><div class="db">${body}</div><footer>${foot}</footer></div></div>`;
+const cancel='<button class="btn" data-act="close">Cancel</button>';
+const ok=(t,c='')=>`<button class="btn pri ${c}" data-act="close">${t}</button>`;
+const chk=(on,t,type='checkbox',name='')=>`<label class="opt"><input type="${type}" ${name?`name="${name}"`:''} ${on?'checked':''}>${t}</label>`;
+const roleList=sel=>['coordinator','educator','assistant','parent'].map(r=>chk(sel.includes(r),`${ROLES[r][0]} <span class="mut">${ROLES[r][1]}</span>`)).join('');
+const picker=ps=>`<div class="pick">${ps.map(p=>`<span class="chip only">${PEOPLE[p][0]} · ${ROLES[PEOPLE[p][1]][0]} ${ti('x')}</span>`).join('')}<input placeholder="Add a person by name…"></div>`;
+const always='<div class="mut" style="margin-top:8px">Helen Clark (Service Admin) and whoever manages Shared Files can always see it.</div>';
+function overlay(){
+  const n=ID[S.sel[0]]||ID.fam;
+  if(S.ov==='context'){const t=ID[S.ctx]||n,mi=(i,l,k='',a='')=>`<div class="mi" ${a}>${ti(i)}${l}<kbd>${k}</kbd></div>`,ov=x=>`data-act="ov" data-arg="${x}"`;
+    return `<div class="menu"><div class="top">${[['cut','Cut'],['copy','Copy'],['cursor-text','Rename'],['users','Who can see'],['trash','Delete']].map(b=>`<button class="ib" title="${b[1]}">${ti(b[0])}</button>`).join('')}</div>
+    ${t.dir?mi('folder-open','Open','Enter',`data-act="go" data-arg="${t.id}"`)+mi('folder-plus','New folder inside','Ctrl+Shift+N')+mi('upload','Upload here'):mi('external-link','Open','Enter')+mi('download','Download')}<hr>
+    ${mi('folder-symlink','Move to…','',ov('move'))}${mi('cursor-text','Rename','F2')}${mi('link','Copy link')}${mi('pin','Pin to quick links')}${t.dir?'':mi('file-upload','Upload new version…','',ov('newversion'))+mi('book','Ask to read…','',ov('mustread'))+(MUST[t.id]?mi('list-check','Who has read it','',ov('readlog')):'')}<hr>${mi('users','Who can see…','',`data-act="share"`)}${mi('eye','View as…','','data-act="screen" data-arg="viewas"')}${mi('trash','Delete','Del',ov('delete'))}<hr>${mi('info-circle','Properties','Alt+Enter',`data-act="props"`)}</div>`}
+  if(S.ov==='link')return dlg(`${fileIco('link',22)} Add a link`,`<div class="lbl" style="margin-top:0">Web address</div><input class="inp" value="https://www.youtube.com/watch?v=example">
+    <div class="lbl">Name</div><input class="inp" value="Manual handling for educators"><div class="lbl">Description <span class="mut">(optional)</span></div><textarea class="inp" rows="2">12 minute video. Watch before your first week.</textarea>
+    <div class="alert info" style="margin-top:12px">${ti('bulb')}<span>Links use <b>no space and no traffic</b>. For long videos, upload them as “unlisted” and add the link here.</span></div>`,cancel+ok('Add link'));
+  if(S.ov==='share'){const t=n.dir?n:ID.edu;const tabs=`<div class="tabs"><span class="${S.tab==='general'?'on':''}" data-act="tab" data-arg="general">General</span><span class="${S.tab==='who'?'on':''}" data-act="tab" data-arg="who">Who can see</span></div>`;
+    const inside=under(t.id), body=S.tab==='who'?`${chk(!t.perm,t.parent==='root'?'Everyone in the service':'Same as the folder above','radio','m')}${chk(!!t.perm,'Only the ones I choose','radio','m')}
+      <div class="indent">${roleList(t.perm?t.perm.r:['coordinator','educator','assistant','parent'])}<div class="lbl">Also these people</div>${picker(t.id==='edu'?['grace']:t.perm?t.perm.p:[])}</div>
+      <div class="alert info">${ti('users')}<span><b>${viewers(t)+(t.id==='edu'?1:0)} people</b> can see this folder. Folders and files inside can be narrower, never wider.</span></div>${always}`
+     :`<dl style="margin-top:0"><dt>Name</dt><dd><input class="inp" value="${t.name}"></dd><dt>Location</dt><dd>${['Shared Files',...chain(t).slice(0,-1).map(x=>x.name)].join(' › ')}</dd><dt>Contains</dt><dd>${inside.filter(x=>x.dir).length} folders, ${inside.filter(x=>!x.dir).length} files</dd><dt>Size</dt><dd>${MB(sizeOf(t))}</dd><dt>Created</dt><dd>02/11/2026 by Helen Clark</dd></dl>
+      <div class="lbl">Icon</div><div style="display:flex;flex-wrap:wrap;gap:4px">${['folder','star','heart','flag','bulb','info-circle','file-text','clipboard-list','archive','book','school','palette','music','puzzle','stethoscope','pill','shield-check','users','baby-carriage','apple','moon','sun','bus','paw','calendar','phone','camera','video','home','lock'].map(i=>`<button class="ib" style="${i===t.badge?'background:var(--sel)':''}">${ti(i)}</button>`).join('')}</div>
+      <div class="lbl">Colour</div><div style="display:flex;gap:9px">${['#F7CF57','#E8A15B','#E08AA0','#A995E0','#6E9FD8','#7FC3DE','#6CBF9A','#A6ADB8'].map((c,i)=>`<span style="width:22px;height:22px;border-radius:50%;background:${c};${i?'':'outline:2px solid var(--acc);outline-offset:2px'}"></span>`).join('')}</div>`;
+    return dlg(`${folder(22)} ${t.name}`,tabs+body,cancel+ok('Save'))}
+  if(S.ov==='fileshare'){const f=n.dir?ID.pay:n,par=ID[f.parent],ps=f.perm?f.perm.p:[];
+    return dlg(`${icon(f,22)} ${f.name}`,`<div class="lbl" style="margin-top:0">Who can see this file</div>${chk(!f.perm,`Same as the folder “${par?par.name:'Shared Files'}”`,'radio','m')}${chk(!!f.perm,'Only the ones I choose','radio','m')}
+    <div class="indent">${roleList(f.perm?f.perm.r:[])}<div class="lbl">Also these people</div>${picker(ps)}</div><div class="alert info">${ti('lock')}<span><b>${viewers(f)} people</b> can see it: ${ps.map(p=>PEOPLE[p][0]).concat('Helen Clark').join(' and ')}.</span></div>${always}`,cancel+ok('Save'))}
+  if(S.ov==='conflict')return dlg(`${fileIco('pdf',22)} Nature play guide.pdf`,`<div class="lbl" style="margin-top:0">Who can see this file</div>${chk(false,'Same as the folder “Educator resources”','radio','m')}${chk(true,'Only the ones I choose','radio','m')}
+    <div class="indent">${roleList([])}<div class="lbl">Also these people</div>${picker(['james'])}</div>
+    <div class="alert warn" style="align-items:flex-start">${ti('alert-triangle')}<div><b>James Brown will not see this file.</b><br>Parents cannot open the folder “Educator resources”, and a file is never wider than its folder.<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn">Move the file to “Families”</button><button class="btn">Add James Brown to the folder</button></div></div></div>`,cancel+ok('Save','off'),540);
+  if(S.ov==='move'){const f=ID[S.sel[0]]||ID.visit;
+    return dlg(`${ti('folder-symlink')} Move “${f.name}”`,`<div style="border:1px solid var(--line2);border-radius:8px;padding:6px;max-height:300px;overflow:auto">${[['Shared Files',0],['Safety and emergencies',1],['Educator resources',1],['Families',1,1],['Welcome pack',2],['Newsletters',2],['Training videos',1],['Coordinators',1],['Educator files',1],['Management',1]].map(x=>`<div class="tn ${x[2]?'on':''}" style="padding-left:${6+x[1]*18}px">${folder(17)}${x[0]}</div>`).join('')}</div>
+    <div class="alert warn" style="margin-top:12px">${ti('alert-triangle')}<span><b>This changes who can see it.</b> Now: 4 people (Coordinators and Service Admin). In “Families”: 243 people, <b>including 186 parents</b>.</span></div>`,cancel+`<button class="btn">${ti('lock')}Move and keep who sees it</button>`+ok('Move'))}
+  if(S.ov==='delete'){const f=n,c=f.dir?under(f.id).length:0;
+    return dlg(`${ti('trash')} Delete “${f.name}”?`,`<div style="display:flex;gap:14px;align-items:center">${icon(f,48)}<div>${f.dir?`It has <b>${c} files</b> (${MB(sizeOf(f))}). The folder and everything inside go to the Recycle Bin.`:'It goes to the Recycle Bin.'}<br>You can restore it for <b>30 days</b>.</div></div>`,cancel+ok('Move to Recycle Bin'),460)}
+  if(S.ov==='storage'){const seg=[['Videos',3.6,'#5B4BB7'],['Photos',1.7,'#137A72'],['Documents',.7,'#2B579A'],['Recycle Bin',.4,'#A6A59E']],k=S.used/6.4;
+    return dlg(`${ti('database')} Storage · Koolanga`,`<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span><b style="font-size:18px">${(+S.used.toFixed(1))} GB</b> used of ${S.max} GB</span><span class="mut">${S.extra?`10 GB included + ${S.extra} GB extra · A$${(S.extra*.5).toFixed(2)} per month`:'10 GB included with Knowledge Base'}</span></div>
+    <div class="meter">${seg.map(s=>`<span style="width:${s[1]*k/S.max*100}%;background:${s[2]}"></span>`).join('')}</div>
+    <div style="display:flex;gap:16px;margin-top:7px">${seg.map(s=>`<span><span style="display:inline-block;width:9px;height:9px;border-radius:3px;background:${s[2]};margin-right:5px"></span>${s[0]} ${(s[1]*k).toFixed(1)} GB</span>`).join('')}</div>
+    <div class="two"><div><div class="lbl">By folder</div>${[['Training videos',2.9],['Families',1.5],['Educator resources',1.1],['Educator files',.4],['Safety and emergencies',.1]].map(x=>`<div style="margin:7px 0"><div style="display:flex;justify-content:space-between">${x[0]}<span class="mut">${(x[1]*k).toFixed(1)} GB</span></div><div class="meter" style="height:6px"><span style="width:${x[1]/2.9*100}%;background:var(--kb)"></span></div></div>`).join('')}</div>
+    <div><div class="lbl">Largest files</div><table class="s"><tr><th>Name</th><th>Size</th><th>Last opened</th><th></th></tr>${[['mp4','Safe sleep.mp4','45 MB','01/12/2026'],['mp4','Nappy change hygiene.mp4','38 MB','28/11/2026'],['mp4','Water safety.mp4','36 MB','Never'],['pptx','Summer activities.pptx','8 MB','02/12/2026'],['jpg','Summer holidays.jpg','3 MB','30/11/2026']].map(x=>`<tr><td><span style="display:flex;gap:6px;align-items:center">${fileIco(x[0],18)}${x[1]}</span></td><td>${x[2]}</td><td>${x[3]}</td><td>${ti('trash')}</td></tr>`).join('')}</table></div></div>
+    <div style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px"><b>Traffic this month:</b> ${S.traffic} GB of ${S.tmax} GB · starts again on 1 January<div class="meter" style="height:6px;margin-top:6px"><span style="width:${S.traffic/S.tmax*100}%;background:var(--ok)"></span></div></div>`,
+    `<button class="btn" style="margin-right:auto">${ti('trash')}Empty Recycle Bin (${(.4*k).toFixed(1)} GB)</button><button class="btn" data-act="close">Close</button><button class="btn pri" data-act="ov" data-arg="buy">${S.extra?'Change extra space':'Get more space'}</button>`,780)}
+  if(S.ov==='buy'){const tr=S.banner==='traffic', inc=tr?20:10, cur=tr?0:S.extra, use=tr?S.traffic:S.used, rate=tr?.25:.5, word=tr?'traffic':'space', sel=S.pick??(cur||10);
+    const rows=[0,10,50,100].map(g=>{const total=inc+g, fits=tr||use<=total;
+      return `<label class="plan ${g===sel?'on':''}" ${fits?`data-act="pick" data-arg="${g}"`:'style="opacity:.55"'}><input type="radio" name="p" ${g===sel?'checked':''} ${fits?'':'disabled'}><div><b>${g?`+${g} GB`:'No extra'}</b> ${g===cur?'<span class="chip only">Current</span>':''}<div class="mut">${total} GB ${tr?'a month':'in total'}${fits?'':` · delete ${+(use-total).toFixed(1)} GB first`}</div></div><span class="pr">A$${(g*rate).toFixed(2)} per month</span></label>`}).join('');
+    const info=sel>cur?`The extra ${word} counts at once. Your next invoice charges it only <b>from today</b>, and then every month until you change it.`
+      :sel<cur?`The smaller amount counts from today, and you pay only the days you had the bigger one. <b>Nothing is deleted.</b>`
+      :`This is what you have now. You can change it any month.`;
+    const label=sel>cur?`Add ${sel-cur} GB`:sel<cur?(sel?`Reduce to +${sel} GB`:'Remove the extra'):'Change';
+    return dlg(`${ti('database-plus')} ${cur?`Change your extra ${word}`:`Get more ${word}`}`,`<div style="margin-bottom:10px">Included: <b>${inc} GB</b>${cur?` · Extra: <b>${cur} GB</b>`:''} · You use <b>${+use.toFixed(1)} GB</b>${tr?' this month':''}.</div>${rows}
+    <div class="alert info" style="margin-top:10px">${ti('receipt')}<span>${info}</span></div><div class="mut" style="margin-top:6px">${cur?'Last change: 05/11/2026 by Helen Clark. ':''}Example prices. GST is added if it applies.</div>`,(!tr&&S.max-use<0.1*S.max&&cur?`<button class="btn" style="margin-right:auto" data-act="ov" data-arg="storage">Free up space</button>`:'')+cancel+ok(label,sel===cur?'off':''),480)}
+  if(S.ov==='mustread'){const f=ID[S.sel[0]],aud=MUST[f.id]?.who||(chain(f).some(x=>x.name==='Families')?['parent']:STAFF);
+    return dlg(`${ti('book')} Ask to read “${nice(f)}”`,`<div class="lbl" style="margin-top:0">Who has to read it</div>${chk(false,'Everyone who can see it','radio','r')}${chk(true,'Only the ones I choose','radio','r')}
+    <div class="indent">${roleList(aud)}<div class="lbl">Also these people</div>${picker([])}</div><div class="lbl">Read it by</div><input class="inp" style="width:160px" value="${MUST[f.id]?.due||'10/12/2026'}">
+    <div class="alert info" style="margin-top:12px">${ti('bell')}<span>They get a notification. It stays in their To do and in Shared Files until they press <b>I have read it</b>.</span></div>`,cancel+ok(`Ask ${aud.reduce((a,r)=>a+Number(ROLES[r][1]),0)} people`),500)}
+  if(S.ov==='read'){const f=ID[S.sel[0]];
+    return dlg(`${fileIco(f.type,22)} ${nice(f)}`,`<div style="margin-bottom:10px">Anna Lee asks you to confirm you have read ${S.newv[f.id]?'the new version':'it'}. Due <b>${must(f.id).due}</b>.${S.newv[f.id]?.note?`<div class="mut">What changed: ${S.newv[f.id].note}</div>`:''}</div>
+    <div class="thumb" style="height:220px"><div style="width:140px;height:188px">${[90,70,95,60,85,75,50,80,65].map(w=>`<s style="width:${w}%"></s>`).join('')}</div></div>
+    <button class="btn" data-act="openfile" data-arg="${f.id}">${ti('external-link')}Open the file</button> <span class="mut">${S.opened?'Opened. You can confirm now.':'Open it first, then confirm.'}</span>`,
+    `<button class="btn" data-act="close">Later</button><button class="btn pri ${S.opened&&!S.viewAs?'':'off'}" data-act="confirm" data-arg="${f.id}">${ti('check')}I have read it</button>`,460)}
+  if(S.ov==='newversion'){const f=ID[S.sel[0]],m=MUST[f.id]&&must(f.id);
+    const radio=(v,t)=>`<div data-act="again" data-arg="${v}">${chk(S.again===v,t,'radio','again')}</div>`;
+    return dlg(`${ti('file-upload')} New version of “${nice(f)}”`,`<div style="display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:9px 12px">${fileIco(f.type,28)}<div><b>${f.name}</b><div class="mut">904 KB · replaces the one of ${f.mod} (${MB(f.kb)})</div></div></div>
+    ${m?`<div class="lbl">${m.done} of ${m.of} people had read it. Do they need to read it again?</div>${radio('yes','Yes, ask them to read it again')}${S.again==='yes'?`<div class="indent"><div class="lbl" style="margin-top:4px">Read it by</div><input class="inp" style="width:160px" value="17/12/2026"><div class="lbl">What changed <span class="mut">(optional, they see it)</span></div><input class="inp" value="New assembly point: front gate"></div>`:''}${radio('no','No, it is a small change. Their ticks stay.')}`:'<div class="mut" style="margin-top:12px">Nobody has been asked to read this file.</div>'}`,
+    `${cancel}<button class="btn pri ${m&&!S.again?'off':''}" data-act="replace" data-arg="${f.id}">Replace file</button>`,500)}
+  if(S.ov==='readlog'){const f=ID[S.sel[0]],m=must(f.id),fresh=!!S.newv[f.id];
+    const rows=m.who.includes('parent')
+      ?[['Grace Kim','Parent','02/12/2026, 8:05 pm'],['James Brown','Parent',(S.read.james||{})[f.id]],['Mark Evans','Parent',''],['Olivia Chen','Parent','03/12/2026, 7:12 am'],['Priya Patel','Parent','']]
+      :[['Anna Lee','Coordinator','01/12/2026, 10:20 am'],['Lucy Nguyen','Assistant','02/12/2026, 4:40 pm'],['Maria Rossi','Educator','02/12/2026, 9:03 am'],['Sarah Jones','Educator',(S.read.sarah||{})[f.id]],['Tom Wilson','Educator','']];
+    return dlg(`${fileIco(f.type,22)} ${nice(f)} · Who has read it`,`<div style="display:flex;gap:12px;align-items:center;margin-bottom:10px"><b style="font-size:16px">Read by ${m.done} of ${m.of}</b><span class="mut">Due ${m.due}</span><span class="sbox" style="margin-left:auto;width:220px">${ti('search')}Search</span></div>
+    ${fresh?'<div class="mut" style="margin:-4px 0 8px">New version of 03/12/2026. The confirmations of the earlier one are kept.</div>':''}<table class="s"><tr><th>Name ${ti('selector')}</th><th>Role ${ti('selector')}</th><th>Read on ${ti('selector')}</th></tr>${rows.map(r=>fresh&&!(S.read.sarah?.[f.id]&&r[0]==='Sarah Jones')&&!(S.read.james?.[f.id]&&r[0]==='James Brown')?[r[0],r[1],'']:r).map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]?`<span style="color:var(--ok)">${ti('circle-check')} ${r[2]}</span>`:'<span class="mut">Not yet</span>'}</td></tr>`).join('')}</table><div class="mut" style="margin-top:8px">Showing 5 of ${m.of} people.</div>`,
+    `<button class="btn" style="margin-right:auto">${ti('bell')}Remind the ${m.of-m.done} who have not</button><button class="btn">${ti('download')}PDF</button><button class="btn pri" data-act="close">Close</button>`,620)}
+  if(S.ov==='ask')return dlg(`${ti('send')} Ask for more space`,`<div>Only the Service Admin can buy space. Helen Clark gets this in their To do.</div><div class="lbl">Message</div><textarea class="inp" rows="3">Shared Files is at 92%. We need more space before the summer photos.</textarea>`,cancel+ok('Send to Helen Clark'),460);
+  return ''}
+
+/* ---------- phone and platform ---------- */
+const asUser=(u,fn)=>{const p=S.user;S.user=u;const h=fn();S.user=p;return h};
+function phones(){
+  const row=(n,sub)=>`<div class="row">${rIcon(n,26)}<div style="min-width:0">${nice(n)}<small>${sub||meta(n)}</small></div>${ti(n.dir||n.pol?'chevron-right':'download')}</div>`;
+  const lbl=t=>`<div class="plbl">${t}</div>`, tabs=a=>`<div class="tabbar">${a.map(c=>`<span>${ti(c[0])}${c[1]}</span>`).join('')}</div>`;
+  const staff=[['home','Home'],['checklist','To do'],['folder','Files'],['menu-2','Menu']], family=[['home','Home'],['folder','Files'],['messages','Chats'],['menu-2','Menu']];
+  const toReadRow=()=>{const p=pending().length;return mustFor().length?`<div class="row">${ti(p?'book':'circle-check',`style="font-size:26px;margin:0;color:var(--${p?'warn':'ok'})"`)}<div>To read<small>${p?`${p} file${p>1?'s':''} to confirm`:'All read'}</small></div>${p?`<span class="cnt">${p}</span>`:ti('chevron-right')}</div>`:''};
+  const home=(u,bar)=>asUser(u,()=>{const mine=forMe(),pins=visible().filter(n=>n.pin).slice(0,1);
+    return `<h5>Shared Files</h5><div class="srch">${ti('search')} Search files…</div>${toReadRow()}${childrenOf('root').map(n=>row(n)).join('')}
+    ${mine.length?`<div class="row">${ti('user-star','style="font-size:26px;margin:0;color:var(--kb)"')}<div>Just for you<small>${mine.length} file${mine.length>1?'s':''}</small></div>${ti('chevron-right')}</div>`:''}
+    ${lbl('Quick links')}<div class="pins">${pins.map(n=>`<span class="pinb">${icon(n,16)}${nice(n)}</span>`).join('')}</div>${tabs(bar)}`});
+  const search=asUser('sarah',()=>`<h5>${ti('chevron-left')}Search</h5><div class="srch" style="color:var(--t1)">${ti('search')} sun</div>${[...visible().filter(hits('sun')),...POLICIES.filter(hits('sun'))].map(n=>row(n,n.pol?'Policy in Governance':where(n))).join('')}${tabs(staff)}`);
+  const folderView=asUser('james',()=>`<h5>${ti('chevron-left')}Families</h5><div class="srch">${ti('search')} Search in Families…</div>${childrenOf('fam').map(n=>row(n)).join('')}${tabs(family)}`);
+  return `<div class="phones">${[home('sarah',staff),search,home('james',family),folderView].map(x=>`<div class="ph">${x}</div>`).join('')}</div>`}
+function platform(){
+  const bar=(u,m)=>{const p=u/m;return `<div style="display:flex;gap:8px;align-items:center"><div class="meter" style="flex:1;height:7px"><span style="width:${p*100}%;background:${p>=.9?'var(--bad)':p>=.7?'#B9770E':'var(--ok)'}"></span></div><span style="min-width:96px">${u} / ${m} GB</span></div>`};
+  return `<div class="head"><div><h1>Koolanga · Storage</h1><div class="sub">Platform › Services › Koolanga</div></div><div class="right">${ti('bell','style="font-size:19px"')}<span class="av">I</span></div></div>
+  <div class="cards"><div class="card"><h3>This service</h3><table class="s"><tr><td>Space included</td><td><input class="num" value="10"> GB</td></tr><tr><td>Traffic included, per month</td><td><input class="num" value="20"> GB</td></tr><tr><td>Extra bought</td><td>None</td></tr><tr><td>Space used</td><td>${bar(6.4,10)}</td></tr><tr><td>Traffic this month</td><td>${bar(5.1,20)}</td></tr><tr><td>Largest file allowed</td><td><input class="num" value="50"> MB</td></tr></table><div style="margin-top:10px;text-align:right"><button class="btn pri">Save</button></div></div>
+  <div class="card"><h3>Extra prices (the same for every service)</h3><table class="s"><tr><th></th><th>Per month</th></tr><tr><td>Space, per GB</td><td>A$ <input class="num" value="0.50"></td></tr><tr><td>Traffic, per GB</td><td>A$ <input class="num" value="0.25"></td></tr></table><div class="mut" style="margin-top:8px">The extra is charged in the monthly invoice of each service. Example prices.</div></div>
+  <div class="card"><h3>All services</h3><table class="s"><tr><th>Service</th><th style="width:36%">Space</th><th style="width:36%">Traffic</th><th>Extra</th></tr><tr><td>Koolanga</td><td>${bar(6.4,10)}</td><td>${bar(5.1,20)}</td><td>–</td></tr><tr><td>Demo service B</td><td>${bar(18.4,20)}</td><td>${bar(8,20)}</td><td>+10 GB · A$5/month</td></tr><tr><td>Demo service C</td><td>${bar(1.2,10)}</td><td>${bar(.4,20)}</td><td>–</td></tr></table></div>
+  <div class="card"><h3>Hosting (whole platform)</h3><table class="s"><tr><td>Files stored, of what the plan includes</td><td style="width:52%">${bar(26,100)}</td></tr><tr><td>Downloads, of what the plan includes</td><td>${bar(13.5,250)}</td></tr><tr><td>Extra hosting cost this month</td><td><b>US$0</b> <span class="mut">inside the plan</span></td></tr><tr><td>Copy of the files (second place)</td><td>${ti('circle-check','style="color:var(--ok)"')} Last copy 03/12/2026 02:00</td></tr></table><div class="alert info" style="margin-top:10px">${ti('bell')}<span>You are warned at 70% of the plan, before it costs more.</span></div></div></div>`}
+
+/* ---------- drawing and events ---------- */
+function render(){
+  const app=document.getElementById('app');
+  app.innerHTML=S.special==='phone'?phones():side()+`<div class="main">${S.special==='platform'?platform():head()+banner()+(isMgr()?explorer():reader())}</div>`;
+  document.getElementById('ov').innerHTML=(S.ov?overlay():'')+(S.toast?`<div class="toast">${S.toast}</div>`:'');
+  if(S.toast){S.toast=null;setTimeout(()=>document.querySelector('.toast')?.remove(),2200)}
+  const r=document.querySelector('input.ren');if(r){r.focus();r.select()}
+  const m=document.querySelector('.menu');
+  if(m){const row=document.querySelector(`[data-id="${S.ctx}"]`)?.getBoundingClientRect();
+    m.style.left=Math.min(S.cx??(row?row.left+190:500),innerWidth-274)+'px';
+    m.style.top=Math.max(8,Math.min(S.cy??(row?row.top+22:200),innerHeight-m.offsetHeight-8))+'px'}
+}
+function go(id){S.hist.push(S.folder);S.folder=id;S.mode='files';S.q='';S.sel=[];S.ov=null;S.newF=false;S.up=false;render()}
+function act(a,x){
+  if(a==='go')return go(x);
+  if(a==='back'){S.folder=S.hist.pop()||'root';S.sel=[]}
+  else if(a==='up'){S.folder=ID[S.folder]?.parent||'root';S.sel=[];S.q=''}
+  else if(a==='open'){if(!isMgr()&&pending().some(n=>n.id===x)){S.sel=[x];S.ov='read';S.opened=false}else S.toast=x.startsWith('pl')?'Opens the policy in Governance › Policies':`Opens “${ID[x].name}” in a new tab`}
+  else if(a==='read'){S.sel=[x];S.ov='read';S.opened=false}
+  else if(a==='openfile'){S.opened=true;S.toast=`Opens “${ID[x].name}” in a new tab`}
+  else if(a==='confirm'){(S.read[viewer()]=S.read[viewer()]||{})[x]='03/12/2026, 9:14 am';S.ov=null;S.toast=`Saved: you read “${nice(ID[x])}” on 03/12/2026 at 9:14 am`}
+  else if(a==='readlog'){S.sel=[x];S.ov='readlog'}
+  else if(a==='again')S.again=x;
+  else if(a==='replace'){if(S.again==='yes'){S.newv={...S.newv,[x]:{due:'17/12/2026',note:'New assembly point: front gate'}};for(const u in S.read)delete S.read[u][x];S.toast=`Replaced. ${MUST[x].of} people are asked to read it again by 17/12/2026`}else S.toast=S.again==='no'?'Replaced. Their ticks stay':'Replaced';S.ov=null;S.again=null}
+  else if(a==='dl')S.toast=`Downloads “${ID[x].name}”`;
+  else if(a==='clear')S.q='';
+  else if(a==='view')S.view=x;
+  else if(a==='pane')S.pane=!S.pane;
+  else if(a==='sort')S.sort=[x,S.sort[0]===x?-S.sort[1]:1];
+  else if(a==='chev')S.open=S.open.includes(x)?S.open.filter(i=>i!==x):[...S.open,x];
+  else if(a==='bin'){S.mode='bin';S.sel=[];S.q=''}
+  else if(a==='justme'){S.mode='justme';S.sel=[];S.q=''}
+  else if(a==='newf')S.newF=true;
+  else if(a==='upload')S.up=true;
+  else if(a==='share'){const n=ID[S.sel[0]];if(!n)return;S.ov=n.dir?'share':'fileshare';S.tab='who'}
+  else if(a==='props'){const n=ID[S.sel[0]];S.ov=n&&!n.dir?'fileshare':'share';S.tab='general'}
+  else if(a==='tab')S.tab=x;
+  else if(a==='ov'){S.ov=x;S.pick=null;S.again=null}
+  else if(a==='pick')S.pick=+x;
+  else if(a==='close')S.ov=null;
+  else if(a==='screen')return screen(x);
+  render()}
+document.addEventListener('click',e=>{
+  if(e.target.closest('.mk'))return;
+  const a=e.target.closest('[data-act]');
+  if(a)return act(a.dataset.act,a.dataset.arg);
+  if(S.ov==='context'&&!e.target.closest('.menu')){S.ov=null;return render()}
+  const row=e.target.closest('[data-id]');
+  if(!row)return;
+  const id=row.dataset.id;
+  if(e.detail===2&&ID[id]?.dir)return go(id);
+  S.sel=e.ctrlKey?(S.sel.includes(id)?S.sel.filter(i=>i!==id):[...S.sel,id]):[id];
+  document.querySelectorAll('#list [data-id]').forEach(el=>el.classList.toggle('sel',S.sel.includes(el.dataset.id)));
+  document.getElementById('status').innerHTML=status();
+  document.querySelector('.cmd').outerHTML=cmdbar();
+  if(S.pane)document.querySelector('.pane').outerHTML=pane();
+});
+document.addEventListener('contextmenu',e=>{
+  const row=e.target.closest('#list [data-id]');
+  if(!row||!ID[row.dataset.id]||!isMgr())return;
+  e.preventDefault();S.sel=[row.dataset.id];S.ctx=row.dataset.id;S.cx=e.clientX;S.cy=e.clientY;S.ov='context';render()});
+document.addEventListener('input',e=>{
+  if(e.target.id==='rq'){S.q=e.target.value;document.getElementById('rx').style.display=S.q?'':'none';document.getElementById('rbody').innerHTML=rbody();return}
+  if(e.target.id!=='q')return;S.q=e.target.value;S.mode='files';document.getElementById('list').innerHTML=content();document.getElementById('status').innerHTML=status()});
+const bar=document.querySelector('.mk');
+bar.innerHTML=`<b style="color:var(--t1)">Mockup</b><button data-mk="-1">‹</button><select>${[...new Set(SCREENS.map(s=>s[0]))].map(g=>`<optgroup label="${g}">${SCREENS.map((s,i)=>s[0]===g?`<option value="${s[1]}">${i+1}. ${s[2]}</option>`:'').join('')}</optgroup>`).join('')}</select><button data-mk="1">›</button><span id="cap"></span>`;
+const step=d=>{const i=SCREENS.findIndex(s=>s[1]===cur);screen(SCREENS[(i+d+SCREENS.length)%SCREENS.length][1])};
+bar.addEventListener('click',e=>{const d=e.target.dataset.mk;if(d)step(+d)});
+bar.querySelector('select').addEventListener('change',e=>{screen(e.target.value);e.target.blur()});
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1);if(e.key==='Escape'&&S.ov){S.ov=null;render()}});
+window.addEventListener('hashchange',()=>screen(location.hash.slice(1)));
+screen(location.hash.slice(1)||'home');
+</script>
+</body>
+</html>

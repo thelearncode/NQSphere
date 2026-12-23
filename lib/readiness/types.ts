@@ -12,11 +12,12 @@
 export type Standing = "valid" | "soon" | "progress" | "gap";
 export const STANDINGS: Standing[] = ["valid", "soon", "progress", "gap"];
 
+/** The words on screen: the four of the colour legend of Risk Assessments (Irene, 23/12/2026). The keys keep their names. */
 export const STANDING_LABEL: Record<Standing, string> = {
-  valid: "Valid",
-  soon: "Expiring",
+  valid: "All good",
+  soon: "Renewal soon",
   progress: "In progress",
-  gap: "Gap",
+  gap: "Action needed",
 };
 
 export type Tally = Record<Standing, number>;

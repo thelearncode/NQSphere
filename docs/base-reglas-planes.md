@@ -55,3 +55,17 @@ Programado con las funciones `care_plan_send`, `care_plan_sign`, `care_plan_with
 - Nombre de la entrada del menú: "Plan rules" (propuesta). "Documents" ya existe para los documentos del equipo.
 - Quién puede reabrir un plan firmado (Claude no lo ha comprobado) y qué pasa con "Suggest a change" de la educadora cuando hay aprobación.
 - Noticeboard tiene la misma pregunta abierta (`base-updates.md`, "Quién puede publicar"): esta pieza podría servirle. No se toca hasta que Irene lo diga.
+
+## La educadora y los cambios (23/12/2026). Vale para todos los planes del niño
+
+**Decidido** (Irene, 23/12/2026):
+- Con **Coordinator only**, la educadora **solo lee y firma** ("Solo leer y firmar"). No edita, no devuelve a borrador, no envía, no copia, no archiva ni borra. Puede sugerir cambios.
+- Donde sí puede cambiarlo, lo cambia, lo firma y llega al resto para firmar.
+- Si alguien lo cambia y había firmas, las firmas se limpian y hay que volver a firmar.
+- Quien vuelve a firmar ve qué cambió (Irene: "sería perfecto").
+
+Hecho por Claude, sin probar en pantalla. "Coordinator only" se mira con las reglas de hoy, también en planes ya empezados (**Opción**). Lo comprueba la app, no la base de datos. Lo que cambió tras devolver a borrador necesita el SQL del 23/12 dado en el chat (**falta ejecutarlo**).
+
+**Decidido** (Irene, 23/12/2026: "Sí, ella primero"): si la educadora cambió el plan (devuelto a borrador tras haber firmas, o copia de uno firmado) y lo envía ella, **firma primero** y después los demás; el padre recibe el aviso cuando le toca. En ese caso el padre no rellena su parte: firma o devuelve. La primera versión y lo que envía la coordinadora siguen el orden de siempre (**Opción** de Claude). Con aprobación de la coordinadora no cambia: ella aprueba y firma antes.
+
+**Pendiente**: cambiar la fecha de renovación mientras está en firmas no limpia firmas (así se decidió antes, el mismo día).

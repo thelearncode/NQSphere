@@ -216,6 +216,8 @@ Ninguna abierta: Irene contestó vídeo, cobro y tema el mismo día (ver Decidid
 ### Comprar un curso (08/12/2026, sustituye a Give / Request)
 **Estado: construido en el código. Falta que Irene ejecute su SQL y probarlo.**
 
+**Cambiado el 23/12/2026 (Irene):** la app ya no hace facturas; la compra va a lo que NQSphere tiene que facturar en su contabilidad. Ver `base-facturacion.md`, que manda sobre lo de "Invoice details", "Mark paid" y "Our invoices" de aquí abajo.
+
 #### Decidido (Irene, 08/12/2026, en el chat)
 - Al probar "Give": parecía ya comprado, salía en Courses y no avisaba del precio.
 - Cuando la master lo pone a un servicio, **solo se lo añade a su tienda**.

@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/app-shell/modal";
@@ -16,14 +15,10 @@ import type { StoreItem } from "@/lib/courses/store-read";
 // The course store of a service: the NQSphere courses, what is inside each one, and Buy (or Add, when it is free).
 // Buying always reminds the price first (Irene, 08/12/2026).
 
-export type StoreCard = StoreItem & {
-  invoice: { id: string; number: string } | null;
-};
-
 const lessonsOf = (item: StoreItem) => item.outline.reduce((sum, c) => sum + c.lessons.length, 0);
 const withGst = (item: StoreItem) => (item.price > 0 && item.gst > 0 ? `${money(item.price)} + GST` : priceText(item.price));
 
-export function StoreCards({ items }: { items: StoreCard[] }) {
+export function StoreCards({ items }: { items: StoreItem[] }) {
   const { pending, error, setError, run } = useAction();
   const [looking, setLooking] = useState<string | null>(null);
   const [buying, setBuying] = useState<string | null>(null);
@@ -31,7 +26,7 @@ export function StoreCards({ items }: { items: StoreCard[] }) {
   const shown = items.find((i) => i.id === looking) ?? null;
   const asked = items.find((i) => i.id === buying) ?? null;
 
-  const take = (item: StoreCard) =>
+  const take = (item: StoreItem) =>
     run(
       () => buyCourse(item.id, item.price + item.gst),
       (message) => {
@@ -40,7 +35,7 @@ export function StoreCards({ items }: { items: StoreCard[] }) {
       },
     );
 
-  const button = (item: StoreCard) =>
+  const button = (item: StoreItem) =>
     item.has ? (
       <span className="flex flex-wrap items-center gap-2 text-[13px] text-nq-ink2">
         <Pill tone="ok">{item.price > 0 ? "Bought" : "Added"}</Pill>
@@ -90,11 +85,6 @@ export function StoreCards({ items }: { items: StoreCard[] }) {
                 <Button size="sm" variant="outline" onClick={() => setLooking(item.id)}>
                   What&apos;s inside
                 </Button>
-                {item.invoice && (
-                  <Link href={`/invoices/${item.invoice.id}`} className="text-[13px] text-nq-acc hover:underline">
-                    Invoice {item.invoice.number}
-                  </Link>
-                )}
               </div>
             </div>
           </article>
@@ -137,7 +127,7 @@ export function StoreCards({ items }: { items: StoreCard[] }) {
               <dd className="border-t border-nq-line2 pt-1 text-right font-medium">{money(asked.price + asked.gst)}</dd>
             </dl>
             <p className="text-[13px] text-nq-ink2">
-              This is a purchase for your service. The invoice is made now and your team has the course at once.
+              This is a purchase for your service: NQSphere invoices it. Your team has the course at once.
             </p>
             <FormError message={error} />
             <div className="flex justify-end gap-2">

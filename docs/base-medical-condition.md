@@ -453,3 +453,11 @@ Irene (22/12/2026): a quien le toca firmar no se le pone un botón "Read and sig
 ## Nombre de la fecha del médico (22/12/2026)
 
 **Decidido** (Irene, 22/12/2026) que el campo diga que toca un plan médico nuevo del profesional. **Opción** de Claude para el inglés: "New medical plan from practitioner due on" (antes "Renew the doctor's plan on").
+
+## Fecha Renewal a mano y fecha del plan médico junto al fichero (23/12/2026)
+
+**Decidido** (Irene, 23/12/2026: "la fecha renewal es a mano"). La coordinadora y la educadora del niño ponen y cambian la fecha **Renewal** del plan. Se sigue proponiendo a 12 meses.
+
+**Decidido** (Irene, 23/12/2026: "una vez todo está firmado y completado no se puede tocar nada"). En un plan firmado la fecha Renewal no se cambia: solo se mueve abriendo una versión nueva, que se vuelve a firmar. Mientras es borrador o está pendiente de firmas sí se puede cambiar.
+
+**Decidido** (Irene, 23/12/2026: "no creo que tengamos que subir el fichero por un lado y la fecha por otro"). La fecha de renovación del plan médico se pide en la misma caja donde se sube el plan del médico, no en Dates. Cabecera, Calendar y To do leen esa fecha; las ya guardadas se conservan. Sustituye, para las fechas de un fichero, a lo dicho el 22/12 en "Caja Dates". La fecha es obligatoria cuando hay fichero (**Opción**). Vale igual para el informe de Support Plans ("New report due on"). El fin de la orden (Court Order) sigue en Dates: es la fecha de la orden, no de la copia (**Opción**). Para otro fichero que caduque: una línea en `FILE_DATES` (`lib/care-plans/model.ts`).

@@ -47,7 +47,6 @@ export function SellingWindow({
           courseId={course.id}
           sale={selling.courses[course.id]}
           services={selling.services}
-          canInvoice={selling.canInvoice}
         />
       )}
     </Modal>
@@ -58,12 +57,10 @@ function Body({
   courseId,
   sale,
   services,
-  canInvoice,
 }: {
   courseId: string;
   sale: Sale | undefined;
   services: Selling["services"];
-  canInvoice: boolean;
 }) {
   const { pending, error, run } = useAction();
   const [notice, setNotice] = useState<string | null>(null);
@@ -112,7 +109,7 @@ function Body({
         buttons: {
           show: info?.invoice ? (
             <Link href={`/invoices/${info.invoice.id}`} className="text-[13px] text-nq-acc hover:underline">
-              Invoice {info.invoice.number}
+              Ref {info.invoice.number}
             </Link>
           ) : status === "added" || status === "bought" ? (
             act("remove", "Remove", true)
@@ -152,15 +149,6 @@ function Body({
           Offering only puts it in their course store. Their admin buys it, and then the team has it.
         </span>
       </form>
-      {!canInvoice && (sale?.price ?? 0) > 0 && (
-        <p className="text-[13px] text-nq-warn">
-          Nobody can buy it yet:{" "}
-          <Link href="/platform/invoices" className="underline">
-            fill in Invoice details
-          </Link>
-          .
-        </p>
-      )}
       <FormError message={error} />
       <DataList id="course-services" columns={COLUMNS} rows={rows} noun={["service", "services"]} empty="No services yet." />
     </div>

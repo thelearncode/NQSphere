@@ -50,7 +50,7 @@ export const COURT_ORDER_FRAME: FormKind = {
     { key: "parents", type: "table", label: "Parents and guardians", table: PARENTS_TABLE },
     { key: "can_collect", type: "table", label: "Who can collect the child", table: CAN_COLLECT_TABLE },
     { key: "must_not_collect", type: "table", label: "Who must not collect the child", table: MUST_NOT_COLLECT_TABLE },
-    { key: "ends_on", type: "date", label: "The order ends on" },
+    { key: "ends_on", type: "date", label: "The order ends or must be renewed on" },
     { key: "risks", type: "table", label: "Minimisation plan", table: RISKS_TABLE },
   ],
   seed: {
@@ -79,7 +79,7 @@ export const COURT_ORDER_FRAME: FormKind = {
         title: "About the order",
         fields: [
           field({ key: "order_date", label: "Date of the order", type: "date" }),
-          field({ key: "ends_on", label: "The order ends on", type: "date", expires: {}, help: "It goes to the Calendar, and to To do 30 days before" }),
+          field({ key: "ends_on", label: "The order ends or must be renewed on", type: "date", expires: {}, help: "It goes to the Calendar, and to To do 30 days before" }),
           field({ key: "what_it_says", label: "What the order says", type: "long_text", required: true }),
           field({
             key: "if_arrives",

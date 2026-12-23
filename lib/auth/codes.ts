@@ -16,7 +16,7 @@ export const AUTH = {
   PLATFORM_DOCUMENTS_MANAGE: "PLATFORM.DOCUMENTS.MANAGE",
   /** The NQSphere courses, to sell to services (docs/base-cursos.md, point 7). */
   PLATFORM_COURSES_MANAGE: "PLATFORM.COURSES.MANAGE",
-  /** The invoices of NQSphere and the details they carry (Irene, 08/12/2026: buying a course makes one; docs/base-cursos.md). */
+  /** What NQSphere has to invoice to services, its prices and the plan of each one (Irene, 08/12/2026 and 23/12/2026; docs/base-facturacion.md). */
   PLATFORM_BILLING_MANAGE: "PLATFORM.BILLING.MANAGE",
   /** Prepare the policies of a service: its skeleton and the load of its Word manual (Irene, 08/12/2026; docs/base-policies.md). */
   PLATFORM_POLICIES_MANAGE: "PLATFORM.POLICIES.MANAGE",
@@ -55,6 +55,8 @@ export const AUTH = {
   REPORTS_CHILDREN: "REPORTS.VIEW.CHILDREN",
   REPORTS_PARENTS: "REPORTS.VIEW.PARENTS",
   ANALYTICS: "ANALYTICS.VIEW",
+  /** Billing, for the admin of a service: its plan, what was charged and extra storage (Irene, 23/12/2026; docs/base-facturacion.md). */
+  BILLING_MANAGE: "BILLING.MANAGE",
 
   // Child Learning
   CHILD_LEARNING_PLANNING_CYCLE: "CHILD_LEARNING.PLANNING_CYCLE",
@@ -89,6 +91,8 @@ export const AUTH = {
 
   // Knowledge Base
   KNOWLEDGE_BASE_SHARED_FILES: "KNOWLEDGE_BASE.SHARED_FILES",
+  /** Create folders, upload and decide who sees what (the Service Admin and who is given it; Irene, 23/12/2026; docs/base-knowledge-base.md). */
+  KNOWLEDGE_BASE_SHARED_FILES_MANAGE: "KNOWLEDGE_BASE.SHARED_FILES.MANAGE",
   KNOWLEDGE_BASE_GUIDELINES: "KNOWLEDGE_BASE.GUIDELINES",
   KNOWLEDGE_BASE_FAQS: "KNOWLEDGE_BASE.FAQS",
   KNOWLEDGE_BASE_COMMUNITY: "KNOWLEDGE_BASE.COMMUNITY",

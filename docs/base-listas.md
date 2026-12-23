@@ -95,4 +95,6 @@ Hecho en los planes del niño (`components/care-plans/plans-page.tsx`): Medical 
 
 **Pendiente:** si la educadora puede archivar un plan (hoy solo coordinación y admin; en Parent Requirements también ella).
 
+**Aclaración (Irene, 23/12/2026):** lo dijo porque la versión de la educadora "era un mess y no se entendia nada": lo que manda es que se entienda. **Excepción (Decidido, Irene, 23/12/2026):** en Risk Assessments la educadora va con **tarjetas**, ordenadas por color y con leyenda (`base-risk-assessments.md`).
+
 - **Tarjetas (Decidido, Irene, 22/12/2026)**: en todas, se entra pulsando en cualquier parte de la tarjeta; no llevan enlace "Open the plan" ni botón en lo ya hecho. Hecho en las tarjetas de planes.

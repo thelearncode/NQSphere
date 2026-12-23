@@ -1,6 +1,6 @@
 # base-knowledge-base — bloque Knowledge Base (Documents, Guidelines, FAQs, Community)
 
-Última actualización: 01/12/2026. Estado de cada punto: **Decidido** (lo dijo Irene), **Opción** (lo propuso Claude y se aplica de forma provisional) o **Pendiente**. Nada pasa a Decidido sin que Irene lo diga.
+Última actualización: 23/12/2026. Estado de cada punto: **Decidido** (lo dijo Irene), **Opción** (lo propuso Claude y se aplica de forma provisional) o **Pendiente**. Nada pasa a Decidido sin que Irene lo diga.
 
 ## Estado actual del código (verificado 01/12/2026)
 - El bloque Knowledge Base está en el menú (`lib/menus/definition.ts`) con cuatro entradas: la de Documents (`kb-documents`), Guidelines, FAQs y Community. Guidelines y Community siguen abriendo la página vacía del registro de pantallas nuevas (`lib/modules/registry.ts`). FAQs está construida desde el 01/12/2026 (ver Opción "FAQs").
@@ -104,3 +104,100 @@
 - Si una persona recibe aviso cuando se añade algo nuevo en una carpeta suya.
 - Quién escribe Guidelines y Community: cada FDC master o la plataforma para todos los servicios. (Las FAQs: las dos cosas, ver arriba.)
 - Si las educadoras o las asistentes pueden subir contenido en alguna carpeta (hoy no).
+
+## NQSphere: Shared Files, propuesta y bocetos (23/12/2026)
+
+**Estado: Opción**, salvo lo marcado como Decidido. **Primera parte programada el 23/12/2026** (ver "Programado"); su SQL ejecutado el 23/12/2026; falta probarla con datos de verdad. Boceto: `docs/mockups/nqsphere-shared-files.html` (38 pantallas, con un selector abajo a la derecha). Lo de las secciones anteriores es de riskcare: en NQSphere solo existe la entrada de menú "Shared Files".
+
+### Decidido (Irene, 23/12/2026)
+- El espacio extra se paga **cada mes** y se puede cambiar de un mes a otro ("mensual, porque otro mes puede necesitar más espacio y cambiarlo"). Descartado el pack de 12 meses.
+- El formato tipo Explorador de Windows es para **crear la estructura**, más para coordinadoras. Para educadoras y padres puede abrumar; tienen que tener **buscador**.
+- Para educadoras y padres, el panel central es **siempre el mismo**, para no confundir, y **no lleva "New"** (como mucho iría en una columna a la derecha; casi no hace falta mostrarlo).
+- Lo que sea **obligatorio leer** se avisa con una **notificación en su panel**.
+- Al subir una **versión nueva** de un fichero que había que leer, **se pregunta al subirlo** si hay que volver a leerlo.
+
+### Programado (Claude, 23/12/2026): primera parte
+Menú Knowledge Base > Shared Files. Irene: "si, empieza" y "Hecho, sigue" (tras ejecutar el SQL de facturación).
+- **Quien gestiona** (explorador): carpetas y subcarpetas, subir (botón o arrastrando, 50 MB por fichero, las fotos se reducen), enlaces, renombrar, mover, "Who can see" por carpeta o fichero (roles y personas), fijar en Quick links, buscar por nombre, vista Details o Icons, papelera de 30 días, "View as" y el indicador de espacio.
+- **Los demás** (vista sencilla): buscador, Back con la ruta, tarjetas, "Quick links" y "Just for you".
+- **Opción:** gestionan el Service Admin y la Coordinator (se dijo que el explorador es "más para coordinadoras"; se quita en Platform > Roles). Quien gestiona ve siempre todo, aunque "Who can see" diga otra cosa.
+- **Espacio:** cuenta también la papelera; no se puede subir sin sitio ni bajar el espacio extra por debajo de lo ocupado.
+- **Ficheros:** privados (bucket `shared-files`), se abren con un enlace de 5 minutos tras comprobar en la base de datos que la persona los ve.
+- **Todavía no:** lectura obligatoria ("To read", versiones nuevas), palabras de búsqueda y Policies en el buscador, icono y color de carpeta, cuota de tráfico, carpetas sugeridas, "Copy link", subida reanudable.
+
+### Vista sencilla para quien no gestiona (Opción, 23/12/2026)
+- **Quién la ve:** quien no tenga `KNOWLEDGE_BASE.SHARED_FILES.MANAGE` (educadora, asistente, padre o coordinadora sin esa autorización). **Una sola pantalla para todos**; solo cambia lo que cada uno puede ver. Quien gestiona la comprueba con "View as".
+- **Centro, igual en todos los niveles:** buscador grande, "Back" con la ruta, y carpetas y ficheros como tarjetas (inicio, dentro de una carpeta y resultados de búsqueda). Sin árbol, sin barra de botones, sin "Who can see" y sin indicadores.
+- **Columna derecha, siempre en el mismo sitio:** "To read" (lo que le han pedido leer, ver abajo), "Quick links" (accesos fijados por quien gestiona con "Pin to quick links") y "Just for you" (lo compartido con esa persona por su nombre).
+- Al ser tarjetas, no hay ordenar ni filtrar por columna: si una carpeta crece mucho, se usa el buscador.
+- **Buscador:** nombres de carpetas y ficheros, más "Search words" opcionales que escribe quien gestiona; solo lo que la persona puede ver. También encuentra las **Policies** y las abre en Governance. Buscar dentro del texto de PDF y Word queda para más adelante (hay que extraer el texto al subir).
+- **Móvil:** lo mismo en una columna; "To read" arriba, "Just for you" y "Quick links" debajo.
+- **Shared Files no duplica Policies ni Procedures**, que ya tienen menú en Governance: la carpeta de ejemplo "Policies and procedures" pasa a "Safety and emergencies".
+- Es el mismo patrón que las FAQs de riskcare (buscador grande y tarjetas).
+
+### Lectura obligatoria (Opción, 23/12/2026)
+Idea de Irene: "quizás se puede hacer una lista en la derecha, y se marca cuando lo leen con un tick verde y se guarda en algún sitio cuando fue leído". Dibujado así:
+- **Quien gestiona** pide que se lea con clic derecho > "Ask to read…": a quién (todos los que lo ven, o los roles y personas que elija) y para cuándo. En la lista sale "Read by 31 of 56", que abre **quién lo ha leído** (nombre, rol, fecha y hora), con PDF y recordatorio a quien falta.
+- **Quien lee** lo ve en "To read", a la derecha: pendiente (círculo naranja y fecha límite) o leído (tick verde y fecha). Le llega una notificación y queda en su To do.
+- **El tick se pone al pulsar "I have read it"**, que se activa al abrir el fichero; no basta con abrirlo, porque abrirlo no demuestra que se haya leído. Igual que Policies y Noticeboard.
+- **Se guarda** quién, qué fichero (y qué versión), y la fecha y hora.
+- **Versión nueva:** clic derecho > "Upload new version…" (o subir un fichero con el mismo nombre). Si había que leerlo, la ventana pregunta: "Ask them to read it again" (con fecha límite) o "No, it is a small change". No viene ninguna marcada: hay que elegir.
+- Si se vuelve a pedir, les sale otra vez en "To read" como "New version", con notificación y To do. Si no, sus ticks siguen valiendo. Las lecturas de la versión anterior se conservan en los dos casos.
+- Las Policies siguen con su propio "I have read it" en Governance.
+
+### Cómo funciona el extra mensual (Opción, las reglas de riskcare)
+- El servicio elige el total de extra: ninguno, +10, +50 o +100 GB. Lo cambia cuando quiera; solo el admin.
+- **Subir:** cuenta al momento. La primera factura cobra solo desde el día del cambio (así lo decidiste en RiskCare).
+- **Bajar:** no se puede bajar por debajo de lo que ocupan los ficheros (papelera incluida): primero hay que borrar. Se paga solo por los días con la cantidad mayor. No se borra nada solo.
+- El precio acordado se mantiene al bajar; al subir se toma el precio vigente.
+- Solo precio por mes (riskcare tenía también por semana). El tráfico extra funciona igual, sin el bloqueo al bajar.
+
+### Lo que pide Irene (23/12/2026)
+- Menú para compartir documentos, con un aspecto muy parecido al explorador de ficheros de Windows: carpetas, subcarpetas y ficheros.
+- Carpetas que solo ven algunos roles; carpetas y/o ficheros para una o varias personas concretas.
+- Un espacio lógico incluido por servicio y, si necesitan más, que lo puedan comprar (como en riskcare).
+
+### Se mantiene de riskcare
+Carpetas creadas por el servicio; permisos por roles y personas; los padres como un rol más; fotos, vídeos, documentos y enlaces; gestionan el admin y la coordinadora autorizada; dos cuotas (espacio y tráfico) con dos indicadores; verde, ámbar desde el 70 % y rojo desde el 90 %; solo compra el admin; icono y color por carpeta; 50 MB por fichero.
+
+### Cambios que propone Claude respecto a riskcare (Opción)
+1. **Permisos también por fichero** (antes solo por carpeta). Un fichero o subcarpeta solo puede restringir, nunca ampliar. Si la persona elegida no puede abrir la carpeta de arriba, se avisa antes de guardar.
+2. **Ver como** una persona, apartado "Just for me", aviso al mover si cambia quién lo ve, **papelera de 30 días** (ocupa espacio), carpetas sugeridas el primer día, "Copy link" y reducir las fotos al subirlas.
+3. **Cuota de partida: 10 GB de espacio y 20 GB de tráfico al mes** (riskcare: 2 GB y 2 GB).
+4. **Tráfico agotado: documentos y fotos se siguen abriendo**; solo se pausan los vídeos. En riskcare no se abre nada hasta el día 1, y una educadora podría quedarse sin un procedimiento de emergencia.
+5. El extra se elige por **tramos** (+10, +50, +100 GB), no escribiendo los GB.
+6. Los roles de "Who can see" salen de Roles and Authorizations (no son una lista fija).
+
+### Espacio: de dónde salen los 10 GB
+Supuesto: un servicio de unas 50 educadoras y 250 familias. Es una estimación, sin datos reales de uso.
+
+| Qué | Primer año |
+|---|---|
+| Documentos (600 de 0,8 MB) | 0,5 GB |
+| Fotos (1.000 de 3 MB) | 3 GB (0,6 GB si se reducen al subir) |
+| Vídeos (40 de 50 MB) | 2 GB |
+| Total con un 30 % para papelera y margen | unos 7 GB (unos 4 GB reduciendo fotos) |
+
+### Hosting (Supabase, plan Pro, leído en supabase.com el 23/12/2026)
+- Ficheros: 100 GB incluidos para toda la plataforma; después US$0,0213 por GB y mes.
+- Descargas: 250 GB sin caché y 250 GB en caché incluidos; después US$0,09 y US$0,03 por GB.
+- **Las copias de seguridad de la base de datos no incluyen los ficheros.** Antes de guardar ficheros reales hace falta una copia aparte (en otro proveedor, cada noche): preparada, sin montar (`base-copias.md`).
+- Comprobar que el proyecto nuevo de Supabase tiene plan Pro.
+- Precios de venta de ejemplo (los fija Irene): A$0,50 por GB y mes de espacio y A$0,25 de tráfico.
+
+### Para cuando se programe (Opción)
+- Cadenas: `KNOWLEDGE_BASE.SHARED_FILES` (ver; ya existe) y `KNOWLEDGE_BASE.SHARED_FILES.MANAGE` (crear, subir, permisos). Comprar: solo Service Admin.
+- Permisos comprobados en la base de datos (RLS) y en Storage, no solo en la pantalla. Ficheros privados con enlaces de pocos minutos.
+- Subida directa del navegador a Storage (reanudable para los grandes), sin pasar por una acción del servidor.
+- El espacio usado cuenta también la papelera.
+- La vista Details es una lista: va con `components/list/data-list.tsx` (`base-listas.md`). Hoy permite marcar filas, pero no tiene clic derecho, doble clic ni arrastrar: habrá que añadírselos.
+
+### Pendiente de decidir (Irene)
+1. La facturación mensual está en marcha (`base-facturacion.md`; SQL ejecutado el 23/12/2026). El extra se cambia en el menú Billing del admin; no poner precio del GB hasta que Shared Files esté probado.
+2. 10 GB y 20 GB de partida.
+3. Permisos por fichero.
+4. Qué pasa al agotar el tráfico.
+5. Nombre: "Shared Files" (en el chat, "share documents").
+6. La vista sencilla: confirmar sus piezas (columna derecha, palabras de búsqueda y Policies en el buscador).
+7. Lectura obligatoria: confirmar cómo está dibujada.
+8. Los ficheros ya leídos se van acumulando en "To read" (propuesta: los pendientes, los 3 últimos leídos y "See all").

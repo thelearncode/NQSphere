@@ -4,20 +4,21 @@ import { refresh } from "next/cache";
 import { getCurrentUser, hasAuth, timeZoneOf, type CurrentUser } from "@/lib/auth/current-user";
 import { fail, ok, type ActionResult } from "@/lib/action-result";
 import { notifyPeople } from "@/lib/email/notify";
-import { orderPhotos, peopleProblem, removeOrderPhotos } from "@/lib/care-plans/court-order-server";
+import { orderPhotos, peopleProblem } from "@/lib/care-plans/court-order-server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { openChat } from "@/lib/chat/actions";
 import { checkSignatureImage } from "@/lib/signature/image";
 import { checkAnswers, designKeys, visibleKeys } from "@/lib/forms/answers";
 import { newRowId, rowsOf, startingRows } from "@/lib/forms/table";
-import type { Answers, FieldDef, FormContent, TableRow } from "@/lib/forms/types";
+import type { Answers, FieldDef, FormContent, PlanSigner, TableRow } from "@/lib/forms/types";
 import { planKind, type PlanKind } from "@/lib/care-plans/kinds";
-import { RENEWAL_FIELD, reviewDayAfter, roleOfAccess, SIGNATURES_SECTION, parentEditsKind, parentSections, staffSections } from "@/lib/care-plans/model";
+import { readsOnly, RENEWAL_FIELD, reviewDayAfter, roleOfAccess, SIGNATURES_SECTION, parentEditsKind, parentSections, staffSections } from "@/lib/care-plans/model";
 import { frameFor, isMissing, NOT_SET_UP, readPlans, readStartPeople, UUID, type CarePlan } from "@/lib/care-plans/read";
 import { frameWithRules } from "@/lib/care-plans/rules";
 import { rulesFor } from "@/lib/care-plans/rules-read";
 import { templateOf } from "@/lib/care-plans/templates";
 import { createClient } from "@/lib/supabase/server";
+import { formatDate } from "@/lib/date-format";
 import { todayIn } from "@/lib/time-zones";
 
 // What is done in the plans of the child (docs/base-medical-condition.md, NQSphere; Irene, 16/12/2026). Who may do each
@@ -35,6 +36,8 @@ async function user(kindKey: string): Promise<{ me: CurrentUser; kind: PlanKind 
 }
 
 const dbMessage = (error: { code?: string; message: string }) => fail(isMissing(error) ? NOT_SET_UP : error.message);
+
+const READ_ONLY = "Only the coordinator changes this plan. You can read it and sign it.";
 
 async function planOf(me: CurrentUser, kind: PlanKind, id: string): Promise<CarePlan | null> {
   if (!UUID.test(id)) return null;
@@ -202,6 +205,31 @@ export async function createPlan(
   return { ok: "Plan created.", id };
 }
 
+/**
+ * The coordinator and the educator of the child change the Renewal date of a plan until everybody has signed it: a signed
+ * plan can not be touched (Irene, 23/12/2026). While it waits for signatures only the date moves, with a line in the
+ * history; a draft keeps it in its answers too.
+ */
+export async function setRenewal(kindKey: string, planId: string, date: string): Promise<ActionResult> {
+  const found = await staffPlan(kindKey, planId);
+  if (!found) return fail(NO);
+  if (readsOnly(found.plan)) return fail(READ_ONLY);
+  const { me, plan } = found;
+  if (plan.status === "archived") return fail("This plan is archived.");
+  if (plan.status === "signed") return fail("A signed plan can't be changed.");
+  const day = typeof date === "string" ? date : "";
+  const real = /^\d{4}-\d{2}-\d{2}$/.test(day) && new Date(`${day}T00:00:00Z`).toJSON()?.startsWith(day);
+  if (!real) return fail("Choose the renewal date.");
+  if (day === plan.reviewOn) return ok("Saved.");
+  const supabase = await createClient();
+  const change = plan.status === "draft" ? { review_on: day, answers: { ...plan.answers, [RENEW]: day } } : { review_on: day };
+  const { error } = await supabase.from("care_plans").update({ ...change, updated_at: new Date().toISOString() }).eq("id", plan.id);
+  if (error) return dbMessage(error);
+  await logEvent(plan.id, me.service!.id, me, `Renewal date changed to ${formatDate(day, me.profile?.dateFormat ?? "dd/mm/yyyy", timeZoneOf(me))}.`, plan.revision);
+  refresh();
+  return ok("Renewal date saved.");
+}
+
 /** Saves what the staff wrote in the plan (a draft: nothing is required). Only the parts that are not with the parent. */
 export async function savePlan(kindKey: string, planId: string, draft: Record<string, unknown>): Promise<ActionResult> {
   const who = await user(kindKey);
@@ -210,6 +238,7 @@ export async function savePlan(kindKey: string, planId: string, draft: Record<st
   const plan = await planOf(me, kind, planId);
   if (!plan) return fail("This plan does not exist.");
   if (plan.access !== "edit" && plan.access !== "view") return fail(NO);
+  if (readsOnly(plan)) return fail(READ_ONLY);
   if (plan.status !== "draft") return fail("A plan that was sent for signatures can't be changed here.");
   if (plan.approval === "asked" && plan.access === "view") return fail(WITH_COORDINATOR);
 
@@ -289,6 +318,7 @@ export async function deletePlan(kindKey: string, planId: string): Promise<Actio
   const found = await staffPlan(kindKey, planId);
   // As archiving: the coordinator, and the educator of the child in Parent Requirements.
   if (!found || (found.plan.access !== "edit" && !found.kind.acknowledgement)) return fail(NO);
+  if (readsOnly(found.plan)) return fail(READ_ONLY);
   const { me, kind, plan } = found;
   if ((plan.status !== "draft" && plan.status !== "waiting") || plan.revision !== 1 || plan.signatures.length > 0) {
     return fail("A plan that was signed is archived, not deleted.");
@@ -308,6 +338,8 @@ const nameOf = (me: CurrentUser) => me.profile?.fullName ?? "Someone";
 
 /** Who writes the plan now: the coordinator ("edit" access to the child) or the educator ("view"). */
 const authorOf = (plan: CarePlan): "educator" | "coordinator" => (plan.access === "edit" ? "coordinator" : "educator");
+
+const tellToSign = (plan: CarePlan) => tellParent(plan, `The plan for ${plan.childName.split(" ")[0]} is ready for you to read and sign.`, "Read and sign");
 
 /** The email of the parent who gets the plan (staff read the contacts; a failure never stops what was done). */
 async function tellParent(plan: CarePlan, line: string, button: string) {
@@ -359,15 +391,29 @@ async function readyProblem(me: CurrentUser, plan: CarePlan): Promise<string | n
 export async function sendPlan(kindKey: string, planId: string): Promise<ActionResult> {
   const found = await staffPlan(kindKey, planId);
   if (!found) return fail(NO);
+  if (readsOnly(found.plan)) return fail(READ_ONLY);
   const { me, plan } = found;
   if (plan.status !== "draft") return fail("The plan was already sent.");
   if (plan.frame.plan?.approval) return fail("This plan goes to the coordinator first: send it for approval.");
   const notReady = await readyProblem(me, plan);
   if (notReady) return fail(notReady);
   const supabase = await createClient();
+  // The educator who changed it signs first, then the others (Irene, 23/12/2026: "Sí, ella primero"). Changed = taken back
+  // after somebody had signed, or a copy of a signed plan. Anybody else sends it in the order of the design.
+  const current = plan.frame.plan?.signers ?? [];
+  const design = (await frameFor(found.kind, me.service!.id)).plan?.signers ?? [];
+  const usual = [...design.filter((r) => current.includes(r)), ...current.filter((r) => !design.includes(r))];
+  const sheFirst = plan.access === "view" && Boolean(plan.changedFrom || plan.replacesId) && usual.includes("educator");
+  const signers: PlanSigner[] = sheFirst ? ["educator", ...usual.filter((r) => r !== "educator")] : usual;
+  if (signers.join() !== current.join()) {
+    const frame = { ...plan.frame, plan: { ...plan.frame.plan!, signers } };
+    const { error: orderError } = await supabase.from("care_plans").update({ frame }).eq("id", plan.id);
+    if (orderError) return dbMessage(orderError);
+  }
   const { error } = await supabase.rpc("care_plan_send", { p_plan: plan.id, p_name: nameOf(me) });
   if (error) return dbMessage(error);
-  await tellParent(plan, `The plan for ${plan.childName.split(" ")[0]} is ready for you to read and sign.`, "Read and sign");
+  // The parent is told when it is their turn: now, or once the educator has signed (signPlan).
+  if (signers[0] === "parent") await tellToSign(plan);
   refresh();
   return ok("Sent for signatures.");
 }
@@ -379,6 +425,7 @@ export async function sendPlan(kindKey: string, planId: string): Promise<ActionR
 export async function askApproval(kindKey: string, planId: string): Promise<ActionResult> {
   const found = await staffPlan(kindKey, planId);
   if (!found) return fail(NO);
+  if (readsOnly(found.plan)) return fail(READ_ONLY);
   const { me, plan } = found;
   if (plan.access !== "view" || plan.status !== "draft" || !plan.frame.plan?.approval) return fail(NO);
   if (plan.approval === "asked") return fail("The coordinator already has it.");
@@ -396,6 +443,7 @@ export async function askApproval(kindKey: string, planId: string): Promise<Acti
 export async function takeBackApproval(kindKey: string, planId: string): Promise<ActionResult> {
   const found = await staffPlan(kindKey, planId);
   if (!found) return fail(NO);
+  if (readsOnly(found.plan)) return fail(READ_ONLY);
   const supabase = await createClient();
   const { error } = await supabase.rpc("care_plan_unask", { p_plan: found.plan.id, p_name: nameOf(found.me) });
   if (error) return dbMessage(error);
@@ -444,6 +492,7 @@ export async function decideApproval(
 export async function withdrawPlan(kindKey: string, planId: string, reason: string): Promise<ActionResult> {
   const found = await staffPlan(kindKey, planId);
   if (!found) return fail(NO);
+  if (readsOnly(found.plan)) return fail(READ_ONLY);
   const text = typeof reason === "string" ? reason.trim().slice(0, 300) : "";
   if (!text) return fail("Write why you take it back.");
   const supabase = await createClient();
@@ -454,47 +503,58 @@ export async function withdrawPlan(kindKey: string, planId: string, reason: stri
 }
 
 /**
- * A signed plan that changes: the next version opens as a draft, and everybody signs it again. A confidential plan asks
- * why and keeps it in the history.
+ * A signed plan is never touched: a copy of it is made (Irene, 23/12/2026; docs/base-documentos-firmados.md). The copy is a
+ * draft that everybody signs; the signed one stays in force and the database archives it when the copy is signed. A
+ * confidential plan asks why and keeps it in the history.
  */
-export async function changePlan(kindKey: string, planId: string, reason = ""): Promise<ActionResult> {
+export async function copyPlan(kindKey: string, planId: string, reason = ""): Promise<ActionResult & { id?: string }> {
   const found = await staffPlan(kindKey, planId);
-  if (!found) return fail(NO);
+  if (!found || found.kind.acknowledgement) return fail(NO);
+  if (readsOnly(found.plan)) return fail(READ_ONLY);
+  const { me, kind, plan } = found;
   const why = typeof reason === "string" ? reason.trim().slice(0, 300) : "";
-  if (found.kind.confidential && !why) return fail("Write why you change it.");
-  const supabase = await createClient();
-  const { error } = await supabase.rpc("care_plan_change", { p_plan: found.plan.id, p_name: nameOf(found.me) });
+  if (kind.confidential && !why) return fail("Write why you make a new copy.");
+  if (plan.status !== "signed") return fail("Only a signed plan is copied.");
+  if (plan.renewalId) return fail("A new copy of this plan is already open.");
+
+  // The service key: an educator may copy a plan of their child even where only the coordinator starts one.
+  const admin = createAdminClient();
+  const { data: source, error: readError } = await admin.from("care_plans").select("*").eq("id", plan.id).eq("service_id", me.service!.id).single();
+  if (readError) return dbMessage(readError);
+  const row: Record<string, unknown> = { ...source };
+  for (const key of ["id", "created_at", "updated_at", "archived_reason", "approval", "changed_from", "changed_by_name", "change_reason"]) delete row[key];
+
+  const today = todayIn(timeZoneOf(me));
+  // Signed by who the service wants today (Plan rules): its own design stays.
+  const frame = frameWithRules(kind, plan.frame, await rulesFor(kind, me.service!.id), authorOf(plan));
+  const answers: Answers = { ...plan.answers };
+  for (const s of frame.sections) if (s.key === SIGNATURES_SECTION) for (const f of s.fields) delete answers[f.key];
+  const review = reviewDayAfter(today, frame.plan?.reviewMonths ?? 12);
+  if (hasRenewDate(frame)) answers[RENEW] = review;
+
+  const { data, error } = await admin
+    .from("care_plans")
+    .insert({ ...row, status: "draft", revision: 1, frame, answers, parts: {}, replaces_id: plan.id, started_on: today, review_on: review, created_by: me.id, created_by_name: nameOf(me) })
+    .select("id")
+    .single();
   if (error) return dbMessage(error);
-  // A review that was due: the new version proposes the next date (where the plan asks it, it can be changed in the sheet).
-  if (found.plan.state === "renewal") {
-    const review = reviewDayAfter(todayIn(timeZoneOf(found.me)), found.plan.frame.plan?.reviewMonths ?? 12);
-    const change = hasRenewDate(found.plan.frame) ? { answers: { ...found.plan.answers, [RENEW]: review }, review_on: review } : { review_on: review };
-    const { error: dateError } = await supabase.from("care_plans").update(change).eq("id", found.plan.id);
-    if (dateError) return dbMessage(dateError);
-  }
-  // The new version is signed by who the service wants today (Plan rules): its own design stays, only the signers change.
-  if (!found.kind.acknowledgement) {
-    const frame = frameWithRules(found.kind, found.plan.frame, await rulesFor(found.kind, found.me.service!.id), authorOf(found.plan));
-    if (JSON.stringify(frame.plan?.signers) !== JSON.stringify(found.plan.frame.plan?.signers) || frame.plan?.approval !== found.plan.frame.plan?.approval) {
-      const { error: frameError } = await supabase.from("care_plans").update({ frame }).eq("id", found.plan.id);
-      if (frameError) return dbMessage(frameError);
-    }
-  }
-  if (why) await logEvent(found.plan.id, found.me.service!.id, found.me, `Reopened: ${why}`, found.plan.revision + 1);
+  const id = data.id as string;
+  await logEvent(id, me.service!.id, me, `Copied from the signed plan.${why ? ` Why: ${why}` : ""}`, 1);
+  await logEvent(plan.id, me.service!.id, me, "A new copy was opened. This one stays in force until the copy is signed.", plan.revision);
   refresh();
-  return ok("A new version is open. Change what you need and send it for signatures.");
+  return { ok: "A new copy is open. Change what you need and send it for signatures.", id };
 }
 
 export async function archivePlan(kindKey: string, planId: string, reason: string): Promise<ActionResult> {
   const found = await staffPlan(kindKey, planId);
   // Parent Requirements: the educator of the child archives too.
   if (!found || (found.plan.access !== "edit" && !found.kind.acknowledgement)) return fail(NO);
+  if (readsOnly(found.plan)) return fail(READ_ONLY);
   const text = typeof reason === "string" ? reason.trim().slice(0, 300) : "";
   if (!text) return fail("Write why you archive it.");
   const supabase = await createClient();
   const { error } = await supabase.rpc("care_plan_archive", { p_plan: found.plan.id, p_reason: text, p_name: nameOf(found.me) });
   if (error) return dbMessage(error);
-  if (found.kind.confidential) await removeOrderPhotos(found.plan.id, found.me.service!.id);
   refresh();
   return ok("Archived.");
 }
@@ -512,6 +572,8 @@ export async function signPlan(kindKey: string, planId: string, signature: strin
   const supabase = await createClient();
   const { error } = await supabase.rpc("care_plan_sign", { p_plan: plan.id, p_role: role, p_image: image.image, p_name: role === "parent" ? (plan.parentName ?? nameOf(who.me)) : nameOf(who.me) });
   if (error) return dbMessage(error);
+  const order = plan.frame.plan?.signers ?? [];
+  if (role === "educator" && order[order.indexOf("educator") + 1] === "parent") await tellToSign(plan);
   refresh();
   return ok("Signed.");
 }
@@ -556,8 +618,10 @@ export async function openPlanChat(kindKey: string, planId: string): Promise<Act
 export async function setPlanFiles(kindKey: string, planId: string, files: unknown): Promise<ActionResult> {
   const found = await staffPlan(kindKey, planId);
   if (!found || !found.kind.confidential) return fail(NO);
+  if (readsOnly(found.plan)) return fail(READ_ONLY);
   const { me, kind, plan } = found;
-  if (plan.status !== "waiting" && plan.status !== "signed") return fail("Change the copies inside the plan.");
+  if (plan.status === "signed") return fail("A signed plan is not changed: make a new copy.");
+  if (plan.status !== "waiting") return fail("Change the copies inside the plan.");
   if (!Array.isArray(files) || files.length > 10) return fail("At most 10 files.");
   const folder = `${me.service!.id}/${kind.frameKind}/`;
   const clean: { path: string; name: string; size: number; type: string }[] = [];
@@ -642,6 +706,7 @@ export async function addNote(kindKey: string, planId: string, note: string): Pr
 export async function updateDesign(kindKey: string, planId: string): Promise<ActionResult> {
   const found = await staffPlan(kindKey, planId);
   if (!found) return fail(NO);
+  if (readsOnly(found.plan)) return fail(READ_ONLY);
   const { me, kind, plan } = found;
   if (plan.status !== "draft") return fail("Only a draft can take the new design.");
   const design = await frameFor(kind, me.service!.id);
@@ -724,6 +789,7 @@ export async function decideSuggestion(
   if (readError) return dbMessage(readError);
   if (!s || s.status !== "pending") return fail("This suggestion was already decided.");
   const why = typeof note === "string" ? note.trim().slice(0, 500) : "";
+  let changedId = plan.id;
   if (decision === "decline") {
     if (!why) return fail("Write why you decline it.");
   } else {
@@ -732,16 +798,17 @@ export async function decideSuggestion(
     const target = suggestTarget(plan, s.field_key as string, s.row_id as string);
     if (!target) return fail("The row of this suggestion is not in the plan any more.");
     const finalText = typeof text === "string" && text.trim() ? text.trim().slice(0, 3000) : (s.new_text as string);
-    // A signed plan opens its next version first: everybody who signed signs the change.
+    // A signed plan is never touched: the change goes into a new copy of it (the rows keep their ids).
     if (plan.status === "signed") {
-      const opened = await supabase.rpc("care_plan_change", { p_plan: plan.id, p_name: nameOf(me) });
-      if (opened.error) return dbMessage(opened.error);
+      const made = await copyPlan(kindKey, plan.id, "A suggestion of the educator");
+      if (made.error !== undefined) return fail(made.error);
+      changedId = made.id!;
     }
     const rows = target.rows.map((r) => (r._id === s.row_id ? ({ ...r, [target.column]: finalText } as TableRow) : r));
     const { error } = await supabase
       .from("care_plans")
       .update({ answers: { ...plan.answers, [s.field_key as string]: rows }, updated_at: new Date().toISOString() })
-      .eq("id", plan.id);
+      .eq("id", changedId);
     if (error) return dbMessage(error);
     await supabase.from("care_plan_suggestions").update({ new_text: finalText }).eq("id", suggestionId);
   }
@@ -752,5 +819,5 @@ export async function decideSuggestion(
   if (error) return dbMessage(error);
   await logEvent(plan.id, me.service!.id, me, `${decision === "accept" ? "Accepted" : "Declined"} a suggestion: ${String(s.row_text ?? "").slice(0, 80)}.`, plan.revision);
   refresh();
-  return ok(decision === "accept" ? (plan.status === "signed" ? "Accepted. A new version is open: send it for signatures." : "Accepted.") : "Declined.");
+  return ok(decision === "accept" ? (plan.status === "signed" ? "Accepted in a new copy of the plan: send it for signatures." : "Accepted.") : "Declined.");
 }

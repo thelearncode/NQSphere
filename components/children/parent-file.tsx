@@ -4,12 +4,13 @@ import { timeZoneOf, type CurrentUser } from "@/lib/auth/current-user";
 import { formatDate } from "@/lib/date-format";
 import type { ContactFile } from "@/lib/children/read";
 import { relationshipLabel, TICKS } from "@/lib/children/types";
-import { BackLink, Panel, SectionLabel } from "@/components/app-shell/page-parts";
+import { BackLink, Panel, Pill, SectionLabel } from "@/components/app-shell/page-parts";
 import { FormSheet } from "@/components/forms/form-sheet";
 import { sheetProps } from "@/components/forms/record-sheet";
 import { AppPill } from "@/components/children/app-pill";
 import { ChangeEmail } from "@/components/people/change-email";
 import { Initials } from "@/components/children/children-screen";
+import { ArchiveButton } from "@/components/children/archive-button";
 import { InviteContactButton } from "@/components/children/invite-buttons";
 import { EditLinkButton } from "@/components/children/edit-link-button";
 
@@ -34,6 +35,7 @@ export function ParentFileView({ person, me }: { person: ContactFile; me: Curren
           <h1 className="flex flex-wrap items-center gap-2.5 text-2xl font-medium">
             {name}
             {person.isParent && <AppPill login={person.login} email={person.email} />}
+            {person.archived && <Pill>Archived</Pill>}
           </h1>
           <p className="mt-0.5 text-nq-ink2">
             {[person.email, person.phone].filter(Boolean).join(" · ") || "No phone or email"}
@@ -50,6 +52,11 @@ export function ParentFileView({ person, me }: { person: ContactFile; me: Curren
             )}
           </p>
         </div>
+        {edit && (
+          <div className="ml-auto">
+            <ArchiveButton kind="contact" id={person.id} name={name} archived={person.archived} />
+          </div>
+        )}
       </div>
 
       <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_300px]">

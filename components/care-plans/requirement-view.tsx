@@ -3,12 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Archive, History, Plus, Trash2 } from "lucide-react";
+import { Archive, Copy, History, Plus, Trash2 } from "lucide-react";
 import { ChatButton } from "@/components/chat/chat-panel";
 import { addNote, archivePlan, deletePlan, openPlanChat, signPlan } from "@/lib/care-plans/actions";
 import { saveRequirement } from "@/lib/care-plans/requirement-actions";
-import { changedFields, REPLACED_BY_RENEWAL, type ChangedField } from "@/lib/care-plans/requirement";
-import { STATE_LABELS, STATE_TONES, type PlanState, type PlanStatus } from "@/lib/care-plans/model";
+import { changedFields, REPLACED_BY_COPY, type ChangedField } from "@/lib/care-plans/requirement";
+import { isDue, STATE_LABELS, STATE_TONES, type PlanState, type PlanStatus } from "@/lib/care-plans/model";
 import { setChildNeed } from "@/lib/children/actions";
 import { formatDate } from "@/lib/date-format";
 import type { Answers, FormContent, PlanSigner } from "@/lib/forms/types";
@@ -20,6 +20,7 @@ import { RemindButton } from "@/components/care-plans/requirement-buttons";
 import type { RequirementSheetBasics } from "@/components/care-plans/requirement-new";
 import { later, SignatureTable, type SignatureRow } from "@/components/care-plans/signature-table";
 import { FormSheet } from "@/components/forms/form-sheet";
+import { RenewalDate } from "@/components/care-plans/renewal-date";
 import { RENEWAL_FIELD } from "@/lib/care-plans/model";
 import { DataList } from "@/components/list/data-list";
 import { SignatureBox } from "@/components/signature/signature-box";
@@ -42,6 +43,7 @@ export type RequirementShown = {
   currentRevision: number;
   access: "edit" | "view" | "parent" | "care";
   isParent: boolean;
+  readOnly: boolean;
   parentName: string | null;
   educatorName: string | null;
   createdByName: string;
@@ -121,7 +123,11 @@ export function RequirementView({
   const open = current && plan.status !== "archived";
   const myTurn = open && plan.next !== null && plan.next === myRole;
   const parentTurn = myTurn && myRole === "parent";
-  const canChange = open && (staff || parentTurn);
+  // Signed by everybody is never touched: a new copy (Irene, 23/12/2026; docs/base-documentos-firmados.md).
+  const signed = plan.status === "signed";
+  // Plan rules "Coordinator only": the educator reads and signs, nothing else (Irene, 23/12/2026).
+  const writes = staff && !plan.readOnly;
+  const canChange = open && !signed && (writes || parentTurn);
   // Who signs as they change it: the coordinator only writes it.
   const writer: PlanSigner | null = plan.access === "edit" ? null : myRole;
   const signedByOthers = signatures.some((s) => s.role !== writer);
@@ -158,7 +164,7 @@ export function RequirementView({
       if (writing) {
         const who = label(role);
         if (role === writer) {
-          return { who, note: "Sign to send it", cell: <SignatureBox onChange={setImage} label="Sign here with your finger or mouse" /> };
+          return { who, note: "Sign to send it", cell: <SignatureBox onChange={setImage} label="Sign here with your finger or mouse" />, pad: true };
         }
         return { who, cell: later("Signs again after the change") };
       }
@@ -179,6 +185,7 @@ export function RequirementView({
         return {
           who: label(role),
           note: "Your turn",
+          pad: true,
           cell: (
             <div className="space-y-2">
               <SignatureBox onChange={setImage} label="Sign here with your finger or mouse" />
@@ -228,13 +235,24 @@ export function RequirementView({
             <History className="size-4" strokeWidth={1.75} /> History
           </Button>
         )}
-        {staff && open && (
+        {writes && open && signed && (
+          <Button asChild variant="outline">
+            {plan.renewalId ? (
+              <Link href={`${href}/${plan.renewalId}`}>Open the new copy</Link>
+            ) : (
+              <Link href={`${href}/new?renew=${plan.id}`}>
+                <Copy className="size-4" strokeWidth={1.75} /> {isDue(plan.state) ? "Renew (new copy)" : "Make a new copy"}
+              </Link>
+            )}
+          </Button>
+        )}
+        {writes && open && (
           <Button type="button" variant="outline" onClick={() => setWin("archive")}>
             <Archive className="size-4" strokeWidth={1.75} /> Archive
           </Button>
         )}
         {/* Never signed: it can be deleted; once signed it is only archived (Irene, 20/12/2026). */}
-        {staff && open && (plan.status === "draft" || plan.status === "waiting") && plan.revision === 1 && signatures.length === 0 && (
+        {writes && open && (plan.status === "draft" || plan.status === "waiting") && plan.revision === 1 && signatures.length === 0 && (
           <Button type="button" variant="outline" onClick={() => setWin("delete")}>
             <Trash2 className="size-4" strokeWidth={1.75} /> Delete
           </Button>
@@ -294,14 +312,14 @@ export function RequirementView({
           {first(plan.parentName, "that parent")} can change it and sign it.
         </Panel>
       )}
-      {open && plan.state === "renewal" && staff && (
+      {open && isDue(plan.state) && writes && (
         <Panel className="mb-4 flex flex-wrap items-center gap-3 border-nq-warn/40 bg-nq-warnbg text-[13px]">
           <span className="flex-1">
-            Renewal on {plan.renewal}. Check with {first(plan.parentName, "the parent")} that it is still right.
+            {plan.state === "expired" ? "Expired on" : "Renewal on"} {plan.renewal}. Check with {first(plan.parentName, "the parent")} that it is still right.
           </span>
           {plan.renewalId ? (
             <Link href={`${href}/${plan.renewalId}`} className="font-medium text-nq-acc">
-              The renewal was sent
+              Open the new copy
             </Link>
           ) : (
             <>
@@ -309,7 +327,7 @@ export function RequirementView({
                 Not needed any more
               </Button>
               <Button asChild size="sm">
-                <Link href={`${href}/new?renew=${plan.id}`}>Renew</Link>
+                <Link href={`${href}/new?renew=${plan.id}`}>Renew (new copy)</Link>
               </Button>
             </>
           )}
@@ -335,7 +353,12 @@ export function RequirementView({
           canEdit={canChange}
           startEditing={parentTurn}
           editLabel={parentTurn ? "Change or sign" : "Change it"}
-          extras={before(changes)}
+          extras={{
+            ...before(changes),
+            ...(open && writes && plan.status !== "signed"
+              ? { [RENEWAL_FIELD]: <RenewalDate kindKey={kindKey} planId={plan.id} date={String(answers[RENEWAL_FIELD] ?? "")} /> }
+              : {}),
+          }}
           header={
             <dl className="grid gap-x-6 gap-y-3 border-b border-nq-line px-6 py-4 text-[13px] sm:grid-cols-3">
               {/* The dates are in their own box of the sheet (Irene, 22/12/2026). */}
@@ -347,12 +370,20 @@ export function RequirementView({
               ))}
             </dl>
           }
-          footer={
-            <div className="border-t border-nq-line px-6 py-4">
-              <SignatureTable rows={rows(false)} />
-            </div>
-          }
+          signatures={(editing) => (
+            <SignatureTable
+              read={!editing}
+              rows={
+                !editing
+                  ? rows(false)
+                  : parentTurn
+                    ? rows(false).map((r) => (r.note ? { ...r, cell: <SignatureBox onChange={setImage} label="Sign here with your finger or mouse" />, pad: true } : r))
+                    : rows(true)
+              }
+            />
+          )}
           beforeSave={
+            (askReason || signedByOthers) && (
             <div className="space-y-3">
               {askReason && (
                 <label className="nq-label">
@@ -365,8 +396,8 @@ export function RequirementView({
                   {parentTurn ? "If you change something, t" : "T"}he other signatures are taken away (they stay in History) and have to be drawn again.
                 </p>
               )}
-              <SignatureTable rows={parentTurn ? rows(false).map((r) => (r.note ? { ...r, cell: <SignatureBox onChange={setImage} label="Sign here with your finger or mouse" /> } : r)) : rows(true)} />
             </div>
+            )
           }
           saveLabel={parentTurn ? "Sign" : writer ? `Sign and send to ${sendTo}` : `Send to ${sendTo}`}
           onSave={async (draft) => {
@@ -542,7 +573,7 @@ function HistoryWindow({
   );
 }
 
-const ARCHIVE_REASONS = ["No longer needed", "The child left the service", "Replaced by another one", REPLACED_BY_RENEWAL, "Other"];
+const ARCHIVE_REASONS = ["No longer needed", "The child left the service", "Replaced by another one", REPLACED_BY_COPY, "Other"];
 
 function ArchiveForm({
   kindKey,
@@ -569,7 +600,7 @@ function ArchiveForm({
       <label className="nq-label">
         Why? (it is written on the document)
         <select className={`${selectClass} mt-1`} value={reason} onChange={(e) => setReason(e.target.value)}>
-          {ARCHIVE_REASONS.filter((r) => r !== REPLACED_BY_RENEWAL).map((r) => (
+          {ARCHIVE_REASONS.filter((r) => r !== REPLACED_BY_COPY).map((r) => (
             <option key={r}>{r}</option>
           ))}
         </select>

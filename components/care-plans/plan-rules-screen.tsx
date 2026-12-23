@@ -189,7 +189,7 @@ export function PlanRulesScreen({ rows }: { rows: RulesRow[] }) {
         })}
       />
       <p className="mt-2 text-xs text-nq-ink3">
-        The coordinator and the Service Admin can always start a document. Where the educator can&apos;t, she asks the coordinator.
+        The coordinator and the Service Admin can always start a document. Where the educator can&apos;t, she asks the coordinator, and she only reads and signs the plan: she does not change it.
         &quot;Coordinator approves first&quot; is for what the educator writes: it goes to the coordinator before the signatures. If the
         coordinator also signs, she approves and signs in one step, and hers is the first signature. &quot;Coordinator signs&quot; is the
         signature of the service. Parent Requirements has its own sheet: whoever writes it signs when sending it, so Parent and Educator

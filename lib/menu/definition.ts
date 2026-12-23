@@ -77,7 +77,7 @@ export const MENU: Menu = {
         entry("platform-documents", "Documents", "/platform/documents", "file-badge", AUTH.PLATFORM_DOCUMENTS_MANAGE),
         // The courses NQSphere makes (docs/base-cursos.md; same list and editor as a service's).
         entry("platform-courses", "Courses", "/platform/courses", "book-open", AUTH.PLATFORM_COURSES_MANAGE),
-        // What services buy (today, courses) is invoiced here (Irene, 08/12/2026).
+        // What there is to invoice to services, and the plan of each one (Irene, 23/12/2026; docs/base-facturacion.md).
         entry("platform-invoices", "Invoices", "/platform/invoices", "file-text", AUTH.PLATFORM_BILLING_MANAGE),
         // What the AI was charged to people and what it cost NQSphere (Irene, 09/12/2026).
         entry("platform-ai-usage", "AI usage", "/platform/ai-usage", "sparkles", AUTH.PLATFORM_BILLING_MANAGE),
@@ -215,7 +215,11 @@ export const MENU: Menu = {
     // Reports: lists of the service that cross people or blocks, to look at, export and print (Irene, 05/12/2026: "me
     // gusta que este antes de analytics"; docs/base-reports.md).
     entry("reports", "Reports", "/reports", "file-chart", AUTH.REPORTS),
-    entry("analytics", "Analytics", "/analytics", "chart", AUTH.ANALYTICS),
+    // Called Readiness, like the page it opens (Irene, 23/12/2026: "cambia el menu analytics for Readiness"). The route and
+    // the permission keep their names.
+    entry("analytics", "Readiness", "/analytics", "chart", AUTH.ANALYTICS),
+    // What the service pays NQSphere and its storage: only its admin (Irene, 23/12/2026; docs/base-facturacion.md).
+    entry("billing", "Billing", "/billing", "receipt", AUTH.BILLING_MANAGE),
   ],
   communication: [
     { ...entry("noticeboard", "Noticeboard", "/noticeboard", "newspaper", AUTH.COMMUNICATION_NOTICEBOARD), shortLabel: "News" },

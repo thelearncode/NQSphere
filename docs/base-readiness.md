@@ -1,4 +1,4 @@
-# Readiness: el cuadro de cumplimiento del servicio, dentro de Analytics
+# Readiness: el cuadro de cumplimiento del servicio (menú Readiness, antes Analytics)
 
 Creado: 21/12/2026. Estado de cada punto: **Decidido** (lo dijo Irene), **Opción** (propuesta de Claude, provisional) o **Pendiente**. Nada pasa a Decidido sin que Irene lo diga.
 
@@ -135,6 +135,36 @@ Salen en una fila aparte, "Things to keep an eye on": incidents esperando firma 
 5. **¿Va solo para coordinadora y admin por ahora?** (recomendado; la educadora después, con el mismo componente)
 6. **Cualificación mínima**: ¿se pide como un documento más en Documents (el título, con "Required" para Educator) o como un campo "Highest qualification" en The Team? Documento: no hay nada que construir y caduca/se comprueba como el resto. Campo: permite contar Cert III / Diploma / Bachelor (el panel Education de la demo).
 
+## Risk Assessments en Readiness (23/12/2026)
+
+Boceto: http://localhost:4317/nqsphere-ra.html#analytics (el cuadro) y `#analytics-ra` (el detalle). **Sin programar.**
+
+**Decidido** (Irene, 23/12/2026):
+- Los ratios de RA van **en la sección Analytics que ya existe**.
+- **Dos ratios** sobre los RA que el servicio marca como obligatorios: los que **no están creados** y los que **no están firmados**. Sustituye a la fila 19 de la lista de parámetros (6 tipos fijos).
+- Las excursiones **no son obligatorias**, pero se ve **cuántos niños no han firmado** (fila 20, sin porcentaje).
+
+**Opción** (Claude):
+- En el área Safety, dos tarjetas ("Mandatory risk assessments created" y "… signed") y un contador de niños sin firmar una excursión.
+- **Dónde va el detalle** (Irene preguntó cuál es el mejor sitio): en la página que abren esas tarjetas, como las demás (`/analytics/<tarjeta>`), con las vistas By educator, Not created, Not signed y Excursions. Es lo que Claude recomienda; una segunda pestaña en Analytics repetiría las cifras.
+- Un obligatorio de agua sin crear sale en la franja roja.
+
+**Segunda ronda** (Irene, 23/12/2026):
+- **Decidido**: las firmas de excursiones son **un parámetro más**: sobre las excursiones creadas y enviadas, qué porcentaje está firmado y cuántas faltan. Sustituye al contador de "children still to sign".
+- **Decidido**: el menú **Analytics pasa a llamarse Readiness**. **Hecho en la app** (`lib/menu/definition.ts`; la dirección `/analytics` y el permiso no cambian).
+- **Opción** (Claude): tarjeta "Excursion forms signed" en Safety, marcada "Not mandatory". Se cuenta **por autorización enviada** (un niño en una excursión) y no por excursión entera, porque un solo niño sin firmar la dejaría en 0. **No suma en el % general**, porque no es obligatoria. Al abrirla, una fila por excursión con "10 of 11", quién falta y Remind.
+
+## Las cuatro palabras (23/12/2026)
+
+**Decidido** (Irene, 23/12/2026, "Sí, cámbialo"): Readiness usa las mismas cuatro palabras que la leyenda de Risk Assessments: **All good** (antes Valid), **Renewal soon** (antes Expiring), **In progress** y **Action needed** (antes Gap). **Hecho en la app** (las palabras están en `lib/readiness/types.ts`). Donde este documento dice Valid, Expiring o Gap, son los nombres de dentro del código.
+
+**Opción** (Claude):
+- "Valid today", "x of y valid" y "% valid" se quedan: son el porcentaje, que suma All good y Renewal soon. "All good today" parecería que solo cuenta los verdes.
+- La franja roja se llama **Critical actions needed**.
+- En "Needs attention" el número va **encima** de la palabra: las tres no cabían en una línea.
+
+**Probado**: eslint y tipos de los ficheros de Readiness; las tres pestañas, medidas en el navegador. **No probado**: la pantalla con datos (la app pedía iniciar sesión).
+
 ## Construido (21/12/2026, primera versión)
 Sin SQL nuevo: lee lo que ya existe, con la sesión de quien mira (RLS) y los mismos filtros de menú que To do.
 - **Pantallas** (`ANALYTICS.VIEW`, el menú Analytics ya existía y ahora abre esto en vez de "not built yet"):
@@ -155,6 +185,7 @@ Sin SQL nuevo: lee lo que ya existe, con la sesión de quien mira (RLS) y los mi
   - **Policies reviewed on time** (Governance, solo quien gestiona las políticas): una fila por política publicada y página de apertura. Revisión vencida o sin fecha = Gap; a 30 días = Expiring; el resto valid. Los borradores no cuentan.
   - **Growth Plan up to date** (People): un hecho por educadora con un plan **abierto** (solo las de la coordinadora o las que ve el admin; no el suyo propio, como en To do). Autoevaluación sin escribir, metas sin enviar, devuelto, esperando a la coordinadora o cierre a medias = In progress; check-in tarde = Gap; check-in a 30 días = Expiring; al día = valid. Una educadora **sin plan no cuenta**: nada dice que todas deban tener uno.
   - **Digital Devices approved** (People): un hecho por persona con aparatos; vale lo que el peor de ellos. Aprobado = valid, esperando o con cambios pedidos = In progress, rechazado o sin enviar = Gap; más las fechas que caducan. Lee desde el menú **The Team** (la coordinadora no abre las pantallas de la educadora; es lo que ya hace el To do del equipo) y respeta la RLS de quien mira.
+  - **Car seats in date** (People; **Decidido**, Irene, 23/12/2026: "Sí, añádelos"): un hecho por educadora con alguna silla; vale la peor. Caducada = Gap; a 30 días = Expiring; en fecha = valid. Solo las sillas: vehículos y animales siguen fuera (21/12/2026).
 - **Crítico** (Opción): los gaps de **Working with Children Check** (por el nombre del documento), **Medical Conditions** y **Court Order** salen en la franja roja. El Working with Children Check se reconoce por el **nombre** del documento (`/working with children|wwcc/`): si el servicio lo llama de otra forma, no sale como crítico. Pendiente: una marca "crítico" en el tipo de documento.
 - **Probado**: `npm run typecheck` y `eslint` de los ficheros nuevos, limpios. En pantalla, con el servidor de desarrollo y los datos reales del servicio, como Irene en modo Coordinator (que ve "The whole service"): `/analytics`, la lista de Medical Conditions y `/analytics/people` cargan sin errores de consola y dan cifras coherentes con lo que hay (casi todo son gaps: aún no se han subido documentos).
 - **Probado de la segunda tanda**: typecheck y eslint limpios. En pantalla, `/analytics` carga sin fuentes caídas con las nuevas: salen **Policies read** (45 de 45, nadie tiene nada pendiente) y **Policies reviewed on time** (55 de 61; el listado de esa tarjeta carga y oculta la columna que no aplica). Medication, Growth Plans y Digital Devices no tienen datos en este servicio de prueba, así que **no salen tarjetas**.

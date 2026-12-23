@@ -9,6 +9,7 @@ import { formKind } from "@/lib/forms/kinds";
 import type { Answers, FormContent, PlanSigner } from "@/lib/forms/types";
 import type { PlanKind, PlanKindKey } from "@/lib/care-plans/kinds";
 import { withoutParent } from "@/lib/care-plans/rules";
+import { readStoredRules } from "@/lib/care-plans/rules-read";
 import { lifeSteps, PARENT_CHANGE, PARENT_RETURN, parentHistory, planLevel, stateOf, takesMedication, whoHasIt, withComment, withDates, RENEWAL_FIELD, type ApprovalState, type LifeStep, type MedicationFact, type Parts, type PlanState, type PlanStatus, type SignatureFact } from "@/lib/care-plans/model";
 import type { RiskLevel } from "@/lib/forms/risk-matrix";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -123,6 +124,8 @@ export type CarePlan = {
   educatorName: string | null;
   /** Court Order: another educator of the child signs it (the first one of "Cared for by"). */
   notMySignature?: boolean;
+  /** Plan rules of today: only the coordinator writes it; the educator reads and signs (Irene, 23/12/2026). */
+  coordinatorOnly: boolean;
   /** "asked" = sent to the coordinator for approval and not decided yet (Plan rules). */
   approval: ApprovalState;
   with: string;
@@ -169,17 +172,26 @@ export async function readPlans(me: CurrentUser, kind: PlanKind, only: { childId
   const rows = data as unknown as PlanRow[];
   if (rows.length === 0) return [];
 
+  // What a plan said when it was signed and then changed (Irene, 23/12/2026), so who signs again sees what changed.
+  // Asked apart and without failing: before its database update there is nothing to show.
+  if (!kind.acknowledgement) {
+    const { data: before } = await supabase.from("care_plans").select("id, replaces_id, changed_from, changed_by_name, change_reason").in("id", rows.map((r) => r.id));
+    const was = new Map(((before ?? []) as { id: string }[]).map((b) => [b.id, b]));
+    for (const r of rows) Object.assign(r, was.get(r.id));
+  }
+
   // Which ones have their renewal on the way (reading one plan also looks for it).
   const renewals = new Map<string, string>();
-  if (kind.acknowledgement) {
+  {
     const { data: next, error: nextError } = await supabase
       .from("care_plans")
       .select("id, replaces_id")
       .eq("kind", kind.key)
       .neq("status", "archived")
       .in("replaces_id", rows.map((r) => r.id));
-    if (nextError) throw failed(nextError, "the renewals");
-    for (const n of next as { id: string; replaces_id: string }[]) renewals.set(n.replaces_id, n.id);
+    // Before the database update there is no such column for the other plans: no copies to show.
+    if (nextError && kind.acknowledgement) throw failed(nextError, "the renewals");
+    for (const n of (next ?? []) as { id: string; replaces_id: string }[]) renewals.set(n.replaces_id, n.id);
   }
 
   const childIds = [...new Set(rows.map((r) => r.child_id))];
@@ -264,7 +276,9 @@ export async function readPlans(me: CurrentUser, kind: PlanKind, only: { childId
     rows
       .filter((r) => takesMedication(storedAnswers(r.answers)))
       .map(async (r) => {
-        const { data } = await supabase.rpc("care_plan_medication", { p_plan: r.id });
+        let { data } = await supabase.rpc("care_plan_medication", { p_plan: r.id });
+        // A copy of a signed plan: its Medication forms are the ones of the plan it replaces, until it has its own.
+        if (r.replaces_id && !(data as unknown[] | null)?.length) ({ data } = await supabase.rpc("care_plan_medication", { p_plan: r.replaces_id }));
         meds.set(
           r.id,
           ((data ?? []) as { form_id: string; medicine: string; signed: boolean; received: boolean }[]).map((m) => ({
@@ -277,12 +291,14 @@ export async function readPlans(me: CurrentUser, kind: PlanKind, only: { childId
       }),
   );
 
+  const coordinatorOnly = !((await readStoredRules(me.service?.id ?? "")).get(kind.key)?.educatorStarts ?? !kind.coordinatorStarts);
+
   // A plan the family never gets (Court Order) is not theirs to read, whatever the database still allows.
   return rows.filter((r) => !(kind.noParent && accessOf.get(r.child_id) === "parent")).map((r) => {
     const frame = withoutParent(kind, withDates(withComment(r.kind, kindForm ? readContent(kindForm, r.frame) : (r.frame as FormContent))));
     const answers = storedAnswers(r.answers);
-    // A plan written before the renewal date was asked: the one it already has.
-    if (!answers[RENEWAL_FIELD] && r.review_on) answers[RENEWAL_FIELD] = r.review_on;
+    // review_on is the renewal date: a plan already sent keeps its answers as they are when that date is changed.
+    if (r.review_on) answers[RENEWAL_FIELD] = r.review_on;
     const planParts = parts(r.parts);
     const educators = [
       ...new Set(
@@ -356,6 +372,7 @@ export async function readPlans(me: CurrentUser, kind: PlanKind, only: { childId
       educatorName: r.educator_name ?? signer?.educatorName ?? educators[0] ?? null,
       notMySignature: Boolean(signer && accessOf.get(r.child_id) === "view" && signer.educatorId !== me.id),
       approval: r.approval ?? null,
+      coordinatorOnly,
       with: who.with,
       missing: who.missing,
       missingLine: who.line,

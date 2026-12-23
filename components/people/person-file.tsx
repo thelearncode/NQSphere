@@ -436,23 +436,25 @@ function teamText(team: TeamRecords): string {
 const activeOf = (list: ListView) => list.items.filter((i) => !i.archived);
 const waitingOf = (list: ListView) => activeOf(list).filter((i) => i.approval?.status === "waiting").length;
 
-/** How many dates of the active vehicles and car seats have expired (docs/base-transport.md, point 6). */
-function expiredOf(t: { vehicles: ListView; seats: ListView }, today: string): number {
-  return [t.vehicles, t.seats].reduce((sum, l) => {
+/**
+ * How many dates of the active vehicles and car seats have expired, and how many of the car seats expire soon
+ * (docs/base-transport.md, point 6; Irene, 23/12/2026: a car seat that is due warns everywhere).
+ */
+function dueOf(t: { vehicles: ListView; seats: ListView }, today: string): { expired: number; soon: number } {
+  const states = (l: ListView) => {
     const dates = l.form.content.sections.flatMap((s) => s.fields).filter((f) => f.type === "date" && f.expires);
-    return (
-      sum +
-      activeOf(l).reduce(
-        (n, i) =>
-          n +
-          dates.filter((f) => {
-            const at = expiryOf(f, i.answers[f.key]);
-            return at !== null && expiryState(at, today).state === "expired";
-          }).length,
-        0,
-      )
+    return activeOf(l).flatMap((i) =>
+      dates.flatMap((f) => {
+        const at = expiryOf(f, i.answers[f.key]);
+        return at === null ? [] : [expiryState(at, today).state];
+      }),
     );
-  }, 0);
+  };
+  const seats = states(t.seats);
+  return {
+    expired: [...states(t.vehicles), ...seats].filter((s) => s === "expired").length,
+    soon: seats.filter((s) => s === "soon").length,
+  };
 }
 
 /**
@@ -472,9 +474,10 @@ function homeButtons(id: string, team: TeamRecords): HomeButton[] {
   listed("animals", "Animals", "paw", "animals", team.animals);
   listed("other-adults", "Other Adults", "user-plus", "other-adults", team.adults);
   if (team.transport) {
-    const expired = expiredOf(team.transport, team.dates.today);
+    const due = dueOf(team.transport, team.dates.today);
     const total = activeOf(team.transport.vehicles).length + activeOf(team.transport.seats).length;
-    buttons.push({ key: "transport", label: "Transport", icon: "car", href: `${base}/transport`, count: expired || total, tone: expired ? "bad" : undefined });
+    const tone = due.expired ? "bad" : due.soon ? "warn" : undefined;
+    buttons.push({ key: "transport", label: "Transport", icon: "car", href: `${base}/transport`, count: due.expired || due.soon || total, tone });
   }
   listed("digital-devices", "Digital Devices", "smartphone", "digital-devices", team.devices);
   return buttons;
@@ -497,9 +500,13 @@ async function noticesOf(personId: string, me: CurrentUser, team: TeamRecords): 
   }
   const base = `/master-data/the-team/${personId}`;
   if (team.transport) {
-    const expired = expiredOf(team.transport, team.dates.today);
+    const { expired, soon } = dueOf(team.transport, team.dates.today);
+    const link = { href: `${base}/transport`, link: "Transport", inTodo: true };
     if (expired) {
-      notices.push({ tone: "bad", text: `Transport: ${expired === 1 ? "1 date has" : `${expired} dates have`} expired`, href: `${base}/transport`, link: "Transport", inTodo: true });
+      notices.push({ tone: "bad", text: `Transport: ${expired === 1 ? "1 date has" : `${expired} dates have`} expired`, ...link });
+    }
+    if (soon) {
+      notices.push({ tone: "warn", text: `Transport: ${soon === 1 ? "1 car seat expires" : `${soon} car seats expire`} soon`, ...link });
     }
   }
   const waiting = [

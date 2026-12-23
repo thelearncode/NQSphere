@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formularios: diseño compacto (boceto)</title>
+<style>
+  :root { --ink:#1f1f1d; --ink2:#5f5e5a; --ink3:#8a897f; --line:#e6e4dc; --page:#f6f6f3;
+          --area:#137a72; --areabg:#e3f4f2; --field:#c3c1b7; --primary:#0f2f4f; --bad:#c0392b; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:14px/1.4 Inter, "Segoe UI", system-ui, sans-serif; color:var(--ink); background:var(--page); }
+  button, input, select, textarea { font:inherit; color:inherit; }
+
+  /* Barra del boceto (no es de la app) */
+  .tools { background:#23231f; color:#fff; padding:8px 16px; display:flex; flex-wrap:wrap; gap:8px 22px; align-items:center; font-size:13px; position:sticky; top:0; z-index:5; }
+  .tools span.g { display:inline-flex; gap:4px; align-items:center; flex-wrap:wrap; }
+  .tools button { border:1px solid #6b6a62; background:none; color:#fff; border-radius:99px; padding:3px 11px; cursor:pointer; }
+  .tools button.on { background:#fff; color:#23231f; border-color:#fff; }
+
+  #frame { container-type:inline-size; }
+  #frame.phone { width:390px; max-width:100%; margin:16px auto; border:10px solid #23231f; border-radius:34px; overflow:hidden; background:var(--page); }
+  .screen { padding:18px 24px 40px; }
+
+  .head { display:flex; flex-wrap:wrap; align-items:flex-start; gap:10px; margin-bottom:14px; }
+  .head h1 { font-size:20px; font-weight:600; margin:0; }
+  .head p { margin:2px 0 0; color:var(--ink2); font-size:13px; }
+  .head .acts { margin-left:auto; display:flex; gap:8px; }
+  .btn { border:1px solid var(--field); background:#fff; border-radius:8px; height:36px; padding:0 14px; cursor:pointer; }
+  .btn.main { background:var(--primary); border-color:var(--primary); color:#fff; }
+
+  /* La cabecera de sección de hoy, sin cambios */
+  section { background:#fff; border:1px solid #d6d4cc; border-radius:12px; overflow:hidden; margin-bottom:12px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .band { display:flex; align-items:center; gap:10px; width:100%; border:0; background:var(--area); color:#fff; padding:12px 16px; font-size:16px; font-weight:600; cursor:pointer; text-align:left; }
+  .num { width:28px; height:28px; flex:none; border-radius:50%; background:#fff; color:var(--area); display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .band .chev { margin-left:auto; font-weight:400; transition:transform .15s; }
+  section.closed .body { display:none; }
+  section.closed .chev { transform:rotate(-90deg); }
+
+  /* Dentro: sin cajas. Campos en filas, cada uno con el ancho que pide el dato */
+  .body { padding:16px 20px 18px; }
+  .row { display:flex; flex-wrap:wrap; gap:14px 18px; align-items:flex-start; }
+  .row + .row { margin-top:14px; }
+  .sub { font-size:14px; font-weight:700; color:var(--area); margin:20px 0 10px; padding-bottom:4px; border-bottom:1px solid var(--line); }
+  .sub:first-child { margin-top:0; }
+  .f { min-width:0; max-width:100%; }
+  .f > label, .lbl { display:block; font-size:12.5px; font-weight:600; margin-bottom:4px; }
+  .req { color:var(--bad); }
+  .help { font-size:12px; color:var(--ink3); margin:3px 0 0; }
+  .w-xs { width:90px; } .w-time { width:132px; } .w-s { width:152px; } .w-m { width:220px; } .w-l { width:340px; }
+  .w-long { flex:1 1 340px; } .w-full { flex:1 1 100%; } .w-auto { width:auto; }
+
+  .in { display:block; width:100%; height:36px; padding:0 11px; background:#fff; border:1.5px solid var(--field); border-radius:10px; }
+  textarea.in { height:auto; min-height:36px; padding:7px 11px; resize:none; overflow:hidden; line-height:1.4; }
+  .row > .f > textarea.in { min-height:60px; }
+  .in:focus, .chip:focus-visible { outline:2px solid var(--area); border-color:var(--area); outline-offset:0; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; min-height:36px; align-items:center; }
+  .chip { border:1.5px solid var(--field); background:#fff; border-radius:99px; padding:4px 13px; font-size:13px; cursor:pointer; }
+  .chip.on { background:var(--area); border-color:var(--area); color:#fff; }
+  .add { border:1.5px dashed var(--field); background:none; border-radius:8px; padding:5px 11px; font-size:13px; color:var(--area); font-weight:600; cursor:pointer; }
+  .file { display:inline-flex; align-items:center; gap:6px; background:var(--areabg); color:var(--area); border-radius:8px; padding:5px 10px; font-size:13px; }
+  .file button { border:0; background:none; cursor:pointer; color:var(--ink3); padding:0; }
+  .photo { width:72px; height:72px; border-radius:10px; background:linear-gradient(135deg,#d8d6cd,#efeee8); border:1px solid var(--line); }
+  .tick { display:flex; gap:9px; align-items:flex-start; cursor:pointer; }
+  .tick input { width:17px; height:17px; margin:1px 0 0; accent-color:var(--area); flex:none; }
+
+  /* Tablas: una línea fina entre filas, sin recuadro */
+  table { width:100%; border-collapse:collapse; table-layout:fixed; }
+  th { text-align:left; font-size:12.5px; font-weight:600; padding:0 4px 4px; }
+  td { padding:4px; vertical-align:top; }
+  tbody tr + tr td { border-top:1px solid var(--line); }
+  td:first-child, th:first-child { padding-left:0; }
+  .bin { border:0; background:none; color:var(--ink3); cursor:pointer; padding:8px 4px; }
+  .bin:hover { color:var(--bad); }
+  .group td { padding:10px 0 2px; font-size:13px; font-weight:700; border-top:0 !important; }
+  .ball { display:inline-block; width:11px; height:11px; border-radius:50%; margin-right:6px; }
+  .level { display:flex; align-items:center; text-align:left; cursor:pointer; white-space:nowrap; }
+  .radio { display:flex; align-items:center; height:36px; }
+  .radio input { width:17px; height:17px; accent-color:var(--area); }
+  .mlbl { display:none; }
+
+  /* Las cortas: la caja mide lo que el dato y el nombre no se parte en dos líneas */
+  .w-xs, .w-time, .w-s { width:auto; }
+  .w-xs > .in, .w-xs > .val { width:90px; }
+  .w-time > .in, .w-time > .val { width:132px; }
+  .w-s > .in, .w-s > .val { width:152px; }
+  .w-xs > label, .w-time > label, .w-s > label { white-space:nowrap; }
+  .f > label.tick { display:flex; font-size:14px; font-weight:400; }
+  .mark { width:17px; height:17px; margin-top:1px; flex:none; border-radius:4px; background:var(--area); color:#fff; font-size:11px; display:flex; align-items:center; justify-content:center; }
+
+  /* Lectura: etiqueta gris y el dato en un campo con fondo gris, sin borde y sin rayas (Irene, 23/12/2026) */
+  .read .f > label, .read .f > .lbl { color:var(--ink3); font-weight:500; margin-bottom:2px; }
+  .read .val { background:#f4f4f0; border-radius:8px; padding:6px 10px; min-height:32px; white-space:pre-line; overflow-wrap:break-word; }
+  .read th { color:var(--ink3); font-weight:500; padding-bottom:2px; }
+  .read td { padding:3px 8px 3px 0; }
+  .read tbody tr + tr td { border-top:0; }
+  .read .group td { padding:10px 0 2px; }
+  .read .sub { border-bottom:0; margin-bottom:6px; }
+
+  .savebar { position:sticky; bottom:0; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 14px; display:flex; justify-content:flex-end; gap:8px; box-shadow:0 -2px 10px rgba(0,0,0,.06); }
+  .sigs { display:flex; flex-wrap:wrap; gap:14px 40px; }
+  .sigs .val { min-height:22px; }
+  .sigpad { height:96px; width:340px; max-width:100%; border:1.5px dashed var(--field); border-radius:10px; display:flex; align-items:center; justify-content:center; color:var(--ink3); font-size:13px; }
+
+  .rules { margin:0 24px 40px; background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 20px; font-size:13px; color:var(--ink2); }
+  .rules h2 { font-size:15px; color:var(--ink); margin:0 0 8px; }
+  .rules ul { margin:0; padding-left:18px; }
+  .rules li { margin-bottom:4px; }
+
+  /* Pantalla estrecha (móvil, o el marco de móvil de este boceto) */
+  @container (max-width:640px) {
+    .screen { padding:12px 10px 24px; }
+    .head .acts { margin-left:0; width:100%; }
+    .body { padding:14px 12px 16px; }
+    .row { gap:12px 10px; }
+    .w-m, .w-l, .w-long, .w-full { flex:1 1 100%; width:100%; }
+    .w-s { width:calc(50% - 5px); }
+    .w-time { width:calc(50% - 5px); }
+    table, tbody, td { display:block; width:100% !important; }
+    tbody tr { display:grid; grid-template-columns:1fr 1fr; column-gap:10px; }
+    td:first-child, td.wide, tr.group td { grid-column:1 / -1; }
+    thead, colgroup { display:none; }
+    tbody tr { position:relative; padding:8px 0 10px; }
+    tr.group { padding:0; }
+    tbody tr + tr { border-top:1px solid var(--line); }
+    tbody tr + tr td { border-top:0; }
+    td { padding:4px 0; }
+    td.binc { position:absolute; top:4px; right:0; width:auto !important; padding:0; }
+    td.binc + td, td:first-child { padding-right:30px; }
+    .mlbl { display:block; font-size:12px; font-weight:600; margin-bottom:2px; }
+    .read .mlbl { color:var(--ink3); font-weight:500; margin-bottom:0; }
+    .w-s > .in, .w-s > .val, .w-time > .in, .w-time > .val { width:100%; }
+    .read td:first-child { padding-right:0; }
+    .read tbody tr + tr { border-top:0; margin-top:10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="tools">
+  <span class="g">Modo: <button data-k="mode" data-v="fill">Rellenar</button><button data-k="mode" data-v="read">Lectura</button></span>
+  <span class="g">Pantalla: <button data-k="screen" data-v="desk">Ordenador</button><button data-k="screen" data-v="phone">Móvil</button></span>
+  <span class="g">Ejemplo: <button data-k="ex" data-v="plan">Un plan</button><button data-k="ex" data-v="types">Todos los tipos de campo</button></span>
+</div>
+
+<div id="frame"><div class="screen" id="screen"></div></div>
+
+<div class="rules">
+  <h2>Reglas del diseño (notas del boceto, no salen en la app)</h2>
+  <ul>
+    <li><b>Ancho según el dato:</b> número 90 px · hora 132 · fecha 152 · teléfono, lista desplegable y parentesco 220 · nombre, email, texto corto, ficheros y fotos 340 · texto largo y tabla, la línea entera · dirección: calle 340, suburb 220, state y postcode 90.</li>
+    <li><b>Textos largos:</b> si la pantalla es ancha se ponen dos o tres en paralelo (mínimo 340 px cada uno).</li>
+    <li><b>Opciones:</b> Yes/No y hasta 8 opciones, chips. Más de 8, lista desplegable.</li>
+    <li><b>Agrupar:</b> banda de sección (la de hoy) → subtítulo si hace falta → filas. Lo que se lee junto va en la misma fila. Ningún recuadro dentro de la sección.</li>
+    <li><b>Móvil:</b> todo a una columna, salvo fechas, horas y números, que van de dos en dos. Cada línea de una tabla se apila.</li>
+    <li><b>Lectura:</b> mismos anchos y orden que al rellenar. El dato va en un campo con fondo gris, sin borde, y sin rayas.</li>
+    <li><b>Papel / PDF:</b> no cambia.</li>
+  </ul>
+</div>
+
+<script>
+const S = { mode:'fill', screen:'desk', ex:'plan' };
+const LEVELS = { Low:'#3b8f4a', Moderate:'#e0b400', High:'#e07b00', Critical:'#c0392b' };
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+
+/* field: [type, label, value, width, extra] */
+const F = (type, label, value, w, extra = {}) => ({ type, label, value, w, ...extra });
+const Sub = title => ({ sub:title });
+
+const PLAN = {
+  title:'Ava Martin · Asthma', line:'Born 14/03/2022 · Draft · Version 1 · Created 23/12/2026 · Renewal 23/12/2027',
+  sections:[
+    { title:'General information', items:[
+      { table:{ cols:[['Parents and guardians',4,'text'],['Relationship',3,'select',['Mother','Father','Guardian','Carer']],['Phone',3,'tel'],['Gets the plan',2,'radio']],
+        rows:[['Laura Martin','Mother','0412 345 678',true],['Daniel Martin','Father','0423 987 110',false]] } },
+      Sub('Emergency contacts'),
+      { table:{ cols:[['Name',4,'text'],['Relationship',3,'text'],['Phone',3,'tel']], rows:[['Helen Ross','Grandmother','0400 112 233']] } },
+      Sub('Doctor'),
+      [F('text','Doctor','Dr Sam Patel','l'), F('text','Clinic','Riverside Family Practice','l'), F('tel','Clinic phone','(02) 9000 1234','m')],
+    ]},
+    { title:'About the condition', items:[
+      [F('area','Triggers','Colds, cold air, dust and running hard on windy days.','long'),
+       F('area','Signs to look for','Persistent cough, wheeze, fast breathing, says her chest feels tight.','long'),
+       F('area','What to do in an emergency','Sit her upright. 4 puffs of reliever with spacer, 4 breaths each. Wait 4 minutes. If no better, call 000.','long')],
+      [F('area','History of the condition','Diagnosed in May 2025. Last episode in August 2026, managed at home.','full')],
+      [F('files',"Doctor's action plan",['asthma-action-plan.pdf'],'l'), F('date','New medical plan from practitioner due on','2027-05-10','l',{short:true, req:true})],
+      Sub('Medication'),
+      [F('yesno','Takes medication for this condition?','Yes','l',{req:true}), F('text','Where is the medication kept?','Red pouch, top shelf of the kitchen','l')],
+    ]},
+    { title:'Communication plan', items:[
+      { who:{ groups:[
+        ['Educator','#185fa5',['Tell the family the same day if Ava has any symptom.','Take the medication and this plan on every outing.']],
+        ['Supervisor','#6b4fbb',['Check the plan and the medication date every term.']],
+        ['Parents','#047857',['Tell the service of any change in Ava\'s health or medication.']],
+      ]}},
+    ]},
+    { title:'Risk minimisation plan', items:[
+      { table:{ cols:[['Risk',3,'area'],['Strategy',6,'area'],['Who',2,'select',['Educator','Parent','Service','Educator / Parent']],['Level',2,'level']],
+        rows:[['Dust and pet hair indoors','Vacuum daily while the children are outside. Wash soft toys weekly.','Educator','Moderate'],
+              ['Running in cold wind','Check the weather before outdoor play; offer a quiet activity on cold, windy days.','Educator','High'],
+              ['Reliever not available','Check the pouch and the expiry date on the first day of each month.','Educator / Parent','Critical']] } },
+    ]},
+    { title:'Dates and signatures', items:[
+      [F('static','Created','23/12/2026','s'), F('date','Renewal date','2027-12-23','s')],
+      { sigs:true },
+    ]},
+  ],
+};
+
+const TYPES = {
+  title:'All field types', line:'The same rules on any other form of the app',
+  sections:[
+    { title:'The basics', items:[
+      [F('text','First name','Olivia','l'), F('text','Last name','Brown','l'), F('date','Date of birth','1991-07-02','s',{req:true}), F('number','Children at home',2,'xs')],
+      [F('tel','Mobile','0412 000 111','m'), F('email','Email','olivia.brown@example.com','l'), F('select','Relationship','Partner','m',{opts:['Child','Partner','Other']})],
+      [F('address','Street address','12 Wattle Street','l'), F('text','Suburb','Parramatta','m'), F('text','State','NSW','xs'), F('number','Postcode',2150,'xs')],
+      [F('date','Date','2026-12-23','s'), F('time','Start','09:00','time'), F('time','End','15:30','time')],
+    ]},
+    { title:'Choices, files and agreements', items:[
+      [F('yesno','Lives in the home?','Yes','auto'), F('yesno','Smoker?','No','auto'),
+       F('chips','Quality areas',['QA2','QA3','QA7'],'auto',{opts:['QA1','QA2','QA3','QA4','QA5','QA6','QA7']}),
+       F('chips','Pool fence',['Good'],'auto',{opts:['Good','Needs work','No pool'], one:true})],
+      [F('photos','Photos of the back yard',2,'l'), F('files','Police clearance',['police-check.pdf'],'l'), F('date','Expires on','2028-03-01','s')],
+      [F('area','Notes','Gate latch replaced in November.','full')],
+      [{ type:'agree', w:'full', label:'I declare that the information in this form is true and complete.', value:true, req:true }],
+    ]},
+  ],
+};
+
+const fmt = v => v && /^\d{4}-\d\d-\d\d$/.test(v) ? v.split('-').reverse().join('/') : v;
+const options = (list, v) => list.map(o => `<option${o===v?' selected':''}>${esc(o)}</option>`).join('');
+const chips = (list, picked, one) => `<div class="chips" data-one="${one?1:0}">${list.map(o => `<button type="button" class="chip${picked.includes(o)?' on':''}">${esc(o)}</button>`).join('')}</div>`;
+const fileTag = (n, edit) => `<span class="file">📄 ${esc(n)}${edit?' <button type="button" aria-label="Remove">✕</button>':''}</span>`;
+
+function control(f, read) {
+  const v = f.value;
+  if (read) {
+    if (f.type==='files') return `<div class="val">${v.map(n=>fileTag(n)).join(' ')}</div>`;
+    if (f.type==='photos') return `<div class="chips">${'<div class="photo"></div>'.repeat(v)}</div>`;
+    if (f.type==='chips') return `<div class="val">${esc(v.join(', ')) || '—'}</div>`;
+    return `<div class="val">${esc(fmt(v)) || '—'}</div>`;
+  }
+  switch (f.type) {
+    case 'area': return `<textarea class="in" rows="1">${esc(v)}</textarea>`;
+    case 'select': return `<select class="in">${options(f.opts, v)}</select>`;
+    case 'yesno': return chips(['Yes','No'], [v], true);
+    case 'chips': return chips(f.opts, v, f.one);
+    case 'files': return `<div class="chips">${v.map(n=>fileTag(n,true)).join('')}<button type="button" class="add">+ Upload</button></div>`;
+    case 'photos': return `<div class="chips">${'<div class="photo"></div>'.repeat(v)}<button type="button" class="add">+ Add photos</button></div>`;
+    case 'static': return `<div class="chips">${esc(v)}</div>`;
+    default: {
+      const t = { date:'date', time:'time', number:'number', tel:'tel', email:'email' }[f.type] || 'text';
+      return `<input class="in" type="${t}" value="${esc(v)}">`;
+    }
+  }
+}
+
+function field(f, read) {
+  if (f.type==='agree') return read
+    ? `<div class="f w-full"><div class="tick"><span class="mark">${f.value?'✓':''}</span><span>${esc(f.label)}</span></div></div>`
+    : `<div class="f w-full"><label class="tick"><input type="checkbox" ${f.value?'checked':''}><span>${esc(f.label)} <span class="req">*</span></span></label></div>`;
+  // Una fecha con etiqueta larga: la etiqueta usa su línea y la caja sigue siendo corta.
+  const inner = f.short && !read ? `<div class="w-s" style="min-width:152px">${control(f, read)}</div>` : control(f, read);
+  return `<div class="f w-${f.w}"><label>${esc(f.label)}${f.req&&!read?' <span class="req">*</span>':''}</label>${inner}</div>`;
+}
+
+const ball = l => `<span class="ball" style="background:${LEVELS[l]}"></span>${l}`;
+
+function table(t, read) {
+  const total = t.cols.reduce((n,c)=>n+c[1],0);
+  const colg = `<colgroup>${t.cols.map(c=>`<col style="width:${c[1]/total*100}%">`).join('')}${read?'':'<col style="width:30px">'}</colgroup>`;
+  const cell = (c, v, r) => {
+    const [label,,type,opts] = c;
+    if (read) return `<div class="val">${type==='radio' ? (v?'✓':'—') : type==='level' ? ball(v) : esc(v) || '—'}</div>`;
+    if (type==='area') return `<textarea class="in" rows="1" aria-label="${label}">${esc(v)}</textarea>`;
+    if (type==='select') return `<select class="in" aria-label="${label}">${options(opts,v)}</select>`;
+    if (type==='radio') return `<label class="radio"><input type="radio" name="gets" ${v?'checked':''} aria-label="${label}"></label>`;
+    if (type==='level') return `<button type="button" class="in level">${ball(v)}</button>`;
+    return `<input class="in" type="${type}" value="${esc(v)}" aria-label="${label}">`;
+  };
+  return `<div class="row"><div class="f w-full"><table>${colg}
+    <thead><tr>${t.cols.map(c=>`<th>${c[0]}</th>`).join('')}${read?'':'<th></th>'}</tr></thead>
+    <tbody>${t.rows.map((row,r)=>`<tr>${t.cols.map((c,i)=>`<td${c[2]==='area'?' class="wide"':''}><span class="mlbl">${c[0]}</span>${cell(c,row[i],r)}</td>`).join('')}${read?'':'<td class="binc"><button type="button" class="bin" aria-label="Remove this line">🗑</button></td>'}</tr>`).join('')}</tbody>
+  </table>${read?'':'<button type="button" class="add" style="margin-top:4px">+ Add a line</button>'}</div></div>`;
+}
+
+function who(w, read) {
+  return `<div class="row"><div class="f w-full"><table><colgroup><col><col style="width:30px"></colgroup><tbody>${w.groups.map(([name,color,lines]) =>
+    `<tr class="group"><td colspan="2" style="color:${color}">${name}</td></tr>` +
+    lines.map(l=>`<tr><td${read?'':` style="border-left:3px solid ${color};padding-left:10px"`}>${read?`<div class="val">${esc(l)}</div>`:`<textarea class="in" rows="1" aria-label="${name}">${esc(l)}</textarea>`}</td>${read?'':'<td class="binc"><button type="button" class="bin" aria-label="Remove this line">🗑</button></td>'}</tr>`).join('') +
+    (read?'':`<tr class="group"><td colspan="2" style="padding-top:2px"><button type="button" class="add">+ Add a line for ${name}</button></td></tr>`)
+  ).join('')}</tbody></table></div></div>`;
+}
+
+function signatures(read) {
+  const who = [['Parent','Laura Martin · 23/12/2026'],['Educator','Waiting'],['Service','Waiting']];
+  const state = read ? who : who.map(([r]) => [r,'Not sent yet']);
+  return `<div class="row sigs">${state.map(([r,t])=>`<div class="f"><span class="lbl">${r}</span><div class="val">${t}</div></div>`).join('')}</div>
+    ${read ? `<div class="row"><div class="f"><span class="lbl">Your signature</span><div class="sigpad">Sign here with your finger or mouse</div></div></div>
+    <div class="row"><button type="button" class="btn main">Sign and save</button></div>` : ''}`;
+}
+
+function render() {
+  const read = S.mode==='read';
+  const data = S.ex==='plan' ? PLAN : TYPES;
+  const frame = document.getElementById('frame');
+  frame.className = S.screen==='phone' ? 'phone' : '';
+  const screen = document.getElementById('screen');
+  screen.className = 'screen' + (read?' read':'');
+  screen.innerHTML = `
+    <div class="head"><div><h1>${data.title}</h1><p>${data.line}</p></div>
+      <div class="acts">${read?'<button class="btn">🖨 Print / Download PDF</button><button class="btn main" id="edit">✎ Edit</button>':''}</div></div>
+    ${data.sections.map((s,i)=>`<section><button type="button" class="band"><span class="num">${i+1}</span>${s.title}<span class="chev">▾</span></button>
+      <div class="body">${s.items.map(it =>
+        Array.isArray(it) ? `<div class="row">${it.map(f=>field(f,read)).join('')}</div>`
+        : it.sub ? `<div class="sub">${it.sub}</div>`
+        : it.table ? table(it.table,read)
+        : it.who ? who(it.who,read)
+        : signatures(read)).join('')}</div></section>`).join('')}
+    ${read?'':'<div class="savebar"><button class="btn">Cancel</button><button class="btn main">Save</button></div>'}`;
+  document.querySelectorAll('.tools button').forEach(b => b.classList.toggle('on', S[b.dataset.k]===b.dataset.v));
+  grow();
+}
+
+function grow(el) {
+  (el ? [el] : document.querySelectorAll('textarea.in')).forEach(t => { if (!t.offsetParent) return; t.style.height='auto'; t.style.height=(t.scrollHeight+3)+'px'; });
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.k) { S[b.dataset.k]=b.dataset.v; location.hash = Object.values(S).join('-'); render(); return; }
+  if (b.classList.contains('band')) { b.parentElement.classList.toggle('closed'); grow(); return; }
+  if (b.id==='edit') { S.mode='fill'; render(); return; }
+  if (b.classList.contains('chip')) {
+    const box = b.parentElement, was = b.classList.contains('on');
+    if (box.dataset.one==='1') box.querySelectorAll('.chip').forEach(c=>c.classList.remove('on'));
+    b.classList.toggle('on', !was);
+  }
+});
+document.addEventListener('input', e => { if (e.target.matches('textarea.in')) grow(e.target); });
+window.addEventListener('resize', () => grow());
+
+// #read-phone-types, etc.
+location.hash.slice(1).split('-').forEach(v => {
+  if (v==='fill' || v==='read') S.mode = v;
+  else if (v==='desk' || v==='phone') S.screen = v;
+  else if (v==='plan' || v==='types') S.ex = v;
+});
+render();
+</script>
+</body>
+</html>

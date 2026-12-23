@@ -26,12 +26,14 @@ async function FormPage({ params, searchParams }: Props) {
   if (!form) notFound();
   const serviceId = me.service?.id ?? "";
   const supabase = await createClient();
-  const [design, people, signatures, child, settings] = await Promise.all([
+  const [design, people, signatures, child, settings, copy] = await Promise.all([
     medicationDesign(serviceId),
     peopleOf([form.childId]),
     readSignatures(form.id),
     supabase.from("children").select("date_of_birth").eq("id", form.childId).maybeSingle(),
     readSettings(),
+    // A new copy of this form that is still open (waiting for its signature).
+    supabase.from("medication_forms").select("id").eq("replaces_id", form.id).is("closed_at", null).maybeSingle(),
   ]);
   // Who reads the form reads its files.
   const links = await fileLinks(design, [form.answers, ...form.receipts.map((r) => r.answers)]);
@@ -42,6 +44,7 @@ async function FormPage({ params, searchParams }: Props) {
       // not the one that was kept from a visit before.
       key={`${form.id}:${query.do ?? ""}`}
       form={form}
+      copyId={(copy.data?.id as string | undefined) ?? null}
       design={design}
       links={links}
       people={people.get(form.childId) ?? []}

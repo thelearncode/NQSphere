@@ -14,9 +14,9 @@ import type { TodoItem } from "@/lib/todo/types";
 //   - A date question that expires ("Does it expire?"): orange 30 days before, red once expired.
 //   - Questions shown only at 18 or older (a WWC) that are required and not answered: orange 30 days before the
 //     birthday, red once 18.
-// The owner: one row per thing, with Open. Her coordinators and who manages the team: only what is red, ONE row per
-// educator and master, which opens it in her file. Her assistant and her reliefs: nothing (they don't see
-// her records). Archived records never warn.
+// The owner: one row per thing, with Open. Her coordinators and who manages the team: only what is red (car seats also
+// what is orange: Irene, 23/12/2026), ONE row per educator and master, which opens it in her file. Her assistant and her
+// reliefs: nothing (they don't see her records). Archived records never warn.
 
 type Issue = { urgency: "red" | "orange"; title: string; detail: string; due: string };
 
@@ -76,9 +76,23 @@ function mineTodo(spec: ListSpec): TodoProvider {
   };
 }
 
+function teamTitle(expired: number, soon: number, noun: [string, string], label: string): string {
+  const gone = `${expired} ${expired === 1 ? "thing" : "things"} expired in ${label}`;
+  const coming = `${soon} ${soon === 1 ? `${noun[0]} expires` : `${noun[1]} expire`} soon`;
+  if (!soon) return gone;
+  return expired ? `${gone}, ${coming}` : coming;
+}
+
+// "Missing at 18" only where a question waits for 18 (Other Adults), not for Transport or Animals.
+function teamDetail(expired: number, soon: number, adults: boolean): string {
+  if (!soon) return adults ? `Expired, or missing at ${ADULT_AGE}` : "Expired";
+  return expired ? "Expired or expiring soon" : "Expires soon";
+}
+
 /**
- * Her coordinators and who manages the team: only what is red, one row per educator and master. Only educators the
- * person logged in may change (public.team_record_access = edit): not who only sees them.
+ * Her coordinators and who manages the team: what is red (and the orange of the lists with `teamSoon`), one row per
+ * educator and master. Only educators the person logged in may change (public.team_record_access = edit): not who only
+ * sees them.
  */
 export const teamDatesTodo: TodoProvider = {
   key: "team-dates",
@@ -87,39 +101,42 @@ export const teamDatesTodo: TodoProvider = {
   async load(ctx) {
     const fmt = fmtOf(ctx);
     const reads = await Promise.all(DATED_LISTS.map(async (spec) => ({ spec, read: await readDatedRows(ctx, spec, false) })));
-    const red = new Map<string, { spec: ListSpec; owner: string; n: number; due: string; adults: boolean }>();
+    type Row = { spec: ListSpec; owner: string; expired: number; soon: number; noun: [string, string]; due: string; adults: boolean };
+    const rows = new Map<string, Row>();
     for (const { spec, read } of reads) {
       if (!read) continue;
       for (const r of read.rows) {
         const answers = storedAnswers(r.answers);
-        const issues = issuesOf(answers, "", read.w, ctx.today, fmt).filter((i) => i.urgency === "red");
+        const issues = issuesOf(answers, "", read.w, ctx.today, fmt).filter((i) => i.urgency === "red" || spec.teamSoon);
         if (issues.length === 0) continue;
         // By screen, not by kind: vehicles and car seats of one educator are one row (docs/base-transport.md, point 4).
         const k = `${spec.path}:${r.owner}`;
-        const cur = red.get(k) ?? { spec, owner: r.owner, n: 0, due: issues[0].due, adults: false };
+        const cur = rows.get(k) ?? { spec, owner: r.owner, expired: 0, soon: 0, noun: ["thing", "things"], due: issues[0].due, adults: false };
+        const soon = issues.filter((i) => i.urgency === "orange").length;
         cur.adults ||= read.w.forAdults.size > 0;
-        cur.n += issues.length;
+        cur.expired += issues.length - soon;
+        cur.soon += soon;
+        if (soon && spec.teamSoon) cur.noun = spec.teamSoon;
         cur.due = issues.reduce((d, i) => (i.due < d ? i.due : d), cur.due);
-        red.set(k, cur);
+        rows.set(k, cur);
       }
     }
-    if (red.size === 0) return [];
-    const owners = [...new Set([...red.values()].map((v) => v.owner))];
+    if (rows.size === 0) return [];
+    const owners = [...new Set([...rows.values()].map((v) => v.owner))];
     const [names, access] = await Promise.all([
       ctx.supabase.from("app_users").select("id, full_name").in("id", owners),
       Promise.all(owners.map(async (o) => [o, (await ctx.supabase.rpc("team_record_access", { p_person: o })).data] as const)),
     ]);
     const nameOf = new Map((names.data ?? []).map((u) => [u.id as string, u.full_name as string]));
     const canEdit = new Set(access.filter(([, a]) => a === "edit").map(([o]) => o));
-    return [...red.values()]
+    return [...rows.values()]
       .filter((v) => canEdit.has(v.owner))
       .map(
         (v): TodoItem => ({
           id: `team-dates:${v.spec.path}:${v.owner}`,
-          urgency: "red",
-          title: `${nameOf.get(v.owner) ?? "An educator"}: ${v.n} ${v.n === 1 ? "thing" : "things"} expired in ${v.spec.label}`,
-          // "Missing at 18" only where a question waits for 18 (Other Adults), not for Transport or Animals.
-          detail: v.adults ? `Expired, or missing at ${ADULT_AGE}: open her ${v.spec.label}` : `Expired: open her ${v.spec.label}`,
+          urgency: v.expired ? "red" : "orange",
+          title: `${nameOf.get(v.owner) ?? "An educator"}: ${teamTitle(v.expired, v.soon, v.noun, v.spec.label)}`,
+          detail: `${teamDetail(v.expired, v.soon, v.adults)}: open her ${v.spec.label}`,
           action: "Open",
           href: `/master-data/the-team/${v.owner}/${v.spec.path}`,
           due: v.due,

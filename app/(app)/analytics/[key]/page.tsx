@@ -71,9 +71,9 @@ async function CheckPage({ params }: { params: Promise<{ key: string }> }) {
 
   const kpis: { label: string; value: number; color?: string }[] = [
     { label: "Valid today", value: validOf(t) },
-    { label: "Expiring in 30 days", value: t.soon, color: STANDING_COLOR.soon },
-    { label: "In progress", value: t.progress, color: STANDING_COLOR.progress },
-    { label: "Gaps", value: t.gap, color: STANDING_COLOR.gap },
+    { label: STANDING_LABEL.soon, value: t.soon, color: STANDING_COLOR.soon },
+    { label: STANDING_LABEL.progress, value: t.progress, color: STANDING_COLOR.progress },
+    { label: STANDING_LABEL.gap, value: t.gap, color: STANDING_COLOR.gap },
   ];
 
   return (

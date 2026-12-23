@@ -7,7 +7,7 @@ import { AttentionPanel } from "@/components/readiness/attention";
 import { Legend, Ring, STANDING_COLOR, Tile } from "@/components/readiness/parts";
 
 // The Readiness board (docs/base-readiness.md; docs/mockups/nqsphere-readiness.html): the whole picture on top, the
-// critical gaps apart, one block of tiles per area, and what needs attention on the right.
+// critical ones that need action apart, one block of tiles per area, and what needs attention on the right.
 
 const AREA_COLOR: Record<AreaKey, string> = { people: "#7C5CBF", children: "#C94F7C", safety: "#E07B2E", service: "#2F7DB5" };
 
@@ -16,7 +16,7 @@ function Kpi({ standing, value }: { standing: Standing; value: number }) {
     <div className="min-w-[120px] flex-1 rounded-xl border border-nq-line px-3.5 py-2.5">
       <span className="flex items-center gap-1.5 text-xs text-nq-ink3">
         <span className="inline-block size-[9px] rounded-full" style={{ background: STANDING_COLOR[standing] }} />
-        {standing === "soon" ? "Expiring in 30 days" : STANDING_LABEL[standing]}
+        {STANDING_LABEL[standing]}
       </span>
       <b className="block text-[22px] font-medium">{value}</b>
     </div>
@@ -64,10 +64,10 @@ export function ReadinessBoard({ data }: { data: Readiness }) {
         <div className="mb-[18px] rounded-[14px] border border-[#F1C9C6] bg-[#FFF8F7] px-[18px] py-3">
           <h2 className="flex items-center gap-2 text-sm font-medium text-nq-bad">
             <Flag className="size-4" strokeWidth={1.75} />
-            Critical gaps · {criticals.length}
+            Critical actions needed · {criticals.length}
           </h2>
           <p className="mb-1.5 mt-1 text-xs text-nq-ink2">
-            Gaps in checks marked with a flag are shown here whatever the percentage says: one overdue check can matter more than ninety valid ones.
+            Checks marked with a flag show here whatever the percentage says: one overdue check can matter more than ninety valid ones.
           </p>
           {criticals.slice(0, 8).map(({ c, f }) => (
             <div key={f.id} className="flex items-center gap-3 border-t border-[#F4DAD7] py-2">
@@ -89,7 +89,7 @@ export function ReadinessBoard({ data }: { data: Readiness }) {
         checks.some((c) => c.critical) && (
           <p className="mb-[18px] flex items-center gap-2 rounded-[14px] border border-nq-line bg-white px-[18px] py-3 text-[13px] text-nq-ink2">
             <CircleCheck className="size-[18px] text-nq-ok" strokeWidth={1.75} />
-            No critical gaps.
+            No critical action needed.
           </p>
         )
       )}

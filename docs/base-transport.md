@@ -96,6 +96,11 @@ Con eso, sin código por maestro:
   - La educadora: una fila por cosa, naranja 30 días antes y roja al caducar. Botón Open.
   - Sus coordinadoras y el Service Admin: solo lo caducado, **una fila por educadora** ("Sarah Jones: 1 thing expired in Transport"), que abre su Transport. Las assistants y las reliefs que trabajan con ella, nada (no pueden cambiarlo).
   - Lo archivado no avisa. Una fecha opcional vacía no avisa.
+- **Car seats: avisan en todo en cuanto están a punto de caducar** (**Decidido**, Irene, 23/12/2026: "si los restrains estan due debe dar aviso en todo. a los diez anos desde la fabricacion por ahora").
+  - Caducan 10 años después de la fabricación, "por ahora". Está en el diseño de partida y se cambia en el diseñador.
+  - Desde 30 días antes, en naranja: la lista, la hoja, el To do y el Calendar de la educadora (ya estaba), y además el To do de sus coordinadoras y del Service Admin, el botón Transport de su ficha y el aviso de arriba de la ficha.
+  - Los coches no cambian: a la coordinadora solo le llega lo caducado.
+  - **Readiness** (**Decidido**, Irene, 23/12/2026: "Sí, añádelos"): tarjeta "Car seats in date" en People, un hecho por educadora con alguna silla; vale la peor. Los coches siguen fuera.
 - Los 30 días son fijos, como en Documents. En `riskcare` eran configurables por servicio; se quitan por sencillez (si se echan de menos, se añaden en el motor, para todos a la vez).
 - Pros: Animals ("vet check due", que quedó fuera de su versión), Other Adults (WWC) y Digital Devices lo tienen gratis; el servicio decide qué avisa.
 - Contras: si el servicio quita la pregunta o la caducidad, no hay aviso (es su diseño). Hay que hacer esta pieza una vez en el motor (diseñador, lista, hoja, papel y To do).

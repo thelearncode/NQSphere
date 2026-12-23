@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>NQSphere – Risk assessments (mockup)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap">
+<style>
+/*SHELL-CSS-START*/
+:root{--bg:#F6F6F3;--card:#fff;--line:#E7E6E1;--line2:#D6D4CC;--t1:#1F1F1D;--t2:#5F5E5A;--t3:#8A8984;
+--acc:#185FA5;--accbg:#E6F1FB;--ok:#3B6D11;--okbg:#EAF3DE;--warn:#854F0B;--warnbg:#FAEEDA;--warnfill:#EF9F27;--bad:#A32D2D;--badbg:#FCEBEB;--badfill:#E24B4A;--hl:#FFF6D6;
+--c-ok:#4E8F2B;--c-soon:#E3A82B;--c-prog:#6AA5DB;--c-gap:#CD4B4B}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,"Segoe UI",system-ui,sans-serif;color:var(--t1);background:var(--bg);font-size:14px}
+.app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:100vh}
+.side{background:#fff;border-right:1px solid var(--line);position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+.brand{display:flex;align-items:center;gap:10px;padding:20px 22px 14px;font-size:16px;font-weight:500}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accbg);color:var(--acc);display:flex;align-items:center;justify-content:center;font-size:15px}
+.navs{flex:1;overflow-y:auto;padding:0 14px 14px;scrollbar-width:thin}
+.nv{display:flex;align-items:center;gap:11px;padding:7px 10px;border-radius:8px;color:var(--t2);white-space:nowrap;cursor:pointer;text-decoration:none}
+.nv:hover{background:#F1F0EC}.nv i{font-size:19px}.nv.on{background:var(--accbg);color:var(--acc);font-weight:500}
+.nv .n,.blk .n{margin-left:auto;font-size:11px;min-width:19px;height:19px;padding:0 6px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:500;background:var(--badbg);color:var(--bad)}
+.blk{display:flex;align-items:center;gap:11px;margin:10px 0 3px;padding:6px 10px;border-radius:8px;font-weight:600;color:var(--a);cursor:default}
+.blk .sq{width:24px;height:24px;border-radius:7px;background:var(--ab);display:flex;align-items:center;justify-content:center}
+.blk .sq i{font-size:15px}.blk .cv{margin-left:8px;font-size:14px;color:var(--t3)}.blk .n+.cv{margin-left:6px}.blk .cv:only-of-type{margin-left:auto}
+.kids-n{margin:2px 0 4px 21px;border-left:2px solid var(--a);padding-left:6px}
+.kids-n .nv.on{background:var(--ab);color:var(--a)}
+.divl{border-top:1px solid var(--line);margin:14px 10px 2px}
+.comm{border-top:1px solid var(--line);padding:10px 14px 12px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.cm{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 0 6px;border-radius:8px;color:var(--t2);font-size:11px}
+.cm i{font-size:20px}
+.main{padding:28px 32px 90px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+h1{font-size:24px;font-weight:500;margin:0;display:flex;align-items:center;gap:10px}
+.sub{color:var(--t2);margin:4px 0 0}
+.icons{display:flex;gap:18px;align-items:center;color:var(--t2);font-size:22px;flex:none}
+.bell{position:relative}.bell b{position:absolute;top:-6px;right:-9px;background:var(--badfill);color:#fff;font-size:10px;font-weight:500;min-width:17px;height:17px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.me{width:34px;height:34px;border-radius:50%;background:#EDECE7;font-size:13px;display:flex;align-items:center;justify-content:center;color:var(--t1)}
+.note{background:var(--hl);border:1px solid #F0DC9A;border-radius:10px;padding:8px 14px;font-size:12.5px;color:var(--t2);margin-bottom:16px;line-height:1.5}
+.note b{color:var(--t1);font-weight:500}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.btn{font:inherit;text-decoration:none;font-size:13px;padding:7px 14px;border-radius:8px;border:1px solid var(--line2);background:#fff;color:var(--t1);cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.btn:hover{background:#F1F0EC}.btn.pri{background:var(--t1);color:#fff;border-color:var(--t1)}
+.muted{color:var(--t3);font-size:13px}.small{font-size:12px;color:var(--t3)}
+.link{color:var(--acc);font-size:13px;cursor:pointer;text-decoration:none}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:20px;padding:2px 9px;font-size:12px;background:#F1F0EC;color:var(--t2);white-space:nowrap}
+.ok{--s:var(--ok);--sb:var(--okbg)}.soon{--s:var(--warn);--sb:var(--warnbg)}.gap{--s:var(--bad);--sb:var(--badbg)}.prog{--s:var(--acc);--sb:var(--accbg)}.na{--s:var(--t3);--sb:transparent}
+.pill.ok,.pill.soon,.pill.gap,.pill.prog{background:var(--sb);color:var(--s)}
+.seg{display:inline-flex;height:36px;overflow:hidden;border:1px solid var(--line2);border-radius:8px;background:#fff;font-size:13px;flex:none}
+.seg button{font:inherit;border:0;background:none;padding:0 14px;cursor:pointer;color:var(--t2);white-space:nowrap}
+.seg button.on{background:var(--t1);color:#fff}
+.srch{height:36px;display:flex;align-items:center;gap:8px;border:1px solid var(--line2);border-radius:8px;padding:0 11px;background:#fff;color:var(--t3);font-size:13px;width:240px}
+.bar{display:flex;align-items:center;gap:12px;margin:0 0 14px;flex-wrap:wrap}
+.bar .right{margin-left:auto;display:flex;gap:10px;align-items:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.chip{font:inherit;font-size:12.5px;border:1px solid var(--line2);border-radius:20px;padding:4px 12px;background:#fff;cursor:pointer;color:var(--t2);display:inline-flex;align-items:center;gap:6px}
+.chip.on{background:var(--t1);color:#fff;border-color:var(--t1)}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
+.wrap{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:auto}
+table{border-collapse:separate;border-spacing:0;font-size:13px;width:100%}
+th,td{border-bottom:1px solid var(--line);text-align:left}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:0}
+thead th{font-weight:400;color:var(--t3);font-size:12px;padding:0 12px;height:40px;white-space:nowrap}
+thead th .f{font-size:13px;opacity:.5;margin-left:4px}
+td{padding:9px 12px;vertical-align:middle}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:390px;max-width:100%;background:#fff;border-left:1px solid var(--line2);box-shadow:-12px 0 30px rgba(0,0,0,.12);padding:22px;display:none;flex-direction:column;gap:12px;overflow:auto;z-index:20}
+.drawer.on{display:flex}
+.drawer h2{font-size:18px;font-weight:500;margin:2px 0 0}
+.drawer .btn{justify-content:center;width:100%;padding:9px 14px}
+.dh{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.xx{border:1px solid var(--line2);background:#fff;border-radius:8px;width:34px;height:34px;cursor:pointer;flex:none}
+.li{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding:8px 0}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:var(--t1);color:#fff;border-radius:10px;padding:11px 18px;font-size:13px;display:none;z-index:40}
+.ov{position:fixed;inset:0;background:rgba(31,31,29,.38);display:none;align-items:flex-start;justify-content:center;padding:60px 20px;overflow:auto;z-index:30}
+.ov.on{display:flex}
+.modal{background:#fff;border-radius:16px;width:560px;max-width:100%;padding:22px 26px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.views{position:fixed;right:16px;bottom:16px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:8px 10px;font-size:12px;box-shadow:0 6px 24px rgba(0,0,0,.08);display:flex;gap:4px;flex-wrap:wrap;max-width:900px;z-index:25;align-items:center}
+.views b{font-weight:500;color:var(--t3);margin:0 2px 0 6px}
+.views a,.views span.v{color:var(--t2);text-decoration:none;padding:3px 8px;border-radius:6px;cursor:pointer}
+.views .on{background:var(--accbg);color:var(--acc)}
+/*SHELL-CSS-END*/
+/* home */
+.grid-home{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,30%);gap:28px;align-items:start}
+.lb{font-size:13px;color:var(--t2);margin:0 0 10px;display:flex;justify-content:space-between}
+.ch{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid var(--line2);cursor:pointer;color:var(--t2);background:#fff;user-select:none}
+.ch .av,.av{width:28px;height:28px;border-radius:50%;background:#EDECE7;display:flex;align-items:center;justify-content:center;font-size:12px;flex:none;color:var(--t1)}
+.ch.on{background:var(--okbg);color:var(--ok);border-color:#C0DD97}.ch.on .av{background:#639922;color:#fff}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:14px}
+.task{display:flex;align-items:center;gap:12px;padding:14px 16px}.task>i{font-size:26px}.task p{margin:0}.task .t{flex:1;min-width:0}
+.rw{display:grid;grid-template-columns:112px minmax(0,1fr) auto;gap:16px;align-items:center;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+.rw:first-child{border-top:0;padding-top:4px}.rw:hover{background:#FAFAF8}
+.rw .pill{justify-content:center;border-radius:8px;padding:4px 8px}.rw .muted{display:block}
+.lg{display:flex;gap:16px;flex-wrap:wrap;align-items:center;font-size:12.5px;color:var(--t2);margin:0 0 10px}
+.lg span{display:inline-flex;align-items:center;gap:6px}
+.td{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--line)}.td:first-child{border-top:0;padding-top:2px}
+.td .t{flex:1;min-width:0}.td p{margin:0}
+.src{font-size:11px;color:var(--t3);display:inline-flex;align-items:center;gap:3px;margin-top:3px}.src i{font-size:13px}
+.up{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:flex-start}.up:first-child{border-top:0;padding-top:2px}
+.up .dt{width:40px;flex:none;text-align:center;border:1px solid var(--line);border-radius:8px;padding:3px 0;line-height:1.15}
+.up .dt b{display:block;font-size:15px;font-weight:500}.up .dt span{font-size:10px;color:var(--t3);text-transform:uppercase}.up p{margin:0}
+/* careready */
+.cr{min-width:900px}
+.cr thead th{position:sticky;top:0;background:#fff;z-index:2;text-align:center;color:var(--t1);height:46px;border-bottom:1px solid var(--line2)}
+.cr thead th:first-child{text-align:left;padding-left:18px}
+.cr th.it{text-align:left;font-weight:400;padding:4px 12px 4px 34px;cursor:default;min-width:250px}
+.cr th.it.lk{cursor:pointer}.cr th.it.lk:hover{color:var(--acc)}
+.cr td{padding:4px 5px;text-align:center}
+.cr tr.gr th,.cr tr.gr td{background:#FAFAF8;border-bottom:1px solid var(--line2);height:36px}
+.cr tr.gr th{font-weight:500;padding:0 12px;cursor:pointer;user-select:none;text-align:left}
+.cr tr.gr th i{margin-right:6px;color:var(--t3)}
+.c{font:inherit;font-size:12px;width:100%;min-height:30px;border:0;border-radius:8px;background:var(--sb);color:var(--s);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:2px 6px}
+.c.na{color:#B9B7B0;cursor:default}
+.who-h{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:13px;font-weight:500}
+.who-h small{font-weight:400;font-size:11px;color:var(--t3)}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:12px;margin-bottom:18px}
+.rc{background:#fff;border:1px solid var(--line);border-top:4px solid var(--line2);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.rc .h{display:flex;gap:10px;align-items:center}
+.pic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex:none;font-size:20px}
+.ex,.hm{background:#F1F0EC;color:var(--t2)}
+.rc b{font-weight:500}.rc .why{font-size:12px;margin:0;line-height:1.35}
+.kv{display:grid;grid-template-columns:96px minmax(0,1fr);gap:4px 8px;font-size:12.5px;margin:0}
+.kv dt{color:var(--t3)}.kv dd{margin:0}
+.meter{display:flex;align-items:center;gap:8px}.meter u{display:block;width:48px;height:6px;border-radius:3px;background:#EDECE7;overflow:hidden;text-decoration:none}.meter u i{display:block;height:100%}
+.rc .f{margin-top:auto;display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:9px}
+.gh{font-size:13px;color:var(--t2);margin:4px 0 10px}
+/* analytics */
+.hero{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 24px;display:flex;align-items:center;gap:28px;margin-bottom:12px;flex-wrap:wrap}
+.kp{display:flex;gap:10px;flex:1;min-width:460px}
+.k{flex:1;border:1px solid var(--line);border-radius:12px;padding:9px 14px}
+.k b{display:block;font-size:22px;font-weight:500}.k span{font-size:12px;color:var(--t3);display:flex;align-items:center;gap:6px}
+.crit{background:#FFF8F7;border:1px solid #F1C9C6;border-radius:14px;padding:10px 18px;margin-bottom:16px}
+.crit h3{margin:0;font-size:14px;font-weight:500;color:var(--bad);display:flex;align-items:center;gap:8px}
+.cr-r{display:flex;align-items:center;gap:12px;padding:7px 0;border-top:1px solid #F4DAD7;margin-top:6px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.sec{margin-bottom:18px}
+.sh{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:15px;font-weight:500}
+.sh .ar{width:9px;height:9px;border-radius:3px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:12px}
+.tile{background:#fff;border:1px solid var(--line);border-top-width:3px;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;text-decoration:none;color:var(--t1)}
+.tile.go{cursor:pointer}.tile.go:hover{background:#FAFAF8}
+.tile.new{box-shadow:0 0 0 2px #fff,0 0 0 3px var(--acc)}
+.tile .tt{font-size:12.5px;font-weight:500;line-height:1.3;min-height:33px;display:flex;align-items:center}
+.tile .tg{font-size:9.5px;letter-spacing:.04em;border-radius:5px;padding:1px 6px;margin:4px 0 6px;background:var(--okbg);color:var(--ok)}
+.tile .tg.free{background:#F1F0EC;color:var(--t2)}
+.tile .of{font-size:11.5px;color:var(--t2);margin-top:5px}.tile .st{font-size:11px;min-height:15px}
+.tile .fl{position:absolute;top:8px;right:9px;color:var(--bad);font-size:15px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tabs{display:flex;gap:2px;padding:8px 12px 0;border-bottom:1px solid var(--line)}
+.tabs span{padding:6px 10px;font-size:12.5px;color:var(--t2);cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs span.on{color:var(--t1);border-color:var(--t1);font-weight:500}
+.al{padding:8px 16px;border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}.al:last-child{border-bottom:0}
+.al div{flex:1;min-width:0}.al b{font-weight:500;font-size:13px}.al small{display:block;color:var(--t3);font-size:12px}
+.cell{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:8px;font-size:14px;background:var(--sb);color:var(--s)}
+.cell.na{color:#B9B7B0}
+.center{text-align:center}
+/* forms */
+.f2{font:inherit;font-size:13px;border:1.5px solid #c3c1b7;border-radius:10px;padding:6px 10px;background:#fff}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer}
+.opt input{width:18px;height:18px;margin:1px 0 0;flex:none}
+.combo{margin:0 0 6px 28px}.combo input{width:100%}
+.combo ul{list-style:none;margin:4px 0 0;padding:4px 0;border:1px solid var(--line2);border-radius:10px;max-height:178px;overflow:auto}
+.combo li{display:flex;justify-content:space-between;gap:12px;padding:6px 12px;cursor:pointer}
+.combo li:hover,.combo li.on{background:#F1F0EA}.combo li.none{color:var(--t3);cursor:default}
+.mx{display:grid;grid-template-columns:110px repeat(5,1fr);gap:4px;font-size:12px}
+.mx span{display:flex;align-items:center;justify-content:center;border-radius:6px;min-height:30px}
+.mx span.l{justify-content:flex-start;color:var(--t2)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side"></aside>
+  <main class="main" id="main"></main>
+</div>
+<aside class="drawer" id="drawer"></aside>
+<div class="ov" id="ov"></div>
+<div class="toast" id="toast"></div>
+<nav class="views" id="views"></nav>
+
+<script>
+/*SHELL-JS-START*/
+var AREA={workspace:['My Workspace','layout-grid','#185FA5','#E6F1FB'],learning:['Child Learning','school','#6B4FBB','#F0ECFA'],care:['Care','heart-handshake','#137A72','#E3F4F2'],safety:['Safety','shield-check','#3D55B5','#E8ECFA'],knowledge:['Knowledge Base','books','#16688F','#E3F1F8'],master:['Master Data','database','#4F6377','#EAEFF3'],governance:['Governance','scale','#96407F','#F8E8F3'],quality:['Quality','star','#96407F','#F8E8F3'],recon:['Reconciliation','affiliate','#96407F','#F8E8F3'],people:['People','users','#185FA5','#E6F1FB']};
+var ENTRIES={
+ workspace:[['sun','Daily Routine'],['shield-check','Risk Assessments','mine'],['pill','Medication'],['plus','Add a shortcut']],
+ learning:[['refresh','Planning Cycle'],['message-circle-2','The Voice of the Child'],['chart-bar','Reporting'],['bookmarks','Resources Library']],
+ care:[['heart-rate-monitor','Medical Conditions'],['heart-handshake','Support Plans'],['clipboard-list','Parent Requirements'],['gavel','Court Order'],['pill','Medication'],['sun','Daily Routine'],['tools-kitchen-2','Weekly Menu'],['layout-grid','CareReady','careready']],
+ safety:[['list-check','Daily Checklist'],['shield-check','Risk Assessments','ra'],['route','Emergency'],['alert-triangle','Incident'],['shield-heart','Child Safety Concern'],['id-badge-2','Visitor Records'],['layout-board','Display'],['home-edit','Change at the Residence'],['home-check','Home Assessments'],['eye','Compliance Visits'],['file-alert','Non-compliance']],
+ knowledge:[['folder','Shared Files'],['book','Guidelines'],['help-circle','FAQs'],['users-group','Community']],
+ master:[['mood-kid','Children'],['users','Parents'],['paw','Animals'],['car','Transport'],['device-mobile','Digital Devices'],['user-plus','Other Adults']],
+ governance:[['file-text','Policies'],['list-numbers','Procedures'],['user-cog','Roles and Responsibilities'],['telescope','Reflective Practice']],
+ quality:[['bulb','Vision'],['checklist','QIP']],
+ recon:[['bulb','Vision'],['checklist','RAP']],
+ people:[['friends','My Team'],['target','Growth Plan'],['file-description','My Documents'],['school','My Training'],['book-2','Courses'],['arrows-exchange','Collaboration'],['star','Strengths']]};
+/* role: educator | coordinator | admin. active: the label of the open entry. open: the key of the open block. base: prefix for links from the other mockup file. */
+function sideHtml(role,active,open,base,badges){
+  base=base||'';badges=badges||{};
+  var go={mine:'#mine',careready:'#careready',ra:role==='admin'?'#settings':'#mine'};
+  function item(e){var on=e[1]===active?' on':'',n=e[1]==='Risk Assessments'&&badges.ra?'<span class="n">'+badges.ra+'</span>':'';
+    return e[2]?'<a class="nv'+on+'" href="'+base+go[e[2]]+'"><i class="ti ti-'+e[0]+'"></i>'+e[1]+n+'</a>':'<div class="nv'+on+'"><i class="ti ti-'+e[0]+'"></i>'+e[1]+n+'</div>'}
+  var h='<a class="nv'+(active==='Home'?' on':'')+'" href="'+base+'#home"><i class="ti ti-home"></i>Home</a><div class="nv"><i class="ti ti-calendar"></i>Calendar</div>';
+  if(role!=='educator')h+='<div class="nv"><i class="ti ti-inbox"></i>Approvals</div>';
+  var keys=role==='educator'?['workspace','learning','care','safety','knowledge','master','-','governance','quality','recon','people']:['learning','care','safety','knowledge','master','-','governance','quality','recon','people'];
+  keys.forEach(function(k){
+    if(k==='-'){h+='<div class="divl"></div>';return}
+    var a=AREA[k],n=k===open?'':(badges[k]?'<span class="n">'+badges[k]+'</span>':'');
+    h+='<div style="--a:'+a[2]+';--ab:'+a[3]+'"><div class="blk"><span class="sq"><i class="ti ti-'+a[1]+'"></i></span>'+a[0]+n+'<i class="ti ti-chevron-'+(k===open?'down':'right')+' cv"></i></div>'+(k===open?'<div class="kids-n">'+ENTRIES[k].map(item).join('')+'</div>':'')+'</div>';
+  });
+  if(role!=='educator')h+='<div class="divl"></div><div class="nv"><i class="ti ti-file-analytics"></i>Reports</div><a class="nv'+(active==='Readiness'?' on':'')+'" href="'+base+'#analytics"><i class="ti ti-chart-bar"></i>Readiness</a>';
+  return '<div class="brand"><span class="logo">K</span>Koolanga</div><div class="navs">'+h+'</div><div class="comm"><div class="cm"><i class="ti ti-news"></i>News</div><div class="cm"><i class="ti ti-messages"></i>Chats</div><div class="cm"><i class="ti ti-headset"></i>Help</div><div class="cm"><i class="ti ti-bulb"></i>Ideas</div></div>';
+}
+function iconsHtml(who,bell){return '<div class="icons"><span class="bell"><i class="ti ti-bell"></i>'+(bell?'<b>'+bell+'</b>':'')+'</span><span class="me">'+who+'</span></div>'}
+/*SHELL-JS-END*/
+
+var $=function(id){return document.getElementById(id)};
+var KIDS=[{k:'Leo',n:'Leo Brown',i:'LB',p:'Kate Brown'},{k:'Mia',n:'Mia Chen',i:'MC',p:'Wei Chen'},{k:'Noah',n:'Noah Reid',i:'NR',p:'Anna Reid'},{k:'Jack',n:'Jack Taylor',i:'JT',p:'Sam Taylor'},{k:'Ava',n:'Ava Smith',i:'AS',p:'Tom Smith'},{k:'Emma',n:'Emma White',i:'EW',p:'Lucy White'}];
+var KID={};KIDS.forEach(function(k){KID[k.k]=k});
+var here={Leo:1,Mia:1,Noah:1,Jack:1};
+/* One list of outings for Home and CareReady. Emma is new: nothing signed yet. '-' not signed, 'no' parent said no. */
+var OUT=[{n:'Bathers Park',w:'Tuesdays and Thursdays',ic:'trees',v:'05/05/2027',d:153,pr:90},{n:'Walk to the local park',w:'Fortnightly, parents told the day',ic:'walk',v:'10/03/2027',d:97,pr:74},{n:'Beach day',w:'No fixed day',ic:'beach',v:'18/08/2027',d:258,pr:61,sig:{Emma:'-'}},{n:'Botanic gardens',w:'No fixed day',ic:'plant-2',v:'02/07/2027',d:211,pr:70},{n:'Bike track',w:'No fixed day',ic:'bike',v:'21/04/2027',d:139,pr:55,sig:{Mia:'no'}},{n:'Swimming lessons',w:'Thursdays',ic:'swimming',v:'12/06/2027',d:191,pr:68,sig:{Leo:'-'}},{n:'Community garden',w:'Fortnightly',ic:'plant',v:'18/12/2026',d:15,pr:80,due:15,note:'Fortnightly · renew by 18 Dec'},{n:'Duck pond',w:'No fixed day',ic:'ripple',v:'30/01/2027',d:58,pr:66},{n:'Shopping centre',w:'No fixed day',ic:'shopping-cart',v:'15/07/2027',d:224,pr:52},{n:'Sports oval',w:'No fixed day',ic:'ball-football',v:'09/09/2027',d:280,pr:63,sig:{Emma:'-'}},{n:'Joondalup Library',w:'Wednesdays',ic:'books',v:'02/09/2027',d:273,pr:66,sig:{Ava:'-',Emma:'-'}},{n:'TAFE Playgroup',w:'Mondays',ic:'users-group',v:'28/11/2026',d:-5,pr:63,all:['gap','Expired'],note:'Mondays · nobody can go until it is renewed'},{n:'Perth Zoo',w:'One-off, 12 Dec',ic:'paw',v:'12/12/2026',d:9,pr:50,all:['prog','Draft'],note:'One-off, 12 Dec · finish it before the trip'},{n:'Landsdale Farm',w:'One-off, 19 Dec',ic:'tractor',v:'19/12/2026',d:16,pr:71,all:['prog','With coordinator'],note:'One-off, 19 Dec · authority forms not sent yet'}];
+function sig(o,k){return (o.sig&&o.sig[k])||'ok'}
+/* one meaning per colour, the same words on every screen, sorted in this order (Irene, 23/12/2026) */
+var LEG={gap:'Action needed',soon:'Renewal soon',prog:'In progress',ok:'All good'},ORDER={gap:0,soon:1,prog:2,ok:3,na:4};
+function legend(more){return '<div class="lg">'+['gap','soon','prog','ok'].map(function(k){return '<span><i class="dot" style="background:var('+STATE[k][2]+')"></i>'+LEG[k]+'</span>'}).join('')+(more||'')+'</div>'}
+function and(a){return a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1]}
+
+/* ---------- Home ---------- */
+var asked={},showAll=false;
+var TODO=[
+ ['r','Complete the medical plan','Emma · new child, asthma','Complete','heart-rate-monitor','Medical Conditions'],
+ ['r','Risk assessment expired','TAFE Playgroup · children can’t go','Renew','shield-check','Risk Assessments','#mine'],
+ ['r','Risk assessment changes','Digital devices · from Anna','Open','shield-check','Risk Assessments','#mine'],
+ ['o','Sign the risk assessment','Hot surfaces · written by Anna','Sign','shield-check','Risk Assessments','#mine'],
+ ['o','Add evidence to your plan','Goal 2 · before your check-in','Add','target','Growth Plan'],
+ ['o','Finish the risk assessment','Perth Zoo · trip in 9 days','Continue','shield-check','Risk Assessments','nqsphere-ra-editor.html#editor'],
+ ['o','First aid certificate expires','In 9 days · upload the new one','Upload','school','My Training'],
+ ['o','Medication authority expires','Mia · in 5 days','Review','pill','Medication'],
+ ['o','Risk assessment due for renewal','Water hazard · in 12 days','Renew','shield-check','Risk Assessments','#mine'],
+ ['o','Parents still to sign','Joondalup Library · 4 of 6','Remind','shield-check','Risk Assessments','#mine']];
+var UP=[['Dec','7','Growth plan check-in','13:30 · with Anna, your coordinator','target','Growth Plan'],['Dec','8','Compliance visit','9:30 · Anna Lee visits your home','eye','Compliance Visits'],['Dec','9','Child Protection course','Last day to finish it','book-2','Courses'],['Dec','12','Perth Zoo excursion','Risk assessment still in draft','shield-check','Risk Assessments']];
+function todayData(){return {p:KIDS.filter(function(k){return here[k.k]})}}
+/* how one outing stands with the children who are here */
+function outState(o,p){
+  if(o.all){var g=o.all[0]==='gap',draft=o.all[1]==='Draft';return {c:o.all[0],tag:g?'Can’t go':'In progress',txt:g?'Risk assessment expired':draft?'Draft: finish it before the trip':'With your coordinator',btn:g?'Renew':draft?'Continue':'View',open:1}}
+  var no=p.filter(function(k){return sig(o,k.k)==='no'}),miss=p.filter(function(k){return sig(o,k.k)==='-'}),t=[];
+  if(no.length)t.push(and(no.map(function(k){return k.k+'’s'}))+(no.length>1?' parents':' parent')+' said no');
+  if(miss.length)t.push(and(miss.map(function(k){return k.k}))+(miss.length>1?' have':' has')+' no signed form');
+  if(t.length)return {c:'gap',tag:'Can’t go',txt:t.join(' · '),btn:'View',ask:miss.length};
+  if(o.due)return {c:'soon',tag:'Renewal soon',txt:'Risk assessment ends in '+o.due+' days',btn:'Renew',open:1};
+  return {c:'ok',tag:'Ready',txt:p.length>1?'All '+p.length+' children signed':p[0].k+'’s parent signed',btn:'View'};
+}
+function outRow(r){
+  var s=r.s,btn;
+  if(s.ask)btn=asked[r.i]?'<span class="pill ok"><i class="ti ti-check"></i>Reminder sent</span>':'<button class="btn" data-do="ask" data-arg="'+r.i+'">Ask parents</button>';
+  else if(s.open)btn='<a class="btn" href="nqsphere-ra-editor.html#editor:'+(RAID[r.o.n]||'exc-regular')+'">'+s.btn+'</a>';
+  else btn='<button class="btn" data-do="outing" data-arg="'+r.i+'">'+s.btn+'</button>';
+  return '<div class="rw" data-do="outing" data-arg="'+r.i+'"><span class="pill '+s.c+'">'+s.tag+'</span><div>'+r.o.n+'<span class="muted">'+s.txt+'</span></div>'+btn+'</div>';
+}
+function vHome(){
+  var d=todayData(),h='';
+  h+='<div class="note"><b>Mockup.</b> <b>Outings</b> is a list again, sorted by colour, for the children who are here: tap a row for the detail, or <b>tap Emma</b> and see it change. <b>Who’s here today</b> is the same list as in Daily Routine. <b>Coming up</b> only lists what has a date.</div>';
+  h+='<div class="grid-home"><div><p class="lb"><span>1. Who’s here today</span><span class="muted">'+d.p.length+' of '+KIDS.length+' here</span></p><div class="card" style="display:flex;flex-wrap:wrap;gap:10px">'+KIDS.map(function(k){return '<span class="ch'+(here[k.k]?' on':'')+'" data-do="child" data-arg="'+k.k+'"><span class="av">'+(here[k.k]?'<i class="ti ti-check"></i>':k.i)+'</span>'+k.k+'</span>'}).join('')+'</div>';
+  if(!d.p.length){h+='<div class="card" style="margin-top:18px;text-align:center;color:var(--t2);padding:40px">Mark who is here to see today’s plan.</div></div>';}
+  else{
+    var MED={Leo:'Anaphylaxis: EpiPen',Mia:'Medication at 12:00',Noah:'Asthma: inhaler',Jack:'Epilepsy plan'};
+    var med=d.p.filter(function(k){return MED[k.k]});
+    h+='<p class="lb" style="margin-top:22px"><span>2. Today</span></p><div class="grid3"><div class="card task"><i class="ti ti-list-check" style="color:var(--warn)"></i><div class="t"><p style="font-weight:500">Daily checklist</p><p style="color:var(--warn);font-size:13px">Not started</p></div><button class="btn" data-do="toast" data-arg="Opens the daily checklist.">Start</button></div><div class="card task"><i class="ti ti-sun" style="color:var(--acc)"></i><div class="t"><p style="font-weight:500">Daily routine</p><p class="muted">'+d.p.length+' children today</p></div><button class="btn" data-do="toast" data-arg="Opens Daily Routine.">Open</button></div><div class="card" style="border-color:#F7C1C1;padding:12px 16px"><p style="font-weight:500;margin:0 0 4px;color:var(--bad)"><i class="ti ti-heart-rate-monitor"></i> Medical needs today</p>'+med.slice(0,3).map(function(k){return '<p style="margin:2px 0;font-size:13px"><b style="font-weight:500">'+k.k+'</b> <span style="color:var(--t2)">'+MED[k.k]+'</span></p>'}).join('')+(med.length>3?'<span class="link">+'+(med.length-3)+' more</span>':'')+'</div></div>';
+    var rows=OUT.map(function(o,i){return {o:o,i:i,s:outState(o,d.p)}}).sort(function(a,b){return ORDER[a.s.c]-ORDER[b.s.c]});
+    var base=Math.max(8,rows.filter(function(r){return r.s.c!=='ok'}).length);
+    h+='<p class="lb" style="margin-top:22px"><span>3. Outings</span><a class="link" href="#careready">Open CareReady</a></p>'+legend('<span class="small">with the children marked above</span>')+'<div class="card" style="padding:8px 20px">'+rows.slice(0,showAll?rows.length:base).map(outRow).join('')+(rows.length>base?'<div style="border-top:1px solid var(--line);padding:10px 0 4px"><span class="link" data-do="all">'+(showAll?'Show less':'Show all '+rows.length)+'</span></div>':'')+'</div></div>';
+  }
+  var items=TODO;
+  h+='<div><p class="lb"><span>To do</span><span class="muted">'+items.length+' pending</span></p><div class="card">'+items.slice(0,5).map(function(x){var btn=x[6]?'<a class="btn" style="align-self:center" href="'+x[6]+'">'+x[3]+'</a>':'<button class="btn" style="align-self:center" data-do="toast" data-arg="Opens '+x[5]+'.">'+x[3]+'</button>';return '<div class="td"><span class="dot" style="margin-top:6px;background:var('+(x[0]==='r'?'--badfill':'--warnfill')+')"></span><div class="t"><p style="font-weight:500">'+x[1]+'</p><p class="muted">'+x[2]+'</p><span class="src"><i class="ti ti-'+x[4]+'"></i>'+x[5]+'</span></div>'+btn+'</div>'}).join('')+'<div style="border-top:1px solid var(--line);padding-top:10px"><span class="link">View all '+items.length+' <i class="ti ti-arrow-right"></i></span></div></div>';
+  h+='<p class="lb" style="margin-top:22px"><span>Coming up</span><span class="muted">next 10 days</span></p><div class="card">'+UP.map(function(u){return '<div class="up"><div class="dt"><b>'+u[1]+'</b><span>'+u[0]+'</span></div><div style="flex:1;min-width:0"><p style="font-weight:500">'+u[2]+'</p><p class="muted">'+u[3]+'</p><span class="src"><i class="ti ti-'+u[4]+'"></i>'+u[5]+'</span></div></div>'}).join('')+'</div></div></div>';
+  return h;
+}
+/* ---------- CareReady ---------- */
+var CR={who:'all',filter:'all',shut:{}};
+function row(n,per,extra){var r={n:n,per:per};for(var x in extra)r[x]=extra[x];return r}
+function perKid(f){var o={};KIDS.forEach(function(k){o[k.k]=f(k.k)});return o}
+var NA=['na','—'],OKS=['ok','Signed'];
+var GROUPS=[
+ {k:'care',n:'Care documents',rows:[
+  row('Medical condition plan',{Leo:['ok','Anaphylaxis'],Mia:['ok','Diabetes'],Noah:['soon','Asthma · ends in 12 days'],Jack:['ok','Epilepsy'],Ava:NA,Emma:['gap','No plan yet']}),
+  row('Support plan',{Leo:NA,Mia:NA,Noah:NA,Jack:['prog','With coordinator'],Ava:NA,Emma:NA}),
+  row('Parent requirement',{Leo:NA,Mia:OKS,Noah:NA,Jack:NA,Ava:['prog','To review'],Emma:NA}),
+  row('Court order',{Leo:NA,Mia:NA,Noah:['ok','On file'],Jack:NA,Ava:NA,Emma:NA}),
+  row('Medication',{Leo:['ok','EpiPen'],Mia:['soon','Authority: 5 days'],Noah:['ok','Inhaler'],Jack:OKS,Ava:NA,Emma:['gap','No inhaler yet']})]},
+ {k:'home',n:'Your home and transport',rows:[
+  row('Residence environment',null,{all:['ok','Signed'],note:'Until 14 Mar 2027'}),
+  row('Water hazards',null,{all:['soon','Due in 12 days'],note:'Renew by 15 Dec'}),
+  row('Sleep and rest',null,{all:['prog','Renewing'],note:'Current one ends 20 Dec'}),
+  row('Digital devices',null,{all:['gap','Not active'],note:'Anna asked for changes'}),
+  row('Animals',null,{all:['ok','Signed'],note:'Until 2 Aug 2027'}),
+  row('Hot surfaces',null,{all:['prog','To sign'],note:'Written by Anna · your signature is missing'}),
+  row('Emergency and evacuation',perKid(function(k){return k==='Emma'?['gap','Not signed']:OKS}),{sign:1}),
+  row('Transport',perKid(function(k){return k==='Emma'||k==='Ava'?['gap','Not signed']:OKS}),{sign:1})]},
+ {k:'exc',n:'Excursions and outings',rows:OUT.map(function(o){return row(o.n,o.all?null:perKid(function(k){var s=sig(o,k);return s==='ok'?(o.due?['soon','Due in '+o.due+' days']:OKS):['gap',s==='no'?'Declined':'Not signed']}),{all:o.all,note:o.note,w:o.w,sign:1,out:o})})}];
+var STATE={ok:['All good','check','--c-ok'],soon:['Renewal soon','clock','--c-soon'],prog:['In progress','hourglass','--c-prog'],gap:['Action needed','x','--c-gap'],na:['Not needed','minus','--line2']};
+var RANK={gap:4,soon:3,prog:2,ok:1,na:0};
+function crKids(){return KIDS.filter(function(k){return CR.who==='all'||here[k.k]})}
+function has(r,st,kids){return r.all?r.all[0]===st:kids.some(function(k){return r.per[k.k][0]===st})}
+function rowOrder(r,kids){return Math.min.apply(null,kids.map(function(k){return ORDER[(r.all||r.per[k.k])[0]]}))}
+function vCareReady(){
+  var kids=crKids(),h='';
+  h+='<div class="note"><b>Mockup.</b> One box per child on every row. <b>Signed</b> means the parent signed; on the home ones that parents don’t sign, you and your coordinator. Green = in place. Rows go red first, then renewal soon, in progress and all good. Groups fold (open when you come in) and, folded, still show the worst colour of each child. Tap a box or an outing name.</div>';
+  h+='<div class="bar"><span class="seg"><button data-do="who" data-arg="all" class="'+(CR.who==='all'?'on':'')+'">All children</button><button data-do="who" data-arg="here" class="'+(CR.who==='here'?'on':'')+'">Here today</button></span><span class="srch"><i class="ti ti-search"></i>Search</span></div>';
+  h+='<div class="chips">'+[['all','All'],['gap',LEG.gap],['soon',LEG.soon],['prog',LEG.prog]].map(function(c){var n=0;if(c[0]!=='all')GROUPS.forEach(function(g){g.rows.forEach(function(r){if(has(r,c[0],kids))n++})});return '<button class="chip'+(CR.filter===c[0]?' on':'')+'" data-do="crf" data-arg="'+c[0]+'">'+(c[0]!=='all'?'<span class="dot" style="background:var('+STATE[c[0]][2]+')"></span>':'')+c[1]+(c[0]!=='all'?' ('+n+')':'')+'</button>'}).join('')+'<span class="small" style="margin-left:8px"><span class="dot" style="background:var(--c-ok)"></span> '+LEG.ok+' &nbsp; <span class="dot" style="background:var(--line2)"></span> Not needed</span></div>';
+  h+='<div class="wrap" style="overflow:visible"><table class="cr"><thead><tr><th>Item</th>'+kids.map(function(k){return '<th><span class="who-h">'+k.k+'<small>'+(here[k.k]?'Here today':'Not here')+'</small></span></th>'}).join('')+'</tr></thead><tbody>';
+  GROUPS.forEach(function(g){
+    var rows=g.rows.map(function(r,i){return {r:r,i:i}}).filter(function(x){return CR.filter==='all'||has(x.r,CR.filter,kids)}).sort(function(a,b){return rowOrder(a.r,kids)-rowOrder(b.r,kids)});
+    if(!rows.length)return;
+    var shut=CR.shut[g.k];
+    h+='<tr class="gr"><th data-do="fold" data-arg="'+g.k+'"><i class="ti ti-chevron-'+(shut?'right':'down')+'"></i>'+g.n+' <span class="small">('+rows.length+')</span></th>'+kids.map(function(k){if(!shut)return '<td></td>';var worst='na',n=0;rows.forEach(function(x){var v=x.r.all||x.r.per[k.k];if(RANK[v[0]]>RANK[worst])worst=v[0];if(v[0]==='gap')n++});return '<td><span class="c '+worst+'" style="min-height:24px"><i class="ti ti-'+STATE[worst][1]+'"></i>'+(n?n+' to fix':STATE[worst][0])+'</span></td>'}).join('')+'</tr>';
+    if(shut)return;
+    rows.forEach(function(x){
+      var r=x.r;
+      var sub=r.note||r.w;
+      h+='<tr><th class="it'+(r.out?' lk':'')+'"'+(r.out?' data-do="outing" data-arg="'+x.i+'"':'')+'>'+r.n+(sub?'<div class="small">'+sub+'</div>':'')+'</th>';
+      h+=kids.map(function(k){var v=r.all||r.per[k.k];return '<td>'+(v[0]==='na'?'<span class="c na">—</span>':'<button class="c '+v[0]+'" data-do="cell" data-arg="'+g.k+'|'+x.i+'|'+k.k+'"><i class="ti ti-'+STATE[v[0]][1]+'"></i>'+v[1]+'</button>')+'</td>'}).join('');
+      h+='</tr>';
+    });
+  });
+  return h+'</tbody></table></div>';
+}
+function cellDrawer(gk,i,k){
+  var g=GROUPS.filter(function(x){return x.k===gk})[0],r=g.rows[i],v=k&&r.per?r.per[k]:r.all,c=k?KID[k]:null,text='',btn=[];
+  if(gk==='care'){text={ok:'In place and in date.',soon:'Still valid today. Ask the family for the new one before it ends.',prog:'Someone is working on it.',gap:'Missing. Start it before the next day in care.'}[v[0]];btn={ok:['Open the document'],soon:['Send reminder to '+(c?c.p:'the family'),'Open the document'],prog:['Open the document'],gap:['Start the plan','Send reminder to '+(c?c.p:'the family')]}[v[0]]}
+  else if(k&&r.per){var cant=r.n==='Transport'?c.k+' can’t travel in your car':r.n==='Emergency and evacuation'?'The emergency plan of '+c.k+' is not agreed':c.k+' can’t go to '+r.n;if(v[0]==='gap'&&v[1]==='Declined'){text=c.p+' said no. '+c.k+' can’t go.';btn=['Open the risk assessment']}else if(v[0]==='gap'){text=cant+' until a parent signs the authority form. Sent to '+c.p+' on 28 Nov, not signed yet.';btn=['Send reminder to '+c.p,'Preview the form','Open the risk assessment']}else if(v[0]==='soon'){text=c.p+' signed. The risk assessment ends soon: renew it.';btn=['Renew','View the signed form']}else{text=c.p+' signed the authority form.';btn=['View the signed form','Open the risk assessment']}}
+  else{text=(v[1]==='Signed'?'Signed by you and Anna. ':'')+(r.note?r.note+'. ':'')+'It is the same for every child.';btn={ok:['Open the risk assessment'],soon:['Renew','Open the risk assessment'],prog:['Open the risk assessment'],gap:['Open the risk assessment']}[v[0]]}
+  openDrawer(c?c.n:(r.w||g.n),r.n,'<span class="pill '+v[0]+'" style="align-self:flex-start">'+STATE[v[0]][0]+(k&&v[1]!=='Signed'?' · '+v[1]:'')+'</span><div>'+text+'</div>'+btn.map(function(b,n){return '<button class="btn'+(n?'':' pri')+'" data-do="toast" data-arg="'+(b.indexOf('Send')===0?'Reminder sent to '+(c?c.p:'the family')+'.':'Opens: '+b+'.')+'">'+b+'</button>'}).join(''));
+}
+function outingDrawer(i){
+  var r=GROUPS[2].rows[i];
+  if(r.all){cellDrawer('exc',i,'');return}
+  var miss=KIDS.filter(function(k){return r.per[k.k][1]==='Not signed'});
+  openDrawer(r.w,r.n,'<div>'+KIDS.map(function(k){var v=r.per[k.k];return '<div class="li"><span>'+k.n+'<div class="small">'+k.p+'</div></span><span class="pill '+v[0]+'">'+v[1]+'</span></div>'}).join('')+'</div>'+(miss.length?'<button class="btn pri" data-do="toast" data-arg="Reminder sent to '+miss.map(function(k){return k.p}).join(' and ')+'."><i class="ti ti-send"></i>Send reminder to '+miss.length+(miss.length>1?' parents':' parent')+'</button>':'<div class="small">Every parent has answered.</div>')+'<button class="btn" data-do="toast" data-arg="Opens the risk assessment.">Open the risk assessment</button>');
+}
+
+/* ---------- Risk assessments: the educator's own, and the library ---------- */
+var ST={exp:['Expired','gap','alert-triangle','--c-gap'],changes:['Changes requested','gap','arrow-back-up','--c-gap'],sign:['Waiting for your signature','prog','signature','--c-prog'],draft:['Draft','prog','pencil','--c-prog'],wait:['Waiting for parents','prog','signature','--c-prog'],due:['Renewal soon','soon','clock','--c-soon'],renewing:['Renewing','prog','refresh','--c-prog'],coord:['With coordinator','prog','eye','--c-prog'],active:['Active','ok','circle-check','--c-ok'],finished:['Finished','na','flag','--line2']};
+/* title, ex|home, icon, frequency, state, valid until, days left, personalised %, parents, button, why, waiting for parents */
+var EXRA=OUT.map(function(o){
+  var no=KIDS.filter(function(k){return sig(o,k.k)==='no'}),miss=KIDS.filter(function(k){return sig(o,k.k)==='-'});
+  var st=o.all?(o.all[0]==='gap'?'exp':o.all[1]==='Draft'?'draft':'coord'):o.due?'due':'active',wait=st==='active'&&miss.length>0;
+  var par=(KIDS.length-miss.length-no.length)+' of '+KIDS.length+' signed';
+  var why=st==='exp'?'Children can’t go until you renew it':st==='draft'?'Must be approved before the trip':st==='due'?'Due in '+o.due+' days':wait?and(miss.map(function(k){return k.k}))+' can’t go yet':no.length?and(no.map(function(k){return k.k}))+': parent said no':'';
+  var btn=st==='exp'||st==='due'?'Renew':st==='draft'?'Continue':wait?'Remind '+miss.length:'View';
+  return [o.n,'ex',o.ic,o.w,st,o.v,o.d,o.pr,par,btn,why,wait];
+});
+var RAS=EXRA.concat([
+ ['Digital devices','home','device-tablet','Your home','changes','',null,35,'','Open','Anna: “Add tablet supervision”'],
+ ['Hot surfaces','home','flame','Your home · written by Anna','sign','',null,20,'','Sign','It starts when you sign it'],
+ ['Water hazards','home','droplet','Your home','due','15/12/2026',12,75,'','Renew','Due in 12 days'],
+ ['Sleep and rest','home','bed','Your home','renewing','20/12/2026',17,39,'','Continue',''],
+ ['Transport','home','car','Your home','active','10/09/2027',281,64,'4 of 6 signed','Remind 2','Ava and Emma can’t travel yet',true],
+ ['Emergency and evacuation','home','route','Your home','active','14/06/2027',193,57,'5 of 6 signed','Remind 1','Emma’s parent has not signed',true],
+ ['Residence environment','home','home','Your home','active','14/03/2027',101,73,'','View',''],
+ ['Animals','home','paw','Your home','active','02/08/2027',242,85,'','View',''],
+ ['AQWA','ex','fish','One-off · 28/11/2026','finished','28/11/2026',null,58,'5 of 5 signed','View','']]);
+function raKey(r){return r[4]==='active'&&r[11]?'wait':r[4]}
+function raColor(r){return ST[raKey(r)][1]}
+var RAV={tab:'active',f:'all',layout:'cards'};
+var FILT=[['all','All'],['gap',LEG.gap],['soon',LEG.soon],['prog',LEG.prog],['ok',LEG.ok]];
+/* the badge counts what waits for the educator, not what waits for someone else */
+function needsYou(){return RAS.filter(function(r){return ['exp','changes','sign','draft','due'].indexOf(r[4])>=0}).length}
+function meter(p){return '<span class="meter"><u><i style="width:'+p+'%;background:#888780"></i></u>'+p+'% personalised</span>'}
+function validTxt(r){if(r[4]==='changes'||r[4]==='sign')return '<span class="muted">Not active yet</span>';if(r[4]==='finished')return 'Trip done '+r[5];if(r[4]==='draft'||r[4]==='coord')return 'Trip '+r[5];return r[5]+' <span class="small" style="color:var('+(r[6]<0?'--bad':r[6]<=30?'--warn':'--t3')+')">'+(r[6]<0?'expired '+(-r[6])+' days ago':r[6]<=30?'in '+r[6]+' days':'in '+Math.round(r[6]/30)+' months')+'</span>'}
+function parTxt(r){if(r[1]==='ex'&&(r[4]==='draft'||r[4]==='coord'))return '<span class="muted">After approval</span>';if(!r[8])return '<span class="muted">Not needed</span>';var p=r[8].split(' ');return '<span class="pill '+(p[0]===p[2]?'ok':r[11]?'prog':'na')+'"><i class="ti ti-signature"></i>'+r[8]+'</span>'}
+var RAID={'Digital devices':'digital','Hot surfaces':'hot','Perth Zoo':'zoo','Water hazards':'water','Sleep and rest':'sleep','Landsdale Farm':'farm','Transport':'transport','Emergency and evacuation':'emergency','Residence environment':'residence','Animals':'animals','AQWA':'aqwa'};
+function raBtn(r){var primary=r[10]&&r[9]!=='View'?' pri':'';return r[9].indexOf('Remind')===0?'<button class="btn'+primary+'" data-do="toast" data-arg="Reminder sent to Tom Smith and Lucy White."><i class="ti ti-send"></i>'+r[9]+'</button>':'<a class="btn'+primary+'" href="nqsphere-ra-editor.html#editor:'+(RAID[r[0]]||'exc-regular')+'">'+r[9]+'</a>'}
+function raHead(tab){
+  return '<div class="bar"><span class="seg"><button data-do="go" data-arg="#mine" class="'+(tab==='mine'?'on':'')+'">My risk assessments</button><button data-do="go" data-arg="#library" class="'+(tab==='library'?'on':'')+'">Library</button></span><div class="right"><span class="srch"><i class="ti ti-search"></i>'+(tab==='mine'?'Search':'Search a place or activity')+'</span>'+(tab==='mine'?'<span class="seg"><button data-do="ratab" data-arg="active" class="'+(RAV.tab==='active'?'on':'')+'">Active</button><button data-do="ratab" data-arg="arch" class="'+(RAV.tab==='arch'?'on':'')+'">Archived</button></span>':'')+'</div></div>';
+}
+function vMine(){
+  var pool=RAS.filter(function(r){return (r[4]==='finished')===(RAV.tab==='arch')}),h='';
+  h+='<div class="note"><b>Mockup.</b> Your own risk assessments, sorted by colour: action needed, renewal soon, in progress, all good. The colour buttons are the legend, and they also filter. The excursions are the same list as the outings on your home.</div>';
+  h+=raHead('mine');
+  h+='<div class="chips">'+FILT.map(function(f){var n=pool.filter(function(r){return f[0]==='all'||raColor(r)===f[0]}).length;return '<button class="chip'+(RAV.f===f[0]?' on':'')+'" data-do="raf" data-arg="'+f[0]+'">'+(f[0]==='all'?'':'<span class="dot" style="background:var('+STATE[f[0]][2]+')"></span>')+f[1]+' ('+n+')</button>'}).join('')+'</div>';
+  var rows=pool.filter(function(r){return RAV.f==='all'||raColor(r)===RAV.f}).sort(function(a,b){return ORDER[raColor(a)]-ORDER[raColor(b)]||(a[6]===null?999:a[6])-(b[6]===null?999:b[6])});
+  if(!rows.length)return h+'<div class="card" style="text-align:center;color:var(--t2)">Nothing here.</div>';
+  if(RAV.layout==='list'){
+    h+='<div class="wrap"><table><thead><tr>'+['Risk assessment','Kind','Status','Valid until','Personalised','Parents'].map(function(c){return '<th>'+c+'<i class="ti ti-filter f"></i></th>'}).join('')+'<th></th></tr></thead><tbody>'+rows.map(function(r){var s=ST[raKey(r)];return '<tr><td><b style="font-weight:500">'+r[0]+'</b><div class="small">'+r[3]+'</div></td><td>'+(r[1]==='ex'?'Excursion':'Your home')+'</td><td><span class="pill '+s[1]+'"><i class="ti ti-'+s[2]+'"></i>'+s[0]+'</span>'+(r[10]?'<div class="small">'+r[10]+'</div>':'')+'</td><td>'+validTxt(r)+'</td><td>'+meter(r[7])+'</td><td>'+parTxt(r)+'</td><td style="text-align:right">'+raBtn(r)+'</td></tr>'}).join('')+'</tbody></table></div>';
+    return h;
+  }
+  [['ex','Excursions'],['home','Your home']].forEach(function(g){
+    var list=rows.filter(function(r){return r[1]===g[0]});if(!list.length)return;
+    h+='<p class="gh">'+g[1]+' ('+list.length+')</p><div class="cards">'+list.map(function(r){var s=ST[raKey(r)];return '<div class="rc" style="border-top-color:var('+s[3]+')"><div class="h"><span class="pic '+(r[1]==='ex'?'ex':'hm')+'"><i class="ti ti-'+r[2]+'"></i></span><div><b>'+r[0]+'</b><div class="small">'+r[3]+'</div></div></div><div><span class="pill '+s[1]+'"><i class="ti ti-'+s[2]+'"></i>'+s[0]+'</span></div>'+(r[10]?'<p class="why" style="color:var('+(s[1]==='gap'?'--bad':'--t2')+')">'+r[10]+'</p>':'')+'<dl class="kv"><dt>Valid until</dt><dd>'+validTxt(r)+'</dd><dt>Parents</dt><dd>'+parTxt(r)+'</dd></dl><div class="f"><span class="small" title="How much of the minimisation plan you have adapted">'+meter(r[7])+'</span>'+raBtn(r)+'</div></div>'}).join('')+'</div>';
+  });
+  return h;
+}
+/* name, ex|home, icon, lines, parents sign, you already have it */
+var LIB=[['AQWA – Aquarium of Western Australia','ex','fish',20,1,0,'aqwa'],['Landsdale Farm School','ex','tractor',26,1,0,'farm'],['Perth Zoo','ex','paw',20,1,0,'zoo'],['Regular excursion – base','ex','map-pin',14,1,0,'exc-regular'],['Casual excursion – base','ex','calendar-event',15,1,0,'exc-casual'],['Residence environment','home','home',24,0,1,'residence'],['Water hazards and water play','home','droplet',8,0,1,'water'],['Sleep and rest','home','bed',11,0,1,'sleep'],['Digital devices','home','device-tablet',10,0,1,'digital'],['Animal risk','home','paw',10,0,1,'animals'],['Emergency, evacuation and lockdown','home','route',15,1,1,'emergency'],['Transport','home','car',14,1,1,'transport'],['Hot surfaces and summer hazards','home','flame',10,0,1,'hot'],['Overnight care','home','moon',15,1,0,'overnight']];
+var LIBF='all';
+function vLibrary(){
+  var rows=LIB.filter(function(l){return LIBF==='all'||l[1]===LIBF});
+  return raHead('library')+'<div class="chips">'+[['all','All'],['ex','Excursions'],['home','Your home']].map(function(c){return '<button class="chip'+(LIBF===c[0]?' on':'')+'" data-do="libf" data-arg="'+c[0]+'">'+c[1]+' ('+LIB.filter(function(l){return c[0]==='all'||l[1]===c[0]}).length+')</button>'}).join('')+'<span class="small" style="margin-left:auto"><i class="ti ti-info-circle"></i> You start from Koolanga’s template and make it yours.</span></div><div class="cards">'+rows.map(function(l){return '<div class="rc"><div class="h"><span class="pic '+(l[1]==='ex'?'ex':'hm')+'"><i class="ti ti-'+l[2]+'"></i></span><div><b>'+l[0]+'</b><div class="small">'+l[3]+' lines'+(l[4]?' · parents sign':'')+'</div></div></div><div class="f">'+(l[5]?'<span class="pill ok"><i class="ti ti-check"></i>You have it</span><a class="btn" href="nqsphere-ra-editor.html#editor:'+l[6]+'">Open</a>':'<span></span><a class="btn pri" href="nqsphere-ra-editor.html#editor:new-'+l[6]+'">Make it yours</a>')+'</div></div>'}).join('')+'</div>';
+}
+
+/* ---------- New risk assessment: blank of a type, blank from scratch or from the library ---------- */
+/* id, name, lines of the type, lines the service requires, you already have it */
+var NEWT=[['exc-regular','Excursion – regular',14,10],['exc-casual','Excursion – casual',15,11],['overnight','Overnight care',15,9],['residence','Residence environment',24,13,1],['water','Water hazards and water play',8,4,1],['animals','Animal risk',10,5,1],['digital','Digital devices',10,3,1],['emergency','Emergency, evacuation and lockdown',15,8,1],['sleep','Sleep and rest',11,7,1],['transport','Transport',14,9,1],['hot','Hot surfaces and summer hazards',10,6,1]];
+/* sample places, to try the search with a long library: name, lines */
+var PLACES=[['Adventure World',18],['AQWA – Aquarium of Western Australia',20],['Araluen Botanic Park',16],['Bathers Beach',19],['Caversham Wildlife Park',22],['Hillarys Boat Harbour',17],['Hyde Park playground',14],['Joondalup Library',12],['Kings Park and Botanic Garden',21],['Landsdale Farm School',26],['Morley Galleria Shopping Centre',13],['Mullaloo Beach',19],['Neil Hawkins Park',15],['Perth Mint',14],['Perth Zoo',20],['Scitech',16],['Swan Valley Cuddly Animal Farm',23],['Tomato Lake Reserve',18],['WA Maritime Museum',17],['WA Museum Boola Bardip',15],['Wanneroo Library',12],['Whiteman Park',24],['Yanchep National Park',22],['Yellagonga Regional Park',18]];
+var NEW={type:'exc-regular',from:'type',place:-1,q:''};
+function plain(s){return s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()}
+function placeList(){var w=plain(NEW.q).split(/\s+/).filter(Boolean),f=PLACES.map(function(p,i){return [p,i]}).filter(function(x){return w.every(function(k){return plain(x[0][0]).indexOf(k)>-1})});return f.length?f.map(function(x){return '<li data-place="'+x[1]+'"'+(x[1]===NEW.place?' class="on"':'')+'><span>'+x[0][0]+'</span><span class="small">'+x[0][1]+' lines</span></li>'}).join(''):'<li class="none">No place found</li>'}
+function showList(){var u=$('nlist');if(u){u.innerHTML=placeList();u.hidden=false}}
+function openNew(){
+  var t=NEWT.filter(function(x){return x[0]===NEW.type})[0],exc=NEW.type.indexOf('exc')===0;
+  if(!exc&&NEW.from==='lib')NEW.from='type';
+  var p=NEW.from==='lib'&&NEW.place>-1?PLACES[NEW.place]:null;
+  var opt=function(v,l,d){return '<label class="opt"><input type="radio" name="from" data-do="nfrom" data-arg="'+v+'"'+(NEW.from===v?' checked':'')+'><span>'+l+'<div class="small">'+d+'</div></span></label>'};
+  var combo=NEW.from==='lib'?'<div class="combo"><input class="f2" id="nplace" autocomplete="off" placeholder="Search a place…" value="'+(p?p[0]:'')+'"><ul id="nlist" hidden></ul>'+(p?'<div class="small" style="margin-top:4px">'+p[1]+' lines, to make yours.</div>':'')+'</div>':'';
+  $('ov').innerHTML='<div class="modal"><div class="dh"><h2 style="margin:0;font-size:18px;font-weight:500">New risk assessment</h2><button class="xx" data-do="closeov"><i class="ti ti-x"></i></button></div>'
+  +'<p style="margin:14px 0 4px;font-weight:500">Type</p><select class="f2" id="ntype" style="width:100%">'+NEWT.map(function(x){return '<option value="'+x[0]+'"'+(x[4]?' disabled':'')+(x[0]===NEW.type?' selected':'')+'>'+x[1]+(x[4]?' (you have it)':'')+'</option>'}).join('')+'</select>'
+  +'<p style="margin:14px 0 2px;font-weight:500">Start from</p>'
+  +opt('type','The blank one of this type','Its sections and its '+t[2]+' lines, to make yours.')
+  +(exc?opt('lib','A place from the library',PLACES.length+' places. Search by name.')+combo:'')
+  +opt('zero','Empty, from scratch','Only the sections. Before signing, the '+t[3]+' lines your service requires must be in.')
+  +'<p style="margin:10px 0 4px;font-weight:500">'+(exc?'Name of the excursion':'Name')+'</p><input class="f2" style="width:100%" placeholder="'+(p?p[0]:exc?'For example Bathers Park':t[1])+'">'
+  +'<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px"><button class="btn" data-do="closeov">Cancel</button><button class="btn pri" data-do="create">Create</button></div></div>';
+  $('ov').classList.add('on');
+}
+document.addEventListener('change',function(e){if(e.target.id==='ntype'){NEW.type=e.target.value;openNew()}});
+document.addEventListener('focusin',function(e){if(e.target.id==='nplace'){e.target.select();NEW.q='';showList()}});
+document.addEventListener('input',function(e){if(e.target.id==='nplace'){NEW.q=e.target.value;showList()}});
+document.addEventListener('focusout',function(e){if(e.target.id==='nplace'){$('nlist').hidden=true;e.target.value=NEW.place>-1?PLACES[NEW.place][0]:''}});
+/* mousedown, not click: the box loses focus (and closes the list) before a click arrives */
+document.addEventListener('mousedown',function(e){var li=e.target.closest('#nlist li[data-place]');if(li){e.preventDefault();NEW.place=+li.dataset.place;openNew()}});
+
+/* ---------- Service settings (admin) ---------- */
+var TYPES=[['Residence environment','Every educator','all',12,0],['Water hazards and water play','Every educator','all',12,0],['Emergency, evacuation and lockdown','Every educator','all',12,1],['Sleep and rest','Every educator','all',12,0],['Digital devices','Every educator','all',12,0],['Animal risk','Only with animals','if',12,0],['Transport','Only if the educator drives','if',12,1],['Overnight care','Only if offered','if',12,1],['Hot surfaces and summer hazards','Seasonal','no',12,0],['Regular excursion','Before asking authority','law',12,1],['Casual excursion','One outing','law',0,1]];
+var SENT='sentence';
+function vSettings(){
+  var LV={L:['Low','ok'],M:['Medium','soon'],H:['High','gap'],V:['Very high','gap']},MX={A:'MHHVV',L:'MMHHV',P:'LMHHV',U:'LLMMH',R:'LLMMM'},NM={A:'Almost certain',L:'Likely',P:'Possible',U:'Unlikely',R:'Rare'};
+  return '<div class="note"><b>Mockup, service admin.</b> <b>What parents receive</b> is one setting for the whole service, in the wheel next to the title (as Growth Plan and Medication already do). It is no longer chosen inside each risk assessment or per type.</div>'
+  +'<div class="bar"><span class="seg"><button class="on">Types</button><button data-do="go" data-arg="nqsphere-ra-editor.html#admin-library">Library</button></span><div class="right"><span class="srch"><i class="ti ti-search"></i>Search</span></div></div>'
+  +'<div class="wrap"><table><thead><tr>'+['Type','Mandatory','Review','Authority form'].map(function(c){return '<th>'+c+'<i class="ti ti-filter f"></i></th>'}).join('')+'</tr></thead><tbody>'+TYPES.map(function(t){return '<tr><td><b style="font-weight:500">'+t[0]+'</b><div class="small">'+t[1]+'</div></td><td>'+(t[2]==='law'?'<span class="small">Required by law before each outing</span>':'<select class="f2"><option'+(t[2]==='no'?' selected':'')+'>Optional</option><option'+(t[2]==='all'?' selected':'')+'>Every educator</option><option'+(t[2]==='if'?' selected':'')+'>Where it applies</option></select>')+'</td><td><select class="f2"><option'+(t[3]?'':' selected')+'>Each time</option><option>6 months</option><option'+(t[3]?' selected':'')+'>12 months</option></select></td><td><input type="checkbox"'+(t[4]?' checked':'')+' style="width:18px;height:18px"></td></tr>'}).join('')+'</tbody></table></div>'
+  +'<div style="display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;align-items:flex-start"><div class="card" style="flex:1 1 380px"><p style="margin:0 0 8px;font-weight:500">Add your own type</p><div style="display:flex;gap:10px"><input class="f2" style="flex:1" placeholder="e.g. Safe arrival (school to care)"><button class="btn pri" data-do="toast" data-arg="Type added.">Add type</button></div></div><div class="card" style="flex:1 1 420px"><p style="margin:0 0 8px;font-weight:500">Risk matrix <span class="small">likelihood × consequence</span></p><div class="mx"><span class="l"></span>'+['Insignificant','Minor','Moderate','Major','Severe'].map(function(c){return '<span class="small">'+c+'</span>'}).join('')+['A','L','P','U','R'].map(function(l){return '<span class="l">'+NM[l]+'</span>'+MX[l].split('').map(function(k){return '<span class="pill '+LV[k][1]+'" style="justify-content:center;border-radius:6px'+(k==='V'?';background:var(--bad);color:#fff':'')+'">'+LV[k][0]+'</span>'}).join('')}).join('')+'</div></div></div>';
+}
+function openSettings(){
+  $('ov').innerHTML='<div class="modal"><div class="dh"><div><h2 style="margin:0;font-size:18px;font-weight:500">Risk assessment settings</h2><div class="small">For the whole service</div></div><button class="xx" data-do="closeov"><i class="ti ti-x"></i></button></div>'
+  +'<p style="margin:14px 0 2px;font-weight:500">What parents receive with an authority form</p>'
+  +'<label class="opt"><input type="radio" name="sent" data-do="sent" data-arg="sentence"'+(SENT==='sentence'?' checked':'')+'><span>A sentence<div class="small">“A risk assessment has been prepared and is available from the service on request.”</div></span></label>'
+  +'<label class="opt"><input type="radio" name="sent" data-do="sent" data-arg="attach"'+(SENT==='attach'?' checked':'')+'><span>The full risk assessment, attached as PDF<div class="small">Photos of other families’ children are never included.</div></span></label>'
+  +'<div style="border-top:1px solid var(--line);margin-top:8px;padding-top:4px"><label class="opt"><input type="checkbox" checked>Block an excursion if a child’s medical plan or medication is missing</label><label class="opt"><input type="checkbox" checked>A line still High after controls needs the coordinator’s written reason</label><label class="opt" style="align-items:center">Hot surface limit <input class="f2" type="number" value="40" style="width:80px"> °C</label></div>'
+  +'<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:10px"><button class="btn" data-do="closeov">Cancel</button><button class="btn pri" data-do="saveov">Save</button></div></div>';
+  $('ov').classList.add('on');
+}
+
+/* ---------- Analytics: Readiness as built, plus risk assessments ---------- */
+var EDU_TYPES=['Residence','Water','Sleep and rest','Digital devices','Emergency','Animals','Transport','Overnight'];
+/* o signed, s signed and expiring, p created but not signed, x not created, - does not apply */
+var EDU=[['Sarah Jones','osspooo-'],['Adriana Costa','oooop-oo'],['Mei Tan','opxoxo--'],['Priya Nair','opooo-p-'],['Tom Becker','pooxox--'],['Grace Liu','ooooo-x-'],['Olivia Hart','oxpoo--o'],['Daniel Reyes','pooxo-o-']];
+var WAIT={'Sarah Jones|Digital devices':'Changes requested','Adriana Costa|Emergency':'Waiting for the educator','Mei Tan|Water':'Waiting for the educator','Priya Nair|Water':'Draft','Priya Nair|Transport':'With you','Tom Becker|Residence':'With you','Olivia Hart|Sleep and rest':'Waiting for the educator','Daniel Reyes|Residence':'With you'};
+/* authority forms sent: one per child and excursion. Sarah's come from the same data as her home and SAFE care. */
+var EXC=OUT.filter(function(o){return !o.all}).map(function(o){return {n:o.n,e:'Sarah Jones',w:o.w,sent:KIDS.length,no:KIDS.filter(function(k){return sig(o,k.k)==='no'}).length,miss:KIDS.filter(function(k){return sig(o,k.k)==='-'}).map(function(k){return k.n})}});
+[['Kings Park picnic','Tom Becker','Thu 10 Dec',5,['Zoe Patel','Liam Grant']],['Beach walk','Mei Tan','Fri 11 Dec',5,['Ethan Cole']],['AQWA','Priya Nair','Tue 8 Dec',6,['Lily Novak']],['Yanchep National Park','Grace Liu','Mon 14 Dec',5,[]]].forEach(function(x){EXC.push({n:x[0],e:x[1],w:x[2],sent:x[3],no:0,miss:x[4]})});
+function excTotals(){return EXC.reduce(function(a,x){a.sent+=x.sent;a.miss+=x.miss.length;a.no+=x.no;a.signed+=x.sent-x.miss.length-x.no;return a},{sent:0,miss:0,no:0,signed:0})}
+function count(ch){return EDU.reduce(function(a,e){return a+e[1].split(ch).length-1},0)}
+var COL=['#4E8F2B','#E3A82B','#6AA5DB','#CD4B4B'];
+function ring(c,size,sw,fs){var t=c[0]+c[1]+c[2]+c[3]||1,r=(size-sw)/2,C=2*Math.PI*r,m=size/2,off=0;var s='<svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'"><circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="#EEEDE8" stroke-width="'+sw+'"/>';c.forEach(function(v,i){var len=v/t*C;if(len>0)s+='<circle cx="'+m+'" cy="'+m+'" r="'+r+'" fill="none" stroke="'+COL[i]+'" stroke-width="'+sw+'" stroke-dasharray="'+len+' '+(C-len)+'" stroke-dashoffset="'+(-off)+'" transform="rotate(-90 '+m+' '+m+')"/>';off+=len});return s+'<text x="50%" y="52%" text-anchor="middle" dominant-baseline="central" font-size="'+fs+'" font-weight="500" fill="#1F1F1D">'+Math.round((c[0]+c[1])/t*100)+'%</text></svg>'}
+function tile(t){var c=t[1],n=c[0]+c[1]+c[2]+c[3],worst=c[3]?COL[3]:c[1]?COL[1]:c[2]?COL[2]:COL[0],st=[];if(c[1])st.push('<span style="color:var(--warn);white-space:nowrap">'+c[1]+(c[1]>1?' renewals':' renewal')+' soon</span>');if(c[2])st.push('<span style="color:var(--acc)">'+c[2]+' in progress</span>');if(c[3])st.push('<span style="color:var(--bad);white-space:nowrap">'+c[3]+(c[3]>1?' need':' needs')+' action</span>');
+  return '<div class="tile'+(t[3]?' go new':'')+'" style="border-top-color:'+worst+'"'+(t[3]?' data-do="ra" data-arg="'+t[3]+'"':'')+'>'+(t[2]?'<i class="ti ti-flag-3 fl"></i>':'')+'<div class="tt">'+t[0]+'</div><span class="tg'+(t[5]?' free':'')+'">'+(t[5]?'NOT MANDATORY':'REQUIRED')+'</span>'+ring(c,66,7,15)+'<div class="of">'+(c[0]+c[1])+' of '+n+(t[4]||' valid')+'</div><div class="st">'+(t[5]||st.join(' · '))+'</div></div>'}
+var ATT='gap';
+function vAnalytics(){
+  var created=[count('o')+count('s')+count('p'),0,0,count('x')],signed=[count('o'),count('s'),count('p'),0],x=excTotals();
+  var AR=[['People','#7C5CBF','8 people',[['Working with Children Check',[7,1,0,0],1],['First aid',[6,1,1,0]],['Policies read',[8,0,0,0]]]],
+   ['Children','#C94F7C','36 children',[['Medical Conditions',[5,1,2,1],1],['Support Plans',[3,0,1,1]],['Court Order',[3,0,1,0],1]]],
+   ['Safety','#E07B2E','8 homes',[['Mandatory risk assessments created',created,0,'notcreated',' created'],['Mandatory risk assessments signed',signed,0,'notsigned',' signed'],['Excursion forms signed',[x.signed,0,x.sent-x.signed,0],0,'exc',' signed','<span style="color:var(--acc)">'+x.miss+' to sign</span>'+(x.no?' · '+x.no+' said no':'')]]],
+   ['Governance','#2F7DB5','whole service',[['Policies reviewed on time',[20,2,0,2]]]]];
+  var all=[0,0,0,0];AR.forEach(function(a){a[3].forEach(function(t){if(!t[5])t[1].forEach(function(v,i){all[i]+=v})})});
+  var total=all[0]+all[1]+all[2]+all[3];
+  var h='<div class="note"><b>Mockup.</b> Your Readiness page as it is today, with three tiles added under <b>Safety</b> (blue frame): mandatory risk assessments <b>created</b> and <b>signed</b>, and <b>excursion forms signed</b>, out of the ones sent. Excursions are not mandatory, so that one does not move the % at the top. Each tile opens its detail.</div>';
+  h+='<div class="hero"><div style="display:flex;align-items:center;gap:16px">'+ring(all,120,13,28)+'<div><b style="font-weight:500">Valid today</b><div class="small">'+(all[0]+all[1])+' of '+total+' checks</div></div></div><div class="kp">'+[LEG.ok,LEG.soon,LEG.prog,LEG.gap].map(function(l,i){return '<div class="k"><span><i class="dot" style="background:'+COL[i]+'"></i>'+l+'</span><b>'+all[i]+'</b></div>'}).join('')+'</div></div>';
+  h+='<div class="crit"><h3><i class="ti ti-flag-3"></i>Critical actions needed · 2</h3><div class="cr-r"><i class="ti ti-alert-triangle" style="color:var(--bad)"></i><div style="flex:1"><b style="font-weight:500">Zoe Patel: Medical Conditions · No plan</b><div class="small">A child with a condition is in care with no plan started.</div></div><button class="btn">Open</button></div><div class="cr-r"><i class="ti ti-alert-triangle" style="color:var(--bad)"></i><div style="flex:1"><b style="font-weight:500">Olivia Hart: Water hazards risk assessment · Not created</b><div class="small">Mandatory for your service.</div></div><button class="btn" data-do="ra" data-arg="notcreated">Open</button></div></div>';
+  h+='<div class="cols"><div>'+AR.map(function(a){return '<div class="sec"><div class="sh"><span class="ar" style="background:'+a[1]+'"></span>'+a[0]+' <span class="small">'+a[2]+'</span></div><div class="tiles">'+a[3].map(tile).join('')+'</div>'+'</div>'}).join('')+'</div>';
+  var A={gap:[['Zoe Patel','No medical plan started'],['Olivia Hart','Water hazards RA not created'],['Mei Tan','Sleep and rest and Emergency RAs not created'],['Tom Becker','Digital devices and Animals RAs not created']],soon:[['Sarah Jones','Water hazards RA ends 15 Dec'],['Sarah Jones','Sleep and rest RA ends 20 Dec']],prog:[['Tom Becker','Residence environment RA is with you'],['Sarah Jones','Digital devices RA: changes requested'],['Priya Nair','Transport RA is with you']]};
+  h+='<div class="panel"><div style="padding:12px 16px 0;font-weight:500;font-size:13px"><i class="ti ti-bell"></i> Needs attention</div><div class="tabs">'+[['gap',LEG.gap],['soon',LEG.soon],['prog',LEG.prog]].map(function(t){return '<span class="'+(ATT===t[0]?'on':'')+'" data-do="att" data-arg="'+t[0]+'" style="flex:1;text-align:center;white-space:nowrap"><b style="display:block;font-weight:500">'+A[t[0]].length+'</b>'+t[1]+'</span>'}).join('')+'</div>'+A[ATT].map(function(x){return '<div class="al"><div><b>'+x[0]+'</b><small>'+x[1]+'</small></div><span class="link">Open</span></div>'}).join('')+'</div></div>';
+  return h;
+}
+var RAD='educators';
+function vDetail(){
+  var tabs=[['educators','By educator'],['notcreated','Not created ('+count('x')+')'],['notsigned','Not signed ('+count('p')+')'],['exc','Excursion forms ('+excTotals().miss+' to sign)']];
+  var h='<a class="link" href="#analytics" style="display:inline-block;margin-bottom:8px"><i class="ti ti-chevron-left"></i> Readiness</a>';
+  h+='<div class="note"><b>Mockup, recommended place for the detail:</b> the page that the Safety tiles open, like Medical Conditions today. One view per question.</div>';
+  h+='<div class="bar"><span class="seg">'+tabs.map(function(t){return '<button data-do="rad" data-arg="'+t[0]+'" class="'+(RAD===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</span><span class="srch"><i class="ti ti-search"></i>Search in every column</span><div class="right"><button class="btn"><i class="ti ti-file-spreadsheet"></i>Export (Excel)</button><button class="btn"><i class="ti ti-printer"></i>Print</button></div></div>';
+  var th=function(a){return '<thead><tr>'+a.map(function(c){return '<th>'+c+(c?'<i class="ti ti-filter f"></i>':'')+'</th>'}).join('')+'</tr></thead>'};
+  var IC={o:['ok','check'],s:['soon','clock'],p:['prog','hourglass'],x:['gap','x'],'-':['na','minus']};
+  if(RAD==='educators'){
+    h+='<div class="wrap"><table>'+th(['Educator'].concat(EDU_TYPES,['Created','Signed']))+'<tbody>'+EDU.map(function(e){var s=e[1],req=s.replace(/-/g,'').length,made=req-(s.split('x').length-1),sg=made-(s.split('p').length-1);return '<tr><td>'+e[0]+'</td>'+s.split('').map(function(c){return '<td class="center"><span class="cell '+IC[c][0]+'"><i class="ti ti-'+IC[c][1]+'"></i></span></td>'}).join('')+'<td>'+made+' of '+req+'</td><td>'+sg+' of '+made+'</td></tr>'}).join('')+'</tbody></table></div><p class="small" style="margin-top:8px">✓ signed · clock: signed, ends in 30 days · hourglass: created, not signed · ✕ not created · – does not apply</p>';
+  }else if(RAD==='exc'){
+    var ex=EXC.slice().sort(function(a,b){return b.miss.length-a.miss.length});
+    h+='<div class="wrap"><table>'+th(['Excursion','Educator','When','Signed','Still to sign',''])+'<tbody>'+ex.map(function(x){return '<tr><td>'+x.n+'</td><td>'+x.e+'</td><td>'+x.w+'</td><td><span class="pill '+(x.miss.length?'prog':'ok')+'">'+(x.sent-x.miss.length-x.no)+' of '+x.sent+'</span></td><td>'+(x.miss.join(', ')||'<span class="muted">Nobody</span>')+(x.no?' <span class="small">· '+x.no+' said no</span>':'')+'</td><td style="text-align:right">'+(x.miss.length?'<button class="btn" data-do="toast" data-arg="Reminder sent to '+x.miss.length+(x.miss.length>1?' parents.':' parent.')+'">Remind</button>':'')+'</td></tr>'}).join('')+'</tbody></table></div>';
+  }else{
+    var want=RAD==='notcreated'?'x':'p',rows=[];
+    EDU.forEach(function(e){e[1].split('').forEach(function(c,i){if(c===want)rows.push([e[0],EDU_TYPES[i],want==='x'?'Not created':WAIT[e[0]+'|'+EDU_TYPES[i]]])})});
+    h+='<div class="wrap"><table>'+th(['Educator','Type','Where it is',''])+'<tbody>'+rows.map(function(r){var mine=r[2]==='With you';return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td><span class="pill '+(want==='x'?'gap':'prog')+'">'+r[2]+'</span></td><td style="text-align:right"><button class="btn'+(mine?' pri':'')+'" data-do="toast" data-arg="'+(want==='x'?'Request sent to '+r[0]+'.':mine?'Opens the assessment to read and sign.':'Reminder sent to '+r[0]+'.')+'">'+(want==='x'?'Ask to create':mine?'Read and sign':'Send reminder')+'</button></td></tr>'}).join('')+'</tbody></table></div>';
+  }
+  return h;
+}
+
+/* ---------- Router ---------- */
+var VIEWS={
+ home:{role:'educator',active:'Home',open:'workspace',title:'Good morning, Sarah',sub:'Thursday 3 December · Educator',body:vHome},
+ careready:{role:'educator',active:'CareReady',open:'care',title:'CareReady',sub:'Everything each child needs, in one look.',body:vCareReady},
+ mine:{role:'educator',active:'Risk Assessments',open:'safety',title:'Risk Assessments',sub:'Your home and your excursions. Each one is valid for 12 months, or until the day of a one-off excursion.',body:vMine,extra:'<button class="btn pri" data-do="new"><i class="ti ti-plus"></i>New risk assessment</button>'},
+ library:{role:'educator',active:'Risk Assessments',open:'safety',title:'Risk Assessments',sub:'Koolanga library: choose one and make it yours.',body:vLibrary},
+ settings:{role:'admin',active:'Risk Assessments',open:'safety',title:'Risk Assessments',gear:1,sub:'The types your service uses and which ones are mandatory.',body:vSettings},
+ analytics:{role:'coordinator',active:'Readiness',open:'',title:'Readiness',sub:'Is everything in order for a visit today? Checked live across people, children, homes and the service.',body:vAnalytics},
+ 'analytics-ra':{role:'coordinator',active:'Readiness',open:'',title:'Risk assessments',sub:'The mandatory types for each educator, and who has not signed for an excursion.',body:vDetail}};
+var last='';
+function current(){var h=location.hash.slice(1);if(h==='new')return 'mine';return VIEWS[h]?h:'home'}
+function render(){
+  var name=current(),v=VIEWS[name];
+  $('side').innerHTML=sideHtml(v.role,v.active,v.open,'',v.role==='educator'?{ra:needsYou(),safety:needsYou()}:{});
+  var who=v.role==='educator'?'SJ':v.role==='admin'?'AD':'AL';
+  $('main').innerHTML='<div class="top"><div><h1>'+v.title+(v.gear?'<button class="xx" data-do="gear" title="Risk assessment settings"><i class="ti ti-settings"></i></button>':'')+'</h1><p class="sub">'+v.sub+'</p></div><div style="display:flex;gap:18px;align-items:center">'+(v.extra||'')+iconsHtml(who,v.role==='educator'?TODO.length:2)+'</div></div>'+v.body();
+  var link=function(h,l){return '<a href="#'+h+'" class="'+(name===h?'on':'')+'">'+l+'</a>'};
+  $('views').innerHTML='<b>Educator</b>'+link('home','Today')+link('careready','CareReady')+link('mine','My RAs')+'<a href="#new">New window</a>'+link('library','Library')+'<a href="nqsphere-ra-editor.html#editor">Editor</a><a href="nqsphere-ra-editor.html#parent">Parent form</a><b>Coordinator</b>'+link('analytics','Readiness')+link('analytics-ra','RA detail')+'<b>Admin</b>'+link('settings','Settings')+'<a href="nqsphere-ra-editor.html#admin-library">Library</a>'+(name==='mine'?'<b>Layout</b><span class="v '+(RAV.layout==='cards'?'on':'')+'" data-do="layout" data-arg="cards">Cards</span><span class="v '+(RAV.layout==='list'?'on':'')+'" data-do="layout" data-arg="list">List</span>':'');
+  if(last!==name){last=name;window.scrollTo(0,0);closeDrawer();$('ov').classList.remove('on');if(name==='settings')openSettings()}
+}
+function openDrawer(over,title,body){$('drawer').innerHTML='<div class="dh"><div><div class="small">'+over+'</div><h2>'+title+'</h2></div><button class="xx" data-do="close" aria-label="Close"><i class="ti ti-x"></i></button></div>'+body;$('drawer').classList.add('on')}
+function closeDrawer(){$('drawer').classList.remove('on')}
+var timer;
+function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clearTimeout(timer);timer=setTimeout(function(){e.style.display='none'},2600)}
+document.addEventListener('click',function(e){
+  var t=e.target.closest('[data-do]');if(!t)return;
+  var a=t.dataset.do,v=t.dataset.arg||'';
+  if(a==='child'){here[v]?delete here[v]:here[v]=1;render()}
+  else if(a==='all'){showAll=!showAll;render()}
+  else if(a==='ask'){asked[v]=1;toast('Reminder sent to '+and(KIDS.filter(function(k){return here[k.k]&&sig(OUT[v],k.k)==='-'}).map(function(k){return k.p}))+'.');render()}
+  else if(a==='toast')toast(v);
+  else if(a==='close')closeDrawer();
+  else if(a==='who'){CR.who=v;render()}
+  else if(a==='crf'){CR.filter=v;render()}
+  else if(a==='fold'){CR.shut[v]=!CR.shut[v];render()}
+  else if(a==='cell'){var p=v.split('|');cellDrawer(p[0],+p[1],p[2])}
+  else if(a==='outing')outingDrawer(+v);
+  else if(a==='go'){location.href=v}
+  else if(a==='raf'){RAV.f=v;render()}
+  else if(a==='ratab'){RAV.tab=v;RAV.f='all';render()}
+  else if(a==='libf'){LIBF=v;render()}
+  else if(a==='layout'){RAV.layout=v;render()}
+  else if(a==='gear')openSettings();
+  else if(a==='sent'){SENT=v}
+  else if(a==='closeov')$('ov').classList.remove('on');
+  else if(a==='saveov'){$('ov').classList.remove('on');toast('Saved. Applies to every risk assessment of the service.')}
+  else if(a==='new')openNew();
+  else if(a==='nfrom'){NEW.from=v;openNew();if(v==='lib'&&NEW.place<0)$('nplace').focus()}
+  else if(a==='create'){var id=$('ntype').value;if(NEW.from==='lib'&&NEW.place<0){toast('Choose a place first.');return}$('ov').classList.remove('on');if(NEW.from==='lib')toast('Opens a new assessment copied from '+PLACES[NEW.place][0]+'.');else location.href='nqsphere-ra-editor.html#editor:'+(NEW.from==='zero'?'zero-':'new-')+id}
+  else if(a==='att'){ATT=v;render()}
+  else if(a==='ra'){RAD=v;location.hash='analytics-ra';render()}
+  else if(a==='rad'){RAD=v;render()}
+});
+window.addEventListener('hashchange',render);
+render();
+/* #new opens the window straight away, with the search of the library */
+function deepNew(){if(location.hash==='#new'){NEW.from='lib';openNew()}}
+window.addEventListener('hashchange',deepNew);
+deepNew();
+</script>
+</body>
+</html>

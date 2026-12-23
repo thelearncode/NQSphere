@@ -54,19 +54,20 @@ export function parentRequirementsGuide(): Guide {
         where: 'The file of the child, "What you need to know"',
         does: [
           "Read what each family asks for before caring for their child.",
-          'If it can not be followed or no longer makes sense, talk to the family and use "Change it".',
+          'If it can not be followed or no longer makes sense, talk to the family and press "Make a new copy" (the signed one can’t be changed).',
         ],
         then: "The child is cared for as agreed.",
       },
       {
         key: "renew",
-        title: "Renew it or archive it",
+        title: "Copy, renew or archive it",
         why: "Children grow: what was right a year ago (a nap, a bottle, a food) may not be right now.",
         who: STAFF,
         where: `${WHERE}, the requirement`,
         does: [
-          'A month before the renewal date it appears in To do: press "Renew", change what is needed and sign.',
-          "The new one is signed by both and the old one goes to the archive by itself.",
+          'A month before the renewal date it appears in To do: press "Renew (new copy)", change what is needed and sign.',
+          'Something changes before that: press "Make a new copy". The signed one stays in force until the copy is signed.',
+          "The copy is signed by both and the old one goes to the archive by itself.",
           'If it is no longer needed, "Archive" it and write why.',
         ],
         then: "Only what still applies stays active.",
@@ -78,7 +79,7 @@ export function parentRequirementsGuide(): Guide {
         items: [{ step: "write" }, { step: "sign" }, { step: "follow" }],
       },
       {
-        start: "Every 12 months, or when it changes",
+        start: "Every 12 months, or when it changes (new copy)",
         items: [{ step: "renew" }, { ask: "Is it still needed?", down: "Yes", side: "No", sideBox: "Archive it", to: "end" }, { box: "Signed again by both" }],
       },
     ],

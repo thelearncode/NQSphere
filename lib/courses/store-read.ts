@@ -1,6 +1,4 @@
 import "server-only";
-import { readBillingSettings } from "@/lib/billing/read";
-import { canInvoice } from "@/lib/billing/types";
 import { getCurrentUser, timeZoneOf } from "@/lib/auth/current-user";
 import { formatDate } from "@/lib/date-format";
 import { signPaths } from "@/lib/files/sign";
@@ -103,19 +101,16 @@ export type Sale = {
 export type Selling = {
   courses: Record<string, Sale>;
   services: { id: string; name: string }[];
-  /** false: nothing with a price can be bought until Platform -> Invoices has the details. */
-  canInvoice: boolean;
 };
 
 /** For NQSphere: what it offers, to whom, and who bought. null: the SQL has not been run yet. */
 export async function readSelling(): Promise<Selling | null> {
   const supabase = await createClient();
-  const [courses, access, services, invoices, settings, write] = await Promise.all([
+  const [courses, access, services, invoices, write] = await Promise.all([
     supabase.from("courses").select("id, in_store, price").is("service_id", null),
     supabase.from("course_access").select("course_id, service_id, status, price, decided_at"),
     supabase.from("services").select("id, name").order("name"),
     supabase.from("invoices").select("id, number, course_id, service_id").neq("status", "void"),
-    readBillingSettings(),
     writer(),
   ]);
   const error = courses.error ?? access.error ?? services.error;
@@ -127,7 +122,6 @@ export async function readSelling(): Promise<Selling | null> {
   const result: Selling = {
     courses: Object.fromEntries(rows.map((c) => [c.id, { inStore: c.in_store, price: Number(c.price) || 0, services: {} }])),
     services: (services.data ?? []) as { id: string; name: string }[],
-    canInvoice: settings ? canInvoice(settings) : true,
   };
   const made = (invoices.data ?? []) as { id: string; number: string; course_id: string | null; service_id: string | null }[];
   type Access = { course_id: string; service_id: string; status: SaleService["status"]; price: number; decided_at: string | null };

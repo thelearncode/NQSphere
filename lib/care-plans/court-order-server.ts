@@ -3,14 +3,18 @@ import { planKind } from "@/lib/care-plans/kinds";
 import { readStartPeople, type CarePlan } from "@/lib/care-plans/read";
 import { removePaths } from "@/lib/files/sign";
 import { rowsOf } from "@/lib/forms/table";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 // What only the confidential plan (Court Order) needs on the server (docs/base-court-order.md, "NQSphere"; Irene,
-// 16/12/2026): the check against the child's People, the photo that goes away when the plan is archived and who opened it.
+// 16/12/2026): the check against the child's People, the photo that goes away only when a plan is deleted and who opened it.
 
 /** The question with the photo of the person who must not collect. */
 export const PHOTO_FIELD = "person_photo";
-/** The question with the copies of the order: staff add and remove them also after signing (not part of what is signed). */
+/**
+ * The question with the copies of the order: staff add and remove them also while it waits for signatures (not part of what
+ * is signed). Once everybody signed, nothing changes: a new copy of the plan is made (Irene, 23/12/2026).
+ */
 export const COPIES_FIELD = "order_copy";
 
 /**
@@ -32,7 +36,8 @@ const pathsOf = (value: unknown): string[] =>
 
 /**
  * The photo of the restricted person (every version of the plan), read before the plan changes: it answers the function
- * that deletes it from the storage, to call only once the plan was archived or deleted.
+ * that deletes it from the storage, to call only once the plan was deleted. An archived plan stays whole: its photo is kept
+ * (Irene, 23/12/2026). A copy of a plan uses the same file: it stays while any other plan shows it.
  */
 export async function orderPhotos(planId: string, serviceId: string): Promise<() => Promise<void>> {
   const supabase = await createClient();
@@ -42,12 +47,20 @@ export async function orderPhotos(planId: string, serviceId: string): Promise<()
   ]);
   const rows = [plan.data, ...(revisions.data ?? [])] as ({ answers: Record<string, unknown> | null } | null)[];
   const paths = rows.flatMap((r) => pathsOf(r?.answers?.[PHOTO_FIELD]));
-  return () => removePaths(`${serviceId}/`, paths);
-}
-
-/** After archiving. */
-export async function removeOrderPhotos(planId: string, serviceId: string): Promise<void> {
-  await (await orderPhotos(planId, serviceId))();
+  return async () => {
+    if (paths.length === 0) return;
+    // The service key: every plan of the service counts, whoever is asking.
+    const { data, error } = await createAdminClient()
+      .from("care_plans")
+      .select("answers")
+      .eq("service_id", serviceId)
+      .eq("kind", "court_order")
+      .neq("id", planId);
+    // Not knowing who else uses it, the file stays.
+    if (error) return;
+    const used = new Set((data as { answers: Record<string, unknown> | null }[]).flatMap((r) => pathsOf(r.answers?.[PHOTO_FIELD])));
+    await removePaths(`${serviceId}/`, paths.filter((p) => !used.has(p)));
+  };
 }
 
 export type OpenedRow = { id: string; at: string; byName: string; role: string; what: string };

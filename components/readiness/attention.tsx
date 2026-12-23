@@ -4,16 +4,16 @@ import { useState } from "react";
 import Link from "next/link";
 import { Bell } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { Attention } from "@/lib/readiness/types";
+import { STANDING_LABEL, type Attention } from "@/lib/readiness/types";
 
 // "Needs attention": three short lists, one line per person or child (docs/base-readiness.md). The full list of each
 // thing is behind its tile.
 
 const SHOWN = 8;
 const TABS = [
-  { key: "gap", label: "Gaps", badge: "bg-nq-badbg text-nq-bad" },
-  { key: "soon", label: "Expiring", badge: "bg-nq-warnbg text-nq-warn" },
-  { key: "progress", label: "In progress", badge: "bg-nq-accbg text-nq-acc" },
+  { key: "gap", badge: "bg-nq-badbg text-nq-bad" },
+  { key: "soon", badge: "bg-nq-warnbg text-nq-warn" },
+  { key: "progress", badge: "bg-nq-accbg text-nq-acc" },
 ] as const;
 
 export function AttentionPanel({ attention }: { attention: Attention }) {
@@ -25,7 +25,8 @@ export function AttentionPanel({ attention }: { attention: Attention }) {
         <Bell className="size-4" strokeWidth={1.75} />
         Needs attention
       </p>
-      <div className="flex gap-0.5 border-b border-nq-line px-3 pt-2" role="tablist">
+      {/* The number above the word: the three words do not fit in one line of this column. */}
+      <div className="flex border-b border-nq-line px-2 pt-2" role="tablist">
         {TABS.map((t) => (
           <button
             key={t.key}
@@ -34,12 +35,12 @@ export function AttentionPanel({ attention }: { attention: Attention }) {
             aria-selected={tab === t.key}
             onClick={() => setTab(t.key)}
             className={cn(
-              "-mb-px inline-flex items-center gap-1.5 border-b-2 px-2.5 py-1.5 text-[12.5px]",
+              "-mb-px flex flex-1 flex-col items-center gap-0.5 whitespace-nowrap border-b-2 px-1 py-1.5 text-[12.5px]",
               tab === t.key ? "border-nq-ink font-medium text-nq-ink" : "border-transparent text-nq-ink2",
             )}
           >
-            {t.label}
-            <span className={cn("rounded-full px-1.5 text-[11px]", t.badge)}>{attention[t.key].length}</span>
+            <span className={cn("rounded-full px-2 text-[11px]", t.badge)}>{attention[t.key].length}</span>
+            {STANDING_LABEL[t.key]}
           </button>
         ))}
       </div>

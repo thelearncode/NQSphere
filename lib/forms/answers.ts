@@ -194,7 +194,9 @@ export function checkAnswers(
   const visible = visibleKeys(content, answers, ctx);
   for (const section of content.sections) {
     for (const field of section.fields) {
-      if (field.required && visible.has(field.key) && isEmpty(answers[field.key])) {
+      // The date of a file (withFile) is needed once the file is there, unless that file may have none.
+      const needed = field.required || Boolean(field.withFile && !field.withFileOptional && !isEmpty(answers[field.withFile]));
+      if (needed && visible.has(field.key) && isEmpty(answers[field.key])) {
         return { ok: false, error: field.type === "agree" ? `Tick "${field.label}"` : `Answer "${field.label}".` };
       }
     }

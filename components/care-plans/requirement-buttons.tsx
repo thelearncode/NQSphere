@@ -41,11 +41,12 @@ export function RemindButton({ planId, name }: { planId: string; name?: string }
 const HELP = {
   parent: [
     ["Your part", "Write what you need for your child and sign. If the educator wrote it, read it, change what is not right and sign."],
-    ["Changes", "A change takes the signatures away: the other one reads it and signs again."],
+    ["Changes", "Before both signed, a change takes the signatures away: the other one signs again. Signed by both, it can't be changed."],
     ["Renewal", "It is checked again every 12 months."],
   ],
   staff: [
     ["One step", "Write it and sign. It goes to the parent by itself."],
+    ["Signed", "It can't be changed: make a new copy. The signed one stays in force until the copy is signed."],
     ["Renewal", "12 months after it is created: To do 30 days before, and the Calendar."],
     ["Archiving", "Asks for a reason. It can still be read and printed in Archived."],
     ["Allergies and medical conditions", "They need a Medical Condition plan, not this."],

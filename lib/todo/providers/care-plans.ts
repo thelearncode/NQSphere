@@ -53,14 +53,19 @@ async function itemsFor(
     const step = nextPendingStep(p.steps);
     const mine = step ? own.some((x) => (STEP_ACTIONS[step.key] ?? []).includes(x.key)) : false;
     if (role !== "parent" && !kind.acknowledgement && p.status !== "archived" && left > 0 && next && !mine) {
+      // The child is marked as needing this plan and none is in force yet (not a copy of a signed one): red for the educator
+      // and every coordinator until it is signed (Irene, 23/12/2026).
+      const uncovered = p.status !== "signed" && !p.replacesId && children.some((c) => c.id === p.childId && c.needs.some((n) => n.need === kind.need));
       items.push({
         id: `care-plans:${p.id}:summary:${role}`,
-        urgency: followUp ? "red" : "info",
-        title: `${first} · ${p.title}: not completed · ${left} step${left === 1 ? "" : "s"} left`,
+        urgency: followUp || uncovered ? "red" : "info",
+        title: uncovered
+          ? `${p.childName} needs a ${kind.noun.toLowerCase()}: not signed yet`
+          : `${first} · ${p.title}: not completed · ${left} step${left === 1 ? "" : "s"} left`,
         detail: next,
         action: "Open",
         href: `${kind.href}/${p.id}`,
-        count: followUp || role === "educator" || startedByMe ? undefined : 0,
+        count: followUp || uncovered || role === "educator" || startedByMe ? undefined : 0,
       });
     }
     for (const pending of own) {

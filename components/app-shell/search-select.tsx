@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-export type SearchOption = { value: string; label: string };
+/** `hint`: a short note shown at the end of its line (not searched). */
+export type SearchOption = { value: string; label: string; hint?: string };
 
 /** "coo" finds "Nicole Cooper": every word typed has to be somewhere in the name, whatever the case or the accents. */
 const plain = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
@@ -28,6 +29,7 @@ export function SearchSelect({
   disabled,
   loading,
   emptyText = "Nobody found",
+  autoFocus,
 }: {
   id: string;
   options: SearchOption[];
@@ -37,6 +39,7 @@ export function SearchSelect({
   disabled?: boolean;
   loading?: boolean;
   emptyText?: string;
+  autoFocus?: boolean;
 }) {
   const [query, setQuery] = useState("");
   const [open, setOpen] = useState(false);
@@ -59,6 +62,7 @@ export function SearchSelect({
         aria-expanded={open}
         aria-controls={`${id}-list`}
         autoComplete="off"
+        autoFocus={autoFocus}
         disabled={disabled || loading}
         placeholder={loading ? "Loading…" : chosen && !open ? "" : placeholder}
         value={open ? query : (chosen?.label ?? "")}
@@ -69,8 +73,17 @@ export function SearchSelect({
           setActive(0);
         }}
         onBlur={() => setOpen(false)}
+        // The box keeps the focus after choosing: a click opens the list again.
+        onClick={() => {
+          if (open) return;
+          setOpen(true);
+          setQuery("");
+          setActive(0);
+        }}
         onChange={(e) => {
-          setQuery(e.target.value);
+          // Just chosen, the box shows the name: what is typed after starts a new search, it is not added to the name.
+          const typed = e.target.value;
+          setQuery(!open && chosen && typed.startsWith(chosen.label) ? typed.slice(chosen.label.length) : typed);
           setActive(0);
           setOpen(true);
         }}
@@ -107,9 +120,10 @@ export function SearchSelect({
                 pick(o);
               }}
               onMouseEnter={() => setActive(i)}
-              className={cn("cursor-pointer px-3 py-1.5", i === active && "bg-nq-hover", o.value === value && "font-medium")}
+              className={cn("flex cursor-pointer justify-between gap-3 px-3 py-1.5", i === active && "bg-nq-hover", o.value === value && "font-medium")}
             >
-              {o.label}
+              <span>{o.label}</span>
+              {o.hint && <span className="shrink-0 text-xs font-normal text-nq-ink3">{o.hint}</span>}
             </li>
           ))}
         </ul>

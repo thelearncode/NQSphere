@@ -1,5 +1,4 @@
 import "server-only";
-import { removeOrderPhotos } from "@/lib/care-plans/court-order-server";
 import { builtPlanKinds } from "@/lib/care-plans/kinds";
 import { isMissing } from "@/lib/care-plans/read";
 import { createClient } from "@/lib/supabase/server";
@@ -14,16 +13,15 @@ export async function archivePlansOfNeed(childId: string, need: string, reason: 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("care_plans")
-    .select("id, kind, service_id")
+    .select("id")
     .eq("child_id", childId)
     .in("kind", kinds.map((k) => k.key))
     .neq("status", "archived");
   // Before the database update there are no plans.
   if (error) return isMissing(error) ? null : error.message;
-  for (const plan of data as { id: string; kind: string; service_id: string }[]) {
+  for (const plan of data as { id: string }[]) {
     const archived = await supabase.rpc("care_plan_archive", { p_plan: plan.id, p_reason: reason.slice(0, 300), p_name: byName });
     if (archived.error) return archived.error.message;
-    if (kinds.find((k) => k.key === plan.kind)?.confidential) await removeOrderPhotos(plan.id, plan.service_id);
   }
   return null;
 }

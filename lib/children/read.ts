@@ -37,6 +37,7 @@ type ChildRow = {
   leaving_reason: string | null;
   leaving_status: "waiting" | "approved" | "changes_requested" | "rejected" | null;
   leaving_comment: string | null;
+  archived_at?: string | null;
 };
 
 type CareFnRow = {
@@ -214,6 +215,8 @@ export type ChildListRow = {
   statusDay: string | null;
   /** The documents the child needs (medical condition plan...). */
   needs: ChildNeed[];
+  /** In Archived of the list (Irene, 22/12/2026). */
+  archived: boolean;
   /** The parents and guardians (names). */
   parents: string[];
   /** Of the parents and guardians with an email or a login: how many are in the app. */
@@ -224,11 +227,11 @@ export async function readChildren(me: CurrentUser): Promise<ChildListRow[]> {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("children")
-    .select("id, first_name, last_name, date_of_birth")
+    .select("id, first_name, last_name, date_of_birth, archived_at")
     .order("first_name")
     .order("last_name");
   if (error) throw new Error(`Could not read the children: ${error.message}`);
-  const rows = data as Pick<ChildRow, "id" | "first_name" | "last_name" | "date_of_birth">[];
+  const rows = data as (Pick<ChildRow, "id" | "first_name" | "last_name" | "date_of_birth"> & { archived_at: string | null })[];
   const ids = rows.map((r) => r.id);
   const [access, care, needs, links] = await Promise.all([
     accessOf(ids),
@@ -269,6 +272,7 @@ export async function readChildren(me: CurrentUser): Promise<ChildListRow[]> {
         status,
         statusDay: day,
         needs: needs.get(r.id) ?? [],
+        archived: Boolean(r.archived_at),
         parents: parents.map((p) => `${p.contacts!.first_name} ${p.contacts!.last_name}`.trim()),
         inApp: {
           in: reachable.filter((p) => loginOf(logins, p.contact_id).state === "in").length,
@@ -337,6 +341,7 @@ export type ChildFile = {
   form: RecordView | null;
   /** The educators that can be put in Cared for by (only edit). */
   educators: { value: string; label: string }[];
+  archived: boolean;
   /** Who did what and when (only edit and view); the newest first. */
   history: ChildLogRow[];
   today: string;
@@ -347,7 +352,7 @@ export async function readChild(id: string, me: CurrentUser): Promise<ChildFile>
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("children")
-    .select("id, first_name, last_name, date_of_birth, created_at, leaving_last_day, leaving_reason, leaving_status, leaving_comment")
+    .select("id, first_name, last_name, date_of_birth, created_at, leaving_last_day, leaving_reason, leaving_status, leaving_comment, archived_at")
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(`Could not read the child: ${error.message}`);
@@ -399,6 +404,7 @@ export async function readChild(id: string, me: CurrentUser): Promise<ChildFile>
     status,
     statusDay: day,
     needs: needs.get(id) ?? [],
+    archived: Boolean(c.archived_at),
     leaving: { lastDay: c.leaving_last_day, reason: c.leaving_reason, status: c.leaving_status, comment: c.leaving_comment },
     people: linkRows.map((r) => ({
       contactId: r.contact_id,
@@ -475,6 +481,8 @@ export type ContactListRow = {
   children: ChildOfContact[];
   /** A parent or guardian of any of their children. */
   isParent: boolean;
+  /** In Archived of the list (Irene, 22/12/2026); their children still list them in People. */
+  archived: boolean;
   /** The person logged in may change and invite them (edit on one of their children, or the Service Admin). */
   canEdit: boolean;
 };
@@ -487,10 +495,11 @@ type ContactRow = {
   email: string | null;
   user_id: string | null;
   created_at: string;
+  archived_at: string | null;
   child_contacts: (LinkRow & { children: { first_name: string; last_name: string } | null })[];
 };
 
-const CONTACT_COLUMNS = `id, first_name, last_name, phone, email, user_id, created_at, child_contacts(${LINK_COLUMNS}, children(first_name, last_name))`;
+const CONTACT_COLUMNS = `id, first_name, last_name, phone, email, user_id, created_at, archived_at, child_contacts(${LINK_COLUMNS}, children(first_name, last_name))`;
 
 function toContact(r: ContactRow, logins: Map<string, AppLogin>, canEdit: boolean, hidden: Set<string>): ContactListRow {
   const children = r.child_contacts
@@ -506,6 +515,7 @@ function toContact(r: ContactRow, logins: Map<string, AppLogin>, canEdit: boolea
     login: loginOf(logins, r.id),
     children,
     isParent: children.some((c) => c.link.parent_guardian),
+    archived: Boolean(r.archived_at),
     canEdit,
   };
 }

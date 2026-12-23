@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Flag } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { percentOf, STANDINGS, sumOf, tally, validOf, worstOfTally, type Check, type Standing, type Tally } from "@/lib/readiness/types";
+import { percentOf, STANDING_LABEL, STANDINGS, sumOf, tally, validOf, worstOfTally, type Check, type Standing, type Tally } from "@/lib/readiness/types";
 
 // The small pieces of Readiness (docs/base-readiness.md; docs/mockups/nqsphere-readiness.html).
 
-/** The four colours of a standing: valid green, expiring amber, in progress blue, gap red. */
+/** The four colours of a standing: all good green, renewal soon amber, in progress blue, action needed red. */
 export const STANDING_COLOR: Record<Standing, string> = {
   valid: "#4E8F2B",
   soon: "#E3A82B",
@@ -50,7 +50,7 @@ export function Ring({ t, size, stroke, fontSize }: { t: Tally; size: number; st
 
 const dot = (s: Standing) => <span className="inline-block size-[9px] shrink-0 rounded-full" style={{ background: STANDING_COLOR[s] }} />;
 
-/** One tile: what is counted, its ring, and how many are expiring, in progress or a gap. It opens the list behind it. */
+/** One tile: what is counted, its ring, and how many renew soon, are in progress or need action. It opens its list. */
 export function Tile({ check }: { check: Check }) {
   const t = tally(check.facts);
   return (
@@ -77,7 +77,7 @@ export function Tile({ check }: { check: Check }) {
         {t.soon > 0 && (
           <span className="inline-flex items-center gap-1 text-nq-warn">
             {dot("soon")}
-            {t.soon} expiring
+            {t.soon} {t.soon === 1 ? "renewal" : "renewals"} soon
           </span>
         )}
         {t.progress > 0 && (
@@ -89,7 +89,7 @@ export function Tile({ check }: { check: Check }) {
         {t.gap > 0 && (
           <span className="inline-flex items-center gap-1 text-nq-bad">
             {dot("gap")}
-            {t.gap} {t.gap === 1 ? "gap" : "gaps"}
+            {t.gap} {t.gap === 1 ? "needs" : "need"} action
           </span>
         )}
       </span>
@@ -102,12 +102,12 @@ export function Legend() {
   return (
     <p className="mb-4 text-xs leading-relaxed text-nq-ink2">
       <span className="mr-1">{dot("valid")}</span>
-      <b className="font-medium text-nq-ink">Valid</b> = done, signed and in date. <span className="mr-1">{dot("soon")}</span>
-      <b className="font-medium text-nq-ink">Expiring</b> = still valid today, ends in the next 30 days (counts as valid).{" "}
+      <b className="font-medium text-nq-ink">{STANDING_LABEL.valid}</b> = done, signed and in date. <span className="mr-1">{dot("soon")}</span>
+      <b className="font-medium text-nq-ink">{STANDING_LABEL.soon}</b> = still valid today, ends in the next 30 days (counts as valid).{" "}
       <span className="mr-1">{dot("progress")}</span>
-      <b className="font-medium text-nq-ink">In progress</b> = someone is working on it (draft, with the coordinator, waiting for a parent): not complete yet.{" "}
+      <b className="font-medium text-nq-ink">{STANDING_LABEL.progress}</b> = someone is working on it (draft, with the coordinator, waiting for a parent): not complete yet.{" "}
       <span className="mr-1">{dot("gap")}</span>
-      <b className="font-medium text-nq-ink">Gap</b> = missing or overdue, or a new child with no plan yet.
+      <b className="font-medium text-nq-ink">{STANDING_LABEL.gap}</b> = missing or overdue, or a new child with no plan yet.
     </p>
   );
 }

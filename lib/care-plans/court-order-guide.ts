@@ -41,7 +41,7 @@ export function courtOrderGuide(): Guide {
         where: `${WHERE}, "New plan"`,
         does: [
           'Press "New plan", choose the child and the kind of order.',
-          "Upload the copy of the order and write what it says and when it ends.",
+          "Upload the copy of the order, write the date it ends or must be renewed (if it has one) under the file, and what it says.",
           'For a court order, write what to do "If that person arrives" and add their photo if the family gave it for this.',
           "Change the risks to fit this family and set the level of each one.",
           'When it is done, press "Send for signatures".',
@@ -83,10 +83,10 @@ export function courtOrderGuide(): Guide {
         where: `${WHERE}, the plan`,
         does: [
           "Thirty days before the order ends, ask the family whether it was renewed.",
-          'When something changes, press "Change the plan", write why and get it signed again.',
+          'When something changes, press "Make a new copy", write why and get the copy signed.',
           'When the order no longer applies, change People first and then "Archive" the plan with the reason.',
         ],
-        then: "The new version is signed by everybody and the old one is kept.",
+        then: "The signed plan stays in force until the copy is signed; then it is archived.",
       },
     ],
     flow: [

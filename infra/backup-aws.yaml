@@ -1,0 +1,330 @@
+AWSTemplateFormatVersion: "2010-09-09"
+# Nightly backup of the app: the Supabase database and all its Storage files, copied to Amazon S3 in Sydney
+# (docs/base-copias.md). Create it once in AWS > CloudFormation, in the Sydney region (ap-southeast-2).
+Description: Nightly backup of the Supabase database and files to Amazon S3 in Sydney.
+
+Metadata:
+  AWS::CloudFormation::Interface:
+    ParameterGroups:
+      - Label: { default: From Supabase }
+        Parameters: [SupabaseDbUrl, SupabaseS3Endpoint, SupabaseS3Region, SupabaseS3AccessKeyId, SupabaseS3SecretAccessKey]
+      - Label: { default: Warnings }
+        Parameters: [AlertEmail]
+
+Parameters:
+  SupabaseDbUrl:
+    Type: String
+    NoEcho: true
+    Description: "Supabase > Connect > Session pooler: the whole address, with the database password written in it"
+    AllowedPattern: '^postgres(ql)?://[^\s"\\\[\]]+$'
+    ConstraintDescription: Paste the whole address and replace [YOUR-PASSWORD] with the password, without spaces.
+  SupabaseS3Endpoint:
+    Type: String
+    Description: "Supabase > Storage settings > S3: Endpoint"
+    AllowedPattern: '^https://[^\s"]+/storage/v1/s3/?$'
+    ConstraintDescription: It looks like https://xxxx.storage.supabase.co/storage/v1/s3
+  SupabaseS3Region:
+    Type: String
+    Default: ap-southeast-2
+    Description: "Supabase > Storage settings > S3: Region"
+  SupabaseS3AccessKeyId:
+    Type: String
+    NoEcho: true
+    Description: "Supabase > Storage settings > S3 access keys: Access key ID"
+    AllowedPattern: '^[^\s"\\]+$'
+  SupabaseS3SecretAccessKey:
+    Type: String
+    NoEcho: true
+    Description: The secret access key that is shown once, when that key is created
+    AllowedPattern: '^[^\s"\\]+$'
+  AlertEmail:
+    Type: String
+    Description: Who gets an email when a night's copy fails
+    AllowedPattern: '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+    ConstraintDescription: Write an email address.
+
+Resources:
+  # Where the copies are kept. What is deleted or replaced can be brought back for 90 days.
+  # "Retain": deleting this stack never deletes the copies.
+  Bucket:
+    Type: AWS::S3::Bucket
+    DeletionPolicy: Retain
+    UpdateReplacePolicy: Retain
+    Properties:
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      VersioningConfiguration:
+        Status: Enabled
+      LifecycleConfiguration:
+        Rules:
+          - Id: keep-what-was-deleted-90-days
+            Status: Enabled
+            NoncurrentVersionExpiration:
+              NoncurrentDays: 90
+            ExpiredObjectDeleteMarker: true
+            AbortIncompleteMultipartUpload:
+              DaysAfterInitiation: 7
+
+  BucketOnlyEncrypted:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref Bucket
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Deny
+            Principal: "*"
+            Action: "s3:*"
+            Resource:
+              - !GetAtt Bucket.Arn
+              - !Sub "${Bucket.Arn}/*"
+            Condition:
+              Bool:
+                "aws:SecureTransport": "false"
+
+  # The keys of Supabase, encrypted. Only the nightly task reads them.
+  Secret:
+    Type: AWS::SecretsManager::Secret
+    Properties:
+      Description: Keys of Supabase for the nightly backup
+      SecretString: !Sub '{"dbUrl":"${SupabaseDbUrl}","s3KeyId":"${SupabaseS3AccessKeyId}","s3Secret":"${SupabaseS3SecretAccessKey}"}'
+
+  LogGroup:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: !Sub "/aws/codebuild/${AWS::StackName}"
+      RetentionInDays: 30
+
+  # What the nightly task may do. It can hide what was deleted, but not remove the earlier versions.
+  TaskRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: codebuild.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: backup
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: [logs:CreateLogGroup, logs:CreateLogStream, logs:PutLogEvents]
+                Resource: !GetAtt LogGroup.Arn
+              - Effect: Allow
+                Action: s3:ListBucket
+                Resource: !GetAtt Bucket.Arn
+              - Effect: Allow
+                Action: [s3:GetObject, s3:PutObject, s3:DeleteObject, s3:AbortMultipartUpload, s3:ListMultipartUploadParts]
+                Resource: !Sub "${Bucket.Arn}/*"
+              - Effect: Allow
+                Action: secretsmanager:GetSecretValue
+                Resource: !Ref Secret
+
+  Task:
+    Type: AWS::CodeBuild::Project
+    Properties:
+      Name: !Sub "${AWS::StackName}-nightly"
+      Description: Copies the database and the files of the app to S3
+      ServiceRole: !GetAtt TaskRole.Arn
+      TimeoutInMinutes: 240
+      ConcurrentBuildLimit: 1
+      Artifacts:
+        Type: NO_ARTIFACTS
+      Environment:
+        Type: LINUX_CONTAINER
+        ComputeType: BUILD_GENERAL1_SMALL
+        Image: aws/codebuild/standard:8.0
+        # The Supabase tool makes the database copy inside Docker
+        PrivilegedMode: true
+        EnvironmentVariables:
+          - Name: BACKUP_BUCKET
+            Value: !Ref Bucket
+          - Name: S3_ENDPOINT
+            Value: !Ref SupabaseS3Endpoint
+          - Name: S3_REGION
+            Value: !Ref SupabaseS3Region
+          # If one night more than this many files had to be deleted from a bucket, it stops and warns
+          - Name: MAX_DELETE
+            Value: "500"
+      LogsConfig:
+        CloudWatchLogs:
+          Status: ENABLED
+          GroupName: !Ref LogGroup
+      Source:
+        Type: NO_SOURCE
+        # Inside this text only ${Secret} is for CloudFormation: the script writes its variables as $NAME
+        BuildSpec: !Sub |
+          version: 0.2
+          env:
+            shell: bash
+            variables:
+              DO_NOT_TRACK: "1"
+            secrets-manager:
+              DB_URL: "${Secret}:dbUrl"
+              S3_KEY_ID: "${Secret}:s3KeyId"
+              S3_SECRET: "${Secret}:s3Secret"
+          phases:
+            install:
+              commands:
+                - curl -fsSL -o /tmp/rclone.zip https://downloads.rclone.org/v1.76.1/rclone-v1.76.1-linux-amd64.zip
+                - echo "76e009a1d5d9325eeec3f9e0f6140c48f7b06a8cc66cec4d8ce8f1024ffa6c31  /tmp/rclone.zip" | sha256sum -c -
+                - unzip -q -j /tmp/rclone.zip '*/rclone' -d /usr/local/bin
+                - chmod 755 /usr/local/bin/rclone
+            build:
+              commands:
+                - |
+                  cat > /tmp/backup.sh <<'SCRIPT'
+                  # bash /tmp/backup.sh database | files. Two runs, so that one going wrong does not stop the other
+                  set -euo pipefail
+
+                  # To: the bucket of this stack, with the role of this task (no AWS keys anywhere)
+                  export RCLONE_CONFIG_DST_TYPE=s3 RCLONE_CONFIG_DST_PROVIDER=AWS RCLONE_CONFIG_DST_ENV_AUTH=true
+                  export RCLONE_CONFIG_DST_REGION="$AWS_REGION" RCLONE_CONFIG_DST_NO_CHECK_BUCKET=true
+                  # From: the files of Supabase, through its S3 access
+                  export RCLONE_CONFIG_SRC_TYPE=s3 RCLONE_CONFIG_SRC_PROVIDER=Other RCLONE_CONFIG_SRC_FORCE_PATH_STYLE=true
+                  export RCLONE_CONFIG_SRC_LIST_VERSION=2 RCLONE_CONFIG_SRC_ENDPOINT="$S3_ENDPOINT" RCLONE_CONFIG_SRC_REGION="$S3_REGION"
+                  export RCLONE_CONFIG_SRC_ACCESS_KEY_ID="$S3_KEY_ID" RCLONE_CONFIG_SRC_SECRET_ACCESS_KEY="$S3_SECRET"
+
+                  database() {
+                    mkdir -p /tmp/db
+                    cd /tmp/db
+                    dump() { npx --yes supabase@3.7.0 db dump --remote="$DB_URL" "$@"; }
+                    dump -f roles.sql --role-only
+                    dump -f schema.sql
+                    dump -f data.sql --use-copy --data-only -x storage.buckets_vectors -x storage.vector_indexes
+                    test -s schema.sql
+                    test -s data.sql
+                    # The rules of who may touch the file store are not in those three. If this fails, they are still saved
+                    rules=0
+                    dump -f auth-storage.sql --schema auth,storage || rules=1
+                    tar czf /tmp/database.tar.gz *.sql
+                    # Always the same name: S3 keeps the ones of the earlier nights for 90 days
+                    rclone copyto /tmp/database.tar.gz "dst:$BACKUP_BUCKET/database/database.tar.gz"
+                    [ "$rules" = 0 ]
+                  }
+
+                  files() {
+                    buckets=$(rclone lsf --dirs-only src: | sed 's:/$::')
+                    if [ -z "$buckets" ]; then echo "Supabase shows no buckets: no file was copied."; exit 1; fi
+                    bad=0
+                    for bucket in $buckets; do
+                      echo "- $bucket"
+                      rclone sync "src:$bucket" "dst:$BACKUP_BUCKET/files/$bucket" --checksum --max-delete "$MAX_DELETE" \
+                        --stats-one-line --stats-log-level NOTICE || bad=1
+                    done
+                    [ "$bad" = 0 ]
+                  }
+
+                  "$1"
+                  SCRIPT
+                - bash /tmp/backup.sh database || echo database >> /tmp/failed
+                - bash /tmp/backup.sh files || echo files >> /tmp/failed
+                - test ! -e /tmp/failed
+
+  # Every night at 16:30 UTC: between midnight and 3:30 am all over Australia
+  ScheduleRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: events.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: start-backup
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: codebuild:StartBuild
+                Resource: !GetAtt Task.Arn
+
+  Schedule:
+    Type: AWS::Events::Rule
+    Properties:
+      Description: Starts the backup every night
+      ScheduleExpression: cron(30 16 * * ? *)
+      State: ENABLED
+      Targets:
+        - Id: backup
+          Arn: !GetAtt Task.Arn
+          RoleArn: !GetAtt ScheduleRole.Arn
+
+  Warnings:
+    Type: AWS::SNS::Topic
+    Properties:
+      Subscription:
+        - Protocol: email
+          Endpoint: !Ref AlertEmail
+
+  WarningsPolicy:
+    Type: AWS::SNS::TopicPolicy
+    Properties:
+      Topics: [!Ref Warnings]
+      PolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: [events.amazonaws.com, cloudwatch.amazonaws.com]
+            Action: sns:Publish
+            Resource: !Ref Warnings
+
+  # An email when a copy fails...
+  NightFailed:
+    Type: AWS::Events::Rule
+    Properties:
+      Description: Warns when a copy does not finish well
+      EventPattern:
+        source: [aws.codebuild]
+        detail-type: [CodeBuild Build State Change]
+        detail:
+          build-status: [FAILED, STOPPED]
+          project-name: [!Ref Task]
+      Targets:
+        - Id: email
+          Arn: !Ref Warnings
+          InputTransformer:
+            InputPathsMap:
+              status: $.detail.build-status
+              time: $.time
+            InputTemplate: '"The nightly backup did not finish (<status>) on <time>. Look at it in AWS > CodeBuild."'
+
+  # ...and when two days go by without a good one, even if nothing started
+  NoGoodCopy:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmDescription: No backup has finished well in the last two days
+      Namespace: AWS/CodeBuild
+      MetricName: SucceededBuilds
+      Dimensions:
+        - Name: ProjectName
+          Value: !Ref Task
+      Statistic: Sum
+      Period: 86400
+      EvaluationPeriods: 2
+      Threshold: 1
+      ComparisonOperator: LessThanThreshold
+      TreatMissingData: breaching
+      AlarmActions: [!Ref Warnings]
+
+Outputs:
+  BackupBucket:
+    Description: Where the copies are
+    Value: !Ref Bucket
+  NightlyTask:
+    Description: The task in CodeBuild (Start build makes a copy now)
+    Value: !Ref Task

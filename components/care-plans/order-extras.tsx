@@ -9,8 +9,9 @@ import { Panel, SectionLabel } from "@/components/app-shell/page-parts";
 import { useAction } from "@/components/app-shell/use-action";
 import { DataList } from "@/components/list/data-list";
 
-// What only the Court Order plan shows (docs/base-court-order.md, "NQSphere"): the copies of the order once the plan was
-// sent (added and removed without asking for the signatures again) and, for the coordinator, who opened it.
+// What only the Court Order plan shows (docs/base-court-order.md, "NQSphere"): the copies of the order while the plan waits
+// for signatures (added and removed without sending it again; a signed plan is not changed) and, for the coordinator, who
+// opened it.
 
 /** Writes down that this person opened the plan (at most one line an hour). Shows nothing. */
 export function OpenedMark({ kindKey, planId }: { kindKey: string; planId: string }) {

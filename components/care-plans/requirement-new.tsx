@@ -65,11 +65,11 @@ export function RequirementNewForm({
       ]
     : parentWrites
       ? [
-          { who: parentLabel, note: "You wrote it: sign to send it", cell: box },
+          { who: parentLabel, note: "You wrote it: sign to send it", cell: box, pad: true },
           { who: educatorLabel, cell: later("Signs after you") },
         ]
       : [
-          { who: educatorLabel, note: "You wrote it: sign to send it", cell: box },
+          { who: educatorLabel, note: "You wrote it: sign to send it", cell: box, pad: true },
           { who: parentLabel, cell: later("Signs after you") },
         ];
   if (frame.plan?.serviceSigns) rows.push({ who: "Coordinator", cell: later("Signs last") });
@@ -79,14 +79,14 @@ export function RequirementNewForm({
     <>
       <BackLink href={href} label="Parent Requirements" />
       <PageTitle
-        title={renewing ? "Renewal" : "New requirement"}
+        title={renewing ? "New copy" : "New requirement"}
         subtitle={
           coordinator
             ? "Write what the family told you and choose the educator. The family reads it, can change it, and signs; then the educator signs."
             : parentWrites
               ? "Tell the educator what you need. You sign it now; the educator reads it and signs."
               : renewing
-                ? "The same answers as before. Change what is different, then sign: the parent reads it and signs. The old one is archived when the new one is signed."
+                ? "The same answers as before. Change what is different, then sign: the parent reads it and signs. The signed one stays in force until then and is archived."
                 : "Write what the family told you and sign. The family reads it, can change it, and signs."
         }
       />
@@ -182,7 +182,7 @@ export function RequirementNewForm({
               canEdit
               startEditing
               noPrint
-              beforeSave={<SignatureTable rows={rows} />}
+              signatures={() => <SignatureTable rows={rows} />}
               saveLabel={coordinator ? `Send to ${sendTo}` : `Sign and send to ${sendTo}`}
               onCancel={() => router.push(href)}
               onSave={async (draft) => {

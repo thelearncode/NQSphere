@@ -90,11 +90,11 @@ export function supportPlansGuide(): Guide {
         where: `${WHERE}, the plan`,
         does: [
           "30 days before the renewal date the plan appears in To do and in the Calendar.",
-          'If the plan changed, the need changed or the report is new: open the plan again ("Reopen the plan"), change what is needed and get it signed again. The old version is kept.',
+          'If the plan changed, the need changed or the report is new: press "Make a new copy" (the signed plan can’t be changed), change what is needed and get the copy signed.',
           "If the child no longer needs support: take the tick \"Individual support plan\" off their file. Their open support plans are archived with the reason written.",
           "Ask the family for the new report before the old one expires.",
         ],
-        then: "The new version is signed by everybody and the old one is kept.",
+        then: "The signed plan stays in force until the copy is signed; then it is archived.",
       },
     ],
     flow: [
@@ -127,7 +127,7 @@ export function supportPlansGuide(): Guide {
             to: "end",
           },
           { ask: "Did the plan change?", down: "Yes", side: "No", sideBox: "Set the next renewal date", to: "end" },
-          { box: "Open a new version: signed again by everybody" },
+          { box: "Make a new copy: signed by everybody" },
         ],
       },
     ],

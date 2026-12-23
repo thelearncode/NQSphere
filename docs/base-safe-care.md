@@ -14,6 +14,33 @@ Lo leído (solo lectura): en `riskcare`, `lib/safe-outing/grid-rules.ts`, `grid.
 
 Todo lo demás de este documento sigue en **Opción** o **Pendiente** (el resto de roles, el amarillo, las fases, los RA…).
 
+## Sobre el boceto de la cuadrícula (23/12/2026)
+
+Boceto: http://localhost:4317/nqsphere-ra.html#careready (en el boceto se llama **CareReady**). Donde choque con lo de más abajo, vale esto.
+
+**Decidido** (Irene, 23/12/2026):
+- Se **organiza en excursiones, otros risk assessments y care documents**.
+- **Sin morado** ("lo morado me confunde"): si ya está todo, **en verde**.
+- Los bloques **se pueden plegar** y **salen desplegados** al entrar (puede haber muchas excursiones).
+- **Your home and transport enseña cada RA** que tiene, sin agruparlos.
+- Al pulsar, **se abre una ventana a la derecha** con el detalle y se puede **enviar el aviso**.
+
+**Opción** (Claude):
+- Cuatro colores, con los mismos nombres que Readiness: Valid, Expiring, In progress y Gap; gris = no hace falta. Si un padre dice que no, sale en rojo con la palabra "Declined". (Sustituye a los siete colores del punto 3.)
+- ~~Un RA de casa que los padres **no** firman es una sola barra a lo ancho de todos los niños.~~ Sustituido el mismo día (segunda ronda, abajo).
+- Un bloque plegado sigue enseñando el peor color de cada niño: plegar no esconde problemas.
+
+**Pendiente**:
+- El **nombre**: CareReady (propuesta de Claude; Irene lo ha usado al hablar, sin decir que sea el nombre) o SAFE care (así lo llamó en la segunda ronda).
+
+**Segunda ronda** (Irene, 23/12/2026):
+- **Decidido**: **sin los círculos de los niños** en la cabecera.
+- **Decidido**: **cada niño tiene su propio cuadro en todas las filas** ("aunque todos hayan firmado que cada uno tenga su cuadro"), también en los RA de casa.
+- **Opción** (Claude): el cuadro dice el estado corto ("Signed", "Due in 12 days", "To sign"…) y la fecha o el motivo van debajo del nombre de la fila y en la ventana de la derecha. En los RA de casa que los padres no firman, "Signed" son las firmas de la educadora y la coordinadora.
+
+**Tercera ronda** (Irene, 23/12/2026): leyenda de colores y orden rojas, renewal soon, in progress y verdes (`base-risk-assessments.md`).
+- **Opción** (Claude): en la cuadrícula, las filas de cada bloque van en ese orden (manda el peor color de la fila), y los filtros dicen Action needed, Renewal soon, In progress, All good y Not needed. "Renewing" pasa de naranja a azul: ya hay alguien haciéndolo.
+
 ---
 
 ## 1. Qué hacía Safe Control en `riskcare` (resumen)
